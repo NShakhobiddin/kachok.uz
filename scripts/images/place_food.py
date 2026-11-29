@@ -2,7 +2,8 @@
 
 Ishlatish: python3 -I scripts/images/place_food.py <natijalar-papkasi> [--root <repo>]
 Har ish papkasida job.json ({"id": ...}) va natija.png bo‘ladi:
-- public/food/<id>.webp — 512 px kvadrat (markazdan kesiladi);
+- public/food/<id>.webp — 512 px kvadrat (markazdan kesiladi) — taom oynasining katta rasmi;
+- public/food/thumb/<id>.webp — 160 px — ro‘yxat, plitka va belgilar uchun (sahifa tez ochilsin);
 - src/data/foodImages.ts dagi WITH_IMG ro‘yxatiga id qo‘shiladi.
 """
 import json
@@ -24,7 +25,7 @@ def main():
         sys.exit('natijalar papkasi kerak')
     src_dir = args[0]
     out_dir = os.path.join(root, 'public', 'food')
-    os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(os.path.join(out_dir, 'thumb'), exist_ok=True)
     placed = []
     for dirpath, _dirs, files in os.walk(src_dir):
         if 'job.json' not in files or 'natija.png' not in files:
@@ -39,6 +40,7 @@ def main():
         side = min(w, h)
         im = im.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((512, 512), Image.LANCZOS)
         im.save(os.path.join(out_dir, f'{fid}.webp'), 'WEBP', quality=82, method=6)
+        im.resize((160, 160), Image.LANCZOS).save(os.path.join(out_dir, 'thumb', f'{fid}.webp'), 'WEBP', quality=80, method=6)
         placed.append(fid)
     ts = os.path.join(root, 'src', 'data', 'foodImages.ts')
     with open(ts, encoding='utf-8') as fh:

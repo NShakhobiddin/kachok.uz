@@ -182,10 +182,12 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
   const [added, setAdded] = useState(false);
   const v = { kcal: Math.round(r.kcal * portion), p: Math.round(r.p * portion), c: Math.round(r.c * portion), f: Math.round(r.f * portion) };
   const tags = [r.protein && 'oqsilga boy', r.meatFree && 'go‘shtsiz', r.dairyFree && 'sutsiz'].filter(Boolean).join(' · ');
+  const hero = foodImg(RECIPE_PREFIX + r.id, true);
   return (
     <div className="stack gap-16">
+      {hero && <img className="food-hero" src={hero} alt={r.name} decoding="async" />}
       <div className="row gap-12">
-        <RecipeIco r={r} lg />
+        {!hero && <RecipeIco r={r} lg />}
         <div className="stack" style={{ gap: 2 }}>
           <h3 className="title">{r.name}</h3>
           <span className="tiny muted">

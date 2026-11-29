@@ -65,6 +65,12 @@ export default defineConfig({
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'kachok-illustrations', expiration: { maxEntries: 300 } },
           },
+          // taom rasmlari: bir marta ko'rilgani internetsiz ham chiqadi
+          {
+            urlPattern: /\/food\/.*\.webp$/,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'kachok-food', expiration: { maxEntries: 400 } },
+          },
           // 3D harakat videolari: to‘liq fayl keshda bo‘lsa — darhol (bo‘lak so‘rovlari ham keshdan), internetsiz ham
           {
             urlPattern: /\/videos\/.*\.(mp4|webm)$/,

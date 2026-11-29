@@ -6,7 +6,7 @@ import { DISH_GROUPS, DISH_VIEWS, type DishView } from '../data/dishes';
 import { foodImg } from '../data/foodImages';
 import { FOOD_CATS, FOOD_DB, normalize, portion, type FoodCat, type FoodItem } from '../data/foods';
 import { GI_COLOR, GI_LABEL, energySplit, giFor, giLevel, glycemicLoad } from '../data/glycemic';
-import { RECIPE_MAP, fmtQty, type MealSlot } from '../data/recipes';
+import { RECIPE_MAP, RECIPE_PREFIX, fmtQty, type MealSlot } from '../data/recipes';
 import type { NutritionPlan } from '../engine/nutrition';
 import { isoDate } from '../lib/date';
 import { useStore } from '../store/useStore';
@@ -211,8 +211,9 @@ function DishBody({ d, np }: { d: DishView; np: NutritionPlan }) {
   const share = v.kcal / np.kcal;
   return (
     <div className="stack gap-16">
+      {foodImg(d.id, true) && <img className="food-hero" src={foodImg(d.id, true)!} alt={d.food.name} decoding="async" />}
       <div className="row gap-12">
-        <Thumb id={d.id} icon={d.icon} />
+        {!foodImg(d.id) && <Thumb id={d.id} icon={d.icon} />}
         <div className="stack" style={{ gap: 2 }}>
           <h3 className="title">{d.food.name}</h3>
           <span className="tiny muted">
@@ -258,9 +259,7 @@ function DishBody({ d, np }: { d: DishView; np: NutritionPlan }) {
 
       {light && (
         <button className="card tight row gap-12" style={{ textAlign: 'left', width: '100%' }} onClick={() => setRecipe(true)}>
-          <span className="recipe-ico" aria-hidden="true">
-            {light.icon}
-          </span>
+          <Thumb id={RECIPE_PREFIX + light.id} icon={light.icon} />
           <span className="grow stack" style={{ gap: 2, minWidth: 0 }}>
             <span className="tiny" style={{ color: 'var(--accent)' }}>
               Yengil varianti — retsept

@@ -4614,3 +4614,12 @@ ol.steps li::before {
   background: transparent;
   border: 2px dashed rgba(255, 255, 255, 0.25);
 }
+/* taom oynasining katta rasmi (oyna kengligida, kvadratdan kesilgan) */
+.food-hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 22px;
+  background: var(--surface-2);
+}
