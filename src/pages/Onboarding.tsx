@@ -5,12 +5,11 @@ import { apiEnabled } from '../api/client';
 import { BodyHero } from '../components/BodyHero';
 import { Logo } from '../components/Logo';
 import { Icon } from '../components/ui/Icon';
-import { Choice, Stepper } from '../components/ui/controls';
 import { EQUIPMENT_PRESETS, INJURIES } from '../data/catalog';
 import { nutritionPlan } from '../engine/nutrition';
 import { planLoad } from '../engine/bodyLoad';
 import { DEFAULT_DAYS } from '../engine/program';
-import { DAYS_SHORT } from '../lib/date';
+import { DAYS, DAYS_SHORT } from '../lib/date';
 import { telegramFirstName } from '../lib/telegram';
 import { useStore } from '../store/useStore';
 import type { Goal, Injury, Level, Profile, Sex } from '../types';
@@ -29,16 +28,6 @@ export const LEVELS: { id: Level; title: string; desc: string }[] = [
   { id: 'advanced', title: 'Tajribali', desc: '2 yildan ortiq, progressiyani o‘zim boshqaraman' },
 ];
 
-const PARQ = [
-  'Shifokor sizda yurak kasalligi yoki yuqori qon bosimi borligini aytganmi?',
-  'Dam olayotganda, kundalik ishda yoki jismoniy harakatda ko‘krak qafasida og‘riq sezasizmi?',
-  'So‘nggi 12 oyda bosh aylanishi tufayli muvozanatni yo‘qotganmisiz yoki hushdan ketganmisiz?',
-  'Sizda boshqa surunkali kasallik (diabet, astma va h.k.) aniqlanganmi?',
-  'Surunkali kasallik uchun doimiy dori ichasizmi?',
-  'Harakat bilan kuchayishi mumkin bo‘lgan suyak, bo‘g‘im yoki pay muammosi bormi (so‘nggi 12 oyda)?',
-  'Shifokor faqat tibbiy nazorat ostida shug‘ullanishingizni aytganmi?',
-];
-
 /** kirish ekranidagi 3D tanada yonadigan mushaklar (yirik guruhlar) */
 const WELCOME_LOAD = planLoad([
   { exerciseId: 'back-squat', sets: 3 },
@@ -46,9 +35,27 @@ const WELCOME_LOAD = planLoad([
   { exerciseId: 'pull-up', sets: 3 },
 ]);
 
-// qisqa tanishuv: 4 savol; qolganlari (aniq kunlar, davomiylik, faollik, ustuvor mushaklar, ovqat) — standart, keyin Profil'da
-const STEPS = ['welcome', 'goal', 'body', 'plan', 'health', 'done'] as const;
+// Tanishuv: har ekranda bitta savol. Bitta javobli savollarda tanlash bilanoq keyingisiga o'tiladi;
+// oxirida «Dastur tuzilmoqda». Aniq jihozlar, faollik va ustuvor mushaklar — standart, keyin Profil'da.
+const STEPS = ['welcome', 'name', 'sex', 'goal', 'level', 'days', 'duration', 'gym', 'body', 'limits', 'health', 'building', 'done'] as const;
 type Step = (typeof STEPS)[number];
+/** nuqtalar bilan ko'rsatiladigan savollar: name … health */
+const Q_FIRST = STEPS.indexOf('name');
+const Q_COUNT = STEPS.indexOf('health') - Q_FIRST + 1;
+
+const GOAL_EMOJI: Record<Goal, string> = { muscle: '💪', fatLoss: '🔥', recomp: '✨', strength: '🏋️', health: '❤️' };
+const LEVEL_EMOJI: Record<Level, string> = { beginner: '🌱', intermediate: '📈', advanced: '🏆' };
+const GYM_EMOJI = ['🏟️', '🏋️', '🏠', '🤸'];
+const DURATIONS = [30, 45, 60, 75, 90];
+const DURATION_TEXT: Record<number, string> = { 30: 'Qisqa — 3–4 ta mashq', 45: 'Ixcham — 4–5 ta mashq', 60: 'O‘rtacha — 5–6 ta mashq', 75: 'To‘liq — 6–7 ta mashq', 90: 'Uzun — 7–8 ta mashq' };
+/** PAR-Q+ ning 7 ta savoli — 5 ta qisqa bandda (bo'g'im muammosi ham alohida); javob — savollar raqamlari */
+const HEALTH: { ids: string[]; icon: string; title: string }[] = [
+  { ids: ['0'], icon: '🫀', title: 'Yurak kasalligi yoki yuqori qon bosimi' },
+  { ids: ['1', '2'], icon: '😵', title: 'Ko‘krak og‘rig‘i, bosh aylanishi yoki hushdan ketish' },
+  { ids: ['3', '4'], icon: '💊', title: 'Surunkali kasallik (diabet, astma) yoki doimiy dori' },
+  { ids: ['5'], icon: '🦴', title: 'Suyak yoki bo‘g‘im muammosi (so‘nggi 12 oyda)' },
+  { ids: ['6'], icon: '🩺', title: 'Shifokor faqat nazorat ostida shug‘ullanishni aytgan' },
+];
 
 export default function Onboarding() {
   const nav = useNavigate();
@@ -59,11 +66,12 @@ export default function Onboarding() {
   const [sp, setSp] = useSearchParams();
   const loc = useLocation();
   const step: Step = STEPS[Number(sp.get('s'))] ?? 'welcome';
-  const setStep = (s: Step) => setSp({ s: String(STEPS.indexOf(s)) });
+  const setStep = (s: Step, replace = false) => setSp({ s: String(STEPS.indexOf(s)) }, { replace });
   const [importErr, setImportErr] = useState(false);
   const [dir, setDir] = useState(1);
-  // shu sahifada tugatildi — profil endi bor, lekin "Tayyor" ekrani ko'rsatiladi
+  // shu sahifada tugatildi — profil endi bor, lekin «Dastur tuzilmoqda» va «Tayyor» ekranlari ko'rsatiladi
   const [finished, setFinished] = useState(false);
+  const tgName = useMemo(() => telegramFirstName(), []);
   const [p, setP] = useState<Omit<Profile, 'createdAt'>>(() => {
     // javoblar sahifa yangilanganda ham saqlanadi (sessiya davomida)
     try {
@@ -73,7 +81,7 @@ export default function Onboarding() {
       /* saqlash imkoni yo'q */
     }
     return {
-      name: telegramFirstName(),
+      name: tgName,
       sex: 'male',
       age: 25,
       heightCm: 175,
@@ -106,6 +114,17 @@ export default function Onboarding() {
     if (d === -1 && loc.key !== 'default') nav(-1);
     else setSp({ s: String(Math.max(0, Math.min(STEPS.length - 1, idx + d))) }, { replace: d === -1 });
   };
+  // bitta javobli savol: tanlov ko'rinib turishi uchun qisqa pauza, keyin o'zi keyingi savolga (ikki marta bosilsa — bir marta)
+  const advancing = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => clearTimeout(advancing.current ?? undefined), []);
+  const choose = (patch: Partial<Profile>, delay = 260) => {
+    up(patch);
+    if (advancing.current) return;
+    advancing.current = setTimeout(() => {
+      advancing.current = null;
+      go(1);
+    }, delay);
+  };
   const finish = () => {
     setFinished(true);
     // faqat bo'shliqdan iborat ism — avatar harfi va sarlavha bo'sh qolardi
@@ -116,20 +135,38 @@ export default function Onboarding() {
       /* saqlash imkoni yo'q */
     }
     setDir(1);
-    setStep('done');
+    // so'nggi savol o'rniga: tayyor bo'lgach «orqaga» bosilsa so'rovnomaga emas, bosh sahifaga qaytadi
+    setStep('building', true);
   };
-  const canNext = true;
 
-  const progress = idx <= 0 ? 0 : Math.min(1, idx / (STEPS.length - 2));
   // yakuniy qadam: saqlangan profildan (sahifa qayta yuklansa qoralama tozalangan bo'ladi — standart raqamlar chiqmasin)
   const saved = useStore((s) => s.profile);
-  const np = useMemo(() => (step === 'done' ? nutritionPlan(saved ?? { ...p, createdAt: '' }) : null), [step, p, saved]);
+  const np = useMemo(() => (step === 'done' || step === 'building' ? nutritionPlan(saved ?? { ...p, createdAt: '' }) : null), [step, p, saved]);
   const program = useStore((s) => s.program);
   const hasProfile = useStore((s) => !!s.profile);
 
+  // «Dastur tuzilmoqda»: halqa 0 → 100%, bandlar ketma-ket belgilanadi, so'ng «Tayyor» (orqaga bosilsa bu ekranga qaytmaydi)
+  const [built, setBuilt] = useState(0);
+  useEffect(() => {
+    if (step !== 'building') return;
+    setBuilt(0);
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      const v = Math.min(100, Math.round(((Date.now() - t0) / 2400) * 100));
+      setBuilt(v);
+      if (v >= 100) clearInterval(iv);
+    }, 50);
+    const done = setTimeout(() => setStep('done', true), 2900);
+    return () => {
+      clearInterval(iv);
+      clearTimeout(done);
+    };
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // profil allaqachon bor (masalan, tugatgandan keyin telefonning "orqaga" tugmasi) — so'rovnoma qayta ochilmaydi,
   // aks holda standart javoblar bilan "Dasturni tuzish" profilni ustidan yozib yuborardi
-  if (hasProfile && !finished && step !== 'done') return <Navigate to="/" replace />;
+  // (tugatish bosilgan zahoti — URL hali «Sog'liq» qadamida bo'lishi mumkin)
+  if (hasProfile && step !== 'done' && step !== 'building' && !(finished && step === 'health')) return <Navigate to="/" replace />;
 
   if (step === 'welcome') {
     return (
@@ -184,20 +221,38 @@ export default function Onboarding() {
     );
   }
 
+  const isQ = idx >= Q_FIRST && idx < Q_FIRST + Q_COUNT;
+  const qi = idx - Q_FIRST;
+  const gymIdx = EQUIPMENT_PRESETS.findIndex((pr) => pr.items.length === p.equipment.length && pr.items.every((x) => p.equipment.includes(x)));
+  const nDays = p.trainingDays.length;
+  const daysOk = nDays >= 2 && nDays <= 6;
+  const auto = step === 'sex' || step === 'goal' || step === 'level' || step === 'duration' || step === 'gym';
+  const exCount = program ? new Set(program.days.flatMap((d) => d.exercises.map((e) => e.exerciseId))).size : 0;
+  const buildItems = [
+    `Maqsad: ${GOALS.find((g) => g.id === p.goal)?.title ?? ''}`,
+    `${nDays} kun · ${p.sessionMin} daqiqa · ${EQUIPMENT_PRESETS[gymIdx]?.name.toLowerCase() ?? 'zal'}`,
+    `Mashqlar tanlandi: ${exCount} ta`,
+    np ? `Kunlik ovqat: ${np.kcal} kkal · oqsil ${np.protein} g` : 'Kaloriya va oqsil hisoblanmoqda',
+  ];
+
   return (
-    <div className="page no-tab" style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-      {step !== 'done' && (
-        <div className="row gap-12" style={{ marginBottom: 20 }}>
-          <button className="icon-btn" onClick={() => go(-1)} aria-label="Orqaga">
-            <Icon name="left" />
-          </button>
-          <div className="progress grow" aria-label={`Qadam ${idx} / ${STEPS.length - 2}`}>
-            <i style={{ width: `${progress * 100}%` }} />
+    <div className="page no-tab onb" style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <div className="onb-glow" aria-hidden="true" />
+      {isQ && (
+        <>
+          <div className="onb-top">
+            <button className="onb-back" onClick={() => go(-1)} aria-label="Orqaga">
+              <Icon name="left" />
+            </button>
+            <Logo size={22} />
+            <span className="onb-sp" />
           </div>
-          <span className="eyebrow num">
-            {idx}/{STEPS.length - 2}
-          </span>
-        </div>
+          <div className="onb-dots" role="progressbar" aria-label="Savollar" aria-valuemin={1} aria-valuemax={Q_COUNT} aria-valuenow={qi + 1}>
+            {Array.from({ length: Q_COUNT }, (_, k) => (
+              <i key={k} className={k === qi ? 'on' : k < qi ? 'd' : undefined} />
+            ))}
+          </div>
+        </>
       )}
       <AnimatePresence mode="wait" custom={dir}>
         <motion.div
@@ -206,16 +261,109 @@ export default function Onboarding() {
           initial={{ opacity: 0, x: 24 * dir }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -24 * dir }}
-          transition={{ duration: 0.22 }}
-          className="stack gap-16"
+          transition={{ duration: 0.2 }}
+          className="stack"
           style={{ flex: 1 }}
         >
+          {step === 'name' && (
+            <>
+              <Q title={<>Ismingiz <em>nima?</em></>} sub="Murabbiy sizga shunday murojaat qiladi. Ixtiyoriy." />
+              <input className="onb-input" placeholder="Masalan, Aziz" maxLength={40} value={p.name} onChange={(e) => up({ name: e.target.value })} autoComplete="given-name" aria-label="Ismingiz" />
+              {tgName && p.name === tgName && (
+                <span className="onb-note">
+                  <Icon name="check" size={16} /> Telegram’dan olindi — o‘zgartirsa bo‘ladi
+                </span>
+              )}
+            </>
+          )}
+
+          {step === 'sex' && (
+            <>
+              <Q title={<>Siz <em>kimsiz?</em></>} sub="Kaloriya va boshlang‘ich vaznlar shunga qarab hisoblanadi." />
+              <div className="onb-sexes">
+                {(['male', 'female'] as Sex[]).map((s) => (
+                  <button key={s} className={`onb-sex ${p.sex === s ? 'on' : ''}`} aria-pressed={p.sex === s} onClick={() => choose({ sex: s })}>
+                    <span aria-hidden="true">{s === 'male' ? '🧔' : '👩'}</span>
+                    {s === 'male' ? 'Erkak' : 'Ayol'}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
           {step === 'goal' && (
             <>
-              <StepHead title="Asosiy maqsad" text="Dastur va ovqatlanish shu maqsadga moslanadi. Keyin o‘zgartirish mumkin." />
-              <div className="stack gap-8">
+              <Q title={<>Asosiy <em>maqsadingiz?</em></>} sub="Dastur va ovqat shunga moslanadi. Keyin o‘zgartirish mumkin." />
+              <div className="onb-col">
                 {GOALS.map((g) => (
-                  <Choice key={g.id} on={p.goal === g.id} onClick={() => up({ goal: g.id })} title={g.title} desc={g.desc} icon={<GoalIcon name={g.icon} on={p.goal === g.id} />} />
+                  <Opt key={g.id} icon={GOAL_EMOJI[g.id]} title={g.title} desc={g.desc} on={p.goal === g.id} onClick={() => choose({ goal: g.id })} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {step === 'level' && (
+            <>
+              <Q title={<>Zalda qancha <em>tajribangiz bor?</em></>} sub="Boshlang‘ich vaznlar va mashqlar soni shunga qarab." />
+              <div className="onb-col">
+                {LEVELS.map((l) => (
+                  <Opt key={l.id} icon={LEVEL_EMOJI[l.id]} title={l.title} desc={l.desc} on={p.level === l.id} onClick={() => choose({ level: l.id })} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {step === 'days' && (
+            <>
+              <Q title={<>Qaysi kunlar <em>sizga qulay?</em></>} sub="2 tadan 6 tagacha kunni tanlang." />
+              <div className="onb-days" role="group" aria-label="Mashg‘ulot kunlari">
+                {DAYS.map((d, k) => {
+                  const on = p.trainingDays.includes(k);
+                  return (
+                    <button
+                      key={d}
+                      className={on ? 'on' : ''}
+                      aria-pressed={on}
+                      onClick={() => {
+                        const days = on ? p.trainingDays.filter((x) => x !== k) : [...p.trainingDays, k].sort((a, b) => a - b);
+                        up({ trainingDays: days, daysPerWeek: Math.max(2, Math.min(6, days.length)), split: undefined });
+                      }}
+                    >
+                      {d}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="onb-count">
+                Haftasiga {nDays} kun <span>· {nDays < 2 ? 'kamida 2 kun tanlang' : nDays > 6 ? 'bir kun dam oling — 6 tagacha' : 'tavsiya: 3–4'}</span>
+              </p>
+            </>
+          )}
+
+          {step === 'duration' && (
+            <>
+              <Q title={<>Bitta mashg‘ulot <em>qancha davom etsin?</em></>} />
+              <div className="onb-big num" aria-live="polite">
+                {p.sessionMin}
+                <small>daqiqa</small>
+              </div>
+              <p className="onb-sub">{DURATION_TEXT[p.sessionMin] ?? ''}</p>
+              <div className="onb-seg" role="radiogroup" aria-label="Davomiylik, daqiqa">
+                {DURATIONS.map((m) => (
+                  <button key={m} role="radio" aria-checked={p.sessionMin === m} className={p.sessionMin === m ? 'on' : ''} onClick={() => choose({ sessionMin: m }, 450)}>
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {step === 'gym' && (
+            <>
+              <Q title={<>Qayerda <em>shug‘ullanasiz?</em></>} sub="Mashqlar shu jihozlarga moslab tanlanadi." />
+              <div className="onb-col">
+                {EQUIPMENT_PRESETS.map((pr, k) => (
+                  <Opt key={pr.id} icon={GYM_EMOJI[k] ?? '🏋️'} title={pr.name} desc={pr.desc} on={gymIdx === k} onClick={() => choose({ equipment: pr.items })} />
                 ))}
               </div>
             </>
@@ -223,30 +371,14 @@ export default function Onboarding() {
 
           {step === 'body' && (
             <>
-              <StepHead title="O‘zingiz haqingizda" text="Kaloriya va boshlang‘ich vaznlarni hisoblash uchun." />
-              <div className="grid-2">
-                {(['male', 'female'] as Sex[]).map((s) => (
-                  <Choice key={s} on={p.sex === s} onClick={() => up({ sex: s })} title={s === 'male' ? 'Erkak' : 'Ayol'} />
-                ))}
-              </div>
-              <div className="field">
-                <label>Yosh</label>
-                <Stepper value={p.age} onChange={(v) => up({ age: v })} min={14} max={90} unit="yosh" label="Yosh" />
-              </div>
-              <div className="field">
-                <label>Bo‘y</label>
-                <Stepper value={p.heightCm} onChange={(v) => up({ heightCm: v })} min={130} max={225} unit="sm" label="Bo‘y" />
-              </div>
-              <div className="field">
-                <label>Vazn</label>
-                <Stepper value={p.weightKg} onChange={(v) => up({ weightKg: v })} step={0.5} min={35} max={250} unit="kg" label="Vazn" />
-              </div>
-              <div className="field">
-                <label htmlFor="nm">Ismingiz (ixtiyoriy)</label>
-                <input id="nm" className="input" placeholder="Masalan, Aziz" maxLength={40} value={p.name} onChange={(e) => up({ name: e.target.value })} autoComplete="given-name" />
+              <Q title={<>Boshlang‘ich <em>nuqtangiz</em></>} sub="Faqat kaloriya va vaznlarni hisoblash uchun." />
+              <div className="onb-col">
+                <Slider label="Yosh" unit="yosh" value={p.age} min={14} max={90} step={1} onChange={(v) => up({ age: v })} />
+                <Slider label="Bo‘y" unit="sm" value={p.heightCm} min={130} max={225} step={1} onChange={(v) => up({ heightCm: v })} />
+                <Slider label="Vazn" unit="kg" value={p.weightKg} min={35} max={250} step={0.5} onChange={(v) => up({ weightKg: v })} />
               </div>
               {p.age < 18 && (
-                <div className="notice info">
+                <div className="notice info mt-12">
                   <Icon name="info" />
                   <span>18 yoshgacha kuch mashqlari xavfsiz va foydali, lekin texnikaga murabbiy nazorati tavsiya etiladi.</span>
                 </div>
@@ -254,93 +386,72 @@ export default function Onboarding() {
             </>
           )}
 
-          {step === 'plan' && (
+          {step === 'limits' && (
             <>
-              <StepHead title="Reja" text="Tajriba, haftalik kunlar va zalingiz — dastur shundan tuziladi." />
-              <div className="field">
-                <label>Tajribangiz</label>
-                <div className="stack gap-8">
-                  {LEVELS.map((l) => (
-                    <Choice key={l.id} on={p.level === l.id} onClick={() => up({ level: l.id })} title={l.title} desc={l.desc} />
-                  ))}
-                </div>
-              </div>
-              <div className="field">
-                <label>Haftasiga necha kun</label>
-                <div className="row gap-8">
-                  {[2, 3, 4, 5, 6].map((n) => (
-                    <button
-                      key={n}
-                      className={`chip ${p.daysPerWeek === n ? 'on' : ''}`}
-                      style={{ flex: 1, height: 48, justifyContent: 'center', fontSize: 18, fontWeight: 800 }}
-                      aria-pressed={p.daysPerWeek === n}
-                      onClick={() => up({ daysPerWeek: n, trainingDays: DEFAULT_DAYS[n], split: undefined })}
-                    >
-                      {n}
-                    </button>
-                  ))}
-                </div>
-                <span className="tiny faint">
-                  {p.trainingDays.map((d) => DAYS_SHORT[d]).join(' · ')} — kunlarni keyin «Haftalik reja»da o‘zgartirasiz.
-                </span>
-              </div>
-              <div className="field">
-                <label>Zalingizda nima bor?</label>
-                <div className="stack gap-8">
-                  {EQUIPMENT_PRESETS.map((pr) => {
-                    const on = pr.items.length === p.equipment.length && pr.items.every((x) => p.equipment.includes(x));
-                    return <Choice key={pr.id} on={on} onClick={() => up({ equipment: pr.items })} title={pr.name} desc={pr.desc} />;
-                  })}
-                </div>
-                <span className="tiny faint">Aniq jihozlar ro‘yxati — Profil → Zal jihozlari.</span>
+              <Q title={<>Nimani <em>hisobga olaylik?</em></>} sub="Ixtiyoriy · og‘riydigan joylarni belgilang — xavfli mashqlar almashtiriladi." />
+              <div className="onb-col">
+                <Opt icon="🛡️" title="Cheklov yo‘q" check on={p.injuries.length === 0} onClick={() => up({ injuries: [] })} />
+                {INJURIES.map((inj) => {
+                  const on = p.injuries.includes(inj.id);
+                  return <Opt key={inj.id} icon="🩹" title={`${inj.name} og‘riydi`} desc={inj.note} check on={on} onClick={() => up({ injuries: on ? p.injuries.filter((x) => x !== inj.id) : [...p.injuries, inj.id as Injury] })} />;
+                })}
               </div>
             </>
           )}
 
           {step === 'health' && (
             <>
-              <StepHead title="Sog‘liq" text="Xavfli mashqlar chiqariladi va muqobili bilan almashtiriladi." />
-              <div className="field">
-                <label>Og‘riq yoki jarohat bor joylar (bo‘lsa)</label>
-                <div className="row wrap gap-8">
-                  {INJURIES.map((inj) => {
-                    const on = p.injuries.includes(inj.id);
-                    return (
-                      <button
-                        key={inj.id}
-                        className={`chip ${on ? 'on' : ''}`}
-                        aria-pressed={on}
-                        onClick={() => up({ injuries: on ? p.injuries.filter((x) => x !== inj.id) : [...p.injuries, inj.id as Injury] })}
-                      >
-                        {inj.name}
-                      </button>
-                    );
-                  })}
-                </div>
+              <Q title={<>Tez <em>sog‘liq tekshiruvi</em></>} sub="Ixtiyoriy · bo‘lsa belgilang (PAR-Q+). Dastur ehtiyotkor tuziladi." />
+              <div className="onb-col">
+                {HEALTH.map((h) => {
+                  const on = h.ids.some((i) => p.healthFlags.includes(i));
+                  return (
+                    <Opt
+                      key={h.title}
+                      icon={h.icon}
+                      title={h.title}
+                      check
+                      on={on}
+                      onClick={() => up({ healthFlags: on ? p.healthFlags.filter((x) => !h.ids.includes(x)) : [...new Set([...p.healthFlags, ...h.ids])] })}
+                    />
+                  );
+                })}
               </div>
-              <div className="field">
-                <label>Qaysi biriga «Ha» deb javob berasiz? (PAR-Q+)</label>
-                <div className="stack gap-8">
-                  {PARQ.map((q, i) => {
-                    const on = p.healthFlags.includes(String(i));
-                    return <Choice key={i} multi on={on} onClick={() => up({ healthFlags: on ? p.healthFlags.filter((x) => x !== String(i)) : [...p.healthFlags, String(i)] })} title={q} />;
-                  })}
-                </div>
-              </div>
-              {p.healthFlags.length > 0 || p.injuries.length > 0 ? (
-                <div className="notice warn">
+              {(p.healthFlags.length > 0 || p.injuries.length > 0) && (
+                <div className="notice warn mt-12">
                   <Icon name="alert" />
                   <span>
                     Mashqlarni boshlashdan oldin <b>shifokor bilan maslahatlashing</b>. Dastur ehtiyotkor rejimda tuziladi, lekin tibbiy ko‘rik o‘rnini bosmaydi.
                   </span>
                 </div>
-              ) : (
-                <div className="notice good">
-                  <Icon name="check" />
-                  <span>Hech biri yo‘q bo‘lsa — mashqlarni xavfsiz boshlashingiz mumkin.</span>
-                </div>
               )}
             </>
+          )}
+
+          {step === 'building' && (
+            <div className="onb-build" role="status" aria-live="polite">
+              <h1 className="onb-q">
+                Dasturingiz <em>tuzilmoqda…</em>
+              </h1>
+              <div className="onb-ring">
+                <svg viewBox="0 0 170 170" aria-hidden="true">
+                  <circle cx="85" cy="85" r="72" className="onb-ring-track" />
+                  <circle cx="85" cy="85" r="72" className="onb-ring-arc" style={{ strokeDasharray: `${(built / 100) * 452.4} 452.4` }} />
+                </svg>
+                <b className="num">{built}%</b>
+              </div>
+              <div className="onb-steps">
+                {buildItems.map((t, k) => {
+                  const ok = built >= (k + 1) * 25;
+                  return (
+                    <div key={k} className={ok ? '' : 'wait'}>
+                      <i>{ok && <Icon name="check" size={16} stroke={3} />}</i>
+                      {t}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {step === 'done' && program && np && (
@@ -367,22 +478,72 @@ export default function Onboarding() {
         </motion.div>
       </AnimatePresence>
 
-      {step !== 'done' && (
-        <div className="mt-24" style={{ position: 'sticky', bottom: 'calc(var(--safe-b) + 12px)' }}>
-          <button className="btn btn-primary btn-block" disabled={!canNext} onClick={() => (step === 'health' ? finish() : go(1))}>
-            {step === 'health' ? 'Dasturni tuzish' : 'Davom etish'}
-          </button>
+      {isQ && (
+        <div className="onb-foot">
+          {auto ? (
+            <p className="onb-hint">
+              <Icon name="bolt" size={16} /> Tanlang — o‘zi keyingi savolga o‘tadi
+            </p>
+          ) : (
+            <>
+              <button className="btn btn-primary btn-block onb-next" disabled={step === 'days' && !daysOk} onClick={() => (step === 'health' ? finish() : go(1))}>
+                {step === 'health' ? 'Dasturni tuzish' : 'Davom etish'}
+              </button>
+              {(step === 'limits' || step === 'health') && <p className="onb-hint">Hech biri bo‘lmasa — shunchaki davom eting</p>}
+            </>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function StepHead({ title, text }: { title: string; text: string }) {
+function Q({ title, sub }: { title: React.ReactNode; sub?: string }) {
   return (
-    <div className="stack gap-8">
-      <h1 className="display display-l">{title}</h1>
-      <p className="muted">{text}</p>
+    <div className="onb-head">
+      <h1 className="onb-q">{title}</h1>
+      {sub && <p className="onb-sub">{sub}</p>}
+    </div>
+  );
+}
+
+/** javob qatori: belgi, nom, izoh; check — ko'p tanlovli (katakcha), aks holda bitta tanlovli */
+function Opt({ icon, title, desc, on, onClick, check }: { icon: string; title: string; desc?: string; on: boolean; onClick: () => void; check?: boolean }) {
+  return (
+    <button className={`onb-opt ${on ? 'on' : ''}`} onClick={onClick} aria-pressed={on}>
+      <span className="onb-ic" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="grow stack" style={{ gap: 2, minWidth: 0 }}>
+        <b>{title}</b>
+        {desc && <span>{desc}</span>}
+      </span>
+      {check ? <span className="onb-ck">{on && <Icon name="check" size={16} stroke={3} />}</span> : <Icon name="right" size={18} className="onb-ar" />}
+    </button>
+  );
+}
+
+/** slayder: katta qiymat, surish va aniq sozlash uchun − / + */
+function Slider({ label, unit, value, min, max, step, onChange }: { label: string; unit: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
+  const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v / step) * step)));
+  const pct = ((value - min) / (max - min)) * 100;
+  return (
+    <div className="onb-slider">
+      <div className="row between">
+        <span>{label}</span>
+        <span className="row gap-6">
+          <button onClick={() => set(value - step)} aria-label={`${label}: kamaytirish`} disabled={value <= min}>
+            <Icon name="minus" size={16} />
+          </button>
+          <b className="num">
+            {value} {unit}
+          </b>
+          <button onClick={() => set(value + step)} aria-label={`${label}: oshirish`} disabled={value >= max}>
+            <Icon name="plus" size={16} />
+          </button>
+        </span>
+      </div>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} aria-label={label} style={{ ['--pct' as string]: `${pct}%` }} />
     </div>
   );
 }
@@ -398,22 +559,3 @@ function Row({ k, v }: { k: string; v: string }) {
   );
 }
 
-function GoalIcon({ name, on }: { name: string; on: boolean }) {
-  return (
-    <span
-      style={{
-        width: 42,
-        height: 42,
-        borderRadius: 12,
-        display: 'grid',
-        placeItems: 'center',
-        background: on ? 'var(--accent)' : 'var(--surface-2)',
-        color: on ? 'var(--accent-ink)' : 'var(--text-2)',
-        flex: 'none',
-        transition: 'all .15s',
-      }}
-    >
-      <Icon name={name} />
-    </span>
-  );
-}

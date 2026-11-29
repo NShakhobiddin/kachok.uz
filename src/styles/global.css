@@ -4171,3 +4171,446 @@ ol.steps li::before {
   font-weight: 800;
   color: var(--text-2);
 }
+
+/* ---------- Tanishuv: bitta savol — bitta ekran ---------- */
+.onb {
+  position: relative;
+  /* tepadagi yorug'lik dog'i ekran chetidan chiqmasin (clip — skroll konteyneri yaratmaydi, sticky tugma ishlayveradi) */
+  overflow-x: clip;
+}
+.onb > * {
+  position: relative;
+}
+.onb-glow {
+  position: absolute !important;
+  left: -40px;
+  right: -40px;
+  top: -120px;
+  height: 440px;
+  background: radial-gradient(55% 50% at 78% 38%, rgba(212, 250, 80, 0.16), transparent 70%), radial-gradient(50% 45% at 12% 22%, rgba(90, 140, 255, 0.2), transparent 70%);
+  pointer-events: none;
+}
+.onb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+}
+.onb-back {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+.onb-sp {
+  width: 44px;
+}
+.onb-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.onb-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: width 0.25s var(--ease-out), background 0.25s;
+}
+.onb-dots i.d {
+  background: var(--text-2);
+}
+.onb-dots i.on {
+  width: 26px;
+  background: var(--accent);
+}
+.onb-head {
+  margin: 22px 0 20px;
+}
+.onb-q {
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.onb-q em {
+  font-style: italic;
+  font-weight: 750;
+  color: var(--accent);
+}
+.onb-sub {
+  margin-top: 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.onb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.onb-opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 66px;
+  padding: 10px 14px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+  color: var(--text);
+  transition: background 0.15s, transform 0.12s;
+}
+.onb-opt:active {
+  transform: scale(0.98);
+}
+.onb-opt b {
+  font-size: 16.5px;
+  line-height: 1.2;
+}
+.onb-opt span span,
+.onb-opt .stack > span {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.onb-ic {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  line-height: 1;
+}
+.onb-ck {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  display: grid;
+  place-items: center;
+}
+.onb-ar {
+  flex: none;
+  color: var(--text-3);
+}
+.onb-opt.on {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+.onb-opt.on .stack > span {
+  color: rgba(17, 21, 10, 0.72);
+}
+.onb-opt.on .onb-ic {
+  background: rgba(0, 0, 0, 0.1);
+}
+.onb-opt.on .onb-ck {
+  background: var(--accent-ink);
+  border-color: transparent;
+  color: var(--accent);
+}
+.onb-opt.on .onb-ar {
+  color: var(--accent-ink);
+}
+.onb-input {
+  width: 100%;
+  height: 66px;
+  padding: 0 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid var(--accent-line);
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 800;
+  outline: none;
+}
+.onb-input::placeholder {
+  color: var(--text-3);
+  font-weight: 700;
+}
+.onb-note {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.onb-note svg {
+  color: #4aa8ff;
+}
+.onb-sexes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.onb-sex {
+  height: 220px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 21px;
+  color: var(--text);
+}
+.onb-sex span {
+  font-size: 70px;
+  line-height: 1;
+}
+.onb-sex.on {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+.onb-days {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.onb-days button {
+  height: 56px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-weight: 800;
+  font-size: 16.5px;
+  color: var(--text);
+}
+.onb-days button.on {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+.onb-count {
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.onb-count span {
+  font-weight: 700;
+  color: var(--text-2);
+}
+.onb-big {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 96px;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.onb-big small {
+  margin-left: 8px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+.onb-seg {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.onb-seg button {
+  height: 52px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--text);
+}
+.onb-seg button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.onb-slider {
+  padding: 12px 14px 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.onb-slider .row > span:first-child {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.onb-slider b {
+  min-width: 92px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+}
+.onb-slider button {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+.onb-slider button:disabled {
+  opacity: 0.3;
+}
+.onb-slider input[type='range'] {
+  width: 100%;
+  height: 36px;
+  margin-top: 6px;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.onb-slider input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--accent) var(--pct), rgba(255, 255, 255, 0.14) var(--pct));
+}
+.onb-slider input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--accent) var(--pct), rgba(255, 255, 255, 0.14) var(--pct));
+}
+.onb-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 46px;
+  height: 30px;
+  margin-top: -12px;
+  border-radius: 999px;
+  background: #f3f2ec;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  border: 0;
+}
+.onb-slider input[type='range']::-moz-range-thumb {
+  width: 46px;
+  height: 30px;
+  border-radius: 999px;
+  background: #f3f2ec;
+  border: 0;
+}
+/* pastki tugma: uzun ro'yxat ustida turganda matn aralashmasin — ostida fon */
+.onb-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 8px calc(-1 * var(--pad)) 0;
+  padding: 22px var(--pad) calc(var(--safe-b) + 12px);
+  background: linear-gradient(to bottom, transparent, var(--bg) 22px);
+}
+.onb-next {
+  height: 60px;
+  font-size: 18px;
+}
+.onb-hint {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.onb-hint svg {
+  color: var(--accent);
+}
+.onb-build {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 48px;
+}
+.onb-build .onb-q {
+  align-self: flex-start;
+}
+.onb-ring {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  margin-top: 36px;
+}
+.onb-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.onb-ring-track,
+.onb-ring-arc {
+  fill: none;
+  stroke-width: 14;
+}
+.onb-ring-track {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+.onb-ring-arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+.onb-ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 42px;
+}
+.onb-steps {
+  margin-top: 32px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.onb-steps div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16.5px;
+  font-weight: 700;
+  transition: color 0.3s;
+}
+.onb-steps i {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+}
+.onb-steps div.wait {
+  color: var(--text-3);
+}
+.onb-steps div.wait i {
+  background: transparent;
+  border: 2px dashed rgba(255, 255, 255, 0.25);
+}
