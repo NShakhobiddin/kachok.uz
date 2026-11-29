@@ -3743,7 +3743,7 @@ ol.steps li::before {
   color: var(--text-3);
 }
 /* rekord xabari ostidagi matn ko'rinib qolmasin (shaffof fon ustma-ust tushardi) */
-.pr-banner {
+.notice.gold.pr-banner {
   background: linear-gradient(var(--yellow-soft), var(--yellow-soft)), var(--bg-2);
 }
 /* uzun mashq nomi tor ekranda kesilmasin */
