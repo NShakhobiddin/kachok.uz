@@ -1,8 +1,9 @@
-// «Taomlar» bo‘limi: milliy taomlar kaloriyasi (porsiyada, kunlik me’yorga nisbatan) va mahsulotlar tarkibi
-// (oqsil/uglevod/yog‘ — grammda va kaloriya ulushida) hamda glikemik indeks — manbalari bilan.
+// «Taomlar» bo‘limi qismlari: milliy taom oynasi (kaloriya kunlik me’yorga nisbatan, «Yengil / O‘rtacha / Og‘ir»,
+// yengilroq qilish maslahatlari, «Yedim» paneli) va mahsulotlar tarkibi (oqsil/uglevod/yog‘) hamda glikemik indeks — manbalari bilan.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { DISH_GROUPS, DISH_VIEWS, type DishView } from '../data/dishes';
+import { type DishView } from '../data/dishes';
+import { dishWeight, lighterTips, WEIGHT_TEXT } from '../data/foodCatalog';
 import { foodImg } from '../data/foodImages';
 import { FOOD_CATS, FOOD_DB, normalize, portion, type FoodCat, type FoodItem } from '../data/foods';
 import { GI_COLOR, GI_LABEL, energySplit, giFor, giLevel, glycemicLoad } from '../data/glycemic';
@@ -11,9 +12,8 @@ import type { NutritionPlan } from '../engine/nutrition';
 import { isoDate } from '../lib/date';
 import { useStore } from '../store/useStore';
 import { MACRO_COLORS } from './charts';
-import { MealChips } from './FoodDiary';
+import { EatBar } from './EatBar';
 import { RecipeSheet } from './Recipes';
-import { Segmented } from './ui/controls';
 import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
 import { Sheet } from './ui/Sheet';
@@ -68,153 +68,41 @@ function Thumb({ id, icon }: { id: string; icon: string }) {
   return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" /> : <span className="recipe-ico" aria-hidden="true">{icon}</span>;
 }
 
-/** view berilsa — bo'lim tashqaridan boshqariladi (Ovqat → Taomlar: Retseptlar · Milliy taomlar · Mahsulotlar) */
-export function FoodGuide({ np, view: fixed }: { np: NutritionPlan; view?: 'dishes' | 'products' }) {
-  const [own, setView] = useState<'dishes' | 'products'>('dishes');
-  if (fixed) return fixed === 'dishes' ? <DishList np={np} /> : <ProductList />;
-  const view = own;
-  return (
-    <div className="stack gap-12">
-      <Segmented
-        label="Ma’lumotnoma"
-        value={view}
-        onChange={setView}
-        options={[
-          { value: 'dishes', label: 'Milliy taomlar' },
-          { value: 'products', label: 'Mahsulotlar va GI' },
-        ]}
-      />
-      {view === 'dishes' ? <DishList np={np} /> : <ProductList />}
-    </div>
-  );
-}
-
-/* ---------------- Milliy taomlar ---------------- */
-
-type DishSort = 'popular' | 'light' | 'protein';
-
-const sorter = (sort: DishSort) => (a: DishView, b: DishView) =>
-  // yengillik — energiya zichligi (100 g dagi kaloriya), porsiya kattaligiga bog‘liq emas
-  sort === 'light' ? a.food.kcal - b.food.kcal : sort === 'protein' ? b.p / Math.max(1, b.kcal) - a.p / Math.max(1, a.kcal) : 0;
-
-function DishRow({ d, np, onOpen }: { d: DishView; np: NutritionPlan; onOpen: () => void }) {
-  const share = d.kcal / np.kcal;
-  return (
-    <button className="recipe-row" onClick={onOpen}>
-      <Thumb id={d.id} icon={d.icon} />
-      <span className="grow stack" style={{ gap: 3, minWidth: 0, textAlign: 'left' }}>
-        <span className="small strong ellipsis">{d.food.name}</span>
-        <span className="tiny muted num ellipsis">
-          {/^\d/.test(d.unit.name) ? '' : '1 '}
-          {d.unit.name} ({d.unit.g} g) · kunlik me’yorning {Math.round(share * 100)}%
-        </span>
-        <span className="share-bar" aria-hidden="true">
-          <i style={{ width: `${Math.min(100, share * 100)}%`, background: share > 0.35 ? 'var(--yellow)' : 'var(--accent)' }} />
-        </span>
-      </span>
-      <span className="stack" style={{ gap: 0, alignItems: 'flex-end', flex: 'none' }}>
-        <b className="num">
-          {d.kcal} <span className="tiny muted">kkal</span>
-        </b>
-        <span className="tiny num" style={{ color: MACRO_COLORS.p }}>
-          oqsil {d.p} g
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function DishList({ np }: { np: NutritionPlan }) {
-  const [q, setQ] = useState('');
-  const [group, setGroup] = useState<string>('all');
-  const [sort, setSort] = useState<DishSort>('popular');
-  const [open, setOpen] = useState<DishView | null>(null);
-  const byId = useMemo(() => new Map(DISH_VIEWS.map((d) => [d.id, d])), []);
-  // qidiruv yoki turkum tanlansa — bitta ro‘yxat; aks holda turkumlar bo‘yicha bo‘limlar
-  const n = normalize(q);
-  const match = (d: DishView) => !n || normalize(`${d.food.name} ${d.food.alt ?? ''}`).includes(n);
-  const sections = DISH_GROUPS.filter((g) => group === 'all' || g.id === group)
-    .map((g) => ({ g, items: g.ids.map((id) => byId.get(id)!).filter(match).sort(sorter(sort)) }))
-    .filter((x) => x.items.length);
-  return (
-    <div className="stack gap-12">
-      <p className="small muted">
-        Bir porsiyaning <b>kaloriyasi (kkal)</b> va <b style={{ color: MACRO_COLORS.p }}>oqsili</b>, chiziq — kunlik me’yoringizning ({np.kcal} kkal) qancha qismi. Taomni bosing — to‘liq tarkibi va kundalikka qo‘shish.
-      </p>
-      <div style={{ position: 'relative' }}>
-        <Icon name="search" size={18} style={{ position: 'absolute', left: 14, top: 16, color: 'var(--text-3)' }} />
-        <input className="input" style={{ paddingLeft: 40 }} placeholder="Osh, somsa, manti…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Taom qidirish" />
-      </div>
-      <div className="hscroll" role="radiogroup" aria-label="Turkum">
-        {[{ id: 'all', short: 'Hammasi' }, ...DISH_GROUPS].map((g) => (
-          <button key={g.id} role="radio" aria-checked={group === g.id} className={`chip ${group === g.id ? 'on' : ''}`} onClick={() => setGroup(g.id)}>
-            {g.short}
-          </button>
-        ))}
-      </div>
-      <div className="row wrap gap-6 small" role="radiogroup" aria-label="Tartib">
-        <span className="tiny muted" style={{ alignSelf: 'center' }}>
-          Tartib:
-        </span>
-        {(
-          [
-            ['popular', 'Ommabop'],
-            ['light', 'Eng yengil'],
-            ['protein', 'Oqsilga boy'],
-          ] as [DishSort, string][]
-        ).map(([k, l]) => (
-          <button key={k} role="radio" aria-checked={sort === k} className={`chip sm ${sort === k ? 'on' : ''}`} onClick={() => setSort(k)}>
-            {l}
-          </button>
-        ))}
-      </div>
-      {sections.map(({ g, items }) => (
-        <section key={g.id} className="stack gap-6">
-          <div className="row between">
-            <span className="eyebrow">{g.name}</span>
-            <span className="tiny faint">{items.length} ta</span>
-          </div>
-          <div className="card flush" style={{ padding: '0 14px' }}>
-            {items.map((d) => (
-              <DishRow key={d.id} d={d} np={np} onOpen={() => setOpen(d)} />
-            ))}
-          </div>
-        </section>
-      ))}
-      {!sections.length && <p className="small muted">Topilmadi</p>}
-      <Note>Qiymatlar an’anaviy retseptlar bo‘yicha o‘rtacha (oshxonaga qarab ±20%): mahsulotlar tarkibi — USDA FoodData Central. Taqiq yo‘q — faqat hisob bor.</Note>
-      <DishSheet dish={open} np={np} onClose={() => setOpen(null)} />
-    </div>
-  );
-}
-
-function DishSheet({ dish, np, onClose }: { dish: DishView | null; np: NutritionPlan; onClose: () => void }) {
+/** meal — qaysi mahalga yozilishi (berilmasa — soatga qarab) */
+export function DishSheet({ dish, np, meal, onClose }: { dish: DishView | null; np: NutritionPlan; meal?: MealSlot; onClose: () => void }) {
   return (
     <Sheet open={!!dish} onClose={onClose} label={dish?.food.name ?? 'Taom'}>
-      {dish && <DishBody key={dish.id} d={dish} np={np} />}
+      {dish && <DishBody key={dish.id} d={dish} np={np} meal0={meal} />}
     </Sheet>
   );
 }
 
 const PORTIONS = [0.5, 1, 1.5, 2];
 
-function DishBody({ d, np }: { d: DishView; np: NutritionPlan }) {
+function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: MealSlot }) {
   const kg = useStore((s) => s.profile?.weightKg ?? 75);
   const addFood = useStore((s) => s.addFood);
   const [k, setK] = useState(1);
-  const [meal, setMeal] = useState<MealSlot>(new Date().getHours() < 11 ? 0 : new Date().getHours() < 16 ? 1 : 2);
+  const [meal, setMeal] = useState<MealSlot>(meal0 ?? (new Date().getHours() < 11 ? 0 : new Date().getHours() < 16 ? 1 : 2));
   const [added, setAdded] = useState(false);
   const [recipe, setRecipe] = useState(false);
   const g = Math.round(d.unit.g * k);
   const v = portion(d.food, g);
   const light = d.light ? RECIPE_MAP[d.light] : null;
   const share = v.kcal / np.kcal;
+  const weight = dishWeight(d);
+  const tips = lighterTips(d);
+  const serving = /^\d/.test(d.unit.name) ? d.unit.name : `1 ${d.unit.name}`;
   return (
     <div className="stack gap-16">
-      {foodImg(d.id, true) && <img className="food-hero" src={foodImg(d.id, true)!} alt={d.food.name} decoding="async" />}
+      {foodImg(d.id, 'big') && <img className="food-hero" src={foodImg(d.id, 'big')!} alt={d.food.name} decoding="async" />}
       <div className="row gap-12">
         {!foodImg(d.id) && <Thumb id={d.id} icon={d.icon} />}
-        <div className="stack" style={{ gap: 2 }}>
+        <div className="stack" style={{ gap: 4 }}>
+          <span className={`weight-tag ${weight}`}>
+            <i />
+            {WEIGHT_TEXT[weight].name} taom · {WEIGHT_TEXT[weight].hint}
+          </span>
           <h3 className="title">{d.food.name}</h3>
           <span className="tiny muted">
             {fmtQty(k)} {d.unit.name} · {g} g
@@ -257,6 +145,21 @@ function DishBody({ d, np }: { d: DishView; np: NutritionPlan }) {
         <span>{d.tip}</span>
       </div>
 
+      {tips.length > 0 && (
+        <section className="stack gap-8">
+          <b>Yengilroq qilish</b>
+          <div className="stack gap-6">
+            {tips.map((t, i) => (
+              <div key={t.text} className="lighter-tip">
+                <span className="num">{i + 1}</span>
+                <span className="grow">{t.text}</span>
+                <em className="num">{t.effect}</em>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {light && (
         <button className="card tight row gap-12" style={{ textAlign: 'left', width: '100%' }} onClick={() => setRecipe(true)}>
           <Thumb id={RECIPE_PREFIX + light.id} icon={light.icon} />
@@ -273,35 +176,19 @@ function DishBody({ d, np }: { d: DishView; np: NutritionPlan }) {
         </button>
       )}
 
-      <section className="card stack gap-12">
-        <b>Kundalikka qo‘shish</b>
-        <div className="row wrap gap-6" role="radiogroup" aria-label="Porsiya">
-          {PORTIONS.map((p) => (
-            <button key={p} role="radio" aria-checked={k === p} className={`chip sm ${k === p ? 'on' : ''}`} onClick={() => setK(p)}>
-              {fmtQty(p)} {d.unit.name}
-            </button>
-          ))}
-        </div>
-        <MealChips meal={meal} setMeal={setMeal} />
-        <button
-          className={`btn btn-block ${added ? 'btn-secondary' : 'btn-primary'}`}
-          disabled={added}
-          onClick={() => {
-            addFood({ id: uid(), date: isoDate(), meal, foodId: d.id, name: d.food.name, g, label: `${fmtQty(k)} ${d.unit.name}`, ...v });
-            setAdded(true);
-          }}
-        >
-          {added ? (
-            <>
-              <Icon name="check" size={18} /> Bugungi kundalikka qo‘shildi
-            </>
-          ) : (
-            <>
-              <Icon name="plus" size={18} /> Qo‘shish · {v.kcal} kkal
-            </>
-          )}
-        </button>
-      </section>
+      <EatBar
+        options={PORTIONS.map((p) => (p === 1 ? serving : /^\d/.test(d.unit.name) ? `${fmtQty(p)}×${d.unit.name}` : `${fmtQty(p)} ${d.unit.name}`))}
+        index={PORTIONS.indexOf(k)}
+        setIndex={(i) => setK(PORTIONS[i])}
+        kcal={v.kcal}
+        meal={meal}
+        setMeal={setMeal}
+        added={added}
+        onAdd={() => {
+          addFood({ id: uid(), date: isoDate(), meal, foodId: d.id, name: d.food.name, g, label: `${fmtQty(k)} ${d.unit.name}`, ...v });
+          setAdded(true);
+        }}
+      />
       {light && <RecipeSheet recipe={recipe ? light : null} meal={meal} onClose={() => setRecipe(false)} />}
     </div>
   );
@@ -313,7 +200,7 @@ type ProdSort = 'name' | 'protein' | 'kcal' | 'gi';
 const PROD_CATS = (Object.keys(FOOD_CATS) as FoodCat[]).filter((c) => c !== 'recipe' && c !== 'dish');
 const PRODUCTS = FOOD_DB.filter((f) => f.cat !== 'dish');
 
-function ProductList() {
+export function ProductList() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<FoodCat | 'all'>('all');
   const [sort, setSort] = useState<ProdSort>('name');

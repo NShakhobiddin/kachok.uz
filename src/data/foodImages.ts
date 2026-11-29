@@ -2,5 +2,7 @@
 // rasmi yo‘q taomlarda belgi (emoji) ko‘rsatiladi.
 const WITH_IMG = new Set<string>(['achchiq-chuchuk', 'baliq-qovurma', 'beshbarmoq', 'bogirsoq', 'chak-chak', 'chalop', 'chuchvara', 'chuchvara-qovurma', 'dimlama', 'dolma', 'gumma', 'halim', 'hasip', 'jigar-kabob', 'jiz', 'kuza-shorva', 'lagmon', 'lula', 'mampar', 'manti', 'manti-qovoq', 'mastava', 'moshkichiri-dish', 'moshxorda', 'nisholda', 'non', 'norin', 'osh', 'osh-tovuq', 'parvarda', 'patir', 'qatlama', 'qazi', 'qovurma', 'qovurma-lagmon', 'qozon-kabob', 'rcp-baked-fish', 'rcp-beans-chicken-salad', 'rcp-beef-buckwheat', 'rcp-chicken-buckwheat', 'rcp-chicken-lagman', 'rcp-chicken-stirfry', 'rcp-dimlama', 'rcp-egg-cheese-bread', 'rcp-greek-bowl', 'rcp-herb-tvorog', 'rcp-lavash-roll', 'rcp-lentil-patties', 'rcp-lentil-soup', 'rcp-light-plov', 'rcp-mastava-light', 'rcp-moshxorda-light', 'rcp-oat-tvorog', 'rcp-omelet-tomato', 'rcp-oven-kebab', 'rcp-protein-shake', 'rcp-stuffed-zucchini', 'rcp-syrniki', 'rcp-tuna-salad', 'rcp-veg-frittata', 'shashlik', 'shashlik-tovuq', 'shirguruch', 'shirmoy-non', 'shivit-oshi', 'shorva', 'somsa', 'somsa-kok', 'somsa-qovoq', 'sumalak', 'tandir-gosht', 'tovuq-qovurma', 'tuxum-barak', 'ugra-oshi', 'xonim']);
 
-/** big — taom oynasining katta rasmi (512 px); aks holda ro'yxat va plitkalar uchun kichigi (160 px — sahifa tez ochilsin) */
-export const foodImg = (id: string, big = false): string | null => (WITH_IMG.has(id) ? `${import.meta.env.BASE_URL}food/${big ? '' : 'thumb/'}${id}.webp` : null);
+/** rasm o'lchami: thumb — ro'yxat va plitka (160 px), card — Taomlar kartasi (320 px), big — taom oynasi (512 px) */
+export type FoodImgSize = 'thumb' | 'card' | 'big';
+const DIR: Record<FoodImgSize, string> = { thumb: 'thumb/', card: 'card/', big: '' };
+export const foodImg = (id: string, size: FoodImgSize = 'thumb'): string | null => (WITH_IMG.has(id) ? `${import.meta.env.BASE_URL}food/${DIR[size]}${id}.webp` : null);

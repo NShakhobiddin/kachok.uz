@@ -1,18 +1,16 @@
-// Retseptlar: kunlik tavsiya kartasi (kundalikda), retseptlar ro‘yxati (filtrlar bilan) va retsept oynasi
+// Retseptlar: kunlik tavsiyalar, retsept qatori va retsept oynasi
 // (masalliqlar necha kishiga, tayyorlash bosqichlari, kundalikka bir bosishda qo‘shish).
 import { useMemo, useState } from 'react';
 import { foodImg } from '../data/foodImages';
-import { normalize } from '../data/foods';
-import { RECIPES, RECIPE_PREFIX, fmtQty, ingredientLine, type MealSlot, type RecipeInfo } from '../data/recipes';
+import { RECIPE_PREFIX, fmtQty, ingredientLine, type MealSlot, type RecipeInfo } from '../data/recipes';
 import { mealIdeas } from '../engine/mealIdeas';
 import type { NutritionPlan } from '../engine/nutrition';
 import { isoDate } from '../lib/date';
 import { useDateKey } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import { MACRO_COLORS } from './charts';
-import { MEALS, MealChips } from './FoodDiary';
+import { EatBar } from './EatBar';
 import { Icon } from './ui/Icon';
-import { Note } from './ui/Fold';
 import { Sheet } from './ui/Sheet';
 
 const SLOT_TO = ['Nonushtaga', 'Tushlikka', 'Kechki ovqatga', 'Tamaddiga'] as const;
@@ -108,62 +106,6 @@ export function MealIdeasCard({ np, onAll }: { np: NutritionPlan; onAll?: () => 
   );
 }
 
-type Filter = 'protein' | 'quick' | 'meatFree' | 'dairyFree';
-const FILTERS: { k: Filter; label: string }[] = [
-  { k: 'protein', label: 'Oqsilga boy' },
-  { k: 'quick', label: 'Tez (15 daq gacha)' },
-  { k: 'meatFree', label: 'Go‘shtsiz' },
-  { k: 'dairyFree', label: 'Sutsiz' },
-];
-
-/** Retseptlar bo‘limi: qidiruv, mahal va filtrlar */
-export function RecipeBrowser({ initial }: { initial?: string | null }) {
-  const prefs = useStore((s) => s.profile!.dietPrefs);
-  const [q, setQ] = useState('');
-  const [slot, setSlot] = useState<MealSlot | -1>(-1);
-  const [on, setOn] = useState<Record<Filter, boolean>>({ protein: false, quick: false, meatFree: prefs.vegetarian, dairyFree: prefs.lactoseFree });
-  const [open, setOpen] = useState<RecipeInfo | null>(() => RECIPES.find((r) => r.id === initial) ?? null);
-  const list = useMemo(() => {
-    // so‘z boshidan qidiriladi: "osh" — oshni topadi, "go‘sht"ni emas
-    const words = normalize(q).split(' ').filter(Boolean);
-    const match = (r: RecipeInfo) => {
-      const hay = normalize(r.name).split(/[\s(),-]+/);
-      return words.every((w) => hay.some((h) => h.startsWith(w)));
-    };
-    return RECIPES.filter((r) => (slot === -1 || r.meals.includes(slot)) && FILTERS.every((f) => !on[f.k] || r[f.k]) && match(r));
-  }, [q, slot, on]);
-  return (
-    <div className="stack gap-12">
-      <div style={{ position: 'relative' }}>
-        <Icon name="search" size={18} style={{ position: 'absolute', left: 14, top: 16, color: 'var(--text-3)' }} />
-        <input className="input" style={{ paddingLeft: 40 }} placeholder="Osh, tovuq, tvorog…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Retsept qidirish" />
-      </div>
-      <div className="hscroll" role="radiogroup" aria-label="Ovqat mahali">
-        {[-1, 0, 1, 2, 3].map((s) => (
-          <button key={s} role="radio" aria-checked={slot === s} className={`chip ${slot === s ? 'on' : ''}`} onClick={() => setSlot(s as MealSlot | -1)}>
-            {s === -1 ? 'Hammasi' : MEALS[s]}
-          </button>
-        ))}
-      </div>
-      <div className="row wrap gap-6">
-        {FILTERS.map((f) => (
-          <button key={f.k} className={`chip sm ${on[f.k] ? 'on' : ''}`} aria-pressed={on[f.k]} onClick={() => setOn({ ...on, [f.k]: !on[f.k] })}>
-            {f.label}
-          </button>
-        ))}
-      </div>
-      <span className="tiny muted">{list.length ? `${list.length} ta retsept · kaloriya 1 porsiyaga` : 'Bu filtrlar bilan retsept topilmadi'}</span>
-      <div className="card flush" style={{ padding: '0 14px' }}>
-        {list.map((r) => (
-          <RecipeRow key={r.id} r={r} onClick={() => setOpen(r)} />
-        ))}
-      </div>
-      <Note>Kaloriya masalliqlardan hisoblangan (USDA). Yog‘ni ko‘p quysangiz yoki go‘sht yog‘liroq bo‘lsa — ko‘proq chiqadi.</Note>
-      <RecipeSheet recipe={open} onClose={() => setOpen(null)} />
-    </div>
-  );
-}
-
 /** Retsept oynasi */
 export function RecipeSheet({ recipe, servings = 1, meal, onClose }: { recipe: RecipeInfo | null; servings?: number; meal?: MealSlot; onClose: () => void }) {
   return (
@@ -181,8 +123,11 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
   const [meal, setMeal] = useState<MealSlot>(meal0);
   const [added, setAdded] = useState(false);
   const v = { kcal: Math.round(r.kcal * portion), p: Math.round(r.p * portion), c: Math.round(r.c * portion), f: Math.round(r.f * portion) };
+  // tavsiya qilingan porsiya ro'yxatda bo'lmasa (masalan, 1¾) — eng yaqini ko'rsatilmaydi, aniq qiymat qo'shiladi
+  const steps = PORTIONS.includes(portion) ? PORTIONS : [...PORTIONS, portion].sort((a, b) => a - b);
+  const pi = steps.indexOf(portion);
   const tags = [r.protein && 'oqsilga boy', r.meatFree && 'go‘shtsiz', r.dairyFree && 'sutsiz'].filter(Boolean).join(' · ');
-  const hero = foodImg(RECIPE_PREFIX + r.id, true);
+  const hero = foodImg(RECIPE_PREFIX + r.id, 'big');
   return (
     <div className="stack gap-16">
       {hero && <img className="food-hero" src={hero} alt={r.name} decoding="async" />}
@@ -248,35 +193,19 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
         </ol>
       </section>
 
-      <section className="card stack gap-12">
-        <b>Kundalikka qo‘shish</b>
-        <div className="row wrap gap-6" role="radiogroup" aria-label="Porsiya">
-          {PORTIONS.map((p) => (
-            <button key={p} role="radio" aria-checked={portion === p} className={`chip sm ${portion === p ? 'on' : ''}`} onClick={() => setPortion(p)}>
-              {fmtQty(p)} porsiya
-            </button>
-          ))}
-        </div>
-        <MealChips meal={meal} setMeal={(m) => setMeal(m)} />
-        <button
-          className={`btn btn-block ${added ? 'btn-secondary' : 'btn-primary'}`}
-          disabled={added}
-          onClick={() => {
-            addFood({ id: uid(), date: isoDate(), meal, foodId: RECIPE_PREFIX + r.id, name: r.name, label: `${fmtQty(portion)} porsiya`, kcal: v.kcal, p: r.p * portion, f: r.f * portion, c: r.c * portion });
-            setAdded(true);
-          }}
-        >
-          {added ? (
-            <>
-              <Icon name="check" size={18} /> Bugungi kundalikka qo‘shildi
-            </>
-          ) : (
-            <>
-              <Icon name="plus" size={18} /> {SLOT_TO[meal]} qo‘shish · {v.kcal} kkal
-            </>
-          )}
-        </button>
-      </section>
+      <EatBar
+        options={steps.map((p) => `${fmtQty(p)} porsiya`)}
+        index={pi}
+        setIndex={(k) => setPortion(steps[k])}
+        kcal={v.kcal}
+        meal={meal}
+        setMeal={setMeal}
+        added={added}
+        onAdd={() => {
+          addFood({ id: uid(), date: isoDate(), meal, foodId: RECIPE_PREFIX + r.id, name: r.name, label: `${fmtQty(portion)} porsiya`, kcal: v.kcal, p: r.p * portion, f: r.f * portion, c: r.c * portion });
+          setAdded(true);
+        }}
+      />
     </div>
   );
 }

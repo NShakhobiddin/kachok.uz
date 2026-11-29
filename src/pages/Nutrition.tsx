@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LineChart, MacroBar } from '../components/charts';
 import { TdeeCard } from '../components/FoodDiary';
 import { FoodPlate } from '../components/FoodPlate';
 import { ProGate } from '../components/ProGate';
-import { RecipeBrowser } from '../components/Recipes';
-import { FoodGuide } from '../components/FoodGuide';
+import { FoodCatalog } from '../components/FoodCatalog';
+import { ProductList } from '../components/FoodGuide';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
 import { Sheet } from '../components/ui/Sheet';
-import { Segmented, Stepper } from '../components/ui/controls';
+import { Stepper } from '../components/ui/controls';
+import { CATEGORIES, type Category } from '../data/foodCatalog';
 import { sourceById } from '../data/sources';
 import { ACTIVITY, SUPPLEMENTS, clampKcalAdjust, mealPlan, weeklyCheck, weightTrend } from '../engine/nutrition';
 import { fmtDate, isoDate } from '../lib/date';
@@ -18,8 +19,8 @@ import { useBack } from '../lib/useBack';
 import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 
-// 'recipes' va 'foods' — bitta «Taomlar» yorlig'i ichidagi ikki bo'lim (eski ?tab=recipes havolalari ishlayveradi)
-type Tab = 'diary' | 'recipes' | 'foods' | 'plan';
+// 'recipes', 'foods' — bitta «Taomlar» katalogi (eski ?tab=recipes havolalari ishlayveradi); 'products' — mahsulotlar jadvali
+type Tab = 'diary' | 'recipes' | 'foods' | 'products' | 'plan';
 const addDays = (iso: string, n: number) => isoDate(new Date(new Date(iso + 'T12:00:00').getTime() + n * 86400000));
 
 const GOAL_TEXT: Record<string, string> = {
@@ -42,19 +43,31 @@ export default function Nutrition() {
   const { np, est, adaptiveOn, useAdaptive } = useNutrition();
   const t = useToday();
   const back = useBack('/');
+  const nav = useNavigate();
+  const loc = useLocation();
   // kundalik kuni: tanlangan o'tgan kun bo'lmasa — doim bugun ("bugun" yarim tunda yangilanadi)
   const today = t.dateKey;
   const [picked, setPicked] = useState<string | null>(null);
   const date = picked && picked < today ? picked : today;
   const setDate = (d: string) => setPicked(d >= today ? null : d);
   const waterGoalMl = Math.round((np.waterL + (t.todayDay ? np.waterTrainingL : 0)) * 1000);
-  /** «Taomlar» ichida: milliy taomlar yoki mahsulotlar (retseptlar — ?tab=recipes) */
-  const [guideView, setGuideView] = useState<'dishes' | 'products'>('dishes');
   // ?r=<retsept> — to‘g‘ridan-to‘g‘ri retseptni ochish (bot xabari, ulashilgan havola)
   const [params, setParams] = useSearchParams();
   const deepRecipe = params.get('r');
+  /** «Taomlar» bo'limi (?c=dish …): manzilda — «orqaga» bo'limdan katalogga qaytaradi */
+  const catParam = params.get('c');
+  const category: Category | null = CATEGORIES.some((c) => c.id === catParam) ? (catParam as Category) : null;
+  const setCategory = (c: Category | null) =>
+    setParams((p) => {
+      const n = new URLSearchParams(p);
+      n.set('tab', 'foods');
+      n.delete('r');
+      if (c) n.set('c', c);
+      else n.delete('c');
+      return n;
+    });
   // yorliq manzilda (?tab=) — telefon/brauzer "orqaga"si oldingi yorliqqa qaytaradi
-  const isTab = (t: string | null): t is Tab => t === 'diary' || t === 'plan' || t === 'recipes' || t === 'foods';
+  const isTab = (t: string | null): t is Tab => t === 'diary' || t === 'plan' || t === 'recipes' || t === 'foods' || t === 'products';
   const fromUrl = params.get('tab');
   const tab: Tab = isTab(fromUrl)
     ? fromUrl
@@ -69,7 +82,7 @@ export default function Nutrition() {
           }
         })();
   /** yuqoridagi 3 ta yorliqdan qaysi biri: retseptlar ham «Taomlar» ichida */
-  const top: 'diary' | 'foods' | 'plan' = tab === 'recipes' ? 'foods' : tab;
+  const top: 'diary' | 'foods' | 'plan' = tab === 'recipes' || tab === 'products' ? 'foods' : tab;
   // boshqa yorliq — tepadan (kundalik pastidagi «Barcha retseptlar» ro'yxat o'rtasiga olib bormasin).
   // «Orqaga» (POP) qaytilganda ilova avvalgi joyni o'zi tiklaydi — u bu effektdan keyin ishlaydi.
   // ?tab siz kirilganda (pastki menyu) tanlangan yorliq manzilga yoziladi: «orqaga» qaytilganda shu yorliq ochiladi,
@@ -97,6 +110,7 @@ export default function Nutrition() {
       const n = new URLSearchParams(p);
       n.set('tab', t);
       n.delete('r');
+      n.delete('c');
       return n;
     });
     try {
@@ -194,7 +208,7 @@ export default function Nutrition() {
         <button role="tab" aria-selected={top === 'diary'} className={top === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>
           Bugun
         </button>
-        <button role="tab" aria-selected={top === 'foods'} className={top === 'foods' ? 'on' : ''} onClick={() => top !== 'foods' && setTab('recipes')}>
+        <button role="tab" aria-selected={top === 'foods'} className={top === 'foods' ? 'on' : ''} onClick={() => (tab !== 'foods' || category) && setTab('foods')}>
           Taomlar
         </button>
         <button role="tab" aria-selected={top === 'plan'} className={top === 'plan' ? 'on' : ''} onClick={() => setTab('plan')}>
@@ -204,25 +218,21 @@ export default function Nutrition() {
 
       {top === 'diary' && <FoodPlate np={np} date={date} isToday={date === today} waterGoalMl={waterGoalMl} onAllRecipes={() => setTab('recipes')} />}
 
-      {top === 'foods' && (
-        <div className="stack gap-12">
-          <Segmented
-            label="Taomlar"
-            value={tab === 'recipes' ? 'recipes' : guideView}
-            onChange={(v) => {
-              if (v === 'recipes') return setTab('recipes');
-              setGuideView(v);
-              setTab('foods');
-            }}
-            options={[
-              { value: 'recipes', label: 'Retseptlar' },
-              { value: 'dishes', label: 'Milliy taomlar' },
-              { value: 'products', label: 'Mahsulotlar' },
-            ]}
-          />
-          {tab === 'recipes' ? <RecipeBrowser initial={deepRecipe} /> : <FoodGuide np={np} view={guideView} />}
-        </div>
-      )}
+      {top === 'foods' &&
+        (tab === 'products' ? (
+          <div className="stack gap-12">
+            <button className="row gap-6 small strong fc-back" onClick={() => (loc.key !== 'default' ? nav(-1) : setTab('foods'))}>
+              <Icon name="left" size={16} /> Taomlar
+            </button>
+            <h2 className="fc-h">Mahsulotlar tarkibi</h2>
+            <ProductList />
+          </div>
+        ) : (
+          <FoodCatalog np={np} deepRecipe={deepRecipe} category={category} setCategory={setCategory} onProducts={() => {
+              window.scrollTo({ top: 0 });
+              setTab('products');
+            }} />
+        ))}
 
       {tab === 'plan' && (
         <>
@@ -344,10 +354,7 @@ export default function Nutrition() {
             </Note>
           </section>
 
-          <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => {
-              setGuideView('dishes');
-              setTab('foods');
-            }}>
+          <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => setCategory('dish')}>
             <span className="lesson-ico" aria-hidden="true">
               🍚
             </span>

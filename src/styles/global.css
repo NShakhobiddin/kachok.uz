@@ -4623,3 +4623,414 @@ ol.steps li::before {
   border-radius: 22px;
   background: var(--surface-2);
 }
+
+/* ---------- Ovqat → Taomlar: rasmli kartalar ---------- */
+.fc-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 8px 0 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  color: var(--text-3);
+}
+.fc-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.fc-search button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+.fc-cats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.fc-cat {
+  min-height: 84px;
+  padding: 8px 4px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--text-2);
+}
+.fc-cat span {
+  font-size: 28px;
+  line-height: 1;
+}
+.fc-cat.on {
+  border-color: var(--accent);
+  background: #1b1e12;
+  color: var(--accent);
+}
+.fc-h {
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.fc-all {
+  min-height: 36px;
+  color: var(--accent);
+}
+.fc-seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.fc-seg button {
+  height: 38px;
+  border-radius: 11px;
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.fc-seg button.on {
+  background: var(--text);
+  color: #0b0b0c;
+}
+.fc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.fc-card {
+  position: relative;
+  min-width: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.fc-open {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+}
+.fc-ph {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  background: linear-gradient(135deg, #24251c, #18181a);
+  overflow: hidden;
+}
+.fc-ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.fc-emo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 52px;
+  line-height: 1;
+}
+.fc-badge {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(11, 11, 12, 0.78);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+.fc-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px 12px;
+}
+.fc-tx b {
+  font-size: 14.5px;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fc-tx span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+/* «+» — rasmning pastki o‘ng burchagida (rasm 16:11, karta kengligiga bog‘liq) */
+.fc-card {
+  container-type: inline-size;
+}
+.fc-add {
+  position: absolute;
+  right: 8px;
+  top: calc(100cqw * 11 / 16 - 46px);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+.fc-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-2);
+  text-align: left;
+}
+.fc-link svg {
+  color: var(--text-3);
+}
+.fc-back {
+  align-self: flex-start;
+  min-height: 36px;
+  color: var(--text-2);
+}
+/* «Yengil / O‘rtacha / Og‘ir» */
+.weight-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.weight-tag i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.weight-tag.light {
+  color: #9fe08a;
+}
+.weight-tag.light i {
+  background: #8fd47a;
+}
+.weight-tag.medium {
+  color: var(--yellow);
+}
+.weight-tag.medium i {
+  background: var(--yellow);
+}
+.weight-tag.heavy {
+  color: #ff9a62;
+}
+.weight-tag.heavy i {
+  background: #ff9a62;
+}
+.lighter-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.lighter-tip > span:first-child {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-3);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+}
+.lighter-tip em {
+  flex: none;
+  font-style: normal;
+  font-weight: 800;
+  color: #9fe08a;
+  white-space: nowrap;
+}
+/* «Nima pishiramiz?» kartasi */
+.cook-card {
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1.5px solid var(--accent-line);
+}
+.cook-ph {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #24251c, #18181a);
+}
+.cook-ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cook-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+.cook-tx h3 {
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+.cook-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cook-facts span {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+.cook-facts span.a {
+  background: #1b1e12;
+  color: var(--accent);
+}
+.cook-why {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #9fe08a;
+}
+.cook-acts {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+.cook-acts .btn {
+  height: 50px;
+  padding: 0 10px;
+  font-size: 15px;
+}
+/* taom/retsept oynasi: doim ko‘rinadigan «Yedim» paneli */
+.eat-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: 4px -4px 0;
+  padding: 18px 4px calc(var(--safe-b, 0px) + 6px);
+  background: linear-gradient(to bottom, transparent, var(--bg-2) 18px);
+  /* oynaning pastki chekinishigacha — tagidagi matn ko‘rinmasin */
+  box-shadow: 0 40px 0 0 var(--bg-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.eat-meals {
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+}
+.eat-qty {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 56px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  flex: none;
+}
+.eat-qty button {
+  width: 38px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+.eat-qty button:disabled {
+  opacity: 0.3;
+}
+.eat-qty span {
+  min-width: 78px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.eat-btn {
+  height: 56px;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-size: 17px;
+}
+.eat-meal {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+@media (max-width: 360px) {
+  .fc-cat {
+    font-size: 11.5px;
+  }
+  .eat-qty span {
+    min-width: 64px;
+    font-size: 12.5px;
+  }
+}
