@@ -1,10 +1,12 @@
 // Ovqat kundaligi qismlari: ovqat qo'shish oynasi (mahalliy taomlar bazasi, so'nggilar, qo'lda kiritish), makro qatorlari
 // va kundalik + vazn asosidagi moslashuvchan sarf (adaptive TDEE). Asosiy ko'rinish — FoodPlate («Likopcha»).
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FOOD_CATS, FOOD_DB, FOOD_MAP, portion, searchFoods, type FoodCat, type FoodItem } from '../data/foods';
 import { RECIPE_FOODS } from '../data/recipes';
 import { giShort } from '../data/glycemic';
+import { foodImg } from '../data/foodImages';
+import { foodEmoji, portionOptions, quickFoods, shortName } from '../data/quickFoods';
 import type { TdeeEstimate } from '../engine/nutrition';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
@@ -71,6 +73,12 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
   const [q, setQ] = useState('');
   const [pick, setPick] = useState<FoodItem | null>(null);
   const [quick, setQuick] = useState(false);
+  /** «Barcha taomlar»: so'nggilar va bo'limlar ro'yxati (tez tanlov o'rniga) */
+  const [all, setAll] = useState(false);
+  /** tez tanlovda bosilgan taom va porsiya (0 — yarim, 1 — bitta, 2 — 1,5, 3 — ikki) */
+  const [sel, setSel] = useState<FoodItem | null>(null);
+  const [pi, setPi] = useState(1);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [m, setM] = useState<Meal>(meal);
   // har ochilganda bosilgan ovqat vaqti tanlanadi (oldingi safar oyna ichida tanlangani qolib ketmasin)
   const [shownFor, setShownFor] = useState<{ open: boolean; meal: Meal }>({ open, meal });
@@ -82,6 +90,8 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
     setQ('');
     setPick(null);
     setQuick(false);
+    setAll(false);
+    setSel(null);
     onClose();
   };
   // so'nggi ishlatilganlar — eng yangisi birinchi
@@ -98,6 +108,15 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
     return out;
   }, [food]);
   const results = useMemo(() => (q.trim() ? searchFoods(q, 40, ALL_FOODS) : []), [q]);
+  // katta plitkalar: o'zi ko'p yeydiganlari, bo'lmasa — ommabop milliy taomlar
+  const tiles = useMemo(() => quickFoods(food, ALL_MAP, 6), [food]);
+  const opts = sel ? portionOptions(sel) : [];
+  const opt = opts[pi] ?? opts[0];
+  const v = sel && opt ? portion(sel, opt.g) : null;
+  // tanlangan taom porsiyasi ko'rinsin (kichik ekranda plitkalar ostida qolmasin)
+  useEffect(() => {
+    if (sel) requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }, [sel]);
   const add = (e: Omit<FoodEntry, 'id' | 'date' | 'meal'>) => {
     addFood({ ...e, id: uid(), date, meal: m });
     close();
@@ -111,21 +130,24 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
         <QuickStep meal={m} setMeal={setM} onBack={() => setQuick(false)} onAdd={add} />
       ) : (
         <div className="stack gap-12">
-          <h3 className="title">{MEALS_TO[m]} qo‘shish</h3>
+          {all ? (
+            <button className="row gap-6 small muted" style={{ alignSelf: 'flex-start', minHeight: 36 }} onClick={() => setAll(false)}>
+              <Icon name="left" size={16} /> Orqaga
+            </button>
+          ) : null}
+          <h3 className="title">{all ? 'Barcha taomlar' : `${MEALS_TO[m]} nima yedingiz?`}</h3>
+          <MealChips meal={m} setMeal={setM} />
           <div style={{ position: 'relative' }}>
             <Icon name="search" size={18} style={{ position: 'absolute', left: 14, top: 16, color: 'var(--text-3)' }} />
-            <input className="input" style={{ paddingLeft: 40 }} placeholder="Osh, tovuq, non, qatiq…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Ovqat qidirish" />
+            <input className="input" style={{ paddingLeft: 40 }} placeholder="Qidirish: osh, tovuq, qatiq…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Ovqat qidirish" />
           </div>
-          <button className="row gap-8 small strong" style={{ color: 'var(--blue-2)', alignSelf: 'flex-start', minHeight: 36 }} onClick={() => setQuick(true)}>
-            <Icon name="edit" size={16} /> Kaloriyani qo‘lda kiritish
-          </button>
           {q.trim() ? (
             results.length ? (
               <FoodList items={results} onPick={setPick} />
             ) : (
-              <p className="small muted">Topilmadi. Kaloriyani qo‘lda kiriting yoki boshqa nom bilan qidiring.</p>
+              <p className="small muted">Topilmadi. Kaloriyani o‘zingiz yozing yoki boshqa nom bilan qidiring.</p>
             )
-          ) : (
+          ) : all ? (
             <>
               {recent.length > 0 && (
                 <div className="stack gap-6">
@@ -142,6 +164,62 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
                   <FoodList items={ALL_FOODS.filter((f) => f.cat === cat)} onPick={setPick} />
                 </details>
               ))}
+            </>
+          ) : (
+            <>
+              {/* Katta plitkalar: bosing → porsiyani tanlang → qo'shing (ikki bosish) */}
+              <span className="eyebrow">{food.some((e) => e.foodId) ? 'Siz ko‘p yeydiganlar' : 'Ko‘p yeyiladigan'}</span>
+              <div className="qf-grid">
+                {tiles.map((f) => {
+                  const u = f.units?.[0];
+                  const img = foodImg(f.id);
+                  const on = sel?.id === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      className={`qf-tile ${on ? 'on' : ''}`}
+                      aria-pressed={on}
+                      aria-label={`${f.name}: ${u ? `1 ${u.name}` : '100 g'}, ${portion(f, u?.g ?? 100).kcal} kkal`}
+                      onClick={() => {
+                        setSel(on ? null : f);
+                        setPi(1);
+                      }}
+                    >
+                      {img ? <img src={img} alt="" loading="lazy" /> : <span className="qf-emo">{foodEmoji(f)}</span>}
+                      <b>{shortName(f.name)}</b>
+                      <span className="num">
+                        {u ? `1 ${u.name}` : '100 g'} · {portion(f, u?.g ?? 100).kcal}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {sel && opt && v && (
+                <div className="qf-panel" ref={panelRef}>
+                  <b>{shortName(sel.name)} — qancha yedingiz?</b>
+                  <div className="qf-chips" role="radiogroup" aria-label="Qancha">
+                    {opts.map((o, k) => (
+                      <button key={o.chip} role="radio" aria-checked={k === pi} className={k === pi ? 'on' : ''} onClick={() => setPi(k)}>
+                        {o.chip}
+                      </button>
+                    ))}
+                  </div>
+                  <button className="btn btn-primary btn-block qf-add" onClick={() => add({ foodId: sel.id, name: sel.name, ...(sel.noGram ? {} : { g: opt.g }), label: opt.label, ...v })}>
+                    <Icon name="plus" size={20} stroke={2.5} /> Qo‘shish · {v.kcal} kkal
+                  </button>
+                  <button className="small strong qf-exact" onClick={() => setPick(sel)}>
+                    Aniqroq: gramm yoki boshqa o‘lchov <Icon name="right" size={14} />
+                  </button>
+                </div>
+              )}
+              <div className="qf-links">
+                <button onClick={() => setAll(true)}>
+                  <Icon name="list" size={16} /> Barcha taomlar
+                </button>
+                <button onClick={() => setQuick(true)}>
+                  <Icon name="edit" size={16} /> Kaloriyani o‘zim yozaman
+                </button>
+              </div>
             </>
           )}
         </div>

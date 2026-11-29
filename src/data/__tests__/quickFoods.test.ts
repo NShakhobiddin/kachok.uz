@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { FOOD_MAP } from '../foods';
+import { foodEmoji, portionOptions, quickFoods, shortName } from '../quickFoods';
+
+describe('Ovqat qo‘shish: tez tanlov', () => {
+  it('tarix bo‘lmasa — ommabop milliy taomlar', () => {
+    expect(quickFoods([], FOOD_MAP).map((f) => f.id)).toEqual(['osh', 'non', 'somsa', 'lagmon', 'egg', 'qatiq']);
+  });
+
+  it('o‘zi ko‘p yeydiganlari birinchi, bazada yo‘q va qo‘lda yozilganlar e’tiborsiz', () => {
+    const entries = [
+      { foodId: 'tvorog', date: '2026-11-20' },
+      { foodId: 'buckwheat', date: '2026-11-21' },
+      { foodId: 'tvorog', date: '2026-11-22' },
+      { date: '2026-11-22' },
+      { foodId: 'yo‘q-taom', date: '2026-11-23' },
+      { foodId: 'non', date: '2026-11-23' },
+    ];
+    const ids = quickFoods(entries, FOOD_MAP).map((f) => f.id);
+    expect(ids.slice(0, 3)).toEqual(['tvorog', 'non', 'buckwheat']);
+    // qolgani standart ro'yxatdan, takrorsiz
+    expect(ids).toEqual(['tvorog', 'non', 'buckwheat', 'osh', 'somsa', 'lagmon']);
+  });
+
+  it('qisqa nom va belgi', () => {
+    expect(shortName('Osh (palov)')).toBe('Osh');
+    expect(shortName('Qatiq / kefir 2.5%')).toBe('Qatiq');
+    expect(shortName('Somsa (go‘shtli, tandir)')).toBe('Somsa');
+    expect(foodEmoji(FOOD_MAP.osh)).toBe('🍚');
+    expect(foodEmoji(FOOD_MAP.egg)).toBe('🥚');
+    expect(foodEmoji(FOOD_MAP.non)).toBe('🫓');
+  });
+
+  it('porsiya: yarim / 1 likopcha / 1,5 / 2 — grammsiz', () => {
+    const o = portionOptions(FOOD_MAP.osh);
+    expect(o.map((x) => x.chip)).toEqual(['Yarim', '1 likopcha', '1,5', '2']);
+    expect(o.map((x) => x.label)).toEqual(['yarim likopcha', '1 likopcha', '1,5 likopcha', '2 likopcha']);
+    expect(o.map((x) => x.g)).toEqual([175, 350, 525, 700]);
+  });
+
+  it('sonli o‘lchov («5 dona», «0.5 L») va o‘lchovsiz taom', () => {
+    expect(portionOptions({ units: [{ name: '5 dona', g: 250 }] }).map((x) => x.chip)).toEqual(['2,5 dona', '5 dona', '7,5 dona', '10 dona']);
+    expect(portionOptions({ units: [{ name: '0.5 L', g: 500 }] })[3].label).toBe('1 L');
+    expect(portionOptions({}).map((x) => x.g)).toEqual([50, 100, 150, 200]);
+  });
+});

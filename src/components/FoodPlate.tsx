@@ -145,7 +145,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
                   className="plate-meal-main"
                   onClick={() => (items.length ? setOpenMeal(open ? null : m) : sug ? setRecipe({ r: sug.recipe, servings: sug.servings }) : setAdding(m))}
                   aria-expanded={items.length ? open : undefined}
-                  aria-label={items.length ? `${name}: ${names}, ${Math.round(s.kcal)} kkal` : sug ? `${name}: taklif — ${sug.recipe.name}` : `${MEALS_TO[m]} qo‘shish`}
+                  aria-label={items.length ? `${name}: ${names}, ${Math.round(s.kcal)} kkal` : sug ? `${name}: taklif — ${sug.recipe.name}` : `${name}: bo‘sh, bosib qo‘shing`}
                 >
                   <span className="plate-emo" aria-hidden="true">
                     {MEAL_EMOJI[m]}

@@ -4024,3 +4024,119 @@ ol.steps li::before {
   min-height: 40px;
   color: var(--text-2);
 }
+
+/* ---------- Ovqat qo'shish: katta plitkalar («Rasm bilan qo'shish») ---------- */
+.qf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.qf-tile {
+  min-height: 108px;
+  padding: 10px 6px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.qf-tile:active {
+  transform: scale(0.97);
+}
+.qf-tile.on {
+  border-color: var(--accent);
+  background: #1b1e12;
+}
+.qf-tile img {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.qf-emo {
+  font-size: 36px;
+  line-height: 1.1;
+}
+.qf-tile b {
+  font-size: 15px;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.qf-tile span.num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.qf-tile.on span.num {
+  color: var(--accent);
+}
+.qf-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--accent-line);
+  scroll-margin-bottom: 16px;
+}
+.qf-panel > b {
+  font-size: 15.5px;
+}
+.qf-chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.qf-chips button {
+  min-height: 46px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.15;
+}
+.qf-chips button.on {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+.qf-add {
+  height: 56px;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-size: 17px;
+}
+.qf-exact {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  color: var(--text-2);
+}
+.qf-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.qf-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-2);
+}
