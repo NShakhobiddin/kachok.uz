@@ -3763,12 +3763,41 @@ ol.steps li::before {
   }
 }
 
-/* ---------- Ovqat: «Likopcha» (asosiy oyna) ---------- */
+/* ---------- Ovqat → Bugun: «Ixcham» (bitta ekran) ---------- */
+.ix-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 4px -10px;
+}
+.ix-head .display {
+  font-size: 28px;
+  min-width: 0;
+}
+.ix-tabs {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.ix-tabs button {
+  min-height: 42px;
+  padding: 0 2px;
+  font-weight: 800;
+  font-size: 15.5px;
+  color: var(--text-3);
+  box-shadow: inset 0 -3px 0 transparent;
+  transition: color 0.15s, box-shadow 0.2s;
+}
+.ix-tabs button.on {
+  color: var(--text);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
 .day-pill {
   display: flex;
   align-items: center;
   flex: none;
-  height: 44px;
+  height: 40px;
   padding: 0 2px;
   border-radius: 999px;
   background: var(--surface);
@@ -3776,154 +3805,145 @@ ol.steps li::before {
   font-size: 14px;
 }
 .day-pill .icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
 }
 .day-pill .icon-btn:disabled {
   opacity: 0.3;
 }
-.plate-ring {
-  position: relative;
-  width: 188px;
-  height: 188px;
-  margin: 2px auto 0;
+.ix-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px 12px 12px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: left;
 }
-.plate-ring svg {
+.ix-hero.warn {
+  border-color: rgba(255, 181, 71, 0.35);
+}
+.ix-ring {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  flex: none;
+}
+.ix-ring svg {
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
 }
-.plate-ring-track,
-.plate-ring-arc {
+.ix-ring-track,
+.ix-ring-arc {
   fill: none;
-  stroke-width: 18;
+  stroke-width: 10;
 }
-.plate-ring-track {
-  stroke: var(--surface-2);
+.ix-ring-track {
+  stroke: var(--surface-3);
 }
-.plate-ring-arc {
+.ix-ring-arc {
   stroke: var(--accent);
   stroke-linecap: round;
   transition: stroke-dasharray 0.5s var(--ease-out);
 }
-.plate-ring-c {
+.ix-ring-c {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
 }
-.plate-ring-c b {
+.ix-ring-c b {
   font-family: var(--font-display);
   font-stretch: 112%;
   font-weight: 900;
-  font-size: 42px;
+  font-size: 23px;
   letter-spacing: -0.03em;
   line-height: 1;
 }
-.plate-ring-c span {
-  margin-top: 4px;
-  font-size: 15px;
+.ix-ring-c small {
+  margin-top: 2px;
+  font-size: 11px;
   font-weight: 800;
   color: var(--text-2);
 }
-.plate-ring-c small {
-  margin-top: 6px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-3);
-}
-.plate-verdict {
+.ix-hero-t {
+  flex: 1;
+  min-width: 0;
   display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ix-hero-t > b {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.ix-hero-t > span:not(.ix-dots) {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.ix-dots {
+  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.ix-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+.ix-dot i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+.ix-dot i.good {
+  background: #8fd47a;
+}
+.ix-dot i.low,
+.ix-dot i.high {
+  background: var(--yellow);
+}
+.ix-water {
+  display: flex;
+  align-items: center;
   gap: 10px;
-  align-items: flex-start;
-  padding: 12px 14px;
+  min-height: 56px;
+  padding: 6px 6px 6px 14px;
   border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--line);
+}
+.ix-water > b {
   font-size: 15px;
-  line-height: 1.45;
+  white-space: nowrap;
 }
-.plate-verdict > svg {
-  flex: none;
-  margin-top: 1px;
-  color: var(--text-2);
-}
-.plate-verdict.good {
-  background: rgba(140, 220, 120, 0.08);
-  border-color: rgba(140, 220, 120, 0.25);
-}
-.plate-verdict.good > svg {
-  color: #8fd47a;
-}
-.plate-verdict.warn {
-  background: var(--yellow-soft);
-  border-color: rgba(255, 181, 71, 0.3);
-}
-.plate-verdict.warn > svg {
-  color: var(--yellow);
-}
-.plate-words {
+.ix-glasses {
+  flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 3px;
 }
-.plate-word {
-  min-height: 58px;
-  padding: 8px 6px;
-  border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  text-align: center;
-}
-.plate-word b {
-  font-size: 14.5px;
-}
-.plate-tone {
-  font-size: 13px;
-  font-weight: 800;
-}
-.plate-tone.good {
-  color: #9fe08a;
-}
-.plate-tone.low,
-.plate-tone.high {
-  color: var(--yellow);
-}
-.plate-tone.none {
-  color: var(--text-3);
-}
-.plate-water {
-  padding: 12px 14px;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.plate-water b {
-  font-size: 15.5px;
-}
-/* stakanlar bitta qatorda (mashg'ulot kunida 10 ta ham sig'adi) */
-.plate-glasses {
-  margin-top: 10px;
-  display: grid;
-  gap: 5px;
-}
-.plate-glass {
+.ix-glass {
   position: relative;
   min-width: 0;
-  height: 40px;
-  border-radius: 8px 8px 12px 12px;
-  border: 2px solid var(--line-2);
+  height: 32px;
+  border-radius: 5px 5px 8px 8px;
+  border: 1.5px solid var(--line-2);
   overflow: hidden;
 }
-.plate-glass::after {
+.ix-glass::after {
   content: '';
   position: absolute;
   left: 0;
@@ -3933,95 +3953,106 @@ ol.steps li::before {
   background: #5ab4ff;
   transition: height 0.25s var(--ease-out);
 }
-.plate-glass.on {
+.ix-glass.on {
   border-color: rgba(90, 180, 255, 0.6);
 }
-.plate-glass.on::after {
-  height: 74%;
+.ix-glass.on::after {
+  height: 72%;
 }
-.plate-glass.next {
-  border-style: dashed;
-  border-color: #5ab4ff;
-}
-.plate-glass:disabled {
+.ix-glass:disabled {
   opacity: 0.7;
 }
-.plate-meal {
-  border-radius: 20px;
+.ix-plus1 {
+  flex: none;
+  width: 52px;
+  height: 44px;
+  border-radius: 14px;
+  background: #172433;
+  color: #8cc8ff;
+  font-weight: 800;
+  font-size: 16px;
+}
+.ix-meal {
+  border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--line);
 }
-.plate-meal.sug {
+.ix-meal.is-empty {
   background: transparent;
-  border: 1.5px dashed var(--line-2);
+  border-style: dashed;
+  border-color: var(--line-2);
 }
-.plate-meal-row {
+.ix-meal-row {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 8px 6px 6px;
+  padding: 4px 8px 4px 6px;
 }
-.plate-meal-main {
+.ix-meal-main {
   flex: 1;
   min-width: 0;
-  min-height: 52px;
+  min-height: 50px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 2px 4px;
+  padding: 0 4px;
   text-align: left;
 }
-.plate-meal-main b {
-  font-size: 15.5px;
+.ix-meal-main b {
+  font-size: 15px;
 }
-.plate-meal-main .accent {
+.ix-meal-main .accent {
   color: var(--accent);
-  font-size: inherit;
 }
-.plate-emo {
-  width: 44px;
-  height: 44px;
+.ix-emo {
+  width: 38px;
+  height: 38px;
   flex: none;
   border-radius: 50%;
   background: var(--surface-2);
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: 19px;
   line-height: 1;
 }
-.plate-ok {
-  width: 28px;
-  height: 28px;
+.ix-kcal {
   flex: none;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  display: grid;
-  place-items: center;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 15px;
 }
-.plate-plus {
-  width: 44px;
-  height: 44px;
+.ix-kcal small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.ix-plus {
+  width: 40px;
+  height: 40px;
   flex: none;
   border-radius: 50%;
   background: var(--surface-2);
-  border: 1px solid var(--line-2);
   color: var(--text);
   display: grid;
   place-items: center;
 }
+.ix-more-add {
+  min-height: 40px;
+  color: var(--accent);
+}
 .plate-items {
-  padding: 0 14px 6px;
+  padding: 0 14px 4px;
 }
 .plate-add {
-  height: 60px;
+  height: 58px;
   font-family: var(--font-display);
   font-stretch: 112%;
   font-size: 18px;
 }
 .plate-more {
   align-self: center;
-  min-height: 40px;
+  min-height: 36px;
   color: var(--text-2);
 }
 

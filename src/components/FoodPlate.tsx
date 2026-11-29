@@ -1,5 +1,5 @@
-// «Likopcha» — Ovqat bo'limining asosiy oynasi: qolgan kaloriya halqasi, bitta xulosa gapi, grammlar o'rniga so'z bilan baho
-// (grammlar bir bosishda ochiladi), suv stakanlari, 4 mahal (bo'sh mahalga tayyor taklif) va bitta katta «Ovqat qo'shish».
+// Ovqat → Bugun («Ixcham»): bitta ekranga sig'adi. Halqa va qisqa xulosa bitta kartada (bosilsa — grammlar),
+// suv bitta qatorda, mahallar ixcham qatorlarda (yeyilgani — kaloriya, bo'shi — «+»), «Ovqat qo'shish» doim barmoq ostida.
 import { useEffect, useMemo, useState } from 'react';
 import type { NutritionPlan } from '../engine/nutrition';
 import { fmtKcal, macroWords, nextMealIndex, plateVerdict, type MacroWord } from '../engine/plate';
@@ -14,15 +14,15 @@ import { afterSheetClosed, Sheet } from './ui/Sheet';
 
 type Meal = FoodEntry['meal'];
 const MEAL_EMOJI = ['🍳', '🍲', '🥘', '🍎'] as const;
-/** halqa: r=84 → aylana uzunligi */
-const RING = 2 * Math.PI * 84;
+/** halqa: r=42 (viewBox 100) → aylana uzunligi */
+const RING = 2 * Math.PI * 42;
 
-function Word({ label, w, open, onClick }: { label: string; w: MacroWord; open: boolean; onClick: () => void }) {
+function Dot({ label, w }: { label: string; w: MacroWord }) {
   return (
-    <button className="plate-word" onClick={onClick} aria-expanded={open} aria-label={`${label}: ${w.text}. Grammlarni ${open ? 'yashirish' : 'ko‘rish'}`}>
-      <b>{label}</b>
-      <span className={`plate-tone ${w.tone}`}>{w.text}</span>
-    </button>
+    <span className="ix-dot">
+      <i className={w.tone} />
+      {label}
+    </span>
   );
 }
 
@@ -61,65 +61,66 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
   const over = left < -150;
   const glasses = Math.round(waterMl / 250);
   const goalGlasses = Math.max(1, Math.round(waterGoalMl / 250));
-  const glassCount = Math.min(16, Math.max(goalGlasses, glasses));
+  const glassCount = Math.min(14, Math.max(goalGlasses, glasses));
   const tapGlass = (i: number) => {
     // bo'sh stakan — shu stakangacha to'ldiriladi; oxirgi to'lgani — bo'shatiladi
     const target = i + 1 === glasses ? i : i + 1;
     if (target !== glasses) addWater((target - glasses) * 250);
   };
+  const ringText = `${left >= 0 ? `${fmtKcal(left)} kkal qoldi` : `${fmtKcal(-left)} kkal ortiqcha`}, ${fmtKcal(eaten)} / ${fmtKcal(np.kcal)} yeyildi`;
 
   return (
-    <div className="stack gap-12">
-      {/* Halqa: qolgan kaloriya */}
-      <div className="plate-ring" role="img" aria-label={`${left >= 0 ? `${left} kkal qoldi` : `${-left} kkal ortiqcha`}. ${eaten} / ${np.kcal} kkal yeyildi`}>
-        <svg viewBox="0 0 196 196" aria-hidden="true">
-          <circle cx="98" cy="98" r="84" className="plate-ring-track" />
-          {frac > 0 && <circle cx="98" cy="98" r="84" className="plate-ring-arc" style={{ strokeDasharray: `${frac * RING} ${RING}`, stroke: over ? 'var(--yellow)' : undefined }} />}
-        </svg>
-        <div className="plate-ring-c">
-          <b className="num">{fmtKcal(Math.abs(left))}</b>
-          <span>{left >= 0 ? 'kkal qoldi' : 'kkal ortiqcha'}</span>
-          <small className="num">
-            {fmtKcal(eaten)} / {fmtKcal(np.kcal)} yeyildi
-          </small>
-        </div>
-      </div>
-
-      {/* Bitta xulosa gapi */}
-      <div className={`plate-verdict ${verdict.tone}`} role="status">
-        <Icon name={verdict.tone === 'warn' ? 'info' : verdict.tone === 'good' ? 'check' : 'spark'} size={20} />
-        <p>
-          <b>{verdict.head}</b> {verdict.text}
-        </p>
-      </div>
-
-      {/* Oqsil · Uglevod · Yog' — so'z bilan; bosilsa grammlar */}
-      <div className="plate-words">
-        <Word label="Oqsil" w={words.p} open={grams} onClick={() => setGrams((v) => !v)} />
-        <Word label="Uglevod" w={words.c} open={grams} onClick={() => setGrams((v) => !v)} />
-        <Word label="Yog‘" w={words.f} open={grams} onClick={() => setGrams((v) => !v)} />
-      </div>
+    <div className="stack gap-10">
+      {/* Halqa + bitta xulosa + oqsil/uglevod/yog' nuqtalari — bitta kartada; bosilsa grammlar */}
+      <button
+        className={`ix-hero ${verdict.tone}`}
+        onClick={() => setGrams((v) => !v)}
+        aria-expanded={grams}
+        aria-label={`${ringText}. ${verdict.head}. ${verdict.text} Oqsil — ${words.p.text}, uglevod — ${words.c.text}, yog‘ — ${words.f.text}. Grammlarni ${grams ? 'yashirish' : 'ko‘rish'}`}
+      >
+        <span className="ix-ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" className="ix-ring-track" />
+            {frac > 0 && <circle cx="50" cy="50" r="42" className="ix-ring-arc" style={{ strokeDasharray: `${frac * RING} ${RING}`, stroke: over ? 'var(--yellow)' : undefined }} />}
+          </svg>
+          <span className="ix-ring-c">
+            <b className="num">{fmtKcal(Math.abs(left))}</b>
+            <small>{left >= 0 ? 'kkal qoldi' : 'ortiqcha'}</small>
+          </span>
+        </span>
+        <span className="ix-hero-t" aria-hidden="true">
+          <b>{verdict.head}</b>
+          <span>{verdict.text}</span>
+          <span className="ix-dots">
+            <Dot label="Oqsil" w={words.p} />
+            <Dot label="Uglevod" w={words.c} />
+            <Dot label="Yog‘" w={words.f} />
+          </span>
+        </span>
+      </button>
       {grams && (
-        <div className="card tight grid-3">
-          <MacroLine label="Oqsil" value={tot.p} target={np.protein} color={MACRO_COLORS.p} />
-          <MacroLine label="Uglevod" value={tot.c} target={np.carbs} color={MACRO_COLORS.c} />
-          <MacroLine label="Yog‘" value={tot.f} target={np.fat} color={MACRO_COLORS.f} />
+        <div className="card tight stack gap-10">
+          <span className="small muted num">
+            {fmtKcal(eaten)} / {fmtKcal(np.kcal)} kkal yeyildi
+          </span>
+          <div className="grid-3">
+            <MacroLine label="Oqsil" value={tot.p} target={np.protein} color={MACRO_COLORS.p} />
+            <MacroLine label="Uglevod" value={tot.c} target={np.carbs} color={MACRO_COLORS.c} />
+            <MacroLine label="Yog‘" value={tot.f} target={np.fat} color={MACRO_COLORS.f} />
+          </div>
         </div>
       )}
 
-      {/* Suv: stakanlar */}
-      <div className="plate-water">
-        <div className="row between">
-          <b className="num">
-            Suv: {glasses} / {goalGlasses} stakan
-          </b>
-          <span className="small muted">{isToday ? 'bosib to‘ldiring' : `${(waterMl / 1000).toFixed(1)} L`}</span>
-        </div>
-        <div className="plate-glasses" role="group" aria-label="Suv stakanlari" style={{ gridTemplateColumns: `repeat(${Math.min(glassCount, 12)}, 1fr)` }}>
+      {/* Suv — bitta qator */}
+      <div className="ix-water">
+        <b className="num" aria-label={`Suv: ${glasses} / ${goalGlasses} stakan`}>
+          💧 {glasses}/{goalGlasses}
+        </b>
+        <div className="ix-glasses" role="group" aria-label="Suv stakanlari" style={{ gridTemplateColumns: `repeat(${glassCount}, 1fr)` }}>
           {Array.from({ length: glassCount }, (_, i) => (
             <button
               key={i}
-              className={`plate-glass ${i < glasses ? 'on' : ''} ${i === glasses && isToday ? 'next' : ''}`}
+              className={`ix-glass ${i < glasses ? 'on' : ''}`}
               disabled={!isToday}
               onClick={() => tapGlass(i)}
               aria-label={i < glasses ? `${i + 1}-stakan ichildi${i + 1 === glasses ? ' (bosilsa — olib tashlanadi)' : ''}` : `${i + 1}-stakan: ichdim`}
@@ -127,10 +128,17 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
             />
           ))}
         </div>
+        {isToday ? (
+          <button className="ix-plus1" onClick={() => addWater(250)} aria-label="Bir stakan suv qo‘shish">
+            +1
+          </button>
+        ) : (
+          <span className="small muted num">{(waterMl / 1000).toFixed(1)} L</span>
+        )}
       </div>
 
-      {/* 4 mahal: yeyilgani ✓, bo'sh mahalga tayyor taklif */}
-      <div className="stack gap-8">
+      {/* 4 mahal: yeyilgani — kaloriya (bosilsa yozuvlar), bo'shi — «+» (navbatdagisiga taklif) */}
+      <div className="stack gap-6">
         {MEALS.map((name, mi) => {
           const m = mi as Meal;
           const items = list.filter((e) => e.meal === m);
@@ -139,44 +147,32 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
           const open = openMeal === m && items.length > 0;
           const names = [...new Set(items.map((e) => e.name))].join(', ');
           return (
-            <div key={name} className={`plate-meal ${items.length ? 'has' : ''} ${sug ? 'sug' : ''}`}>
-              <div className="plate-meal-row">
+            <div key={name} className={`ix-meal ${items.length ? 'has' : 'is-empty'}`}>
+              <div className="ix-meal-row">
                 <button
-                  className="plate-meal-main"
+                  className="ix-meal-main"
                   onClick={() => (items.length ? setOpenMeal(open ? null : m) : sug ? setRecipe({ r: sug.recipe, servings: sug.servings }) : setAdding(m))}
                   aria-expanded={items.length ? open : undefined}
                   aria-label={items.length ? `${name}: ${names}, ${Math.round(s.kcal)} kkal` : sug ? `${name}: taklif — ${sug.recipe.name}` : `${name}: bo‘sh, bosib qo‘shing`}
                 >
-                  <span className="plate-emo" aria-hidden="true">
+                  <span className="ix-emo" aria-hidden="true">
                     {MEAL_EMOJI[m]}
                   </span>
                   <span className="grow stack" style={{ gap: 1, minWidth: 0 }}>
                     <b>{name}</b>
-                    <span className="small muted ellipsis">
-                      {items.length ? (
-                        <>
-                          {names} · <span className="num">{Math.round(s.kcal)} kkal</span>
-                        </>
-                      ) : sug ? (
-                        <>
-                          Taklif: <b className="accent">{sug.recipe.name}</b> · <span className="num">{Math.round(sug.recipe.kcal * sug.servings)} kkal</span>
-                        </>
-                      ) : isToday && m === nextMeal ? (
-                        'Hali yozilmadi'
-                      ) : (
-                        'Bo‘sh'
-                      )}
-                    </span>
+                    <span className={`small ellipsis ${items.length ? 'muted' : 'accent'}`}>{items.length ? names : sug ? `Taklif: ${sug.recipe.name}` : 'qo‘shish'}</span>
                   </span>
                   {items.length > 0 && (
-                    <span className="plate-ok" aria-hidden="true">
-                      <Icon name="check" size={16} stroke={3} />
+                    <span className="ix-kcal num">
+                      {Math.round(s.kcal)} <small>kkal</small>
                     </span>
                   )}
                 </button>
-                <button className="plate-plus" onClick={() => setAdding(m)} aria-label={`${MEALS_TO[m]} qo‘shish`}>
-                  <Icon name="plus" size={20} />
-                </button>
+                {!items.length && (
+                  <button className="ix-plus" onClick={() => setAdding(m)} aria-label={`${MEALS_TO[m]} qo‘shish`}>
+                    <Icon name="plus" size={18} />
+                  </button>
+                )}
               </div>
               {open && (
                 <div className="plate-items">
@@ -202,6 +198,9 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
                       </button>
                     </div>
                   ))}
+                  <button className="small strong row gap-6 ix-more-add" onClick={() => setAdding(m)}>
+                    <Icon name="plus" size={16} /> {MEALS_TO[m]} yana qo‘shish
+                  </button>
                 </div>
               )}
             </div>
@@ -225,15 +224,16 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
           </button>
         </div>
       )}
-
-      <button className="btn btn-primary btn-block plate-add" onClick={() => setAdding(isToday ? nextMeal : 1)}>
-        <Icon name="plus" size={22} stroke={2.5} /> Ovqat qo‘shish
-      </button>
       {isToday && ideas.picks.length > 0 && (
         <button className="small strong row gap-6 plate-more" onClick={() => setIdeasOpen(true)}>
           {ideas.mode === 'over' ? 'Yengil takliflar' : 'Boshqa takliflar'} <Icon name="right" size={14} />
         </button>
       )}
+
+      {/* doim barmoq ostida — pastki menyu ustida yopishib turadi */}
+      <button className="btn btn-primary btn-block plate-add sticky-cta" onClick={() => setAdding(isToday ? nextMeal : 1)}>
+        <Icon name="plus" size={22} stroke={2.5} /> Ovqat qo‘shish
+      </button>
 
       <AddFoodSheet open={adding !== null} meal={adding ?? 0} date={date} onClose={() => setAdding(null)} />
       <RecipeSheet recipe={recipe?.r ?? null} servings={recipe?.servings} meal={ideas.slot} onClose={() => setRecipe(null)} />

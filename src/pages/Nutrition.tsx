@@ -6,7 +6,6 @@ import { FoodPlate } from '../components/FoodPlate';
 import { ProGate } from '../components/ProGate';
 import { RecipeBrowser } from '../components/Recipes';
 import { FoodGuide } from '../components/FoodGuide';
-import { PageBack } from '../components/PageBack';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
 import { Sheet } from '../components/ui/Sheet';
@@ -15,6 +14,7 @@ import { sourceById } from '../data/sources';
 import { ACTIVITY, SUPPLEMENTS, clampKcalAdjust, mealPlan, weeklyCheck, weightTrend } from '../engine/nutrition';
 import { fmtDate, isoDate } from '../lib/date';
 import { useNutrition } from '../lib/useNutrition';
+import { useBack } from '../lib/useBack';
 import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 
@@ -41,6 +41,7 @@ export default function Nutrition() {
   const setSettings = useStore((s) => s.setSettings);
   const { np, est, adaptiveOn, useAdaptive } = useNutrition();
   const t = useToday();
+  const back = useBack('/');
   // kundalik kuni: tanlangan o'tgan kun bo'lmasa — doim bugun ("bugun" yarim tunda yangilanadi)
   const today = t.dateKey;
   const [picked, setPicked] = useState<string | null>(null);
@@ -170,12 +171,12 @@ export default function Nutrition() {
 
   return (
     <div className="page">
-      <PageBack />
-      <div className="page-head row between gap-12" style={{ alignItems: 'flex-end' }}>
-        <div className="stack gap-4" style={{ minWidth: 0 }}>
-          <span className="eyebrow">Maqsad: {GOAL_TEXT[profile.goal]}</span>
-          <h1 className="display">Ovqat</h1>
-        </div>
+      {/* ixcham sarlavha: ‹ Ovqat · kun; alohida «Orqaga» qatori va «Maqsad» yozuvi yo'q (maqsad — «Reja»da) */}
+      <div className="ix-head">
+        <button className="icon-btn" onClick={back} aria-label="Orqaga">
+          <Icon name="left" />
+        </button>
+        <h1 className="display grow">Ovqat</h1>
         {top === 'diary' && (
           <div className="day-pill">
             <button className="icon-btn" onClick={() => setDate(addDays(date, -1))} aria-label="Oldingi kun">
@@ -189,7 +190,7 @@ export default function Nutrition() {
         )}
       </div>
 
-      <div className="segmented" role="tablist" aria-label="Bo‘lim" style={{ marginBottom: 16 }}>
+      <div className="ix-tabs" role="tablist" aria-label="Bo‘lim">
         <button role="tab" aria-selected={top === 'diary'} className={top === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>
           Bugun
         </button>
@@ -228,6 +229,7 @@ export default function Nutrition() {
           <div className="card raised stack gap-16">
             <div className="row between" style={{ alignItems: 'flex-end' }}>
               <div className="stack gap-4">
+                <span className="eyebrow">Maqsad: {GOAL_TEXT[profile.goal]}</span>
                 <span className="small muted">Kunlik kaloriya</span>
                 <span style={{ fontSize: 48, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1 }}>
                   {np.kcal}

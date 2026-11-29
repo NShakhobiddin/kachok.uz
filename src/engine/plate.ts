@@ -51,11 +51,15 @@ export function nextMealIndex(hour: number, eaten: Set<number>): 0 | 1 | 2 | 3 {
 
 export interface Verdict {
   tone: 'good' | 'info' | 'warn';
-  /** qalin boshlanish ("Yaxshi ketyapsiz.") */
+  /** qisqa sarlavha ("Yaxshi ketyapsiz") */
   head: string;
+  /** bitta qisqa gap — nima qilish kerak */
   text: string;
 }
 
+const round10 = (n: number) => Math.round(n / 10) * 10;
+
+/** Bitta xulosa: qisqa sarlavha va bitta gap (halqa yonida 2–3 qatorga sig'adi) */
 export function plateVerdict(input: {
   tot: PlateTotals;
   np: PlateTargets;
@@ -70,32 +74,18 @@ export function plateVerdict(input: {
   const eaten = Math.round(tot.kcal);
   const left = np.kcal - eaten;
   if (!isToday) {
-    if (eaten < 50) return { tone: 'info', head: 'Bu kun yozilmagan.', text: 'Esingizda bo‘lsa, yegan ovqatlaringizni qo‘shib qo‘ying.' };
+    if (eaten < 50) return { tone: 'info', head: 'Bu kun yozilmagan', text: 'Esingizda bo‘lsa, yegan ovqatlaringizni qo‘shib qo‘ying.' };
     const near = Math.abs(left) <= 150;
-    return {
-      tone: near ? 'good' : 'info',
-      head: near ? 'Me’yorda bo‘lgan.' : left > 0 ? 'Me’yordan kam.' : 'Me’yordan ko‘p.',
-      text: `Shu kuni ${fmtKcal(eaten)} kkal yeyilgan, me’yor ${fmtKcal(np.kcal)}.`,
-    };
+    return { tone: near ? 'good' : 'info', head: near ? 'Me’yorda bo‘lgan' : left > 0 ? 'Me’yordan kam' : 'Me’yordan ko‘p', text: `${fmtKcal(eaten)} / ${fmtKcal(np.kcal)} kkal yeyilgan.` };
   }
-  if (eaten < 50) return { tone: 'info', head: 'Bugun hali hech narsa yozilmadi.', text: 'Birinchi ovqatni qo‘shing — qolganini ilova o‘zi hisoblaydi.' };
-  const words = macroWords(tot, np);
-  const proteinLow = words.p.tone === 'low';
-  const where = MEAL_AT[nextMealIndex(hour, eatenMeals)];
-  const proteinTip = vegetarian ? `${where} tuxum, tvorog, loviya yoki no‘xat bo‘lsin` : `${where} go‘sht, tovuq, baliq yoki tuxum bo‘lsin`;
-  if (left < -150)
-    return {
-      tone: 'warn',
-      head: `Bugun me’yordan ~${fmtKcal(Math.round(-left / 10) * 10)} kkal ko‘p.`,
-      text: 'Xavotir olmang — bir kun hech narsani buzmaydi. Ertaga odatdagidek ovqatlaning.',
-    };
-  if (left <= 150) return { tone: 'good', head: 'Bugungi me’yor bajarildi — zo‘r!', text: proteinLow ? 'Faqat oqsil biroz kam qoldi.' : 'Oqsil ham yetarli.' };
+  if (eaten < 50) return { tone: 'info', head: 'Hali hech narsa yozilmadi', text: 'Birinchi ovqatni qo‘shing — qolganini ilova hisoblaydi.' };
+  const proteinLow = macroWords(tot, np).p.tone === 'low';
+  if (left < -150) return { tone: 'warn', head: `Me’yordan ~${fmtKcal(round10(-left))} kkal ko‘p`, text: 'Xavotir olmang — ertaga odatdagidek ovqatlaning.' };
+  if (left <= 150) return { tone: 'good', head: 'Me’yor bajarildi — zo‘r!', text: proteinLow ? 'Faqat oqsil biroz kam qoldi.' : 'Oqsil ham yetarli.' };
+  if (proteinLow) {
+    const where = MEAL_AT[nextMealIndex(hour, eatenMeals)];
+    return { tone: 'good', head: 'Yaxshi ketyapsiz', text: `Oqsil kam — ${where} ${vegetarian ? 'tuxum, tvorog yoki loviya' : 'go‘sht yoki tuxum'} bo‘lsin.` };
+  }
   // mushak va kuch uchun kaloriya kerak; ozishda — «mumkin» (ortig'i shart emas)
-  const verb = goal === 'fatLoss' ? 'yeyishingiz mumkin' : 'yeyishingiz kerak';
-  const more = `Bugun yana ~${fmtKcal(Math.round(left / 10) * 10)} kkal ${verb}.`;
-  return {
-    tone: 'good',
-    head: proteinLow ? 'Yaxshi ketyapsiz, lekin oqsil kam.' : 'Yaxshi ketyapsiz.',
-    text: proteinLow ? `${more} ${proteinTip[0].toUpperCase()}${proteinTip.slice(1)}.` : more,
-  };
+  return { tone: 'good', head: 'Yaxshi ketyapsiz', text: `Yana ~${fmtKcal(round10(left))} kkal ${goal === 'fatLoss' ? 'yeyishingiz mumkin' : 'yeyishingiz kerak'}.` };
 }
