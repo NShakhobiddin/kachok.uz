@@ -141,6 +141,8 @@ export interface Settings {
   adaptiveTdee?: boolean;
   /** tugagan mashg'ulotlar do'stlar lentasiga avtomatik chiqadi (berilmasa — ha) */
   feedShare?: boolean;
+  /** mashg'ulot oynasi: hamma yondashuvlar jadvalda (berilmasa — «Bitta yondashuv» ko'rinishi) */
+  woTable?: boolean;
 }
 
 interface State {

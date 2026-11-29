@@ -3421,3 +3421,344 @@ ol.steps li::before {
   height: 58px;
   transform: rotate(-90deg);
 }
+
+/* ---------- Mashg'ulot: «Bitta yondashuv» ko'rinishi ---------- */
+.wo-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg);
+  padding: calc(var(--safe-t) + 14px) 0 10px;
+}
+.wo-top-mid {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text);
+}
+.wo-top-mid > b {
+  font-size: 15.5px;
+  font-weight: 800;
+}
+.wo-dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  max-width: 100%;
+}
+.wo-dots > i {
+  flex: 0 1 22px;
+  min-width: 8px;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.wo-dots > i.on {
+  background: rgba(212, 250, 80, 0.24);
+}
+.wo-dots > i > b {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s var(--ease-out);
+}
+.wo-media {
+  position: relative;
+  height: clamp(210px, 36vh, 320px);
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  background: #0e0e10;
+}
+.wo-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 48%, rgba(11, 11, 12, 0.92));
+  pointer-events: none;
+}
+.wo-media-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: block;
+}
+.wo-media-hit img,
+.wo-media-hit > svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  display: block;
+}
+.wo-media-tech {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(11, 11, 12, 0.72);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 13.5px;
+  pointer-events: none;
+}
+.wo-media-tech svg {
+  color: var(--accent);
+}
+.wo-media-name {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  z-index: 2;
+  font-size: 24px;
+  line-height: 1.05;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.wo-setlbl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-2);
+  text-align: center;
+}
+.wo-setlbl b {
+  color: var(--accent);
+}
+.wo-pips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.wo-pip {
+  width: 40px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+.wo-pip::before {
+  content: '';
+  width: 30px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--surface-3);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.wo-pip.warm::before {
+  width: 18px;
+}
+.wo-pip.done::before {
+  background: rgba(212, 250, 80, 0.5);
+}
+.wo-pip.on::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(212, 250, 80, 0.18);
+}
+.wo-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wo-steps.one {
+  grid-template-columns: 1fr;
+}
+.wo-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 76px;
+  padding: 0 8px;
+  border-radius: 22px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+}
+.wo-stepper-btn {
+  width: 48px;
+  height: 58px;
+  flex: none;
+  border-radius: 16px;
+  background: var(--surface-3);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s var(--ease-out), opacity 0.2s;
+}
+.wo-stepper-btn:active {
+  transform: scale(0.92);
+}
+.wo-stepper-btn:disabled {
+  opacity: 0.35;
+}
+.wo-stepper-v {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: text;
+}
+.wo-stepper-v input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.wo-stepper-v input::placeholder {
+  color: var(--text-3);
+}
+.wo-stepper-v span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .wo-stepper {
+    padding: 0 6px;
+  }
+  .wo-stepper-btn {
+    width: 42px;
+  }
+}
+.wo-addkg {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: var(--text-2);
+}
+.wo-done-btn {
+  height: 72px;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+}
+.wo-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px 11px 14px;
+  border-radius: 18px;
+  background: rgba(140, 220, 120, 0.08);
+  border: 1px solid rgba(140, 220, 120, 0.25);
+  color: #bfe8b0;
+  text-align: left;
+}
+.wo-tip > svg {
+  flex: none;
+  color: #8fd47a;
+}
+.wo-tip > svg:last-child {
+  color: rgba(191, 232, 176, 0.6);
+}
+.wo-tip b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.wo-tip span span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+.wo-alldone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-color: var(--accent-line);
+}
+.wo-alldone b {
+  display: block;
+  font-size: 17px;
+}
+.wo-alldone-ic {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+}
+.wo-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.wo-mini > button {
+  min-height: 54px;
+  padding: 6px 4px;
+  border-radius: 16px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.wo-mini > button svg {
+  flex: none;
+  color: var(--text-3);
+}
+/* rekord xabari ostidagi matn ko'rinib qolmasin (shaffof fon ustma-ust tushardi) */
+.pr-banner {
+  background: linear-gradient(var(--yellow-soft), var(--yellow-soft)), var(--bg-2);
+}
+/* uzun mashq nomi tor ekranda kesilmasin */
+.wo-next-btn {
+  height: auto;
+  min-height: 54px;
+  padding: 12px 22px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+@media (max-width: 360px) {
+  .wo-mini > button {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12.5px;
+  }
+}

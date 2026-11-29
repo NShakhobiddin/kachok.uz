@@ -4,7 +4,7 @@ import { EXERCISES } from '../../data/exercises';
 import { clampKcalAdjust } from '../../engine/nutrition';
 import { alternatives, DEFAULT_DAYS } from '../../engine/program';
 import type { Profile } from '../../types';
-import { repairState } from '../sanitize';
+import { repairState, sanitizeSettings } from '../sanitize';
 import { exportData, useStore, workoutEdits, workoutEnd } from '../useStore';
 
 const profile: Profile = {
@@ -315,5 +315,21 @@ describe('2026-11-28 to‘liq audit (store)', () => {
     expect(S().profile).toBeNull();
     expect(S().logs).toEqual([]);
     expect(S().sync.uid).toBe('boshqa');
+  });
+});
+
+describe('mashg‘ulot oynasi ko‘rinishi (2026-11-29)', () => {
+  it('jadval ko‘rinishi tanlovi saqlanadi, noto‘g‘ri qiymat tashlanadi', () => {
+    expect(sanitizeSettings({ woTable: true }).woTable).toBe(true);
+    expect(sanitizeSettings({ woTable: false }).woTable).toBe(false);
+    expect('woTable' in sanitizeSettings({ woTable: 'ha' })).toBe(false);
+    // berilmasa — «Bitta yondashuv» ko'rinishi (oddiy)
+    expect(sanitizeSettings({}).woTable).toBeUndefined();
+  });
+  it('setSettings jadval tanlovini o‘zgartiradi', () => {
+    useStore.getState().setSettings({ woTable: true });
+    expect(useStore.getState().settings.woTable).toBe(true);
+    useStore.getState().setSettings({ woTable: false });
+    expect(useStore.getState().settings.woTable).toBe(false);
   });
 });

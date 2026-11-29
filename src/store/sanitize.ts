@@ -198,6 +198,7 @@ export function sanitizeSettings(v: unknown) {
     barKg: isNum(s.barKg) && s.barKg >= 0 && s.barKg <= 50 ? s.barKg : DEFAULT_SETTINGS.barKg,
     ...(typeof s.adaptiveTdee === 'boolean' ? { adaptiveTdee: s.adaptiveTdee } : {}),
     ...(typeof s.feedShare === 'boolean' ? { feedShare: s.feedShare } : {}),
+    ...(typeof s.woTable === 'boolean' ? { woTable: s.woTable } : {}),
   };
 }
 

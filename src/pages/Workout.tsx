@@ -68,6 +68,10 @@ export default function Workout() {
   const [listOpen, setListOpen] = useState(false);
   const [techOpen, setTechOpen] = useState(false);
   const [painOpen, setPainOpen] = useState(false);
+  /** «Bitta yondashuv» ko'rinishi: tanlangan set (null — birinchi bajarilmagani), maqsad oynasi, o'z vazni mashqiga qo'shimcha vazn */
+  const [sel, setSel] = useState<number | null>(null);
+  const [targetOpen, setTargetOpen] = useState(false);
+  const [addKg, setAddKg] = useState(false);
   /** setdan oldingi xavfsizlik ro'yxati yopilgan mashqlar (shu mashg'ulotda) */
   const [safetySeen, setSafetySeen] = useState<string[]>([]);
   const [pr, setPr] = useState<string | null>(null);
@@ -93,7 +97,14 @@ export default function Workout() {
     if (appended) return;
     setPrSets([]);
     setLastDone(null);
+    setSel(null);
   }, [shape]);
+  // boshqa mashqqa o'tilganda — yana birinchi bajarilmagan set
+  const activeIndex = active?.index;
+  useEffect(() => {
+    setSel(null);
+    setAddKg(false);
+  }, [activeIndex]);
 
   // Ekran o‘chmasligi uchun. Brauzer fon rejimida qulfni bo'shatadi — ilovaga qaytilganda qayta olinadi.
   useEffect(() => {
@@ -221,7 +232,8 @@ export default function Workout() {
 
   /** rejadan tashqari (qo'shilgan) set uchun: oldingi bajarilgan ishchi set */
   const extraBase = (j: number) => (j >= (pe?.sets ?? Infinity) ? [...exLog.sets.slice(0, j)].reverse().find((x) => x.done && !x.warmup) : undefined);
-  const completeSet = async (j: number) => {
+  /** over — «Bitta yondashuv» ko'rinishida ekranda ko'rsatilgan vazn va takror (ko'rgan narsangiz yoziladi) */
+  const completeSet = async (j: number, over?: { kg: number; reps: number }) => {
     const s = exLog.sets[j];
     if (s.done) {
       st.updateSet(idx, j, { done: false });
@@ -232,8 +244,8 @@ export default function Workout() {
     // qo'lda kiritilgan 0 kg (yuksiz tortilish) — tavsiya bilan almashtirilmaydi;
     // «Set qo'shish» bilan qo'shilgan set bo'sh: belgilanganda oldingi ishchi set qiymati olinadi
     const base = extraBase(j);
-    const kg = s.kgSet ? s.kg : s.kg || base?.kg || sug?.kg || 0;
-    const reps = s.reps || base?.reps || sug?.reps || pe?.repMin || 0;
+    const kg = over ? over.kg : s.kgSet ? s.kg : s.kg || base?.kg || sug?.kg || 0;
+    const reps = over ? over.reps : s.reps || base?.reps || sug?.reps || pe?.repMin || 0;
     // xato yozilgan vazn (80 o'rniga 800) — soxta rekord va keyingi tavsiyalarni buzmasin: avval so'raymiz
     if (kg > 0 && !ex.assisted) {
       const hist = exerciseHistory(ex.id, logs);
@@ -243,6 +255,7 @@ export default function Workout() {
     }
     st.updateSet(idx, j, { kg, reps, done: true });
     setLastDone({ ex: idx, set: j });
+    setSel(null);
     if (settings.vibrate) haptic('tick');
     // rekordni darhol aniqlash
     if (kg > 0 && ex.loadType !== 'bodyweight' && !ex.assisted) {
@@ -268,52 +281,191 @@ export default function Workout() {
     setScrollTarget({ key: nextAny >= 0 ? `${idx}-${nextAny}` : 'next-ex' });
   };
 
-  return (
-    <div className="page no-tab" style={{ paddingTop: 0, paddingBottom: `calc(var(--safe-b) + ${Math.max(140, restH + 40)}px)` }}>
-      {/* Sarlavha: xavfsiz chekinish sarlavhaning o'zida — yopishganda status bar / Telegram tugmalari ostiga kirmaydi */}
-      <div className="row between gap-8" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--bg)', padding: 'calc(var(--safe-t) + 14px) 0 10px' }}>
-        <button className="icon-btn" onClick={() => nav('/')} aria-label="Kichraytirish (mashg‘ulot saqlanadi)">
-          <Icon name="down" />
+  // ---- «Bitta yondashuv» ko'rinishi (oddiy): ekranda faqat hozirgi set ----
+  const table = !!settings.woTable;
+  const firstOpen = exLog ? exLog.sets.findIndex((x) => !x.done) : -1;
+  const cur = sel !== null && exLog?.sets[sel] ? sel : firstOpen;
+  const curSet = cur >= 0 ? exLog.sets[cur] : undefined;
+  const warmBefore = cur >= 0 ? exLog.sets.slice(0, cur).filter((x) => x.warmup).length : 0;
+  const workNo = cur + 1 - warmBefore;
+  const workTotal = exLog ? exLog.sets.filter((x) => !x.warmup).length : 0;
+  // keyingi set vazni — oxirgi bajarilgan ishchi setdan (birinchisini kamaytirgan bo'lsangiz, qolganlari ham shunday)
+  const prevWork = cur >= 0 ? [...exLog.sets.slice(0, cur)].reverse().find((x) => x.done && !x.warmup) : undefined;
+  const warmTarget = curSet?.warmup ? sug?.warmups[warmBefore] : undefined;
+  const kgTyped = !!curSet && (curSet.done || !!curSet.kgSet || curSet.kg > 0);
+  const effKg = !curSet ? 0 : kgTyped ? curSet.kg : (warmTarget?.kg ?? (curSet.warmup ? null : prevWork?.kg) ?? extraBase(cur)?.kg ?? sug?.kg ?? 0);
+  const effReps = !curSet ? 0 : curSet.reps || warmTarget?.reps || extraBase(cur)?.reps || sug?.reps || pe?.repMin || 0;
+  const kgless = !!ex && (ex.loadType === 'bodyweight' || ex.loadType === 'band') && !ex.assisted;
+  const showKg = !kgless || addKg || effKg > 0;
+  // vazn noma'lum (birinchi marta) — «0 kg» emas, bo'sh katak: o'zi yozadi
+  const kgUnknown = !kgTyped && effKg === 0 && !kgless;
+  const unit = ex?.timed ? 'soniya' : 'marta';
+  const lastSets = sug?.last?.sets ?? [];
+  const prevSet = lastSets[Math.max(0, workNo - 1)] ?? lastSets[lastSets.length - 1];
+  const tip = (() => {
+    if (!curSet) return '';
+    if (curSet.warmup) return 'Isinish — yengil, shoshilmasdan. Mushak va bo‘g‘imlar tayyorlanadi.';
+    if (!prevSet)
+      return kgUnknown
+        ? 'Birinchi marta — yengil vazn tanlang va shu yerga yozing.'
+        : effKg > 0
+          ? 'Birinchi marta — vazn taxminiy. Og‘ir bo‘lsa, kamaytiring.'
+          : 'Birinchi marta — texnikani tekshiring, qiynalsangiz kamroq bajaring.';
+    const pk = prevSet.kg ?? 0;
+    const was = pk > 0 ? `${fmtKg(pk)}\u00a0kg\u00a0×\u00a0${prevSet.reps}` : `${prevSet.reps}\u00a0${unit}`;
+    if (!(pk > 0 && effKg > 0)) return `O‘tgan safar ${was} edi.`;
+    const d = Math.round((effKg - pk) * 100) / 100;
+    const diff = d > 0 ? `bugun +${fmtKg(d)}\u00a0kg` : d < 0 ? `bugun ${fmtKg(-d)}\u00a0kg yengilroq` : effReps > prevSet.reps ? `bugun ${effReps}\u00a0${unit}` : 'bugun ham shunday';
+    return `O‘tgan safar ${was} edi — ${diff}.`;
+  })();
+  const tipSub = curSet && !curSet.warmup && sug?.warmups.length && !exLog.sets.some((x) => x.done) ? `Avval ${sug.warmups.length} ta yengil isinish — «Batafsil»da` : ex?.cues[0];
+
+  const painBox = painLast && (
+    <div className="notice warn">
+      <Icon name="alert" />
+      <div className="grow">
+        <span className="small">
+          <b>O‘tgan safar bu mashqda bo‘g‘im og‘ridi.</b> Vaznni kamaytiring va amplitudani og‘riqsiz qiling — og‘riq takrorlansa, almashtiring.
+        </span>
+        <button className="small strong mt-4" style={{ color: 'var(--blue-2)', display: 'block' }} onClick={() => setSwapOpen(true)}>
+          Muqobil mashqni tanlash
         </button>
-        <div className="stack" style={{ alignItems: 'center' }}>
-          <span className="small strong ellipsis" style={{ maxWidth: 180 }}>
-            {active.log.title}
-          </span>
-          <span className="tiny faint num" style={{ fontFamily: 'var(--font-display)', fontStretch: '112%', fontWeight: 700 }}>
-            {fmtClock(elapsed)} · {doneSets}/{totalSets} set
+      </div>
+    </div>
+  );
+  const presetBox = showPreSet && !!ex && (
+    <PreSetCheck key={ex.id} ex={ex} injuries={profile.injuries} onDone={() => setSafetySeen((x) => [...x, ex.id])} />
+  );
+  const noteBox = !!ex && (noteEdit || !!exNotes[ex.id]) && (
+    <div className="ex-note">
+      {noteEdit ? (
+        <textarea
+          className="input"
+          rows={2}
+          maxLength={200}
+          autoFocus
+          defaultValue={exNotes[ex.id] ?? ''}
+          placeholder="Masalan: o‘rindiq 4-teshik, keng ushlash, belbog‘ bilan"
+          aria-label="Mashq eslatmasi"
+          onBlur={(e) => {
+            setExNote(ex.id, e.target.value);
+            setNoteEdit(false);
+          }}
+          style={{ height: 'auto', paddingTop: 10, resize: 'none' }}
+        />
+      ) : (
+        <button className="row gap-8" style={{ width: '100%', textAlign: 'left' }} onClick={() => setNoteEdit(true)}>
+          <Icon name="edit" size={15} style={{ flex: 'none', color: 'var(--yellow)' }} />
+          <span className="small">{exNotes[ex.id]}</span>
+        </button>
+      )}
+    </div>
+  );
+  const warnBox = (
+    <>
+      {jump > 0 && (
+        <div className="notice gold small" role="status">
+          <Icon name="alert" size={18} />
+          <span>
+            <b>Tavsiyadan {jump}% og‘ir.</b> Vaznning keskin oshishi — jarohatning keng tarqalgan sababi. Birinchi takrorlarda texnikani tekshiring; buzilsa, vaznni qaytaring.
           </span>
         </div>
-        <button className="btn btn-success btn-sm" onClick={() => setFinishOpen(true)}>
-          Tugatish
+      )}
+      {failureSet && safety?.failure && (
+        <div className={`notice ${safety.failure === 'form' ? 'warn' : 'gold'} small`} role="status">
+          <Icon name="alert" size={18} />
+          <span>{FAILURE_TEXT[safety.failure]}</span>
+        </div>
+      )}
+    </>
+  );
+  const nextBox = (
+    <>
+      {allDoneHere && !isLast && (
+        <button data-scroll="next-ex" className="btn btn-primary btn-block wo-next-btn" onClick={() => st.setActiveIndex(idx + 1)}>
+          Keyingi: {EXERCISE_MAP[active.log.exercises[idx + 1].exerciseId]?.name} <Icon name="right" size={18} />
         </button>
-      </div>
+      )}
+      {allDoneHere && isLast && (
+        <button data-scroll="next-ex" className="btn btn-success btn-block wo-next-btn" onClick={() => setFinishOpen(true)}>
+          <Icon name="trophy" size={18} /> Mashg‘ulotni yakunlash
+        </button>
+      )}
+    </>
+  );
 
-      {/* har mashq — bitta bo'lak: bajarilgan setlar ulushi */}
-      <div className="seg-progress" aria-hidden="true">
-        {active.log.exercises.map((e, i) => (
-          <i key={i} style={i === idx ? { background: 'rgba(212, 250, 80, 0.22)' } : undefined}>
-            <b style={{ width: `${e.sets.length ? (e.sets.filter((s) => s.done).length / e.sets.length) * 100 : 0}%` }} />
-          </i>
-        ))}
-      </div>
+  return (
+    <div className="page no-tab" style={{ paddingTop: 0, paddingBottom: `calc(var(--safe-b) + ${Math.max(140, restH + 40)}px)` }}>
+      {table ? (
+        <>
+          {/* Sarlavha: xavfsiz chekinish sarlavhaning o'zida — yopishganda status bar / Telegram tugmalari ostiga kirmaydi */}
+          <div className="row between gap-8" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--bg)', padding: 'calc(var(--safe-t) + 14px) 0 10px' }}>
+            <button className="icon-btn" onClick={() => nav('/')} aria-label="Kichraytirish (mashg‘ulot saqlanadi)">
+              <Icon name="down" />
+            </button>
+            <div className="stack" style={{ alignItems: 'center' }}>
+              <span className="small strong ellipsis" style={{ maxWidth: 180 }}>
+                {active.log.title}
+              </span>
+              <span className="tiny faint num" style={{ fontFamily: 'var(--font-display)', fontStretch: '112%', fontWeight: 700 }}>
+                {fmtClock(elapsed)} · {doneSets}/{totalSets} set
+              </span>
+            </div>
+            <button className="btn btn-success btn-sm" onClick={() => setFinishOpen(true)}>
+              Tugatish
+            </button>
+          </div>
 
-      {/* Mashqlar orasida: ‹ oldingi · ro'yxat · keyingi › */}
-      <div className="wo-nav mt-12">
-        <button className="icon-btn" disabled={idx === 0} onClick={() => st.setActiveIndex(idx - 1)} aria-label="Oldingi mashq">
-          <Icon name="left" />
-        </button>
-        <button className="wo-nav-mid" onClick={() => setListOpen(true)} aria-label="Barcha mashqlar ro‘yxati">
-          <span className="strong num">
-            Mashq {idx + 1} / {active.log.exercises.length}
-          </span>
-          <Icon name="down" size={16} />
-        </button>
-        <button className="icon-btn" disabled={isLast} onClick={() => st.setActiveIndex(idx + 1)} aria-label="Keyingi mashq">
-          <Icon name="right" />
-        </button>
-      </div>
+          {/* har mashq — bitta bo'lak: bajarilgan setlar ulushi */}
+          <div className="seg-progress" aria-hidden="true">
+            {active.log.exercises.map((e, i) => (
+              <i key={i} style={i === idx ? { background: 'rgba(212, 250, 80, 0.22)' } : undefined}>
+                <b style={{ width: `${e.sets.length ? (e.sets.filter((s) => s.done).length / e.sets.length) * 100 : 0}%` }} />
+              </i>
+            ))}
+          </div>
 
-      {ex && (
+          {/* Mashqlar orasida: ‹ oldingi · ro'yxat · keyingi › */}
+          <div className="wo-nav mt-12">
+            <button className="icon-btn" disabled={idx === 0} onClick={() => st.setActiveIndex(idx - 1)} aria-label="Oldingi mashq">
+              <Icon name="left" />
+            </button>
+            <button className="wo-nav-mid" onClick={() => setListOpen(true)} aria-label="Barcha mashqlar ro‘yxati">
+              <span className="strong num">
+                Mashq {idx + 1} / {active.log.exercises.length}
+              </span>
+              <Icon name="down" size={16} />
+            </button>
+            <button className="icon-btn" disabled={isLast} onClick={() => st.setActiveIndex(idx + 1)} aria-label="Keyingi mashq">
+              <Icon name="right" />
+            </button>
+          </div>
+        </>
+      ) : (
+        /* Sarlavha: ‹ kichraytirish · «2-mashq, 4 tadan» + mashqlar nuqtalari (bosilsa — ro'yxat) · Tugatish */
+        <div className="wo-top">
+          <button className="icon-btn" onClick={() => nav('/')} aria-label="Kichraytirish (mashg‘ulot saqlanadi)">
+            <Icon name="down" />
+          </button>
+          <button className="wo-top-mid" onClick={() => setListOpen(true)} aria-label={`${idx + 1}-mashq, ${active.log.exercises.length} tadan. Barcha mashqlar ro‘yxati`}>
+            <b className="num">
+              {idx + 1}-mashq, {active.log.exercises.length} tadan
+            </b>
+            <span className="wo-dots" aria-hidden="true">
+              {active.log.exercises.map((e, i) => (
+                <i key={i} className={i === idx ? 'on' : undefined}>
+                  <b style={{ width: `${e.sets.length ? (e.sets.filter((q) => q.done).length / e.sets.length) * 100 : 0}%` }} />
+                </i>
+              ))}
+            </span>
+          </button>
+          <button className="btn btn-secondary btn-sm" onClick={() => setFinishOpen(true)}>
+            Tugatish
+          </button>
+        </div>
+      )}
+
+      {ex && table && (
         <motion.div key={idx} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-16 stack gap-12">
           <div className="wo-head">
             <div className="grow stack gap-6" style={{ minWidth: 0 }}>
@@ -335,47 +487,11 @@ export default function Workout() {
               )}
             </button>
           </div>
-          {painLast && (
-            <div className="notice warn">
-              <Icon name="alert" />
-              <div className="grow">
-                <span className="small">
-                  <b>O‘tgan safar bu mashqda bo‘g‘im og‘ridi.</b> Vaznni kamaytiring va amplitudani og‘riqsiz qiling — og‘riq takrorlansa, almashtiring.
-                </span>
-                <button className="small strong mt-4" style={{ color: 'var(--blue-2)', display: 'block' }} onClick={() => setSwapOpen(true)}>
-                  Muqobil mashqni tanlash
-                </button>
-              </div>
-            </div>
-          )}
+          {painBox}
 
-          {showPreSet && <PreSetCheck key={ex.id} ex={ex} injuries={profile.injuries} onDone={() => setSafetySeen((x) => [...x, ex.id])} />}
+          {presetBox}
 
-          {(noteEdit || exNotes[ex.id]) && (
-            <div className="ex-note">
-              {noteEdit ? (
-                <textarea
-                  className="input"
-                  rows={2}
-                  maxLength={200}
-                  autoFocus
-                  defaultValue={exNotes[ex.id] ?? ''}
-                  placeholder="Masalan: o‘rindiq 4-teshik, keng ushlash, belbog‘ bilan"
-                  aria-label="Mashq eslatmasi"
-                  onBlur={(e) => {
-                    setExNote(ex.id, e.target.value);
-                    setNoteEdit(false);
-                  }}
-                  style={{ height: 'auto', paddingTop: 10, resize: 'none' }}
-                />
-              ) : (
-                <button className="row gap-8" style={{ width: '100%', textAlign: 'left' }} onClick={() => setNoteEdit(true)}>
-                  <Icon name="edit" size={15} style={{ flex: 'none', color: 'var(--yellow)' }} />
-                  <span className="small">{exNotes[ex.id]}</span>
-                </button>
-              )}
-            </div>
-          )}
+          {noteBox}
 
           {sug && <TargetCard ex={ex} sug={sug} repMax={pe?.repMax ?? sug.reps} barKg={settings.barKg} />}
 
@@ -425,31 +541,150 @@ export default function Workout() {
             </div>
           </div>
 
-          {jump > 0 && (
-            <div className="notice gold small" role="status">
-              <Icon name="alert" size={18} />
+          {warnBox}
+
+          {nextBox}
+        </motion.div>
+      )}
+
+      {ex && !table && (
+        <motion.div key={idx} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-12 stack gap-12">
+          <div className="wo-media">
+            <button className="wo-media-hit" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: qanday qilinadi`}>
+              {ILLUSTRATIONS[ex.id] ? (
+                <img src={ILLUSTRATIONS[ex.id]!.src} alt="" decoding="async" />
+              ) : (
+                <Figure spec={ex.anim} primary={ex.primary} secondary={ex.secondary} title={ex.name} hero={1} />
+              )}
+            </button>
+            <span className="wo-media-tech" aria-hidden="true">
+              <Icon name="play" size={14} />
+              Qanday qilinadi
+            </span>
+            <h2 className="display wo-media-name">{ex.name}</h2>
+          </div>
+
+          {painBox}
+          {presetBox}
+          {noteBox}
+
+          <div className="wo-setlbl">
+            <div className="wo-pips" role="group" aria-label="Yondashuvlar">
+              {exLog.sets.map((x, j) => (
+                <button
+                  key={j}
+                  className={`wo-pip ${x.done ? 'done' : ''} ${j === cur ? 'on' : ''} ${x.warmup ? 'warm' : ''}`}
+                  onClick={() => setSel(j)}
+                  aria-pressed={j === cur}
+                  aria-label={`${x.warmup ? 'Isinish' : `${j + 1 - exLog.sets.slice(0, j).filter((q) => q.warmup).length}-yondashuv`}${x.done ? ', bajarildi' : ''}`}
+                />
+              ))}
+            </div>
+            {curSet && (
               <span>
-                <b>Tavsiyadan {jump}% og‘ir.</b> Vaznning keskin oshishi — jarohatning keng tarqalgan sababi. Birinchi takrorlarda texnikani tekshiring; buzilsa, vaznni qaytaring.
+                <b>{curSet.warmup ? 'Isinish' : `${workNo}-yondashuv`}</b> · jami {workTotal} ta{curSet.done ? ' · bajarildi' : ''}
               </span>
+            )}
+          </div>
+
+          {curSet ? (
+            <div className="stack gap-12" data-scroll={`${idx}-${cur}`}>
+              <div className={`wo-steps ${showKg ? '' : 'one'}`}>
+                {showKg && (
+                  <BigStepper
+                    key={`kg-${idx}-${cur}`}
+                    decimal
+                    max={650}
+                    step={ex.increment > 0 ? ex.increment : 2.5}
+                    value={kgUnknown ? null : effKg}
+                    placeholder="?"
+                    start={ex.loadType === 'barbell' ? settings.barKg : 5}
+                    unit={ex.assisted ? 'yordam kg' : kgless ? 'qo‘shimcha kg' : 'kg'}
+                    label={ex.assisted ? 'Yordam vazni, kg' : 'Vazn, kg'}
+                    onValue={(kg) => st.updateSet(idx, cur, { kg, kgSet: true })}
+                  />
+                )}
+                <BigStepper
+                  key={`r-${idx}-${cur}`}
+                  min={1}
+                  max={ex.timed ? 3600 : 100}
+                  step={ex.timed ? 5 : 1}
+                  value={effReps}
+                  unit={unit}
+                  label={ex.timed ? 'Soniya' : 'Takror'}
+                  onValue={(reps) => st.updateSet(idx, cur, { reps })}
+                />
+              </div>
+              {!showKg && (
+                <button className="small strong wo-addkg" onClick={() => setAddKg(true)}>
+                  <Icon name="plus" size={16} /> Qo‘shimcha vazn bilan
+                </button>
+              )}
+              {curSet.done ? (
+                <div className="row gap-8">
+                  <button className="btn btn-secondary grow" onClick={() => completeSet(cur)}>
+                    Belgini olib tashlash
+                  </button>
+                  <button className="btn btn-primary grow" onClick={() => setSel(null)}>
+                    Davom etish
+                  </button>
+                </div>
+              ) : (
+                <button className="btn btn-primary btn-block wo-done-btn" onClick={() => completeSet(cur, { kg: effKg, reps: effReps })}>
+                  <Icon name="check" size={26} stroke={3} />
+                  BAJARDIM
+                </button>
+              )}
+              <button className="wo-tip" onClick={() => setTargetOpen(true)} aria-label={`${tip} Batafsil: tavsiya sababi, isinish va disklar`}>
+                <Icon name="target" size={20} />
+                <span className="grow">
+                  <b>{tip}</b>
+                  {tipSub && <span>{tipSub}</span>}
+                </span>
+                <Icon name="right" size={16} />
+              </button>
             </div>
-          )}
-          {failureSet && safety?.failure && (
-            <div className={`notice ${safety.failure === 'form' ? 'warn' : 'gold'} small`} role="status">
-              <Icon name="alert" size={18} />
-              <span>{FAILURE_TEXT[safety.failure]}</span>
-            </div>
+          ) : (
+            exLog.sets.length > 0 && (
+              <div className="card wo-alldone">
+                <span className="wo-alldone-ic">
+                  <Icon name="check" size={22} stroke={3} />
+                </span>
+                <div className="grow" style={{ minWidth: 0 }}>
+                  <b>Mashq bajarildi</b>
+                  <span className="small muted num">
+                    {exLog.sets
+                      .filter((x) => x.done && !x.warmup)
+                      .map((x) => (x.kg > 0 ? `${fmtKg(x.kg)} kg × ${x.reps}` : `${x.reps} ${unit}`))
+                      .join(' · ')}
+                  </span>
+                </div>
+              </div>
+            )
           )}
 
-          {allDoneHere && !isLast && (
-            <button data-scroll="next-ex" className="btn btn-primary btn-block" onClick={() => st.setActiveIndex(idx + 1)}>
-              Keyingi: {EXERCISE_MAP[active.log.exercises[idx + 1].exerciseId]?.name} <Icon name="right" size={18} />
+          {warnBox}
+          {nextBox}
+          {(allDoneHere || exLog.sets.length === 0) && (
+            <button className="btn btn-ghost btn-block" onClick={() => st.addSet(idx)}>
+              <Icon name="plus" size={16} /> Yana bir yondashuv
             </button>
           )}
-          {allDoneHere && isLast && (
-            <button data-scroll="next-ex" className="btn btn-success btn-block" onClick={() => setFinishOpen(true)}>
-              <Icon name="trophy" size={18} /> Mashg‘ulotni yakunlash
+
+          <div className="wo-mini">
+            <button onClick={() => setSwapOpen(true)}>
+              <Icon name="swap" size={20} />
+              Almashtirish
             </button>
-          )}
+            <button onClick={() => setPainOpen(true)}>
+              <Icon name="alert" size={20} />
+              Og‘riq bor
+            </button>
+            <button onClick={() => setMenuOpen(true)} aria-label={`${ex.name}: maqsad, texnika, tarix, eslatma, yondashuv turi, jadval ko‘rinishi`}>
+              <Icon name="more" size={20} />
+              Yana
+            </button>
+          </div>
         </motion.div>
       )}
 
@@ -463,7 +698,7 @@ export default function Workout() {
             transition={{ type: 'spring', damping: 18 }}
             // sarlavha ("Tugatish") ostida; bosishlarni o'tkazib yuboradi — tagidagi tugmalar ishlayveradi
             style={{ position: 'fixed', top: 'calc(var(--safe-t) + 72px)', left: 16, right: 16, zIndex: 70, maxWidth: 528, margin: '0 auto', pointerEvents: 'none' }}
-            className="notice gold"
+            className="notice gold pr-banner"
             role="status"
           >
             <Icon name="trophy" style={{ color: 'var(--yellow)' }} />
@@ -546,11 +781,14 @@ export default function Workout() {
             <h3 className="title">{ex.name}</h3>
             {(
               [
+                ...(table ? [] : ([['target', 'Bugungi maqsad', 'Nima uchun shu vazn, isinish va grifga disklar', () => setTargetOpen(true)]] as const)),
                 ['info', 'Texnika', 'Qanday bajariladi, ko‘p uchraydigan xatolar', () => setTechOpen(true)],
-                ['swap', 'Boshqa mashqqa almashtirish', 'Jihoz band yoki noqulay bo‘lsa', () => setSwapOpen(true)],
+                ...(table ? ([['swap', 'Boshqa mashqqa almashtirish', 'Jihoz band yoki noqulay bo‘lsa', () => setSwapOpen(true)]] as const) : []),
                 ['chart', 'O‘tgan natijalar', 'Avvalgi mashg‘ulotlardagi vazn va takrorlar', () => setHistoryOpen(true)],
                 ['edit', exNotes[ex.id] ? 'Eslatmani o‘zgartirish' : 'Eslatma yozish', 'Masalan: o‘rindiq 4-teshik, keng ushlash', () => setNoteEdit(true)],
-                ['alert', 'Og‘riq bor', 'Vaznni kamaytirish, almashtirish yoki o‘tkazib yuborish', () => setPainOpen(true)],
+                ...(table ? ([['alert', 'Og‘riq bor', 'Vaznni kamaytirish, almashtirish yoki o‘tkazib yuborish', () => setPainOpen(true)]] as const) : []),
+                ...(!table && cur >= 0 ? ([['list', 'Yondashuv turi', 'Isinish, drop-set, chegaragacha yoki o‘chirish', () => setTypeFor(cur)]] as const) : []),
+                ...(!table ? ([['plus', 'Yondashuv qo‘shish', 'Shu mashqqa yana bitta yondashuv', () => st.addSet(idx)]] as const) : []),
                 ...(active.log.exercises.length > 1
                   ? ([
                       [
@@ -564,6 +802,9 @@ export default function Workout() {
                       ],
                     ] as const)
                   : []),
+                table
+                  ? (['spark', 'Oddiy ko‘rinish', 'Ekranda bitta yondashuv — katta tugmalar bilan', () => st.setSettings({ woTable: false })] as const)
+                  : (['grid', 'Jadval ko‘rinishi', 'Hamma yondashuvlar bitta jadvalda — tajribali foydalanuvchilar uchun', () => st.setSettings({ woTable: true })] as const),
               ] as const
             ).map(([icon, title, desc, run]) => (
               <button
@@ -590,7 +831,12 @@ export default function Workout() {
       <Sheet open={listOpen} onClose={() => setListOpen(false)} label="Mashqlar">
         {listOpen && (
           <div className="stack gap-8">
-            <h3 className="title">Mashqlar</h3>
+            <div className="row between gap-8">
+              <h3 className="title">Mashqlar</h3>
+              <span className="small muted num">
+                {fmtClock(elapsed)} · {doneSets}/{totalSets} set
+              </span>
+            </div>
             {active.log.exercises.map((e, i) => {
               const x = EXERCISE_MAP[e.exerciseId];
               const d = e.sets.filter((q) => q.done).length;
@@ -631,6 +877,26 @@ export default function Workout() {
 
       <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} label="Mashq tarixi">
         {historyOpen && ex && <HistorySheet ex={ex} />}
+      </Sheet>
+
+      <Sheet open={targetOpen} onClose={() => setTargetOpen(false)} label="Bugungi maqsad">
+        {targetOpen && ex && sug && (
+          <div className="stack gap-12">
+            <h3 className="title">{ex.name}</h3>
+            <TargetCard ex={ex} sug={sug} repMax={pe?.repMax ?? sug.reps} barKg={settings.barKg} />
+            {lastWithEx && (
+              <button
+                className="btn btn-secondary btn-block"
+                onClick={() => {
+                  setTargetOpen(false);
+                  setHistoryOpen(true);
+                }}
+              >
+                <Icon name="chart" size={18} /> O‘tgan natijalar
+              </button>
+            )}
+          </div>
+        )}
       </Sheet>
 
       <Sheet open={techOpen} onClose={() => setTechOpen(false)} label="Texnika">
@@ -751,6 +1017,95 @@ function NumCell({ value, onValue, decimal, label, placeholder, zero, max = Infi
       onBlur={() => setDraft(null)}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
     />
+  );
+}
+
+/**
+ * «Bitta yondashuv» ko'rinishi: katta − / + va o'rtada yoziladigan son.
+ * value null — noma'lum (bo'sh katak, placeholder). Bosilganda matn belgilanadi — darhol yangi son yoziladi.
+ */
+function BigStepper({
+  value,
+  onValue,
+  step,
+  unit,
+  label,
+  decimal,
+  placeholder,
+  min = 0,
+  max = Infinity,
+  start,
+}: {
+  value: number | null;
+  onValue: (v: number) => void;
+  step: number;
+  unit: string;
+  label: string;
+  decimal?: boolean;
+  placeholder?: string;
+  min?: number;
+  max?: number;
+  /** son noma'lum bo'lsa «+» shu qiymatdan boshlaydi (masalan, grif vazni) */
+  start?: number;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  /** bosib fokuslanganda: keyingi mouseup/touchend kursorni qo'yib, belgilashni bekor qilmasin */
+  const justFocused = useRef(false);
+  const fmt = (v: number) => (decimal ? fmtKg(v) : String(v));
+  const shown = draft ?? (value === null ? '' : fmt(value));
+  const cur = value ?? 0;
+  const parse = (raw: string) => {
+    if (!decimal && !/^\s*\d+\s*$/.test(raw)) return NaN;
+    const v = parseNum(raw);
+    if (!Number.isFinite(v) || v < 0 || v > max) return NaN;
+    return decimal ? Math.round(v * 100) / 100 : Math.round(v);
+  };
+  const bump = (d: number) => {
+    setDraft(null);
+    onValue(Math.min(max, Math.max(min, Math.round((cur + d) * 100) / 100)));
+  };
+  return (
+    <div className="wo-stepper">
+      <button className="wo-stepper-btn" onClick={() => bump(-step)} disabled={value === null || cur - step < min} aria-label={`${label}: ${fmt(step)} kamaytirish`}>
+        <Icon name="minus" size={22} stroke={2.5} />
+      </button>
+      <label className="wo-stepper-v">
+        <input
+          inputMode={decimal ? 'decimal' : 'numeric'}
+          aria-label={label}
+          value={shown}
+          placeholder={placeholder}
+          // uzun son (102.5) katakdan chiqib ketmasin
+          style={shown.length >= 5 ? { fontSize: 22 } : shown.length === 4 ? { fontSize: 26 } : undefined}
+          onFocus={(e) => {
+            setDraft(shown);
+            justFocused.current = true;
+            const t = e.currentTarget;
+            requestAnimationFrame(() => t.select());
+          }}
+          onMouseUp={(e) => {
+            if (!justFocused.current) return;
+            justFocused.current = false;
+            e.preventDefault();
+            e.currentTarget.select();
+          }}
+          onChange={(e) => {
+            const raw = e.target.value;
+            if (!raw.trim()) return setDraft(raw); // tozalab yangisini yozish — eski son qaytib kelmasin
+            const v = parse(raw);
+            if (!Number.isFinite(v)) return;
+            setDraft(raw);
+            onValue(v);
+          }}
+          onBlur={() => setDraft(null)}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+        <span>{unit}</span>
+      </label>
+      <button className="wo-stepper-btn" onClick={() => (value === null ? onValue(start ?? step) : bump(step))} disabled={cur + step > max} aria-label={`${label}: ${fmt(step)} qo‘shish`}>
+        <Icon name="plus" size={22} stroke={2.5} />
+      </button>
+    </div>
   );
 }
 

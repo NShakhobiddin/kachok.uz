@@ -216,11 +216,11 @@ export function PreSetCheck({ ex, injuries, onDone }: { ex: Exercise; injuries: 
     return (
       <div className="preset-mini">
         <button className="row gap-8 grow" style={{ minHeight: 44, textAlign: 'left' }} onClick={() => setOpen(true)} aria-expanded={false}>
-          <Icon name="shield" size={18} style={{ color: RISK_INFO[s.risk].color, flex: 'none' }} />
+          {/* yig'ilgan holatda tinch ko'rinish: qizil «Yuqori xavf» set oldidan qo'rqitmasin — xavf darajasi ochilgan kartada */}
+          <Icon name="shield" size={18} style={{ color: 'var(--accent)', flex: 'none' }} />
           <span className="small grow">
             <b>Setdan oldin</b> · {s.check.length} ta tekshiruv
           </span>
-          <RiskTag risk={s.risk} />
           <Icon name="down" size={16} style={{ color: 'var(--text-3)', flex: 'none' }} />
         </button>
       </div>
