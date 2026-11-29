@@ -121,14 +121,22 @@ function useScrollMemory() {
     prevPath.current = loc.pathname;
     const y = scrollMemory.get(loc.key);
     if (navType === 'POP' && y !== undefined) {
-      // kech yuklanadigan sahifa balandligi tayyor bo'lguncha bir necha marta urinamiz
+      // kech yuklanadigan sahifa balandligi tayyor bo'lguncha bir necha marta urinamiz;
+      // shu orada boshqa joyga o'tilsa — to'xtaydi (aks holda yangi sahifani eski joyga surib yuborardi)
       let tries = 0;
+      let cancelled = false;
+      let timer: ReturnType<typeof setTimeout> | undefined;
       const restore = () => {
+        if (cancelled) return;
         window.scrollTo(0, y);
-        if (Math.abs(window.scrollY - y) > 2 && ++tries < 12) setTimeout(restore, 60);
+        if (Math.abs(window.scrollY - y) > 2 && ++tries < 12) timer = setTimeout(restore, 60);
       };
-      requestAnimationFrame(restore);
-      return;
+      const raf = requestAnimationFrame(restore);
+      return () => {
+        cancelled = true;
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+      };
     }
     if (!samePage) window.scrollTo(0, 0);
   }, [loc.key]);

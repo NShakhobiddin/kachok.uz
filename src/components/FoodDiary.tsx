@@ -1,13 +1,11 @@
-// Ovqat kundaligi: kun bo'yicha yozuvlar, maqsadga nisbatan qoldiq, mahalliy taomlar bazasidan tez qo'shish
-// va kundalik + vazn asosidagi moslashuvchan sarf (adaptive TDEE).
-import { useEffect, useMemo, useState } from 'react';
+// Ovqat kundaligi qismlari: ovqat qo'shish oynasi (mahalliy taomlar bazasi, so'nggilar, qo'lda kiritish), makro qatorlari
+// va kundalik + vazn asosidagi moslashuvchan sarf (adaptive TDEE). Asosiy ko'rinish — FoodPlate («Likopcha»).
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FOOD_CATS, FOOD_DB, FOOD_MAP, portion, searchFoods, type FoodCat, type FoodItem } from '../data/foods';
 import { RECIPE_FOODS } from '../data/recipes';
 import { giShort } from '../data/glycemic';
-import type { NutritionPlan, TdeeEstimate } from '../engine/nutrition';
-import { fmtDate, isoDate } from '../lib/date';
-import { useDateKey } from '../lib/useToday';
+import type { TdeeEstimate } from '../engine/nutrition';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
 import { MACRO_COLORS } from './charts';
@@ -18,15 +16,14 @@ import { Stepper, Toggle } from './ui/controls';
 
 export const MEALS = ['Nonushta', 'Tushlik', 'Kechki ovqat', 'Tamaddi'] as const;
 /** jo'nalish kelishigi: "tushlik" + ga → "tushlikka" */
-const MEALS_TO = ['Nonushtaga', 'Tushlikka', 'Kechki ovqatga', 'Tamaddiga'] as const;
+export const MEALS_TO = ['Nonushtaga', 'Tushlikka', 'Kechki ovqatga', 'Tamaddiga'] as const;
 type Meal = FoodEntry['meal'];
 
 const uid = () => Math.random().toString(36).slice(2, 10);
-const addDays = (iso: string, n: number) => isoDate(new Date(new Date(iso + 'T12:00:00').getTime() + n * 86400000));
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /** "1 kosa · oqsil 12 g · uglevod 40 g · yog‘ 9 g" — bo'sh qismlarsiz (qo'lda kiritilganda faqat kaloriya bo'lishi mumkin) */
-function entryMeta(e: FoodEntry): string {
+export function entryMeta(e: FoodEntry): string {
   const parts = [e.label ?? (e.g ? `${e.g} g` : '')];
   if (e.p || e.c || e.f) parts.push(`oqsil ${r1(e.p)} g`, `uglevod ${r1(e.c)} g`, `yog‘ ${r1(e.f)} g`);
   return parts.filter(Boolean).join(' · ');
@@ -40,129 +37,6 @@ export function sumEntries(list: Pick<FoodEntry, 'kcal' | 'p' | 'f' | 'c'>[]) {
 const ALL_FOODS: FoodItem[] = [...FOOD_DB, ...RECIPE_FOODS];
 const ALL_MAP: Record<string, FoodItem> = { ...FOOD_MAP, ...Object.fromEntries(RECIPE_FOODS.map((f) => [f.id, f])) };
 
-/** extra — bugungi kun ko‘rsatilganda yig‘indi kartasidan keyin (ovqat tavsiyasi) */
-export function FoodDiary({ np, extra }: { np: NutritionPlan; extra?: React.ReactNode }) {
-  const food = useStore((s) => s.food);
-  const removeFood = useStore((s) => s.removeFood);
-  const addFood = useStore((s) => s.addFood);
-  // oxirgi o'chirilgan yozuv — bir bosishda qaytarish uchun
-  const [undo, setUndo] = useState<FoodEntry | null>(null);
-  useEffect(() => {
-    if (!undo) return;
-    const t = setTimeout(() => setUndo(null), 6000);
-    return () => clearTimeout(t);
-  }, [undo]);
-  // "bugun" yarim tunda yangilanadi; tanlangan o'tgan kun bo'lmasa — doim bugungi kun
-  const today = useDateKey();
-  const [picked, setPicked] = useState<string | null>(null);
-  const date = picked && picked < today ? picked : today;
-  const setDate = (d: string) => setPicked(d >= today ? null : d);
-  const [adding, setAdding] = useState<Meal | null>(null);
-  const list = useMemo(() => food.filter((e) => e.date === date), [food, date]);
-  const tot = sumEntries(list);
-  const left = np.kcal - Math.round(tot.kcal);
-
-  return (
-    <div className="stack gap-12">
-      <div className="row between">
-        <button className="icon-btn" onClick={() => setDate(addDays(date, -1))} aria-label="Oldingi kun">
-          <Icon name="left" />
-        </button>
-        <span className="strong">{date === today ? 'Bugun' : date === addDays(today, -1) ? 'Kecha' : fmtDate(date)}</span>
-        <button className="icon-btn" onClick={() => setDate(addDays(date, 1))} disabled={date >= today} aria-label="Keyingi kun">
-          <Icon name="right" />
-        </button>
-      </div>
-
-      <div className="card raised stack gap-16">
-        <div className="row between" style={{ alignItems: 'flex-end' }}>
-          <div className="stack gap-4">
-            <span className="small muted">{left >= 0 ? 'Qoldi' : 'Maqsaddan oshdi'}</span>
-            <span className="num" style={{ fontSize: 44, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1, color: left < -150 ? 'var(--yellow)' : 'var(--text)' }}>
-              {Math.abs(left)}
-              <span className="title muted" style={{ marginLeft: 6 }}>
-                kkal
-              </span>
-            </span>
-          </div>
-          <span className="small muted num" style={{ textAlign: 'right' }}>
-            {Math.round(tot.kcal)} / {np.kcal}
-            <br />
-            yeyildi
-          </span>
-        </div>
-        <Progress value={tot.kcal} target={np.kcal} color="var(--blue)" label="Kaloriya" />
-        <div className="grid-3">
-          <MacroLine label="Oqsil" value={tot.p} target={np.protein} color={MACRO_COLORS.p} />
-          <MacroLine label="Uglevod" value={tot.c} target={np.carbs} color={MACRO_COLORS.c} />
-          <MacroLine label="Yog‘" value={tot.f} target={np.fat} color={MACRO_COLORS.f} />
-        </div>
-      </div>
-
-      {date === today && extra}
-
-      {MEALS.map((name, m) => {
-        const items = list.filter((e) => e.meal === m);
-        const s = sumEntries(items);
-        return (
-          <div key={name} className="card tight stack" style={{ gap: 0 }}>
-            <div className="row between" style={{ paddingBottom: items.length ? 6 : 0 }}>
-              <span className="strong">{name}</span>
-              <span className="row gap-8">
-                {items.length > 0 && <span className="small muted num">{Math.round(s.kcal)} kkal</span>}
-                <button className="chip sm" onClick={() => setAdding(m as Meal)} aria-label={`${MEALS_TO[m]} qo‘shish`}>
-                  <Icon name="plus" size={15} /> Qo‘shish
-                </button>
-              </span>
-            </div>
-            {items.map((e) => (
-              <div key={e.id} className="row gap-8 small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
-                <span className="grow" style={{ minWidth: 0 }}>
-                  <span className="ellipsis" style={{ display: 'block' }}>
-                    {e.name}
-                  </span>
-                  <span className="tiny faint num">{entryMeta(e)}</span>
-                </span>
-                <b className="num">{Math.round(e.kcal)}</b>
-                <button
-                  className="icon-btn"
-                  style={{ width: 34, height: 34 }}
-                  onClick={() => {
-                    removeFood(e.id);
-                    setUndo(e);
-                  }}
-                  aria-label={`${e.name} — o‘chirish`}
-                >
-                  <Icon name="x" size={16} />
-                </button>
-              </div>
-            ))}
-          </div>
-        );
-      })}
-
-      {undo && (
-        <div className="notice info row between gap-8" role="status">
-          <span className="grow" style={{ minWidth: 0 }}>
-            «{undo.name}» o‘chirildi
-          </span>
-          <button
-            className="btn btn-secondary btn-xs"
-            onClick={() => {
-              addFood(undo);
-              setUndo(null);
-            }}
-          >
-            Qaytarish
-          </button>
-        </div>
-      )}
-
-      <AddFoodSheet open={adding !== null} meal={adding ?? 0} date={date} onClose={() => setAdding(null)} />
-    </div>
-  );
-}
-
 function Progress({ value, target, color, label }: { value: number; target: number; color: string; label: string }) {
   const pct = Math.min(1, value / Math.max(1, target));
   const over = value > target * 1.05;
@@ -173,7 +47,7 @@ function Progress({ value, target, color, label }: { value: number; target: numb
   );
 }
 
-function MacroLine({ label, value, target, color }: { label: string; value: number; target: number; color: string }) {
+export function MacroLine({ label, value, target, color }: { label: string; value: number; target: number; color: string }) {
   return (
     <div className="stack gap-6">
       <span className="row gap-6 small muted">
@@ -191,7 +65,7 @@ function MacroLine({ label, value, target, color }: { label: string; value: numb
 
 /* ---------------- Qo'shish oynasi ---------------- */
 
-function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; meal: Meal; date: string; onClose: () => void }) {
+export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; meal: Meal; date: string; onClose: () => void }) {
   const food = useStore((s) => s.food);
   const addFood = useStore((s) => s.addFood);
   const [q, setQ] = useState('');

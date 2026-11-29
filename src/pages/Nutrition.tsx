@@ -1,22 +1,26 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { LineChart, MacroBar } from '../components/charts';
-import { FoodDiary, TdeeCard } from '../components/FoodDiary';
+import { TdeeCard } from '../components/FoodDiary';
+import { FoodPlate } from '../components/FoodPlate';
 import { ProGate } from '../components/ProGate';
-import { MealIdeasCard, RecipeBrowser } from '../components/Recipes';
+import { RecipeBrowser } from '../components/Recipes';
 import { FoodGuide } from '../components/FoodGuide';
 import { PageBack } from '../components/PageBack';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
 import { Sheet } from '../components/ui/Sheet';
-import { Stepper } from '../components/ui/controls';
+import { Segmented, Stepper } from '../components/ui/controls';
 import { sourceById } from '../data/sources';
 import { ACTIVITY, SUPPLEMENTS, clampKcalAdjust, mealPlan, weeklyCheck, weightTrend } from '../engine/nutrition';
 import { fmtDate, isoDate } from '../lib/date';
 import { useNutrition } from '../lib/useNutrition';
+import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 
+// 'recipes' va 'foods' — bitta «Taomlar» yorlig'i ichidagi ikki bo'lim (eski ?tab=recipes havolalari ishlayveradi)
 type Tab = 'diary' | 'recipes' | 'foods' | 'plan';
+const addDays = (iso: string, n: number) => isoDate(new Date(new Date(iso + 'T12:00:00').getTime() + n * 86400000));
 
 const GOAL_TEXT: Record<string, string> = {
   fatLoss: 'ozish',
@@ -36,6 +40,15 @@ export default function Nutrition() {
   const addBody = useStore((s) => s.addBody);
   const setSettings = useStore((s) => s.setSettings);
   const { np, est, adaptiveOn, useAdaptive } = useNutrition();
+  const t = useToday();
+  // kundalik kuni: tanlangan o'tgan kun bo'lmasa — doim bugun ("bugun" yarim tunda yangilanadi)
+  const today = t.dateKey;
+  const [picked, setPicked] = useState<string | null>(null);
+  const date = picked && picked < today ? picked : today;
+  const setDate = (d: string) => setPicked(d >= today ? null : d);
+  const waterGoalMl = Math.round((np.waterL + (t.todayDay ? np.waterTrainingL : 0)) * 1000);
+  /** «Taomlar» ichida: milliy taomlar yoki mahsulotlar (retseptlar — ?tab=recipes) */
+  const [guideView, setGuideView] = useState<'dishes' | 'products'>('dishes');
   // ?r=<retsept> — to‘g‘ridan-to‘g‘ri retseptni ochish (bot xabari, ulashilgan havola)
   const [params, setParams] = useSearchParams();
   const deepRecipe = params.get('r');
@@ -54,6 +67,29 @@ export default function Nutrition() {
             return 'diary';
           }
         })();
+  /** yuqoridagi 3 ta yorliqdan qaysi biri: retseptlar ham «Taomlar» ichida */
+  const top: 'diary' | 'foods' | 'plan' = tab === 'recipes' ? 'foods' : tab;
+  // boshqa yorliq — tepadan (kundalik pastidagi «Barcha retseptlar» ro'yxat o'rtasiga olib bormasin).
+  // «Orqaga» (POP) qaytilganda ilova avvalgi joyni o'zi tiklaydi — u bu effektdan keyin ishlaydi.
+  // ?tab siz kirilganda (pastki menyu) tanlangan yorliq manzilga yoziladi: «orqaga» qaytilganda shu yorliq ochiladi,
+  // eslab qolingan boshqa yorliq emas
+  useEffect(() => {
+    if (fromUrl) return;
+    setParams(
+      (p) => {
+        const n = new URLSearchParams(p);
+        n.set('tab', tab);
+        return n;
+      },
+      { replace: true },
+    );
+  }, [fromUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  const prevTop = useRef(top);
+  useEffect(() => {
+    if (prevTop.current === top) return;
+    prevTop.current = top;
+    window.scrollTo({ top: 0 });
+  }, [top]);
   const setTab = (t: Tab) => {
     if (t === tab) return;
     setParams((p) => {
@@ -135,44 +171,57 @@ export default function Nutrition() {
   return (
     <div className="page">
       <PageBack />
-      <div className="page-head">
-        <div className="stack gap-4">
+      <div className="page-head row between gap-12" style={{ alignItems: 'flex-end' }}>
+        <div className="stack gap-4" style={{ minWidth: 0 }}>
           <span className="eyebrow">Maqsad: {GOAL_TEXT[profile.goal]}</span>
-          <h1 className="display">Ovqatlanish</h1>
+          <h1 className="display">Ovqat</h1>
         </div>
+        {top === 'diary' && (
+          <div className="day-pill">
+            <button className="icon-btn" onClick={() => setDate(addDays(date, -1))} aria-label="Oldingi kun">
+              <Icon name="left" size={18} />
+            </button>
+            <span className="strong">{date === today ? 'Bugun' : date === addDays(today, -1) ? 'Kecha' : fmtDate(date)}</span>
+            <button className="icon-btn" onClick={() => setDate(addDays(date, 1))} disabled={date >= today} aria-label="Keyingi kun">
+              <Icon name="right" size={18} />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="segmented" role="tablist" aria-label="Bo‘lim" style={{ marginBottom: 16 }}>
-        <button role="tab" aria-selected={tab === 'diary'} className={tab === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>
-          Kundalik
+        <button role="tab" aria-selected={top === 'diary'} className={top === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>
+          Bugun
         </button>
-        <button role="tab" aria-selected={tab === 'recipes'} className={tab === 'recipes' ? 'on' : ''} onClick={() => setTab('recipes')}>
-          Retseptlar
-        </button>
-        <button role="tab" aria-selected={tab === 'foods'} className={tab === 'foods' ? 'on' : ''} onClick={() => setTab('foods')}>
+        <button role="tab" aria-selected={top === 'foods'} className={top === 'foods' ? 'on' : ''} onClick={() => top !== 'foods' && setTab('recipes')}>
           Taomlar
         </button>
-        <button role="tab" aria-selected={tab === 'plan'} className={tab === 'plan' ? 'on' : ''} onClick={() => setTab('plan')}>
+        <button role="tab" aria-selected={top === 'plan'} className={top === 'plan' ? 'on' : ''} onClick={() => setTab('plan')}>
           Reja
         </button>
       </div>
 
-      {tab === 'diary' && (
-        <>
-          <FoodDiary np={np} extra={<MealIdeasCard np={np} onAll={() => setTab('recipes')} />} />
-          {weightSection}
-          <section className="section">
-            <div className="section-head">
-              <h2>Moslashuvchan kaloriya</h2>
-            </div>
-            <TdeeCard est={est} on={adaptiveOn} setOn={(v) => setSettings({ adaptiveTdee: v })} />
-          </section>
-        </>
+      {top === 'diary' && <FoodPlate np={np} date={date} isToday={date === today} waterGoalMl={waterGoalMl} onAllRecipes={() => setTab('recipes')} />}
+
+      {top === 'foods' && (
+        <div className="stack gap-12">
+          <Segmented
+            label="Taomlar"
+            value={tab === 'recipes' ? 'recipes' : guideView}
+            onChange={(v) => {
+              if (v === 'recipes') return setTab('recipes');
+              setGuideView(v);
+              setTab('foods');
+            }}
+            options={[
+              { value: 'recipes', label: 'Retseptlar' },
+              { value: 'dishes', label: 'Milliy taomlar' },
+              { value: 'products', label: 'Mahsulotlar' },
+            ]}
+          />
+          {tab === 'recipes' ? <RecipeBrowser initial={deepRecipe} /> : <FoodGuide np={np} view={guideView} />}
+        </div>
       )}
-
-      {tab === 'recipes' && <RecipeBrowser initial={deepRecipe} />}
-
-      {tab === 'foods' && <FoodGuide np={np} />}
 
       {tab === 'plan' && (
         <>
@@ -224,6 +273,15 @@ export default function Nutrition() {
               </div>
             )}
           </div>
+
+          {/* vazn va moslashuvchan kaloriya — kaloriya rejasi yonida (oldin kundalik ostida edi) */}
+          {weightSection}
+          <section className="section">
+            <div className="section-head">
+              <h2>Moslashuvchan kaloriya</h2>
+            </div>
+            <TdeeCard est={est} on={adaptiveOn} setOn={(v) => setSettings({ adaptiveTdee: v })} />
+          </section>
 
           {/* Ovqat rejasi */}
           <section className="section">
@@ -284,7 +342,10 @@ export default function Nutrition() {
             </Note>
           </section>
 
-          <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => setTab('foods')}>
+          <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => {
+              setGuideView('dishes');
+              setTab('foods');
+            }}>
             <span className="lesson-ico" aria-hidden="true">
               🍚
             </span>

@@ -3762,3 +3762,265 @@ ol.steps li::before {
     font-size: 12.5px;
   }
 }
+
+/* ---------- Ovqat: «Likopcha» (asosiy oyna) ---------- */
+.day-pill {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 44px;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.day-pill .icon-btn {
+  width: 38px;
+  height: 38px;
+}
+.day-pill .icon-btn:disabled {
+  opacity: 0.3;
+}
+.plate-ring {
+  position: relative;
+  width: 188px;
+  height: 188px;
+  margin: 2px auto 0;
+}
+.plate-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.plate-ring-track,
+.plate-ring-arc {
+  fill: none;
+  stroke-width: 18;
+}
+.plate-ring-track {
+  stroke: var(--surface-2);
+}
+.plate-ring-arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.5s var(--ease-out);
+}
+.plate-ring-c {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.plate-ring-c b {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 900;
+  font-size: 42px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.plate-ring-c span {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+.plate-ring-c small {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.plate-verdict {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.plate-verdict > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--text-2);
+}
+.plate-verdict.good {
+  background: rgba(140, 220, 120, 0.08);
+  border-color: rgba(140, 220, 120, 0.25);
+}
+.plate-verdict.good > svg {
+  color: #8fd47a;
+}
+.plate-verdict.warn {
+  background: var(--yellow-soft);
+  border-color: rgba(255, 181, 71, 0.3);
+}
+.plate-verdict.warn > svg {
+  color: var(--yellow);
+}
+.plate-words {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.plate-word {
+  min-height: 58px;
+  padding: 8px 6px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+.plate-word b {
+  font-size: 14.5px;
+}
+.plate-tone {
+  font-size: 13px;
+  font-weight: 800;
+}
+.plate-tone.good {
+  color: #9fe08a;
+}
+.plate-tone.low,
+.plate-tone.high {
+  color: var(--yellow);
+}
+.plate-tone.none {
+  color: var(--text-3);
+}
+.plate-water {
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.plate-water b {
+  font-size: 15.5px;
+}
+/* stakanlar bitta qatorda (mashg'ulot kunida 10 ta ham sig'adi) */
+.plate-glasses {
+  margin-top: 10px;
+  display: grid;
+  gap: 5px;
+}
+.plate-glass {
+  position: relative;
+  min-width: 0;
+  height: 40px;
+  border-radius: 8px 8px 12px 12px;
+  border: 2px solid var(--line-2);
+  overflow: hidden;
+}
+.plate-glass::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: #5ab4ff;
+  transition: height 0.25s var(--ease-out);
+}
+.plate-glass.on {
+  border-color: rgba(90, 180, 255, 0.6);
+}
+.plate-glass.on::after {
+  height: 74%;
+}
+.plate-glass.next {
+  border-style: dashed;
+  border-color: #5ab4ff;
+}
+.plate-glass:disabled {
+  opacity: 0.7;
+}
+.plate-meal {
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.plate-meal.sug {
+  background: transparent;
+  border: 1.5px dashed var(--line-2);
+}
+.plate-meal-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 6px;
+}
+.plate-meal-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 4px;
+  text-align: left;
+}
+.plate-meal-main b {
+  font-size: 15.5px;
+}
+.plate-meal-main .accent {
+  color: var(--accent);
+  font-size: inherit;
+}
+.plate-emo {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  line-height: 1;
+}
+.plate-ok {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+}
+.plate-plus {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+.plate-items {
+  padding: 0 14px 6px;
+}
+.plate-add {
+  height: 60px;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-size: 18px;
+}
+.plate-more {
+  align-self: center;
+  min-height: 40px;
+  color: var(--text-2);
+}

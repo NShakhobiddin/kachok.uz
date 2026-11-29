@@ -68,8 +68,11 @@ function Thumb({ id, icon }: { id: string; icon: string }) {
   return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" /> : <span className="recipe-ico" aria-hidden="true">{icon}</span>;
 }
 
-export function FoodGuide({ np }: { np: NutritionPlan }) {
-  const [view, setView] = useState<'dishes' | 'products'>('dishes');
+/** view berilsa — bo'lim tashqaridan boshqariladi (Ovqat → Taomlar: Retseptlar · Milliy taomlar · Mahsulotlar) */
+export function FoodGuide({ np, view: fixed }: { np: NutritionPlan; view?: 'dishes' | 'products' }) {
+  const [own, setView] = useState<'dishes' | 'products'>('dishes');
+  if (fixed) return fixed === 'dishes' ? <DishList np={np} /> : <ProductList />;
+  const view = own;
   return (
     <div className="stack gap-12">
       <Segmented

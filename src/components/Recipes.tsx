@@ -47,15 +47,13 @@ export function RecipeRow({ r, servings = 1, meta, onClick }: { r: RecipeInfo; s
   );
 }
 
-/** Kundalikda: navbatdagi ovqat mahali uchun 3 ta tavsiya (qolgan kaloriya va oqsilga qarab) */
-export function MealIdeasCard({ np, onAll }: { np: NutritionPlan; onAll?: () => void }) {
+/** navbatdagi ovqat mahali uchun tavsiyalar (qolgan kaloriya va oqsilga qarab); shuffle — boshqa variantlar */
+export function useMealIdeas(np: NutritionPlan, shuffle = 0) {
   const food = useStore((s) => s.food);
   const logs = useStore((s) => s.logs);
   const prefs = useStore((s) => s.profile!.dietPrefs);
   const today = useDateKey();
-  const [shuffle, setShuffle] = useState(0);
-  const [open, setOpen] = useState<{ r: RecipeInfo; servings: number } | null>(null);
-  const ideas = useMemo(
+  return useMemo(
     () =>
       mealIdeas({
         np,
@@ -68,6 +66,13 @@ export function MealIdeasCard({ np, onAll }: { np: NutritionPlan; onAll?: () => 
       }),
     [np, food, logs, prefs, today, shuffle],
   );
+}
+
+/** Kundalikda: navbatdagi ovqat mahali uchun 3 ta tavsiya (qolgan kaloriya va oqsilga qarab) */
+export function MealIdeasCard({ np, onAll }: { np: NutritionPlan; onAll?: () => void }) {
+  const [shuffle, setShuffle] = useState(0);
+  const [open, setOpen] = useState<{ r: RecipeInfo; servings: number } | null>(null);
+  const ideas = useMealIdeas(np, shuffle);
   if (!ideas.picks.length) return null;
   const title = ideas.mode === 'over' ? 'Kaloriya tugadi' : `${SLOT_TO[ideas.slot]} nima yeysiz?`;
   const sub =
