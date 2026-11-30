@@ -153,7 +153,7 @@ function OneRmForm({ kg0, reps0 }: { kg0: number; reps0: number }) {
         <h3 className="title">1RM hisoblagich</h3>
         <p className="small muted mt-4">Ko‘targan yuk va takrorni kiriting — bir martalik maksimumni topamiz.</p>
       </div>
-      <div className="grid-2">
+      <div className="stack gap-10">
         <div className="field">
           <label>Yuk</label>
           <Stepper value={kg} onChange={setKg} step={2.5} min={2.5} max={400} unit="kg" label="Yuk" />
