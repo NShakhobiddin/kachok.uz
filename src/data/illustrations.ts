@@ -656,7 +656,7 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     alt: 'Pike otjimaniya, pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     labels: [
       { key: 'deltAnt', name: 'Old delta', x: 74, y: 66, side: 'r', ly: 46 },
-      { key: 'tricepsLateral', name: 'Triseps', x: 63, y: 58, side: 'l', ly: 22 },
+      { key: 'tricepsLateral', name: 'Triseps', x: 61.5, y: 66, side: 'l', ly: 22 },
     ],
     checks: [
       { text: 'Tos baland — teskari V', x: 50, y: 37, side: 'l', ly: 10 },
