@@ -60,6 +60,8 @@ export const kudos = table(
     postId: integer('post_id').notNull(),
     userId: integer('user_id').notNull(),
     createdAt: integer('created_at').notNull(),
+    /** reaksiya: muscle (💪, eski yozuvlarda NULL), fire (🔥), clap (👏) — bitta foydalanuvchi bitta yozuvga bittasini qo'yadi */
+    emoji: text('emoji'),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.postId, t.userId] }),

@@ -22,6 +22,12 @@ export interface FeedPost {
   own: boolean;
   kudos: number;
   kudoed: boolean;
+  /** 💪 / 🔥 / 👏 soni (Telegram serveri); eski serverda yo'q — hammasi 💪 */
+  reactions?: { muscle: number; fire: number; clap: number };
+  /** sizning reaksiyangiz */
+  mine?: 'muscle' | 'fire' | 'clap' | null;
+  /** o'z yozuvingizni kim qo'llagani (oxirgi 3 ta) */
+  by?: string[];
 }
 
 export interface Friend {
@@ -81,7 +87,8 @@ export const getFeed = (before?: string) =>
   serverless()
     ? scall<{ posts: FeedPost[]; more: boolean }>('feed', before ? { before } : {})
     : api<{ posts: FeedPost[]; more: boolean }>(`/social/feed${before ? `?before=${encodeURIComponent(before)}` : ''}`);
-export const setKudos = (id: string, on: boolean) => (serverless() ? scall('kudos', { id, on }) : api(`/social/posts/${id}/kudos`, { method: on ? 'PUT' : 'DELETE' }));
+export const setKudos = (id: string, on: boolean, emoji: 'muscle' | 'fire' | 'clap' = 'muscle') =>
+  serverless() ? scall('kudos', { id, on, emoji }) : api(`/social/posts/${id}/kudos`, { method: on ? 'PUT' : 'DELETE' });
 export const deletePost = (id: string) => (serverless() ? scall('postDelete', { id }) : api(`/social/posts/${id}`, { method: 'DELETE' }));
 /** Serverless: lentadagi barcha ma'lumotlarimni o'chirish (akkaunt serverida — Akkaunt sahifasida) */
 export const deleteSocialData = () => scall('socialDelete');

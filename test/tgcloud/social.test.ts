@@ -142,6 +142,32 @@ describe('tgcloud: lenta', () => {
     expect((await friends({}, A)).friends).toHaveLength(0);
   });
 
+  it('reaksiyalar: 💪 / 🔥 / 👏 — bittasi tanlanadi, almashadi; kim qo‘llagani faqat o‘z yozuvida; eski 💪 (emoji yo‘q) ham hisoblanadi', async () => {
+    const C = as(1004, 'Chori');
+    const { code } = await friendCode({}, A);
+    await friendAdd({ code }, B);
+    await friendAdd({ code }, C);
+    const p = await postSave(workout('log-r'), A);
+    await kudos({ id: p.id, on: true, emoji: 'fire' }, B);
+    await kudos({ id: p.id, on: true }, C);
+    let fa = (await feed({}, A)).posts[0];
+    expect(fa).toMatchObject({ kudos: 2, reactions: { muscle: 1, fire: 1, clap: 0 }, mine: null });
+    expect([...fa.by].sort()).toEqual(['Bekzod', 'Chori']);
+    // almashtirish — soni ko'paymaydi
+    await kudos({ id: p.id, on: true, emoji: 'clap' }, B);
+    const fb = (await feed({}, B)).posts[0];
+    expect(fb).toMatchObject({ kudos: 2, kudoed: true, mine: 'clap', reactions: { muscle: 1, fire: 0, clap: 1 } });
+    // boshqaning yozuvida kim qo'llagani ko'rinmaydi (C — B ning do'sti emas)
+    expect(fb.by).toEqual([]);
+    // noma'lum reaksiya — 💪
+    await kudos({ id: p.id, on: true, emoji: '<b>' }, B);
+    expect((await feed({}, B)).posts[0].mine).toBe('muscle');
+    await kudos({ id: p.id, on: false }, B);
+    fa = (await feed({}, A)).posts[0];
+    expect(fa).toMatchObject({ kudos: 1, reactions: { muscle: 1, fire: 0, clap: 0 } });
+    expect(fa.by).toEqual(['Chori']);
+  });
+
   it('sahifalash: before bilan eskiroqlari', async () => {
     for (let i = 0; i < 32; i++) {
       await postSave(workout(`l${i}`), A);

@@ -6,6 +6,8 @@ import { sql } from 'sdk/db';
 import { validatePost } from './validate.js';
 
 export const MAX_FRIENDS = 300;
+/** Reaksiyalar: 💪 (eski «kudos» — NULL ham shu), 🔥, 👏 */
+export const REACTIONS = ['muscle', 'fire', 'clap'];
 export const FEED_LIMIT = 30;
 const CODE_LEN = 8;
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -135,7 +137,14 @@ export async function feed(user, before) {
   const rows = await db.all(
     sql`SELECT p.id AS id, p.kind AS kind, p.data AS data, p.created_at AS created_at, p.user_id AS author_id, u.name AS author,
                (SELECT count(*) FROM kudos k WHERE k.post_id = p.id) AS kudos,
-               EXISTS (SELECT 1 FROM kudos k WHERE k.post_id = p.id AND k.user_id = ${uid}) AS kudoed
+               EXISTS (SELECT 1 FROM kudos k WHERE k.post_id = p.id AND k.user_id = ${uid}) AS kudoed,
+               (SELECT count(*) FROM kudos k WHERE k.post_id = p.id AND k.emoji = 'fire') AS r_fire,
+               (SELECT count(*) FROM kudos k WHERE k.post_id = p.id AND k.emoji = 'clap') AS r_clap,
+               (SELECT coalesce(k.emoji, 'muscle') FROM kudos k WHERE k.post_id = p.id AND k.user_id = ${uid}) AS mine,
+               CASE WHEN p.user_id = ${uid} THEN
+                 (SELECT group_concat(n, char(31)) FROM (SELECT u2.name AS n FROM kudos k JOIN users u2 ON u2.id = k.user_id
+                   WHERE k.post_id = p.id ORDER BY k.created_at DESC LIMIT 3))
+               END AS by_names
           FROM posts p JOIN users u ON u.id = p.user_id
          WHERE (p.user_id = ${uid} OR p.user_id IN (SELECT friend_id FROM friendships WHERE user_id = ${uid}))
            AND (${t} IS NULL OR p.created_at < ${t})
@@ -151,6 +160,14 @@ export async function feed(user, before) {
     own: Number(r.author_id) === uid,
     kudos: Number(r.kudos) || 0,
     kudoed: Boolean(Number(r.kudoed)),
+    reactions: {
+      muscle: Math.max(0, (Number(r.kudos) || 0) - (Number(r.r_fire) || 0) - (Number(r.r_clap) || 0)),
+      fire: Number(r.r_fire) || 0,
+      clap: Number(r.r_clap) || 0,
+    },
+    mine: REACTIONS.includes(r.mine) ? r.mine : null,
+    // kim qo'llagani — faqat o'z yozuvida (ular sizning do'stlaringiz); boshqaning yozuvida begona ismi ko'rinmaydi
+    by: typeof r.by_names === 'string' && r.by_names ? r.by_names.split(String.fromCharCode(31)).filter(Boolean) : [],
   }));
   return { posts: posts.filter((p) => p.data), more: rows.length === FEED_LIMIT };
 }
@@ -163,8 +180,9 @@ function safeJson(s) {
   }
 }
 
-/** «💪» faqat ko'rinadigan (o'zining yoki do'stining) yozuvga */
-export async function setKudos(user, rawId, on) {
+/** Reaksiya (💪 / 🔥 / 👏) faqat ko'rinadigan (o'zining yoki do'stining) yozuvga; boshqasi tanlansa — almashadi */
+export async function setKudos(user, rawId, on, rawEmoji) {
+  const emoji = REACTIONS.includes(rawEmoji) ? rawEmoji : 'muscle';
   const id = Number(rawId);
   if (!Number.isSafeInteger(id)) fail('Yozuv topilmadi', 'NOT_FOUND');
   if (on) {
@@ -173,7 +191,10 @@ export async function setKudos(user, rawId, on) {
       sql`SELECT 1 AS x FROM posts p WHERE p.id = ${id} AND (p.user_id = ${user.id} OR EXISTS (SELECT 1 FROM friendships f WHERE f.user_id = ${user.id} AND f.friend_id = p.user_id))`,
     );
     if (!visible) fail('Yozuv topilmadi', 'NOT_FOUND');
-    await db.run(sql`INSERT INTO kudos (post_id, user_id, created_at) VALUES (${id}, ${user.id}, ${now()}) ON CONFLICT DO NOTHING`);
+    await db.run(
+      sql`INSERT INTO kudos (post_id, user_id, created_at, emoji) VALUES (${id}, ${user.id}, ${now()}, ${emoji})
+          ON CONFLICT(post_id, user_id) DO UPDATE SET emoji = excluded.emoji`,
+    );
   } else {
     await db.run(sql`DELETE FROM kudos WHERE post_id = ${id} AND user_id = ${user.id}`);
   }
