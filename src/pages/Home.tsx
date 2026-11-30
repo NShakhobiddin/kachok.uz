@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CoachBanner } from '../components/CoachBanner';
-import { GoalStrip } from '../components/Goals';
 import { useArmed, useVisible } from '../lib/hooks';
 import { ExercisePicker } from '../components/DayEditor';
 import { ExerciseThumb } from '../components/ExerciseThumb';
@@ -11,7 +10,14 @@ import { SpeakButton } from '../components/SpeakButton';
 import { Fold } from '../components/ui/Fold';
 import { Icon } from '../components/ui/Icon';
 import { afterSheetClosed, Sheet } from '../components/ui/Sheet';
-import { Stepper } from '../components/ui/controls';
+import { Segmented, Stepper } from '../components/ui/controls';
+import { useGoals } from '../components/Goals';
+import { MEALS } from '../components/FoodDiary';
+import { useMealIdeas } from '../components/Recipes';
+import { listFriends, socialReady, type Friend } from '../api/social';
+import { fmtDay } from '../engine/goals';
+import { coachTip, freeDays, planDiff } from '../engine/today';
+import { activity } from '../lib/friends';
 import { MUSCLES } from '../data/catalog';
 import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
@@ -19,7 +25,7 @@ import { LESSONS } from '../data/lessons';
 import { ROUTINE_MAP, routineMinutes } from '../data/routines';
 import { dailyPick } from '../data/motivation';
 import { alternatives, estimateMinutes, hasEquipment, manualPlanned, removableIndex, rotationSource } from '../engine/program';
-import { fmtKg, type Suggestion } from '../engine/progression';
+import { EASY_READINESS, fmtKg, type Suggestion } from '../engine/progression';
 import { weekStreak } from '../engine/stats';
 import { DAYS, DAYS_SHORT, addDays, daysBetween, isoDate, startOfWeek } from '../lib/date';
 import { weekSummary } from '../engine/stats';
@@ -35,20 +41,6 @@ const READY = [
   { v: 4.6, label: 'Zo‘r', hint: 'to‘liq kuch bilan', icon: 'bolt' },
 ];
 const REST_IMG = `${import.meta.env.BASE_URL}illustrations/hamstring-stretch.webp`;
-
-/** kichik halqa: 0..1 */
-function Ring({ value, color, icon }: { value: number; color: string; icon: string }) {
-  const c = 2 * Math.PI * 25;
-  return (
-    <span className="h3-ring" aria-hidden="true">
-      <svg className="h3-ring-svg" viewBox="0 0 58 58">
-        <circle cx="29" cy="29" r="25" fill="none" stroke={color} strokeOpacity={0.18} strokeWidth="6" />
-        {value > 0 && <circle cx="29" cy="29" r="25" fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeDasharray={`${Math.min(1, value) * c} ${c}`} />}
-      </svg>
-      <Icon name={icon} size={24} style={{ color }} />
-    </span>
-  );
-}
 
 export default function Home() {
   const nav = useNavigate();
@@ -83,6 +75,10 @@ export default function Home() {
   }
   const day = t.days.find((d) => d.weekday === sel) ?? null;
   const plan = useDayPlan(day);
+  // tayyorliksiz (odatdagi) reja — javobdan keyin nima o'zgarganini ko'rsatish uchun
+  const basePlan = useDayPlan(day, null);
+  const [showAll, setShowAll] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
   const sugOf = useMemo(() => new Map(plan.map((x) => [x.pe, x.sug])), [plan]);
   // chiziqli A/B navbatida ko'rsatilgan mashqlar boshqa kundan — tahrir o'sha kunga yoziladi
   const srcId = day ? (program && t.meso ? rotationSource(program, day.id, t.rotKeys.get(day.id) ?? t.meso.absWeek) : day.id) : null;
@@ -232,6 +228,7 @@ export default function Home() {
           <h1 className="h3-hello">Salom{profile.name ? `, ${profile.name}` : ''}!</h1>
           <p className="h3-sub num">
             {DAYS[t.today]} · bu hafta {t.weekLogs.length} / {profile.daysPerWeek} mashq
+            {streak > 1 ? ` · 🔥 ${streak} hafta` : ''}
           </p>
         </div>
         <span className="row gap-8" style={{ flex: 'none' }}>
@@ -242,10 +239,33 @@ export default function Home() {
         </span>
       </header>
 
+      {/* Hafta: har kun bosiladi — tanlangan kun kartada ochiladi */}
+    <div className="wk2-strip h4-week" role="tablist" aria-label="Hafta kunlari">
+        {DAYS_SHORT.map((d, i) => {
+          const planned = t.days.find((x) => x.weekday === i);
+          const done = planned ? t.doneDayIds.has(planned.id) : t.doneDays.has(i);
+          const state = done ? 'done' : planned ? (i < t.today ? 'missed' : 'planned') : 'rest';
+          return (
+            <button
+              key={d}
+              role="tab"
+              aria-selected={sel === i}
+              aria-label={`${DAYS[i]}: ${planned ? planned.title : 'dam olish'}${done ? ', bajarildi' : ''}`}
+              className={`wk2 ${state} ${i === t.today ? 'today' : ''} ${sel === i ? 'sel' : ''}`}
+              onClick={() => pickDay(i)}
+            >
+              <span className="wk2-d">{d}</span>
+              <span className="wk2-n num">{addDays(ws, i).getDate()}</span>
+              <i aria-hidden="true">{done ? <Icon name="check" size={11} stroke={3.4} /> : null}</i>
+            </button>
+          );
+        })}
+      </div>
+
       <CoachBanner />
 
       {/* Katta karta: bugungi mashq (yoki faol / bajarilgan / dam olish holati) */}
-      <section className={`h3-hero ${mode === 'rest' || mode === 'trained' ? 'rest' : ''} ${mode === 'done' ? 'done' : ''}`} aria-live="polite">
+      <section className={`h3-hero h4 ${mode === 'rest' || mode === 'trained' ? 'rest' : ''} ${mode === 'done' ? 'done' : ''}`} aria-live="polite">
         {mode === 'rest' || mode === 'trained' ? <img src={REST_IMG} alt="" decoding="async" /> : heroImg ? <img src={heroImg} alt="" decoding="async" /> : <div className="h3-hero-blank" />}
         <span className={`h3-chip ${mode === 'done' ? 'ok' : ''} ${mode === 'rest' || mode === 'trained' ? 'calm' : ''}`}>
           {mode === 'active'
@@ -301,6 +321,18 @@ export default function Home() {
                   </>
                 )}
               </p>
+              {mode === 'start' && (
+                <StartExtras
+                  plan={plan}
+                  basePlan={basePlan}
+                  ask={isToday}
+                  readiness={t.readinessToday}
+                  onReady={(v) => setReadiness(v)}
+                  deload={t.deload}
+                  showAll={showAll}
+                  onToggle={() => setShowAll((v) => !v)}
+                />
+              )}
               {mode === 'active' && (
                 <div className="seg-progress mt-8" aria-hidden="true">
                   {active!.log.exercises.map((e, i) => (
@@ -317,7 +349,7 @@ export default function Home() {
                   </button>
                 ) : mode === 'start' ? (
                   <button className="btn btn-primary btn-xl btn-block h3-go" onClick={onStart}>
-                    <Icon name="play" size={20} /> {ctaLabel.toUpperCase()}
+                    <Icon name="play" size={20} /> {ctaLabel}
                   </button>
                 ) : mode === 'empty' ? (
                   <button className="btn btn-primary btn-xl btn-block h3-go" onClick={plus}>
@@ -329,6 +361,11 @@ export default function Home() {
                   </Link>
                 )}
               </div>
+              {mode === 'start' && isToday && t.todayDay && (
+                <button className="h4-move" onClick={() => setMoveOpen(true)}>
+                  Bugun bo‘lmaydimi? <b>Boshqa kunga ko‘chirish</b>
+                </button>
+              )}
               {mode === 'active' && staleHours >= 6 && (
                 <div className="stack gap-8 mt-12">
                   <span className="small">
@@ -363,42 +400,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Tezkor ishlar: suv, ovqat, cho‘zilish */}
-      <div className="h3-quick">
-        <button className="h3-q" onClick={drink} aria-label={`Bir stakan suv qo‘shish. Hozir ${glasses} / ${glassesGoal}`}>
-          <Ring value={glasses / glassesGoal} color="#5ab4ff" icon="drop" />
-          <b>Suv +1</b>
-          <span className="num">
-            {glasses} / {glassesGoal}
-          </span>
-        </button>
-        <Link to="/nutrition" className="h3-q">
-          <Ring value={np.kcal ? eatenToday / np.kcal : 0} color="#ffb547" icon="food" />
-          <b>Ovqat</b>
-          <span className="num">
-            {Math.round(eatenToday)} / {np.kcal}
-          </span>
-        </Link>
-        <Link to={`/stretch/${stretchId}`} className="h3-q">
-          <Ring value={stretchMin ? stretchDone / stretchMin : 0} color="#c9a7ff" icon="spine" />
-          <b>Cho‘zilish</b>
-          <span className="num">{stretchDone > 0 ? `${Math.round(stretchDone)} / ${stretchMin} daq` : `${stretchMin} daqiqa`}</span>
-        </Link>
-      </div>
-
-      {daysSince !== null && daysSince >= 5 && !active && (
-        <div className="notice gold mt-16">
-          <Icon name="bolt" />
-          <span>{daysSince} kundan beri zalda emassiz. Qaytish uchun mukammal kun shart emas — 30 daqiqalik qisqa mashq ham hisobga kiradi.</span>
-        </div>
-      )}
-
       {/* Mashqlar ro‘yxati: soni, har mashqning menyusi, qo‘shish */}
-      {day && !active && (
-        <section className="section" aria-label="Mashqlar ro‘yxati">
+      {day && !active && showAll && (
+        <section className="section" aria-label="Mashqlar ro‘yxati" style={{ marginTop: 16 }}>
           <div className="section-head">
             <h2>{isToday ? 'Bugungi mashqlar' : `${DAYS[sel]} mashqlari`}</h2>
-            <span className="small muted">{day.title}</span>
+            <Link to="/program" className="icon-btn" style={{ width: 36, height: 36 }} aria-label="Haftalik reja sozlamalari">
+              <Icon name="settings" size={18} />
+            </Link>
           </div>
           {groups.length > 0 && <p className="small muted" style={{ marginTop: -4, marginBottom: 10 }}>{groups.join(' · ')}</p>}
           <div className="count-row">
@@ -449,56 +458,24 @@ export default function Home() {
         </section>
       )}
 
-      {/* Hafta: har kun bosiladi — tanlangan kun yuqoridagi kartada ochiladi */}
-      <section className="section" aria-label="Hafta">
-        <div className="section-head">
-          <h2>
-            Bu hafta{' '}
-            <span className="muted num" style={{ fontWeight: 600, fontSize: '0.8em' }}>
-              · {t.weekLogs.length}/{profile.daysPerWeek}
-              {streak > 1 ? ` · ${streak} hafta ketma-ket` : ''}
-            </span>
-          </h2>
-          <Link to="/program" className="icon-btn" style={{ width: 36, height: 36 }} aria-label="Haftalik reja sozlamalari">
-            <Icon name="settings" size={18} />
-          </Link>
+      {/* Kun: suv, keyingi ovqat, cho‘zilish, maqsad, do‘stlar — har qatorda bitta harakat */}
+      <DayRows
+        glasses={glasses}
+        glassesGoal={glassesGoal}
+        onDrink={drink}
+        stretchId={stretchId}
+        stretchMin={stretchMin}
+        stretchDone={stretchDone}
+        eaten={eatenToday}
+        report={showReport ? { week: isoDate(prevWeek), workouts: prevSum.workouts, planned: profile.daysPerWeek } : null}
+      />
+
+      {daysSince !== null && daysSince >= 5 && !active && (
+        <div className="notice gold mt-16">
+          <Icon name="bolt" />
+          <span>{daysSince} kundan beri zalda emassiz. Qaytish uchun mukammal kun shart emas — 30 daqiqalik qisqa mashq ham hisobga kiradi.</span>
         </div>
-        <div className="wk2-strip" role="tablist" aria-label="Hafta kunlari">
-          {DAYS_SHORT.map((d, i) => {
-            const planned = t.days.find((x) => x.weekday === i);
-            const done = planned ? t.doneDayIds.has(planned.id) : t.doneDays.has(i);
-            const state = done ? 'done' : planned ? (i < t.today ? 'missed' : 'planned') : 'rest';
-            return (
-              <button
-                key={d}
-                role="tab"
-                aria-selected={sel === i}
-                aria-label={`${DAYS[i]}: ${planned ? planned.title : 'dam olish'}${done ? ', bajarildi' : ''}`}
-                className={`wk2 ${state} ${i === t.today ? 'today' : ''} ${sel === i ? 'sel' : ''}`}
-                onClick={() => pickDay(i)}
-              >
-                <span className="wk2-d">{d}</span>
-                <span className="wk2-n num">{addDays(ws, i).getDate()}</span>
-                <i aria-hidden="true">{done ? <Icon name="check" size={11} stroke={3.4} /> : null}</i>
-              </button>
-            );
-          })}
-        </div>
-        <GoalStrip />
-        {showReport && (
-          <Link to={`/report?w=${isoDate(prevWeek)}`} className="report-nudge mt-12">
-            <Icon name="chart" size={18} style={{ color: 'var(--accent)', flex: 'none' }} />
-            <span className="small grow">
-              <b>O‘tgan hafta hisoboti</b>
-              <span className="muted num">
-                {' '}
-                · {prevSum.workouts}/{profile.daysPerWeek} mashg‘ulot
-              </span>
-            </span>
-            <Icon name="right" size={16} style={{ color: 'var(--text-3)', flex: 'none' }} />
-          </Link>
-        )}
-      </section>
+      )}
 
       <More />
 
@@ -583,6 +560,16 @@ export default function Home() {
           />
         )}
       </Sheet>
+
+      <MoveSheet
+        open={moveOpen}
+        onClose={() => setMoveOpen(false)}
+        day={t.todayDay}
+        days={t.days}
+        today={t.today}
+        week={isoDate(ws)}
+        onMoved={(text, revert) => setUndo({ text, revert })}
+      />
 
       <Sheet open={freeOpen} onClose={() => setFreeOpen(false)} label="Erkin mashg‘ulot">
         {freeOpen && (
@@ -719,5 +706,325 @@ function More() {
         <Icon name="right" style={{ color: 'var(--text-3)' }} />
       </Link>
     </section>
+  );
+}
+
+const READY_EMOJI: Record<string, string> = { Charchagan: '😴', Odatdagidek: '🙂', 'Zo‘r': '💪' };
+
+/** Kartadagi qo'shimcha: murabbiy gapi, tayyorlik (javob — reja darhol moslanadi va farqi ko'rinadi), 3 ta mashq */
+function StartExtras({
+  plan,
+  basePlan,
+  ask,
+  readiness,
+  onReady,
+  deload,
+  showAll,
+  onToggle,
+}: {
+  plan: { pe: PlannedExercise; sug: Suggestion }[];
+  basePlan: { pe: PlannedExercise; sug: Suggestion }[];
+  ask: boolean;
+  readiness: number | undefined;
+  onReady: (v: number) => void;
+  deload: boolean;
+  showAll: boolean;
+  onToggle: () => void;
+}) {
+  const logs = useStore((s) => s.logs);
+  const barKg = useStore((s) => s.settings.barKg);
+  const tired = readiness !== undefined && readiness < EASY_READINESS;
+  const tip = useMemo(() => coachTip(plan, logs, { deload, tired, barKg }), [plan, logs, deload, tired, barKg]);
+  const diff = useMemo(() => (readiness !== undefined ? planDiff(basePlan, plan) : null), [basePlan, plan, readiness]);
+  const chosen = readiness === undefined ? null : READY.reduce((a, o) => (Math.abs(o.v - readiness) < Math.abs(a.v - readiness) ? o : a));
+  const [editReady, setEditReady] = useState(false);
+  const shown = plan.slice(0, 3);
+  const more = plan.length - shown.length;
+  const k = (x: number) => fmtKg(x).replace('.', ',');
+  return (
+    <>
+      {tip && (
+        <p className="h4-coach">
+          <Icon name={tip.kind === 'pr' ? 'trophy' : 'moon'} size={17} />
+          {tip.kind === 'pr' ? (
+            <span>
+              <b>Rekord imkoniyati:</b> {tip.name.toLowerCase()} <b className="num">{k(tip.target.kg)} kg × {tip.target.reps}</b>{' '}
+              <span className="muted num">(eng yaxshisi {k(tip.best.kg)} × {tip.best.reps})</span>
+            </span>
+          ) : tip.reason === 'deload' ? (
+            <span>
+              <b>Yengil hafta:</b> yuk kamroq — texnika va tiklanishga e’tibor bering.
+            </span>
+          ) : (
+            <span>
+              <b>Bugun yengilroq:</b> rekord shart emas — muhimi, ketma-ketlik uzilmaydi.
+            </span>
+          )}
+        </p>
+      )}
+      {ask && chosen && !editReady && (
+        <button className="h4-ready-set" onClick={() => setEditReady(true)}>
+          <span aria-hidden="true">{READY_EMOJI[chosen.label]}</span> Bugun: <b>{chosen.label.toLowerCase()}</b> · <u>o‘zgartirish</u>
+        </button>
+      )}
+      {ask && (!chosen || editReady) && (
+        <div className="h4-ready">
+          <span className="tiny muted">Bugun o‘zingizni qanday his qilyapsiz?</span>
+          <div role="radiogroup" aria-label="Bugun o‘zingizni qanday his qilyapsiz?">
+            {READY.map((o) => (
+              <button
+                key={o.v}
+                role="radio"
+                aria-checked={chosen?.v === o.v}
+                className={chosen?.v === o.v ? 'on' : ''}
+                onClick={() => {
+                  onReady(o.v);
+                  setEditReady(false);
+                }}
+              >
+                <span aria-hidden="true">{READY_EMOJI[o.label]}</span> {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {diff && (
+        <p className="h4-diff num" role="status">
+          <b>Moslandi:</b> {diff.sets[0]} → {diff.sets[1]} yondashuv · {diff.minutes[0]} → {diff.minutes[1]} daq
+          {diff.kg && (
+            <>
+              {' '}
+              · {diff.kg.name.toLowerCase()} {k(diff.kg.from)} → {k(diff.kg.to)} kg
+            </>
+          )}
+        </p>
+      )}
+      {shown.length > 0 && (
+        <div className="h4-ex">
+          {shown.map(({ pe, sug }, i) => {
+            const ex = EXERCISE_MAP[pe.exerciseId];
+            return (
+              <Link key={pe.exerciseId + i} to={`/exercise/${ex.id}`} className="h4-ex-row">
+                <ExerciseThumb ex={ex} size={36} />
+                <span className="grow ellipsis">{ex.name}</span>
+                <span className="tiny num">{rx(pe, sug, ex.timed)}</span>
+              </Link>
+            );
+          })}
+          <button className="h4-more" onClick={onToggle} aria-expanded={showAll}>
+            {showAll ? 'Ro‘yxatni yig‘ish' : more > 0 ? `+${more} ta mashq · tahrirlash` : 'Tahrirlash'}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Do'stlardan kim bugun mashq qildi (5 daqiqalik kesh — har kirishda so'rov yubormaslik uchun) */
+let friendsCache: { at: number; list: Friend[] } | null = null;
+function useFriendsToday(): Friend[] {
+  const [list, setList] = useState<Friend[]>(() => friendsCache?.list ?? []);
+  useEffect(() => {
+    if (!socialReady() || (friendsCache && Date.now() - friendsCache.at < 5 * 60_000)) return;
+    let live = true;
+    listFriends()
+      .then((l) => {
+        friendsCache = { at: Date.now(), list: l };
+        if (live) setList(l);
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, []);
+  return list.filter((f) => activity(f.last_post).today);
+}
+
+function Row({ icon, tone, title, sub, children, to }: { icon: string; tone: string; title: React.ReactNode; sub: React.ReactNode; children?: React.ReactNode; to?: string }) {
+  const body = (
+    <>
+      <span className="h4-ic" style={{ color: tone, background: `color-mix(in srgb, ${tone} 15%, transparent)` }}>
+        <Icon name={icon} size={19} />
+      </span>
+      <span className="grow" style={{ minWidth: 0 }}>
+        <b className="small ellipsis">{title}</b>
+        <span className="tiny muted ellipsis">{sub}</span>
+      </span>
+      {children}
+    </>
+  );
+  return to ? (
+    <Link to={to} className="h4-row">
+      {body}
+      {!children && <Icon name="right" size={16} style={{ color: 'var(--text-3)', flex: 'none' }} />}
+    </Link>
+  ) : (
+    <div className="h4-row">{body}</div>
+  );
+}
+
+/** Kun: suv, keyingi ovqat taklifi, cho‘zilish, maqsad, do‘stlar, haftalik hisobot */
+function DayRows({
+  glasses,
+  glassesGoal,
+  onDrink,
+  stretchId,
+  stretchMin,
+  stretchDone,
+  eaten,
+  report,
+}: {
+  glasses: number;
+  glassesGoal: number;
+  onDrink: () => void;
+  stretchId: string;
+  stretchMin: number;
+  stretchDone: number;
+  eaten: number;
+  report: { week: string; workouts: number; planned: number } | null;
+}) {
+  const { np } = useNutrition();
+  const ideas = useMealIdeas(np);
+  const goal = useGoals().find((g) => !g.goal.doneAt);
+  const friends = useFriendsToday();
+  const pick = ideas.picks[0];
+  return (
+    <div className="h4-rows">
+      <Row icon="drop" tone="#5ab4ff" title="Suv" sub={`${glasses} / ${glassesGoal} stakan`}>
+        <button className="chip sm" onClick={onDrink} aria-label={`Bir stakan suv qo‘shish. Hozir ${glasses} / ${glassesGoal}`}>
+          + 1 stakan
+        </button>
+      </Row>
+      {pick ? (
+        <Row
+          icon="food"
+          tone="#ffb547"
+          title={ideas.mode === 'over' ? `Kaloriya bajarildi · ${Math.round(eaten)} kkal` : `${MEALS[ideas.slot]}: ${pick.recipe.name}`}
+          sub={ideas.mode === 'over' ? `yengil variant: ${pick.recipe.name} · ${pick.kcal} kkal` : `${pick.kcal} kkal · ${Math.round(pick.p)} g oqsil · bugun ${Math.round(eaten)} / ${np.kcal}`}
+        >
+          <Link to={`/nutrition?tab=recipes&r=${pick.recipe.id}`} className="chip sm">
+            Retsept
+          </Link>
+        </Row>
+      ) : (
+        <Row icon="food" tone="#ffb547" title="Ovqat" sub={`${Math.round(eaten)} / ${np.kcal} kkal`} to="/nutrition" />
+      )}
+      <Row icon="spine" tone="#c9a7ff" title="Cho‘zilish" sub={stretchDone > 0 ? `${Math.round(stretchDone)} / ${stretchMin} daqiqa` : `${stretchMin} daqiqa · ${stretchId === 'stretch-evening' ? 'kechqurun' : 'ertalab'}`}>
+        <Link to={`/stretch/${stretchId}`} className="chip sm" aria-label="Cho‘zilishni boshlash">
+          <Icon name="play" size={14} />
+        </Link>
+      </Row>
+      {goal && (
+        <Row icon="target" tone="#d4fa50" title={goal.status.title} sub={goal.status.eta ? `~${fmtDay(goal.status.eta)} · ${Math.round(goal.status.progress * 100)}%` : goal.status.text} to="/progress#goals" />
+      )}
+      {friends.length > 0 && (
+        <Row icon="users" tone="#7fd3ff" title={`${friends[0].name || 'Do‘stingiz'} bugun mashq qildi${friends.length > 1 ? ` (+${friends.length - 1})` : ''}`} sub="qo‘llab-quvvatlang — 💪 🔥 👏" to="/friends" />
+      )}
+      {report && <Row icon="chart" tone="#d4fa50" title="O‘tgan hafta hisoboti" sub={`${report.workouts}/${report.planned} mashg‘ulot`} to={`/report?w=${report.week}`} />}
+    </div>
+  );
+}
+
+/** Mashg‘ulotni boshqa kunga ko‘chirish: faqat shu hafta (bo'sh kunlarga) yoki har hafta (jadval o'zgaradi) */
+function MoveSheet({
+  open,
+  onClose,
+  day,
+  days,
+  today,
+  week,
+  onMoved,
+}: {
+  open: boolean;
+  onClose: () => void;
+  day: WorkoutDay | null;
+  days: WorkoutDay[];
+  today: number;
+  week: string;
+  onMoved: (text: string, revert: () => void) => void;
+}) {
+  const weekMoves = useStore((s) => s.weekMoves);
+  const setWeekMoves = useStore((s) => s.setWeekMoves);
+  const moveDay = useStore((s) => s.moveDay);
+  const program = useStore((s) => s.program);
+  const [scope, setScope] = useState<'week' | 'always'>('week');
+  const [pick, setPick] = useState<number | null>(null);
+  if (!day) return null;
+  const free = freeDays(days, today, day.id);
+  // har hafta: istalgan boshqa kun (u kunda mashg'ulot bo'lsa — almashadi)
+  const base = program?.days ?? [];
+  const always = DAYS.map((_, w) => w)
+    .filter((w) => w !== (base.find((d) => d.id === day.id)?.weekday ?? day.weekday))
+    .map((w) => {
+      const other = base.find((d) => d.weekday === w && d.id !== day.id);
+      const rest = base.filter((d) => d.id !== day.id && d.id !== other?.id).map((d) => d.weekday);
+      return { weekday: w, other, adjacent: rest.includes(w - 1) || rest.includes(w + 1) };
+    });
+  const options = scope === 'week' ? free.map((f) => ({ ...f, other: undefined as WorkoutDay | undefined })) : always;
+  const chosen = options.find((o) => o.weekday === pick) ?? null;
+  const name = (w: number) => DAYS[w].toLowerCase();
+  const go = () => {
+    if (!chosen) return;
+    if (scope === 'week') {
+      const prev = weekMoves;
+      setWeekMoves({ week, moves: { ...(prev?.week === week ? prev.moves : {}), [day.id]: chosen.weekday } });
+      onMoved(`«${day.title}» shu hafta ${name(chosen.weekday)}ga ko‘chirildi`, () => setWeekMoves(prev));
+    } else {
+      const from = base.find((d) => d.id === day.id)?.weekday ?? day.weekday;
+      moveDay(day.id, chosen.weekday);
+      onMoved(`«${day.title}» endi har hafta ${name(chosen.weekday)} kuni`, () => moveDay(day.id, from));
+    }
+    setPick(null);
+    onClose();
+  };
+  return (
+    <Sheet
+      open={open}
+      onClose={() => {
+        setPick(null);
+        onClose();
+      }}
+      label="Mashg‘ulotni ko‘chirish"
+    >
+      <div className="stack gap-12">
+        <h3 className="title">«{day.title}» qaysi kunga?</h3>
+        <Segmented
+          label="Qancha muddatga"
+          options={[
+            { value: 'week', label: 'Faqat shu hafta' },
+            { value: 'always', label: 'Har hafta' },
+          ]}
+          value={scope}
+          onChange={(v) => {
+            setScope(v);
+            setPick(null);
+          }}
+        />
+        {options.length === 0 ? (
+          <p className="small muted">Bu haftada bo‘sh kun qolmadi. «Har hafta» bilan jadvalni o‘zgartirish mumkin.</p>
+        ) : (
+          <div className="h4-days">
+            {options.map((o) => (
+              <button key={o.weekday} className={`${pick === o.weekday ? 'on' : ''} ${o.adjacent ? 'warn' : ''}`} onClick={() => setPick(o.weekday)} aria-pressed={pick === o.weekday}>
+                <b>{DAYS_SHORT[o.weekday]}</b>
+                <span>{o.other ? `«${o.other.title}» bilan almashadi` : o.weekday === today + 1 ? 'ertaga' : 'dam kuni'}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {chosen?.adjacent && (
+          <div className="notice warn small">
+            <Icon name="alert" size={18} />
+            <span>Ketma-ket 2 kun mashg‘ulot bo‘ladi. Ikkinchi kuni «Charchagan»ni tanlang — yuk va yondashuvlar kamayadi.</span>
+          </div>
+        )}
+        <button className="btn btn-primary btn-block" disabled={!chosen} onClick={go}>
+          {chosen ? `${DAYS[chosen.weekday]}ga ko‘chirish` : 'Kunni tanlang'}
+        </button>
+        <p className="tiny faint">
+          {scope === 'week' ? 'Keyingi haftadan odatdagi jadval. Bot eslatmasi odatdagi kunga keladi.' : 'Jadval o‘zgaradi: har hafta shu kuni. Boshqa sozlamalar — «Haftalik reja».'}
+        </p>
+      </div>
+    </Sheet>
   );
 }

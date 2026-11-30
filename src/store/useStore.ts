@@ -8,6 +8,7 @@ import { clampKcalAdjust } from '../engine/nutrition';
 import { detectPRs } from '../engine/stats';
 import { isoDate } from '../lib/date';
 import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
+import type { WeekMoves } from '../engine/today';
 import { MUSCLES, mrvAt } from '../data/catalog';
 import type { PR } from '../engine/stats';
 import { DEFAULT_SETTINGS, sanitizeData } from './sanitize';
@@ -176,6 +177,8 @@ interface State {
   programAck?: string;
   /** oxirgi ko'rilgan haftalik hisobot (hafta boshi, YYYY-MM-DD) — Bugun sahifasidagi eslatma shunda yashiriladi */
   reportSeen?: string;
+  /** faqat shu haftaga ko'chirilgan mashg'ulot kunlari (Bugun → «Ko‘chirish»); boshqa haftada e'tiborga olinmaydi */
+  weekMoves?: WeekMoves;
   /** mashq bo'yicha doimiy eslatmalar ("o'rindiq 4-teshik, keng ushlash") */
   exNotes: Record<string, string>;
   /** maqsadlar (id bo'yicha — sinxronlashda har biri alohida birlashadi) */
@@ -239,6 +242,7 @@ interface State {
   markNote: (id: string) => void;
   ackProgram: (at: string) => void;
   setReportSeen: (week: string) => void;
+  setWeekMoves: (wm: WeekMoves | undefined) => void;
   setExNote: (exId: string, text: string) => void;
   saveGoal: (g: UserGoal) => void;
   removeGoal: (id: string) => void;
@@ -270,6 +274,7 @@ const initial = {
   seenNotes: [] as string[],
   programAck: undefined as string | undefined,
   reportSeen: undefined as string | undefined,
+  weekMoves: undefined as WeekMoves | undefined,
   exNotes: {} as Record<string, string>,
   goals: {} as Record<string, UserGoal>,
 };
@@ -684,6 +689,7 @@ export const useStore = create<State>()(
       ackProgram: (at) => set({ programAck: at }),
       // faqat oldinga: eski haftaning hisobotini ko'rish Bugun'dagi eslatmani qaytarib chiqarmasin
       setReportSeen: (week) => set({ reportSeen: !get().reportSeen || week > get().reportSeen! ? week : get().reportSeen }),
+      setWeekMoves: (wm) => set({ weekMoves: wm }),
       saveGoal: (g) => set({ goals: { ...get().goals, [g.id]: g } }),
       removeGoal: (id) => {
         const next = { ...get().goals };

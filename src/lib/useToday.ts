@@ -4,6 +4,7 @@ import { MUSCLES } from '../data/catalog';
 import { mesoPerWeek, mesoState, type MesoState } from '../engine/meso';
 import { rotateLinear } from '../engine/program';
 import { suggest, type Suggestion } from '../engine/progression';
+import { applyWeekMoves } from '../engine/today';
 import { useStore } from '../store/useStore';
 import type { PlannedExercise, Program, WorkoutDay, WorkoutLog } from '../types';
 import { isoDate, startOfWeek, weekdayIdx } from './date';
@@ -85,6 +86,7 @@ export function useToday() {
   const program = useStore((s) => s.program);
   const logs = useStore((s) => s.logs);
   const readiness = useStore((s) => s.readiness);
+  const weekMoves = useStore((s) => s.weekMoves);
   const createdAt = useStore((s) => s.profile?.createdAt);
   const meso = useMeso();
   const dateKey = useDateKey();
@@ -96,7 +98,8 @@ export function useToday() {
     const doneDays = new Set(weekLogs.map((l) => weekdayIdx(new Date(l.startedAt))));
     const doneDayIds = new Set(weekLogs.map((l) => l.dayId).filter(Boolean) as string[]);
     const rotKeys = rotationKeys(program, meso, logs, ws, today);
-    const days = weekDays(program, meso, rotKeys).sort((a, b) => a.weekday - b.weekday);
+    // «Ko‘chirish»: faqat shu haftaga boshqa kunga o'tkazilgan mashg'ulotlar
+    const days = applyWeekMoves(weekDays(program, meso, rotKeys).sort((a, b) => a.weekday - b.weekday), weekMoves, isoDate(ws));
     const todayDay = days.find((d) => d.weekday === today) ?? null;
     const todayLogs = logs.filter((l) => l.finishedAt && isoDate(new Date(l.startedAt)) === dateKey);
     // bugun dastur kuni bo'lsa — erkin mashg'ulot uni "bajarilgan" qilmaydi (rejadagi mashq ko'rinib turadi)
@@ -112,7 +115,7 @@ export function useToday() {
     const deload = meso?.deload ?? false;
     const readinessToday = readiness[dateKey];
     return { today, todayDay, doneToday, trainedToday, doneDays, doneDayIds, days, missed, nextDay, week, deload, readinessToday, weekLogs, meso, dateKey, rotKeys };
-  }, [program, logs, readiness, meso, createdAt, dateKey]);
+  }, [program, logs, readiness, meso, createdAt, dateKey, weekMoves]);
 }
 
 /** Blok holatidan tavsiya konteksti: hafta, blok uzunligi va (chiziqli progressiyadan tashqari) haftalik RIR */
@@ -128,13 +131,15 @@ export function mesoCtx(meso: MesoState | null, program: Program | null) {
 }
 
 /** Mashg‘ulot uchun har bir mashq bo‘yicha bugungi tavsiya */
-export function useDayPlan(day: WorkoutDay | null): { pe: PlannedExercise; sug: Suggestion }[] {
+/** readiness: berilmasa — bugungi javob; null — odatdagi reja (tayyorliksiz, farqni ko'rsatish uchun) */
+export function useDayPlan(day: WorkoutDay | null, readinessOverride?: number | null): { pe: PlannedExercise; sug: Suggestion }[] {
   const logs = useStore((s) => s.logs);
   const profile = useStore((s) => s.profile);
   const setDeltaRaw = useStore((s) => s.setDelta);
   const setDeltaMeso = useStore((s) => s.setDeltaMeso);
   const dateKey = useDateKey();
-  const readiness = useStore((s) => s.readiness[dateKey]);
+  const stored = useStore((s) => s.readiness[dateKey]);
+  const readiness = readinessOverride === undefined ? stored : (readinessOverride ?? undefined);
   const program = useStore((s) => s.program);
   const barKg = useStore((s) => s.settings.barKg);
   const meso = useMeso();

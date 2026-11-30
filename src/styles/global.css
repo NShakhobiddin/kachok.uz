@@ -5555,3 +5555,256 @@ ol.steps li::before {
   color: var(--accent);
 }
 .fr-add:hover { background: var(--accent); }
+
+/* ---------- Bugun: bir ekran — hafta tepada, ixcham karta, murabbiy gapi, tayyorlik, kun qatorlari ---------- */
+.h4-week {
+  margin: 12px 0 0;
+}
+.h3-hero.h4 {
+  height: auto;
+  padding: 16px;
+  border: 1.5px solid var(--accent-line);
+  background: linear-gradient(180deg, #191c12, #131315);
+  margin-top: 12px;
+}
+.h3-hero.h4 > img,
+.h3-hero.h4 .h3-hero-blank {
+  inset: auto;
+  right: -26px;
+  top: -10px;
+  width: 168px;
+  height: 168px;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent);
+  mask-image: linear-gradient(to left, #000 35%, transparent);
+}
+.h3-hero.h4 .h3-hero-blank {
+  display: none;
+}
+.h3-hero.h4::after {
+  display: none;
+}
+.h3-hero.h4 .h3-chip {
+  position: relative;
+  top: auto;
+  left: auto;
+  display: inline-block;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+}
+.h3-hero.h4 .h3-chip.calm {
+  color: #c9a7ff;
+}
+.h3-hero.h4.rest {
+  border-color: rgba(201, 167, 255, 0.4);
+  background: linear-gradient(180deg, #1a1621, #131315);
+}
+.h3-hero.h4 .h3-in {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  margin-top: 4px;
+}
+.h3-hero.h4 .h3-title {
+  font-size: 24px;
+  max-width: 78%;
+}
+.h3-hero.h4 .h3-meta {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.h3-hero.h4 .h3-go {
+  min-height: 56px;
+  font-size: 18px;
+  margin-top: 12px;
+}
+.h4-coach {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.h4-coach > svg {
+  flex: none;
+  margin-top: 1px;
+  color: #ffd34d;
+}
+.h4-coach b {
+  color: var(--text);
+}
+.h4-ready {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.h4-ready > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.h4-ready button {
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line-2);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+.h4-ready button.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.h4-diff {
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(255, 181, 71, 0.08);
+  border: 1px solid rgba(255, 181, 71, 0.28);
+  font-size: 13px;
+  color: #ffd08a;
+}
+.h4-diff b {
+  color: var(--yellow);
+}
+.h4-ex {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.h4-ex-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.3);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.h4-ex-row .tiny {
+  flex: none;
+  color: var(--text-2);
+  font-weight: 800;
+}
+.h4-more {
+  min-height: 36px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.h4-move {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.h4-move b {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.h4-rows {
+  margin-top: 12px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 0 12px;
+}
+.h4-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  color: inherit;
+}
+.h4-row:first-child {
+  border-top: 0;
+}
+.h4-row .grow {
+  display: flex;
+  flex-direction: column;
+}
+.h4-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.h4-row .chip {
+  flex: none;
+}
+.h4-days {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.h4-days button {
+  min-height: 64px;
+  padding: 8px 6px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.h4-days button b {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--text);
+}
+.h4-days button.warn {
+  border-color: rgba(255, 181, 71, 0.45);
+}
+.h4-days button.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.h4-ready-set {
+  margin-top: 10px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.h4-ready-set b {
+  color: var(--text);
+}
+.h4-ready-set u {
+  text-underline-offset: 3px;
+  color: var(--text-3);
+}
+.h4-ex-row .fig,
+.h4-ex-row img {
+  flex: none;
+}
