@@ -149,7 +149,7 @@ export const SAFETY_EXTRA: Record<string, ExerciseSafety> = {
       },
     ],
     check: [C.warm, C.collars, 'Shtanga oyoq kafti o‘rtasi ustida, boldirlarga tegib turadi.'],
-    bail: 'Shtangani ko‘tara olmasangiz — tortishni to‘xtatib, shtangani belni tekis tutgan holda polga qo‘ying; tepada bo‘lsa — sonlar bo‘ylab tushirib, oyoqlaringizni chetga oling.',
+    bail: 'Tortishni to‘xtatib, shtangani belni tekis tutgan holda polga qo‘ying; tepada bo‘lsa — sonlar bo‘ylab tushirib, oyoqlaringizni chetga oling.',
     failure: 'form',
     stop: [S.back, S.radiating, S.hip],
   },

@@ -504,7 +504,7 @@ export const HOME_EXERCISES: Exercise[] = [
         why: 'Harakat dumbadan belga o‘tadi, bel bo‘g‘imchalari siqiladi.',
         fix: 'Qorinni taranglang, oyoqni faqat gavda chizig‘igacha ko‘taring.',
       },
-      { title: 'Tos yon tomonga buriladi', why: 'Dumba o‘rniga bel va sonning yon mushaklari ishlaydi.', fix: 'Ikkala son suyagi pol tomonga qaragan holda qolsin — amplitudani kamaytiring.' },
+      { title: 'Tos yon tomonga buriladi', why: 'Dumba o‘rniga bel va sonning yon mushaklari ishlaydi.', fix: 'Ikkala yonbosh suyagi (tos) polga qaragan holda qolsin — amplitudani kamaytiring.' },
     ],
     benefits: [{ id: 'posture', text: 'Kuchli dumba tosning to‘g‘ri holatini qo‘llab-quvvatlaydi.' }],
     anim: gluteKickbackAnim(),
@@ -563,7 +563,7 @@ export const HOME_EXERCISES: Exercise[] = [
       'Tos orqaga ag‘darilmasdan qancha ochilsa — shuncha; tepada 1 soniya ushlang.',
       'Sekin yoping. Barcha takrorlardan so‘ng ikkinchi tomonga yoting.',
     ],
-    cues: ['Tos orqaga ochilmasin — ustki son suyagi biroz oldinga «qulagan» holda qoladi', 'Harakat kichik — muhimi dumbaning yon qismini his qilish', 'Qiyinlashtirish: tizzalardan biroz yuqoriga mini-lenta'],
+    cues: ['Tos orqaga ochilmasin — ustki yonbosh (tos) biroz oldinga «qulagan» holda qoladi', 'Harakat kichik — muhimi dumbaning yon qismini his qilish', 'Qiyinlashtirish: tizzalardan biroz yuqoriga mini-lenta'],
     breathing: 'Tizzani ochayotganda nafas chiqaring, sekin yopayotganda nafas oling.',
     mistakes: [
       { title: 'Tos orqaga ag‘dariladi', why: 'Tizza dumba emas, tos aylanishi hisobiga ochiladi.', fix: 'Amplitudani kamaytiring, ustki qo‘l bilan tosni ushlab turing.' },

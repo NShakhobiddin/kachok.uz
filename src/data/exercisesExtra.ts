@@ -510,7 +510,7 @@ const ALL_EXTRA: Exercise[] = [
     increment: 0,
     caution: ['wrist'],
     setup: ['Kaftlarni mustahkam skameyka, stol yoki deraza tokchasi chetiga yelkadan biroz kengroq qo‘ying.', 'Oyoqlarni orqaga qo‘yib, tanani boshdan tovongacha to‘g‘ri chiziq qiling.'],
-    steps: ['Tirsaklarni ~45° yonga bukib, ko‘krakni chetga deyarli tekkizguncha tushing.', 'Kaftlar bilan itarib, qo‘llarni to‘g‘rilang.'],
+    steps: ['Tirsaklarni ~45° yonga bukib, ko‘krakni chetga deyarli tegizguncha tushing.', 'Kaftlar bilan itarib, qo‘llarni to‘g‘rilang.'],
     cues: ['Tos osilmasin va ko‘tarilmasin', 'Tayanch qancha baland — shuncha oson; pastlatib boring', 'Qorin va dumba tarang'],
     breathing: BREATH_PRESS,
     mistakes: [
