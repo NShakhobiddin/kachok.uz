@@ -186,8 +186,8 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     pair: { src: img('alt/hip-thrust.webp'), phase: 'Pastki nuqta' },
     alt: 'Shtanga bilan tos ko‘tarish, yuqori nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     labels: [
-      { key: 'gluteMax', name: 'Katta dumba', x: 60.8, y: 73.7, side: 'r', ly: 40 },
-      { key: 'vastusLateralis', name: 'Son: tashqi', x: 76, y: 64, side: 'r', ly: 52 },
+      { key: 'gluteMax', name: 'Katta dumba', x: 60, y: 78, side: 'r', ly: 40 },
+      { key: 'vastusLateralis', name: 'Son: tashqi', x: 79, y: 66, side: 'r', ly: 52 },
       { key: 'erectors', name: 'Bel rostlovchi', x: 45.7, y: 72.6, side: 'l', ly: 48 },
     ],
     checks: [
@@ -265,9 +265,9 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     pair: { src: img('alt/smith-squat.webp'), phase: 'Yuqori nuqta' },
     alt: 'Smit mashinasida o‘tirish, pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     labels: [
-      { key: 'vastusLateralis', name: 'Son: tashqi', x: 52.2, y: 70.4, side: 'r', ly: 74 },
-      { key: 'gluteMax', name: 'Katta dumba', x: 38.2, y: 70.4, side: 'l', ly: 70 },
-      { key: 'erectors', name: 'Bel rostlovchi', x: 44, y: 62, side: 'l', ly: 50 },
+      { key: 'vastusLateralis', name: 'Son: tashqi', x: 60, y: 64, side: 'r', ly: 74 },
+      { key: 'gluteMax', name: 'Katta dumba', x: 40, y: 66, side: 'l', ly: 70 },
+      { key: 'erectors', name: 'Bel rostlovchi', x: 43, y: 57, side: 'l', ly: 50 },
     ],
     checks: [
       { text: 'Bel tekis', x: 44, y: 62, side: 'l', ly: 40 },
@@ -532,8 +532,8 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     alt: 'Brusyada qo‘l bukish, pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     labels: [
       { key: 'tricepsLateral', name: 'Triseps', x: 42.5, y: 29.6, side: 'l', ly: 40 },
-      { key: 'pecLower', name: 'Ko‘krak (past)', x: 57, y: 31, side: 'r', ly: 30 },
-      { key: 'deltAnt', name: 'Old delta', x: 53.2, y: 24.2, side: 'r', ly: 16 },
+      { key: 'pecLower', name: 'Ko‘krak (past)', x: 55, y: 38, side: 'r', ly: 30 },
+      { key: 'deltAnt', name: 'Old delta', x: 51.5, y: 31.5, side: 'r', ly: 16 },
     ],
     checks: [
       { text: 'Tana ~20–30° oldinga', x: 50, y: 33, side: 'l', ly: 14 },
@@ -547,8 +547,8 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     pair: { src: img('alt/incline-db-press.webp'), phase: 'Yuqori nuqta' },
     alt: 'Qiya skameykada gantel jimi, pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     labels: [
-      { key: 'pecUpper', name: 'Ko‘krak (yuqori)', x: 30, y: 47, side: 'r', ly: 30 },
-      { key: 'deltAnt', name: 'Old delta', x: 24.5, y: 48.5, side: 'l', ly: 30 },
+      { key: 'pecUpper', name: 'Ko‘krak (yuqori)', x: 31, y: 46, side: 'r', ly: 30 },
+      { key: 'deltAnt', name: 'Old delta', x: 23, y: 51, side: 'l', ly: 30 },
     ],
     checks: [
       { text: 'Skameyka ~30–45°', x: 31.7, y: 61.8, side: 'l', ly: 62 },
@@ -574,6 +574,7 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
   'cable-fly': {
     src: img('cable-fly.webp'),
     phase: 'Boshlang‘ich holat',
+    pair: { src: img('alt/cable-fly.webp'), phase: 'Qisqargan holat' },
     alt: 'Krossoverda qo‘l birlashtirish, boshlang‘ich holat: qo‘llar keng ochilgan, tirsak biroz bukilgan; ishlayotgan mushaklar lime rangda yonmoqda',
     labels: [
       { key: 'pecMid', name: 'Ko‘krak (o‘rta)', x: 45, y: 28, side: 'l', ly: 40 },
@@ -589,6 +590,7 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
   'pec-deck': {
     src: img('pec-deck.webp'),
     phase: 'Boshlang‘ich holat',
+    pair: { src: img('alt/pec-deck.webp'), phase: 'Qisqargan holat' },
     alt: 'Batterflay trenajyori, boshlang‘ich holat: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     labels: [
       { key: 'pecMid', name: 'Ko‘krak (o‘rta)', x: 54, y: 32, side: 'r', ly: 30 },
@@ -1100,12 +1102,6 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     phase: 'Tiz cho‘kib turish',
     alt: 'Tiz cho‘kib son bukuvchisini cho‘zish: orqa oyoq tizzasi yerda, tos tik; cho‘ziladigan mushaklar (orqa oyoq son oldi va tos oldi) lime rangda',
   },
-  'mountain-climber': {
-    src: img('mountain-climber.webp'),
-    phase: 'Qisqargan holat',
-    pair: { src: img('alt/mountain-climber.webp'), phase: 'Ikkinchi oyoq' },
-    alt: '«Alpinist», qisqargan holat: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
-  },
   'neck-stretch': {
     src: img('neck-stretch.webp'),
     phase: 'Cho‘zilgan holat',
@@ -1199,7 +1195,6 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     alt: 'Trenajyorda sonni ochish, ochilgan holat: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     pair: { src: img('alt/hip-abduction.webp'), phase: 'Boshlang‘ich holat' },
   },
-  'seated-calf-raise': { src: img('seated-calf-raise.webp'), phase: 'Yuqori nuqta', alt: 'O‘tirib boldir ko‘tarish, yuqori nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda' },
   'straight-arm-pulldown': {
     src: img('straight-arm-pulldown.webp'),
     phase: 'Pastki nuqta',
@@ -1224,12 +1219,6 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     pair: { src: img('alt/cable-overhead-extension.webp'), phase: 'Yuqori nuqta' },
     alt: 'Blokda bosh ortidan triseps, pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
   },
-  'farmers-carry': {
-    src: img('farmers-carry.webp'),
-    phase: 'Yurish',
-    alt: 'Fermer yurishi, yurish: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
-    pair: { src: img('alt/farmers-carry.webp'), phase: 'Keyingi qadam' },
-  },
   'jump-squat': {
     src: img('jump-squat.webp'),
     phase: 'Sakrash',
@@ -1251,13 +1240,8 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
   't-bar-row': {
     src: img('t-bar-row.webp'),
     phase: 'Pastki nuqta',
+    pair: { src: img('alt/t-bar-row.webp'), phase: 'Yuqori nuqta' },
     alt: 'T-shtanga tortish, pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
-  },
-  'preacher-curl': {
-    src: img('preacher-curl.webp'),
-    phase: 'O‘rta holat',
-    alt: 'Skott skameykasida bitseps, o‘rta holat: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
-    pair: { src: img('alt/preacher-curl.webp'), phase: 'Boshlang‘ich holat' },
   },
   'calf-stretch': {
     src: img('calf-stretch.webp'),
@@ -1295,24 +1279,11 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     alt: 'Engashib gantel yoyish (orqa delta), yuqori nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     pair: { src: img('alt/db-reverse-fly.webp'), phase: 'Boshlang‘ich holat' },
   },
-  'pallof-press': {
-    src: img('pallof-press.webp'),
-    phase: 'Qo‘llar oldinda',
-    alt: 'Pallof press (burilishga qarshi), qo‘llar oldinda: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
-    pair: { src: img('alt/pallof-press.webp'), phase: 'Boshlang‘ich holat' },
-  },
-  'hanging-knee-raise': { src: img('hanging-knee-raise.webp'), phase: 'Yuqori nuqta', alt: 'Turnikda tizza ko‘tarish, yuqori nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda' },
   'sumo-deadlift': {
     src: img('sumo-deadlift.webp'),
     phase: 'Pastki nuqta',
     alt: 'Sumo o‘lik tortish, pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     pair: { src: img('alt/sumo-deadlift.webp'), phase: 'Yuqori nuqta' },
-  },
-  'nordic-curl': {
-    src: img('nordic-curl.webp'),
-    phase: 'Tushish',
-    alt: 'Nordik bukilish, tushish: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
-    pair: { src: img('alt/nordic-curl.webp'), phase: 'Boshlang‘ich holat' },
   },
   'down-dog': { src: img('down-dog.webp'), phase: 'Cho‘zilgan holat', alt: 'Pastga qaragan it, cho‘zilgan holat: to‘g‘ri texnika; cho‘ziladigan mushaklar lime rangda' },
   'single-leg-rdl': {
@@ -1332,12 +1303,6 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     phase: 'Pastki nuqta',
     alt: 'Qiya otjimaniya (skameyka yoki stolga), pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
     pair: { src: img('alt/incline-push-up.webp'), phase: 'Yuqori nuqta' },
-  },
-  'curtsy-lunge': {
-    src: img('curtsy-lunge.webp'),
-    phase: 'Pastki nuqta',
-    alt: 'Reverans hamla, pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
-    pair: { src: img('alt/curtsy-lunge.webp'), phase: 'Boshlang‘ich holat' },
   },
   'knee-push-up': {
     src: img('knee-push-up.webp'),
@@ -1380,6 +1345,54 @@ export const ILLUSTRATIONS: Partial<Record<string, Illustration>> = {
     phase: 'Cho‘zilgan holat',
     alt: '«4» raqami, cho‘zilgan holat: to‘g‘ri texnika; cho‘ziladigan mushaklar lime rangda',
     pair: { src: img('alt/figure-four.webp'), phase: 'Boshlang‘ich holat' },
+  },
+  'preacher-curl': {
+    src: img('preacher-curl.webp'),
+    phase: 'Yuqori nuqta',
+    alt: 'Skott skameykasida bitseps, yuqori nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
+    pair: { src: img('alt/preacher-curl.webp'), phase: 'Boshlang‘ich holat' },
+  },
+  'curtsy-lunge': {
+    src: img('curtsy-lunge.webp'),
+    phase: 'Pastki nuqta',
+    alt: 'Reverans hamla, pastki nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
+    pair: { src: img('alt/curtsy-lunge.webp'), phase: 'Boshlang‘ich holat' },
+  },
+  'nordic-curl': {
+    src: img('nordic-curl.webp'),
+    phase: 'Tushish',
+    alt: 'Nordik bukilish, tushish: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
+    pair: { src: img('alt/nordic-curl.webp'), phase: 'Boshlang‘ich holat' },
+  },
+  'hanging-knee-raise': {
+    src: img('hanging-knee-raise.webp'),
+    phase: 'Yuqori nuqta',
+    alt: 'Turnikda tizza ko‘tarish, yuqori nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
+    pair: { src: img('alt/hanging-knee-raise.webp'), phase: 'Boshlang‘ich holat' },
+  },
+  'mountain-climber': {
+    src: img('mountain-climber.webp'),
+    phase: 'Qisqargan holat',
+    alt: '«Alpinist», qisqargan holat: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
+    pair: { src: img('alt/mountain-climber.webp'), phase: 'Ikkinchi oyoq' },
+  },
+  'pallof-press': {
+    src: img('pallof-press.webp'),
+    phase: 'Qo‘llar oldinda',
+    alt: 'Pallof press (burilishga qarshi), qo‘llar oldinda: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
+    pair: { src: img('alt/pallof-press.webp'), phase: 'Boshlang‘ich holat' },
+  },
+  'seated-calf-raise': {
+    src: img('seated-calf-raise.webp'),
+    phase: 'Yuqori nuqta',
+    alt: 'O‘tirib boldir ko‘tarish, yuqori nuqta: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
+    pair: { src: img('alt/seated-calf-raise.webp'), phase: 'Pastki nuqta' },
+  },
+  'farmers-carry': {
+    src: img('farmers-carry.webp'),
+    phase: 'Yurish',
+    alt: 'Fermer yurishi, yurish: to‘g‘ri texnika; ishlayotgan mushaklar lime rangda yonmoqda',
+    pair: { src: img('alt/farmers-carry.webp'), phase: 'Keyingi qadam' },
   },
   // </auto>
 };
