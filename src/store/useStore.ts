@@ -12,6 +12,7 @@ import { MUSCLES, mrvAt } from '../data/catalog';
 import type { PR } from '../engine/stats';
 import { DEFAULT_SETTINGS, sanitizeData } from './sanitize';
 import { memoryOnly, memoryStorage, STATE_KEY } from '../lib/tgStorage';
+import { emit } from '../lib/metricsBus';
 
 export interface FinishFeedback {
   muscles: Partial<Record<MuscleGroup, MuscleFeedback>>;
@@ -345,7 +346,10 @@ export const useStore = create<State>()(
       setProfile: (p, regenerate = true) => {
         const prev = get().profile;
         set({ profile: p });
-        if (regenerate) set({ program: generateProgram(p) });
+        if (regenerate) {
+          set({ program: generateProgram(p) });
+          emit(prev ? 'program_regenerated' : 'program_created', { goal: p.goal, level: p.level, days: p.daysPerWeek, method: get().program?.method ?? '' });
+        }
         else {
           // dastur saqlanadi, lekin hafta kunlari o'zgargan bo'lsa — kunlar yangi kunlarga ko'chadi (tartib saqlanib)
           const program = get().program;
@@ -435,6 +439,7 @@ export const useStore = create<State>()(
             programId: day ? get().program?.id : undefined,
           },
         });
+        emit('workout_started', { in_program: !!day, exercises: exercises.length });
       },
       setActiveIndex: (i) => {
         const a = get().active;
@@ -585,6 +590,9 @@ export const useStore = create<State>()(
           }
         }
         set({ logs, active: null, lastPRs: prs, setDelta, setDeltaMeso: meso });
+        const sets = exercises.reduce((n, e) => n + e.sets.length, 0);
+        const volume = exercises.reduce((n, e) => n + e.sets.reduce((m, s) => m + (s.kg || 0) * (s.reps || 0), 0), 0);
+        emit('workout_completed', { duration_min: durationMin, exercises: exercises.length, sets, volume_kg: Math.round(volume), prs: prs.length, in_program: inProgram });
         return log;
       },
       discardWorkout: () => set({ active: null }),
@@ -605,19 +613,26 @@ export const useStore = create<State>()(
           if (p) set({ profile: { ...p, weightKg: e.weightKg } });
         }
       },
-      addFood: (e) => set({ food: [...get().food, e] }),
+      addFood: (e) => {
+        set({ food: [...get().food, e] });
+        emit('food_logged', { kcal: Math.round(e.kcal), meal: e.meal, from_catalog: !!e.foodId });
+      },
       removeFood: (id) => set({ food: get().food.filter((x) => x.id !== id) }),
       addWater: (ml) => {
         const d = isoDate();
         set({ water: { ...get().water, [d]: Math.max(0, (get().water[d] ?? 0) + ml) } });
       },
       addStretch: (min) => {
+        emit('stretch_completed', { min: Math.round(Math.max(0, min)) });
         const d = isoDate();
         set({ stretchLog: { ...get().stretchLog, [d]: Math.round(((get().stretchLog[d] ?? 0) + Math.max(0, min)) * 10) / 10 } });
       },
       setReadiness: (score) => set({ readiness: { ...get().readiness, [isoDate()]: score } }),
       completeLesson: (id) => {
-        if (!get().lessonsDone.includes(id)) set({ lessonsDone: [...get().lessonsDone, id] });
+        if (!get().lessonsDone.includes(id)) {
+          set({ lessonsDone: [...get().lessonsDone, id] });
+          emit('lesson_completed', { lesson: id.slice(0, 60) });
+        }
       },
       setKcalAdjust: (n) => set({ kcalAdjust: clampKcalAdjust(n), kcalAdjustAt: isoDate() }),
       markAchievements: (ids) => set({ seenAchievements: Array.from(new Set([...get().seenAchievements, ...ids])) }),
@@ -684,7 +699,10 @@ export const useStore = create<State>()(
       ackProgram: (at) => set({ programAck: at }),
       // faqat oldinga: eski haftaning hisobotini ko'rish Bugun'dagi eslatmani qaytarib chiqarmasin
       setReportSeen: (week) => set({ reportSeen: !get().reportSeen || week > get().reportSeen! ? week : get().reportSeen }),
-      saveGoal: (g) => set({ goals: { ...get().goals, [g.id]: g } }),
+      saveGoal: (g) => {
+        emit(get().goals[g.id] ? 'goal_updated' : 'goal_set');
+        set({ goals: { ...get().goals, [g.id]: g } });
+      },
       removeGoal: (id) => {
         const next = { ...get().goals };
         delete next[id];

@@ -5,6 +5,7 @@ import { telegram } from '../lib/telegram';
 import { useStore } from '../store/useStore';
 import { scall, serverless, tgUserId } from './serverless';
 import { syncNow } from './sync';
+import { emit } from '../lib/metricsBus';
 
 export interface CloudInfo {
   registered: boolean;
@@ -42,6 +43,7 @@ export async function fetchCloud(): Promise<CloudInfo> {
 /** Ro'yxatdan o'tish; keyin darhol bulutga saqlanadi (yangi qurilmada — bulutdagisi tiklanadi) */
 export async function registerCloud(): Promise<CloudInfo> {
   const info = await scall<CloudInfo>('register');
+  emit('account_registered', { phone: !!info.phone });
   apply(info);
   await syncNow();
   return info;

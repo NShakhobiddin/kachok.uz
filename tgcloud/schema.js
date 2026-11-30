@@ -110,3 +110,12 @@ export const notified = table(
     pk: primaryKey({ columns: [t.userId, t.kind, t.day] }),
   }),
 );
+
+/**
+ * Ichki sozlamalar (kalit → qiymat), masalan GBMetrics manzili va kaliti.
+ * Faqat CI'dagi bir martalik `npx tgcloud run` yozadi (scripts/tgcloud/setupMetrics.js); endpointlar faqat o'qiydi.
+ */
+export const settings = table('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});

@@ -95,6 +95,36 @@ Repo — yagona manba: BotFather'da qo'lda o'zgartirilgan kod keyingi push'da us
 
 Telegram ichidagi ilova boshqa manzilda (`app<id>.tgcloud.ai`) bo'lgani uchun, avval GitHub Pages manzilida ishlatilgan bo'lsa, qurilmadagi ma'lumotlar o'zi ko'chmaydi: *Profil → zaxira nusxa* bilan ko'chiring (keyin ro'yxatdan o'tilsa — bulutga ham yoziladi).
 
+### GBMetrics: analitika va mijozlar bilan ishlash
+
+[GBMetrics](https://github.com/NShakhobiddin/GBMetrics) — bot va Mini App harakatlarini bitta joyga yig'adigan metrika va CRM
+(qaysi tugma qancha bosildi, kim qachon nima qildi, voronka, retention, kelmay qo'yganlarga eslatma tavsiyalari).
+**Sozlanmaguncha o'chiq**: hech narsa yuborilmaydi, bot va ilova odatdagidek ishlaydi.
+
+| Qayerdan | Nima yuboriladi |
+|---|---|
+| Mini App (`src/lib/metrics.ts`) | `app_open` (`startapp` parametri bilan: `site_…`, `f_KOD`), `screen_view`, `button_click` (tugma matni yoki `data-track`), `workout_started` / `workout_completed` (davomiylik, setlar, hajm, rekordlar), `program_created`, `food_logged` (kkal), `lesson_completed`, `goal_set`, `stretch_completed`, `account_registered`, `friend_added` |
+| Bot (`tgcloud/lib/metrics.js`) | `bot_start` (`/start` parametri), `bot_command`, `bot_message` (faqat turi va uzunligi), `bot_contact_shared` (faqat o'z raqami), `bot_reminder_sent`, `bot_blocked` |
+| Akkaunt o'chirilganda | GBMetrics'dagi ma'lumot ham o'chiriladi (`/api/v1/forget`) |
+
+Yuborilmaydi: xabar matnlari, ovqat nomlari, do'stlar va murabbiy sahifalaridagi ismlar (u sahifalarda faqat `data-track` belgilangan
+tugmalar yoziladi). Tugmani alohida nom bilan yozish — `data-track="Nom"`, umuman yozmaslik — `data-track-ignore`.
+
+Qanday ishlaydi: Mini App eventlarni `Telegram.WebApp.Serverless.call('track')` bilan `tgcloud/endpoints/track.js` ga yuboradi —
+foydalanuvchini Telegram tasdiqlaydi, endpoint ularni tozalaydi (pul/abonement eventlari va narx maydonlari o'tmaydi) va GBMetrics'ga
+uzatadi. GBMetrics kaliti repoda emas: CI uni GitHub Secrets'dan olib `settings` jadvaliga yozadi (`scripts/tgcloud/setupMetrics.js`, deploy qilinmaydi).
+
+Yoqish:
+1. GBMetrics serverini joylang (shaxsiy ma'lumot — O'zbekistondagi serverda, pastdagi eslatmaga qarang). `.env` da:
+   `GBM_TELEGRAM_BOT_TOKEN=<@gym_bosbot tokeni>`, `GBM_FREE_APP=1`, `GBM_VISIT_EVENTS=workout_completed`,
+   `GBM_API_KEYS=bot:<uzun tasodifiy kalit>`.
+2. Repo *Settings → Secrets and variables → Actions*: **Variables** → `GBM_URL` = `https://<gbmetrics manzili>`,
+   **Secrets** → `GBM_BOT_KEY` = o'sha `bot:` kaliti.
+3. *Actions → Telegram Serverless → Run workflow* (yoki `main` ga push). Natija sahifasida "GBMetrics: https://…" chiqadi.
+4. O'chirish: `GBM_URL` = `off` va workflow'ni qayta ishga tushiring.
+
+Telegram'dan tashqaridagi versiya (GitHub Pages) uchun ixtiyoriy: `VITE_GBM_URL` va ochiq `VITE_GBM_KEY` (`app:` kaliti) — `.env.example`.
+
 ### Muqobil: o'z serveri (akkaunt, sinxronlash, murabbiy, to'lov)
 
 `server/` ni [render.com/deploy?repo=https://github.com/NShakhobiddin/kachok.uz](https://render.com/deploy?repo=https://github.com/NShakhobiddin/kachok.uz) orqali joylash mumkin (`render.yaml`: API + PostgreSQL; SMS ulanmagan bo'lsa `SMS_PROVIDER=none` — kirish Telegram orqali). So'ng repo *Variables* ga `API_URL` qo'shing — GitHub Pages versiyasi serverga ulanadi. Bepul tarifda server 15 daqiqa so'rovsiz "uxlaydi", bepul Postgres muddatli.

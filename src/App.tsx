@@ -8,6 +8,7 @@ import { FriendInvitePrompt, StorageWarning } from './components/AppNotices';
 import { startAutoSync } from './api/sync';
 import { Icon } from './components/ui/Icon';
 import { useTelegramBridge } from './lib/telegram';
+import { useScreenTracking } from './lib/metrics';
 import { useStore } from './store/useStore';
 import Home from './pages/Home';
 
@@ -146,6 +147,7 @@ function Shell() {
   const profile = useStore((s) => s.profile);
   const loc = useLocation();
   useTelegramBridge();
+  useScreenTracking();
   const gate = useCloudGate();
   useScrollMemory();
   const hideTab = NO_TAB.some((p) => loc.pathname.startsWith(p));

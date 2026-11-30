@@ -25,3 +25,17 @@ export const api: Record<string, (p?: unknown) => Promise<unknown>> = new Proxy(
     },
   },
 );
+
+/** SDK `fetch` nusxasi: so'rovlar yoziladi, javob — fetchReply (standart: 200 OK) */
+export const fetched: { url: string; init: { method?: string; headers?: Record<string, string>; body?: string } }[] = [];
+export const fetchReply: { fn: (url: string) => { status: number; body?: unknown } | Promise<never> } = { fn: () => ({ status: 200, body: { ok: true } }) };
+export async function fetch(url: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}) {
+  fetched.push({ url, init });
+  const r = await fetchReply.fn(url);
+  return {
+    status: r.status,
+    ok: r.status >= 200 && r.status < 300,
+    json: async () => r.body,
+    text: async () => JSON.stringify(r.body ?? null),
+  };
+}
