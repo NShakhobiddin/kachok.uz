@@ -1,8 +1,10 @@
-// GBMetrics analitikasi: bot va Mini App harakatlarini GBMetrics serveriga uzatish.
-// Manzil va kalit `settings` jadvalida (CI yozadi: scripts/tgcloud/setupMetrics.js) — repoda kalit yo'q.
-// Sozlanmagan bo'lsa hech narsa yuborilmaydi; xato bo'lsa jim o'tiladi — analitika bot ishiga xalaqit bermaydi.
+// Analitika: bot va Mini App harakatlari.
+//  1) Har doim — shu bazaga (serversiz, lib/analytics.js; ko'rish — Mini App'dagi /admin sahifasi).
+//  2) Ixtiyoriy — GBMetrics serveriga ham (manzil va kalit `settings` jadvalida, CI yozadi: scripts/tgcloud/setupMetrics.js).
+// Xato bo'lsa jim o'tiladi — analitika bot ishiga xalaqit bermaydi. O'chirish: settings.analytics = 'off'.
 import { db, fetch } from 'sdk';
 import { sql } from 'sdk/db';
+import { forgetAnalytics, recordEvents } from './analytics.js';
 
 let cfg = null;
 let cfgAt = 0;
@@ -15,19 +17,43 @@ async function config() {
   if (!cfg || Date.now() - cfgAt > 5 * 60 * 1000) {
     let rows = [];
     try {
-      rows = await db.all(sql`SELECT key, value FROM settings WHERE key IN ('gbm_url', 'gbm_key')`);
+      rows = await db.all(sql`SELECT key, value FROM settings WHERE key IN ('gbm_url', 'gbm_key', 'analytics')`);
     } catch {
       rows = []; // settings jadvali hali yo'q (migratsiyadan oldin)
     }
     const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-    cfg = m.gbm_url && m.gbm_key ? { url: String(m.gbm_url).replace(/\/+$/, ''), key: String(m.gbm_key) } : { off: true };
+    cfg = {
+      gbm: m.gbm_url && m.gbm_key ? { url: String(m.gbm_url).replace(/\/+$/, ''), key: String(m.gbm_key) } : null,
+      local: m.analytics !== 'off',
+    };
     cfgAt = Date.now();
   }
-  return cfg.off ? null : cfg;
+  return cfg.gbm;
 }
 
+/** GBMetrics serveri ulanganmi */
 export async function metricsEnabled() {
   return !!(await config());
+}
+
+/** Analitika umuman yoqilganmi (serversiz yoki GBMetrics) */
+export async function analyticsEnabled() {
+  const gbm = await config();
+  return cfg.local || !!gbm;
+}
+
+/** Bitta kirish nuqtasi: shu bazaga yozish + (ulangan bo'lsa) GBMetrics'ga uzatish */
+export async function recordAndSend(events, channel) {
+  if (!events || !events.length) return;
+  await config();
+  if (cfg.local) {
+    try {
+      await recordEvents(events, channel);
+    } catch {
+      /* analitika jadvallari hali yo'q (migratsiyadan oldin) — o'tkazib yuboriladi */
+    }
+  }
+  await sendEvents(events, channel);
 }
 
 /** Eventlarni GBMetrics'ga yuborish (500 tadan). channel — hisobotdagi kanal: 'app' (Mini App) yoki 'bot' */
@@ -51,8 +77,13 @@ export async function sendEvents(events, channel) {
   return ok;
 }
 
-/** Akkaunt o'chirilganda GBMetrics'dagi ma'lumotlarini ham o'chirish */
+/** Akkaunt o'chirilganda: shu bazadagi analitika va GBMetrics'dagi ma'lumot ham o'chiriladi */
 export async function forgetUser(tgId) {
+  try {
+    await forgetAnalytics(tgId);
+  } catch {
+    /* jadval yo'q */
+  }
   const c = await config();
   if (!c) return false;
   try {

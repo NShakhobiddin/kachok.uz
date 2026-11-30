@@ -1,13 +1,19 @@
 // Shaxsiy chatdagi xabarlar: kontakt — ro'yxatdan o'tishda raqamni ulash; /start — salom va ilovani ochish tugmasi
-// (/start f_KOD — do'st taklifi). Har xabar GBMetrics'ga event bo'lib ham yuboriladi (lib/metrics.js).
+// (/start f_KOD — do'st taklifi). Har xabar analitikaga ham yoziladi (lib/metrics.js).
 import { api } from 'sdk';
 import { savePhone } from '../lib/account.js';
-import { startReply } from '../lib/bot.js';
-import { botEvents, sendEvents } from '../lib/metrics.js';
+import { adminReply, startReply } from '../lib/bot.js';
+import { isAdmin } from '../lib/admin.js';
+import { botEvents, recordAndSend } from '../lib/metrics.js';
 
 export default async function (message) {
-  const reply = message && message.contact ? await savePhone(message) : await startReply(message);
+  const text = message && typeof message.text === 'string' ? message.text.trim() : '';
+  const reply = message && message.contact
+    ? await savePhone(message)
+    : /^\/admin(@\w+)?$/.test(text)
+      ? await adminReply(message, isAdmin)
+      : await startReply(message);
   if (reply) await api.sendMessage(reply);
-  // analitika (GBMetrics) — javobdan keyin; sozlanmagan yoki xato bo'lsa jim o'tadi
-  await sendEvents(botEvents(message), 'bot');
+  // analitika (serversiz + ixtiyoriy GBMetrics) — javobdan keyin; xato bo'lsa jim o'tadi
+  await recordAndSend(botEvents(message), 'bot');
 }

@@ -5,7 +5,8 @@
 import { api, db } from 'sdk';
 import { sql } from 'sdk/db';
 import { appUrl } from './bot.js';
-import { sendEvents } from './metrics.js';
+import { recordAndSend } from './metrics.js';
+import { pruneAnalytics } from './analytics.js';
 
 /** eslatma soatidan keyin shuncha soat ichida yuboriladi (rejalashtiruvchi kechiksa ham) */
 const WINDOW_H = 3;
@@ -86,7 +87,7 @@ export async function runReminders(nowMs = Date.now(), send = (p) => api.sendMes
   const base = await appUrl();
   const url = base && !base.endsWith('/') ? base + '/' : base;
   const out = { checked: users.length, sent: 0, off: 0, errors: 0 };
-  // GBMetrics uchun: yuborilgan eslatmalar va botni bloklaganlar (oxirida bitta so'rov bilan)
+  // analitika uchun: yuborilgan eslatmalar va botni bloklaganlar (oxirida birga yoziladi)
   const events = [];
   const at = new Date(nowMs).toISOString();
   for (const u of users) {
@@ -111,6 +112,11 @@ export async function runReminders(nowMs = Date.now(), send = (p) => api.sendMes
       }
     }
   }
-  await sendEvents(events, 'bot');
+  await recordAndSend(events, 'bot');
+  try {
+    await pruneAnalytics(nowMs);
+  } catch {
+    /* analitika jadvallari hali yo'q */
+  }
   return out;
 }

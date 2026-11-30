@@ -38,6 +38,18 @@ export async function inviteLink(code) {
   }
 }
 
+/** /admin — analitika sahifasini ochish tugmasi (faqat adminlarga); boshqalarga o'z Telegram ID si */
+export async function adminReply(message, isAdmin) {
+  if (!message || !message.chat || message.chat.type !== 'private' || !message.from) return null;
+  if (!(await isAdmin(message.from.id))) {
+    return { chat_id: message.chat.id, text: `Bu buyruq faqat adminlar uchun.\nSizning Telegram ID: ${message.from.id}` };
+  }
+  const url = await appUrl();
+  if (!url) return { chat_id: message.chat.id, text: 'Ilova manzili topilmadi: menyu tugmasi sozlanmagan (CI → Bot sozlamalari).' };
+  const href = `${url.endsWith('/') ? url : url + '/'}admin`;
+  return { chat_id: message.chat.id, text: '📊 GYMbos analitikasi: faollik, tugmalar, foydalanuvchilar va ularga xabar yuborish.', reply_markup: { inline_keyboard: [[{ text: '📊 Hisobotlarni ochish', web_app: { url: href } }]] } };
+}
+
 /** Xabarga javob (sendMessage parametrlari) yoki null */
 export async function startReply(message) {
   if (!message || !message.chat || message.chat.type !== 'private') return null;

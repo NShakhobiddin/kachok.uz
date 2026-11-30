@@ -76,26 +76,26 @@ jobs:
         if: always() && steps.token.outputs.ok == 'true'
         run: |
           npx tgcloud run endpoints/accountDelete '{}' --ctx '{ initData: { user: { id: 1, first_name: "CI" } } }'
-      # GBMetrics (analitika/CRM): manzil — repo Variables'da GBM_URL, kalit — Secrets'da GBM_BOT_KEY.
-      # Ikkalasi ham bo'lsa — bazaga yoziladi (bir martalik endpoint, deploy qilinmaydi). Bo'lmasa — o'tkazib yuboriladi.
-      - name: GBMetrics ulanishi
+      # Analitika (serversiz, /admin sahifasi): adminlar — repo Variables'da ADMIN_TG_IDS (Telegram ID lar, vergul bilan),
+      # o'chirish — ANALYTICS=off. Ixtiyoriy GBMetrics serveri: Variables → GBM_URL, Secrets → GBM_BOT_KEY (GBM_URL=off — uzish).
+      # Bir martalik endpoint (deploy qilinmaydi); qiymatlar muhit o'zgaruvchilaridan JSON qilib beriladi.
+      - name: Analitika sozlamalari
         if: steps.token.outputs.ok == 'true'
         env:
+          ADMIN_TG_IDS: ${{ vars.ADMIN_TG_IDS }}
+          ANALYTICS: ${{ vars.ANALYTICS }}
           GBM_URL: ${{ vars.GBM_URL }}
           GBM_KEY: ${{ secrets.GBM_BOT_KEY }}
         run: |
-          if [ "$GBM_URL" = "off" ]; then
-            # o'chirish: repo Variables'da GBM_URL=off
-            GBM_URL=""
-          elif [ -z "$GBM_URL" ] || [ -z "$GBM_KEY" ]; then
-            echo "GBMetrics sozlanmagan (vars.GBM_URL / secrets.GBM_BOT_KEY) — o'tkazib yuborildi"
-            exit 0
-          fi
-          cp scripts/tgcloud/setupMetrics.js tgcloud/endpoints/setupMetrics.js
-          input=$(node -e 'process.stdout.write(JSON.stringify({ url: process.env.GBM_URL, key: process.env.GBM_KEY || "" }))')
-          npx tgcloud run endpoints/setupMetrics "$input" > /dev/null
-          rm tgcloud/endpoints/setupMetrics.js
-          echo "- GBMetrics: ${GBM_URL:-o'chirildi}" >> "$GITHUB_STEP_SUMMARY"
+          cp scripts/tgcloud/setupAnalytics.js tgcloud/endpoints/setupAnalytics.js
+          input=$(node -e 'const e = process.env; process.stdout.write(JSON.stringify({ admins: e.ADMIN_TG_IDS || "", analytics: e.ANALYTICS || "", url: e.GBM_URL || "", key: e.GBM_KEY || "" }))')
+          npx tgcloud run endpoints/setupAnalytics "$input" > /dev/null
+          rm tgcloud/endpoints/setupAnalytics.js
+          {
+            echo "- Analitika: ${ANALYTICS:-on}; /admin adminlari: $(echo "${ADMIN_TG_IDS}" | tr -cs '0-9' '\n' | grep -c . || true) ta"
+            [ -n "$GBM_URL" ] && echo "- GBMetrics: ${GBM_URL}"
+            true
+          } >> "$GITHUB_STEP_SUMMARY"
       # bir martalik endpoint: faqat `run` bilan ishlaydi, deploy qilinmaydi
       - name: Bot sozlamalari (menyu tugmasi, tavsif, /start)
         if: steps.token.outputs.ok == 'true'

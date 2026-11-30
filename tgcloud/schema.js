@@ -119,3 +119,88 @@ export const settings = table('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
 });
+
+// ---- Analitika (lib/analytics.js yozadi, endpoints/admin.js o'qiydi; Mini App'dagi /admin sahifasi) ----
+
+/** Kunlik hisoblagich: kun × event × yorliq (tugma, ekran, manba...). Anonim yig'indi — akkaunt o'chirilsa ham qoladi */
+export const evDaily = table(
+  'ev_daily',
+  {
+    day: text('day').notNull(),
+    name: text('name').notNull(),
+    label: text('label').notNull().default(''),
+    channel: text('channel').notNull().default(''),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.day, t.name, t.label] }),
+  }),
+);
+
+/** Kim qaysi kuni faol bo'lgan (DAU/WAU/MAU, retention): app/bot — shu kanalda harakat bo'lganmi */
+export const activeDays = table(
+  'active_days',
+  {
+    tgId: integer('tg_id').notNull(),
+    day: text('day').notNull(),
+    app: integer('app').notNull().default(0),
+    bot: integer('bot').notNull().default(0),
+    events: integer('events').notNull().default(0),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.tgId, t.day] }),
+    dayIdx: index('idx_active_days_day').on(t.day),
+  }),
+);
+
+/** Soatlar bo'yicha faollik (Toshkent vaqti): kind — all (hamma harakat) yoki workout (tugatilgan mashg'ulot) */
+export const actHourly = table(
+  'act_hourly',
+  {
+    day: text('day').notNull(),
+    hour: integer('hour').notNull(),
+    kind: text('kind').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.day, t.hour, t.kind] }),
+  }),
+);
+
+/** Harakatlar jurnali (oxirgi 90 kun): kim, qachon, nima qildi */
+export const evLog = table(
+  'ev_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tgId: integer('tg_id').notNull(),
+    /** unix ms */
+    ts: integer('ts').notNull(),
+    name: text('name').notNull(),
+    channel: text('channel').notNull(),
+    /** JSON (tugma, ekran va h.k.) */
+    props: text('props').notNull().default('{}'),
+  },
+  (t) => ({
+    tsIdx: index('idx_ev_log_ts').on(t.ts),
+    userIdx: index('idx_ev_log_user').on(t.tgId, t.ts),
+  }),
+);
+
+/** Har bir foydalanuvchi bo'yicha qisqacha (mijozlar ro'yxati, to'xtaganlar) */
+export const ustats = table('ustats', {
+  tgId: integer('tg_id').primaryKey(),
+  name: text('name').notNull().default(''),
+  username: text('username'),
+  /** birinchi manba: instagram (src_…), site_hero (site_…), dost_taklifi (f_…), togridan */
+  source: text('source').notNull().default(''),
+  /** unix ms */
+  firstSeen: integer('first_seen').notNull(),
+  lastSeen: integer('last_seen').notNull(),
+  lastWorkout: integer('last_workout'),
+  workouts: integer('workouts').notNull().default(0),
+  events: integer('events').notNull().default(0),
+  /** botni bloklagan: oxirgi bloklash (blocked_at) botga oxirgi yozishdan (bot_seen) keyin bo'lsa — 1 */
+  blocked: integer('blocked').notNull().default(0),
+  blockedAt: integer('blocked_at'),
+  botSeen: integer('bot_seen'),
+});

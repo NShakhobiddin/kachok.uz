@@ -10,7 +10,7 @@ import register from '../../tgcloud/endpoints/register.js';
 import reminders from '../../tgcloud/endpoints/reminders.js';
 import sync from '../../tgcloud/endpoints/sync.js';
 import accountDelete from '../../tgcloud/endpoints/accountDelete.js';
-import setupMetrics from '../../scripts/tgcloud/setupMetrics.js';
+import setupMetrics from '../../scripts/tgcloud/setupAnalytics.js';
 import { resetBotCache } from '../../tgcloud/lib/bot.js';
 import { appEvents, botEvents, resetMetricsCache } from '../../tgcloud/lib/metrics.js';
 import { runReminders } from '../../tgcloud/lib/remind.js';
@@ -30,7 +30,7 @@ const msg = (text: string | null, extra: Record<string, unknown> = {}) => ({
 const body = (i = 0) => JSON.parse(fetched[i].init.body as string);
 
 async function configure() {
-  expect(await setupMetrics({ url: URL + '/', key: KEY }, {})).toEqual({ metrics: 'on', url: URL });
+  expect(await setupMetrics({ url: URL + '/', key: KEY }, {})).toEqual({ admins: 0, analytics: 'on', gbmetrics: URL });
   resetMetricsCache();
 }
 
@@ -46,18 +46,32 @@ beforeEach(() => {
 });
 
 describe('GBMetrics: sozlash', () => {
-  it('sozlanmagan bo‘lsa — hech narsa yuborilmaydi, bot odatdagidek javob beradi', async () => {
+  it('GBMetrics sozlanmagan bo‘lsa — tashqariga hech narsa ketmaydi (faqat shu bazaga yoziladi)', async () => {
     await message(msg('/start src_instagram'));
     expect(fetched).toHaveLength(0);
+    expect(await track({ events: [{ event: 'app_open' }] }, A)).toEqual({ ok: true, n: 1 });
+    expect(fetched).toHaveLength(0);
+  });
+
+  it('ANALYTICS=off — Mini App yuborishni to‘xtatadi', async () => {
+    await setupMetrics({ analytics: 'off' }, {});
+    resetMetricsCache();
     expect(await track({ events: [{ event: 'app_open' }] }, A)).toEqual({ ok: false, off: true });
   });
 
-  it('setupMetrics: Mini App chaqira olmaydi, noto‘g‘ri manzil/kalit rad etiladi, bo‘sh url — o‘chiradi', async () => {
+  it('setupAnalytics: Mini App chaqira olmaydi, noto‘g‘ri manzil/kalit/admin rad etiladi, url=off — uzadi, bo‘sh — o‘zgarishsiz', async () => {
     await expect(setupMetrics({ url: URL, key: KEY }, A)).rejects.toBeInstanceOf(EndpointError);
     await expect(setupMetrics({ url: 'http://x.uz', key: KEY }, {})).rejects.toBeInstanceOf(EndpointError);
     await expect(setupMetrics({ url: URL, key: 'short' }, {})).rejects.toBeInstanceOf(EndpointError);
+    await expect(setupMetrics({ admins: '123,abc' }, {})).rejects.toBeInstanceOf(EndpointError);
     await configure();
-    expect(await setupMetrics({ url: '' }, {})).toEqual({ metrics: 'off' });
+    expect((await setupMetrics({ admins: '111, 222' }, {})).gbmetrics).toBe('unchanged');
+    expect(await db.all(sql`SELECT key, value FROM settings ORDER BY key`)).toEqual([
+      { key: 'admin_ids', value: '111,222' },
+      { key: 'gbm_key', value: KEY },
+      { key: 'gbm_url', value: URL },
+    ]);
+    expect((await setupMetrics({ url: 'off' }, {})).gbmetrics).toBe('off');
     expect(await db.all(sql`SELECT * FROM settings`)).toEqual([]);
   });
 });

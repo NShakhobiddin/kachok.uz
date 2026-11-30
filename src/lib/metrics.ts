@@ -101,10 +101,10 @@ const SCREENS: Record<string, string> = {
   workout: 'Mashg‘ulot', summary: 'Mashg‘ulot xulosasi', nutrition: 'Ovqat', progress: 'Natija', profile: 'Profil',
   lesson: 'Dars', sources: 'Ilmiy manbalar', safety: 'Xavfsizlik', routines: 'Tayyor dasturlar', routine: 'Tayyor dastur',
   stretch: 'Cho‘zilish', report: 'Haftalik hisobot', friends: 'Do‘stlar', muscle: 'Mushak', account: 'Akkaunt',
-  premium: 'Pro', coach: 'Murabbiy',
+  premium: 'Pro', coach: 'Murabbiy', admin: 'Admin',
 };
 /** Bu sahifalarda boshqa odamlarning ismlari bor — tugma matni yozilmaydi */
-const PRIVATE = new Set(['friends', 'coach', 'account']);
+const PRIVATE = new Set(['friends', 'coach', 'account', 'admin']);
 /** Element nomi ham yoziladigan sahifalar: /exercise/bench-press → item=bench-press */
 const WITH_ITEM = new Set(['exercise', 'lesson', 'routine', 'stretch', 'muscle']);
 
