@@ -1,0 +1,347 @@
+// Kun rejasi: Bugun (Home) va Reja (Bugun · Hafta) sahifalari uchun umumiy qismlar —
+// mashqlar ro'yxati (bosilsa — set soni, almashtirish, olib tashlash), mashq qo'shish,
+// tayyorlik savoli bilan boshlash va mashg'ulotni boshqa kunga ko'chirish.
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { MUSCLES } from '../data/catalog';
+import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
+import type { MesoState } from '../engine/meso';
+import { alternatives, hasEquipment, rotationSource } from '../engine/program';
+import { fmtKg, type Suggestion } from '../engine/progression';
+import { freeDays } from '../engine/today';
+import { DAYS, DAYS_SHORT } from '../lib/date';
+import { useDateKey } from '../lib/useToday';
+import { useStore } from '../store/useStore';
+import type { PlannedExercise, Program, WorkoutDay } from '../types';
+import { ExercisePicker } from './DayEditor';
+import { ExerciseThumb } from './ExerciseThumb';
+import { Fold } from './ui/Fold';
+import { Icon } from './ui/Icon';
+import { afterSheetClosed, Sheet } from './ui/Sheet';
+import { Segmented, Stepper } from './ui/controls';
+
+export type DayPlanItems = { pe: PlannedExercise; sug: Suggestion }[];
+
+export const READY = [
+  { v: 1.8, label: 'Charchagan', hint: 'yondashuv va vazn biroz kamayadi', icon: 'moon' },
+  { v: 3.2, label: 'Odatdagidek', hint: 'reja bo‘yicha', icon: 'balance' },
+  { v: 4.6, label: 'Zo‘r', hint: 'to‘liq kuch bilan', icon: 'bolt' },
+];
+
+/** "3 × 5 · 25 kg" — bugungi tavsiya bo'yicha (tayyorlik va yengil hafta hisobga olingan) */
+export function rx(pe: PlannedExercise, sug: Suggestion | undefined, timed?: boolean): string {
+  const sets = sug?.sets ?? pe.sets;
+  const reps = pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`;
+  const kg = sug?.kg ? ` · ${fmtKg(sug.kg).replace('.', ',')} kg` : '';
+  return `${sets} × ${reps}${timed ? ' s' : ''}${kg}`;
+}
+
+/** Chiziqli A/B navbatida ko'rsatilgan mashqlar boshqa kundan — tahrir o'sha kunga yoziladi */
+export function srcIdFor(program: Program | null, meso: MesoState | null, rotKeys: Map<string, number>, day: WorkoutDay): string {
+  return program && meso ? rotationSource(program, day.id, rotKeys.get(day.id) ?? meso.absWeek) : day.id;
+}
+
+/** Tayyorlik: bugun so'ralmagan bo'lsa — boshlashdan oldin bitta savol */
+export function ReadySheet({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (v: number) => void }) {
+  return (
+    <Sheet open={open} onClose={onClose} label="Tayyorlik">
+      <h3 className="title">Bugun o‘zingizni qanday his qilyapsiz?</h3>
+      <p className="small muted mt-4">Javobingizga qarab yondashuvlar soni va vazn moslanadi.</p>
+      <div className="stack gap-8 mt-16">
+        {READY.map((o) => (
+          <button key={o.v} className="choice" onClick={() => onPick(o.v)}>
+            <span className="pill-num">
+              <Icon name={o.icon} size={17} />
+            </span>
+            <div className="grow">
+              <div className="ch-title">{o.label}</div>
+              <div className="ch-desc">{o.hint}</div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </Sheet>
+  );
+}
+
+/**
+ * Kunni boshlash: tayyorlik bugun so'ralmagan bo'lsa — avval bitta savol (set/vazn shunga moslanadi),
+ * javobdan keyin reja qayta hisoblangach boshlanadi. sheet — sahifada chiziladigan savol oynasi.
+ */
+export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems) {
+  const nav = useNavigate();
+  const startWorkout = useStore((s) => s.startWorkout);
+  const setReadiness = useStore((s) => s.setReadiness);
+  const dateKey = useDateKey();
+  const asked = useStore((s) => s.readiness[dateKey]) !== undefined;
+  const [ask, setAsk] = useState(false);
+  const [pending, setPending] = useState(false);
+  const begin = () => {
+    if (!day) return;
+    // faqat bugungi set soni saqlanadi; RIR va vazn mashg'ulotda shu kontekst bilan qayta hisoblanadi
+    startWorkout(
+      day,
+      plan.map(({ pe, sug }) => ({ ...pe, sets: sug.sets })),
+      useStore.getState().readiness[dateKey],
+    );
+    nav('/workout');
+  };
+  // tayyorlik tanlangach reja (set soni) yangilanadi — keyingi chizishda boshlanadi
+  useEffect(() => {
+    if (!pending) return;
+    setPending(false);
+    begin();
+  }, [pending, plan]); // eslint-disable-line react-hooks/exhaustive-deps
+  const start = () => (asked ? begin() : setAsk(true));
+  const sheet = (
+    <ReadySheet
+      open={ask}
+      onClose={() => setAsk(false)}
+      onPick={(v) => {
+        setReadiness(v);
+        setAsk(false);
+        // oyna tarixdan chiqib bo‘lgach boshlanadi — aks holda mashg‘ulot sahifasidan orqaga qaytib qolardi
+        afterSheetClosed(() => setPending(true));
+      }}
+    />
+  );
+  return { start, sheet };
+}
+
+/** Kunning to'liq mashqlar ro'yxati: rasm, nom, «3 × 5 · 55 kg»; bosilsa — o'zgartirish oynasi */
+export function DayList({ day, plan, srcId, editable = true }: { day: WorkoutDay; plan: DayPlanItems; srcId: string | null; editable?: boolean }) {
+  const profile = useStore((s) => s.profile)!;
+  const nav = useNavigate();
+  const [editIdx, setEditIdx] = useState<number | null>(null);
+  const [adding, setAdding] = useState(false);
+  const sugOf = useMemo(() => new Map(plan.map((x) => [x.pe, x.sug])), [plan]);
+  const canEdit = editable && !!srcId;
+  return (
+    <>
+      <ol className="pl-list">
+        {day.exercises.map((pe, i) => {
+          const ex = EXERCISE_MAP[pe.exerciseId];
+          if (!ex) return null;
+          const noEq = !hasEquipment(ex, profile.equipment);
+          return (
+            <li key={pe.exerciseId + i}>
+              <button className="pl-row" onClick={() => (canEdit ? setEditIdx(i) : nav(`/exercise/${ex.id}`))} aria-label={`${ex.name}: ${rx(pe, sugOf.get(pe), ex.timed)}${canEdit ? '. O‘zgartirish' : ''}`}>
+                <ExerciseThumb ex={ex} size={46} />
+                <span className="pl-row-t">
+                  <b>{ex.name}</b>
+                  <span className="num">{rx(pe, sugOf.get(pe), ex.timed)}</span>
+                  {noEq && <span className="pl-warn">Jihozingizda yo‘q — almashtiring</span>}
+                </span>
+                <Icon name="right" size={16} />
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {canEdit && day.exercises.length < 12 && (
+        <button className="btn btn-ghost btn-block mt-8" onClick={() => setAdding(true)}>
+          <Icon name="plus" size={18} /> Mashq qo‘shish
+        </button>
+      )}
+
+      <Sheet open={editIdx !== null} onClose={() => setEditIdx(null)} label="Mashqni o‘zgartirish">
+        {editIdx !== null && srcId && day.exercises[editIdx] && <ExerciseMenu day={day} srcId={srcId} index={editIdx} onClose={() => setEditIdx(null)} />}
+      </Sheet>
+      <Sheet open={adding} onClose={() => setAdding(false)} label="Mashq qo‘shish">
+        {adding && srcId && (
+          <ExercisePicker
+            title="Mashqlarni tanlang"
+            equipment={profile.equipment}
+            list={[...EXERCISES].sort((a, b) => Number(hasEquipment(b, profile.equipment)) - Number(hasEquipment(a, profile.equipment)) || b.score - a.score)}
+            search
+            onPickMany={(ids) => {
+              const add = useStore.getState().addPlanned;
+              ids.forEach((id) => add(srcId, id));
+              setAdding(false);
+            }}
+          />
+        )}
+      </Sheet>
+    </>
+  );
+}
+
+/** Mashq menyusi: set soni, takror va dam (yig'iq), boshqasiga almashtirish, olib tashlash */
+export function ExerciseMenu({ day, srcId, index, onClose }: { day: WorkoutDay; srcId: string; index: number; onClose: () => void }) {
+  const profile = useStore((s) => s.profile)!;
+  const updatePlanned = useStore((s) => s.updatePlanned);
+  const swapExercise = useStore((s) => s.swapExercise);
+  const removePlanned = useStore((s) => s.removePlanned);
+  const [swap, setSwap] = useState(false);
+  const pe = day.exercises[index];
+  const ex = EXERCISE_MAP[pe.exerciseId];
+  if (!ex) return null;
+  if (swap)
+    return (
+      <ExercisePicker
+        title={`«${ex.name}» o‘rniga`}
+        equipment={profile.equipment}
+        list={alternatives(ex.id, profile)}
+        onPick={(id) => {
+          swapExercise(srcId, index, id);
+          onClose();
+        }}
+      />
+    );
+  const set = (patch: Partial<PlannedExercise>) => updatePlanned(srcId, index, patch);
+  return (
+    <div className="stack gap-12">
+      <div className="row gap-12">
+        <ExerciseThumb ex={ex} size={56} />
+        <div className="grow" style={{ minWidth: 0 }}>
+          <h3 className="title">{ex.name}</h3>
+          <span className="tiny muted">{ex.primary.map((m) => MUSCLES[m].name).join(', ')}</span>
+        </div>
+      </div>
+      <div className="field">
+        <label>Setlar</label>
+        <Stepper value={pe.sets} min={1} max={8} onChange={(n) => set({ sets: n })} label="Setlar" />
+      </div>
+      <Fold title="Takror va dam olish" hint={`${pe.repMin}–${pe.repMax}${ex.timed ? ' s' : ' takror'} · dam ${Math.round(pe.restSec / 15) / 4} daq`}>
+        <div className="grid-2">
+          <div className="field">
+            <label>{ex.timed ? 'Min soniya' : 'Min takror'}</label>
+            <Stepper value={pe.repMin} min={1} max={90} onChange={(n) => set({ repMin: Math.min(n, pe.repMax) })} label="Min takror" />
+          </div>
+          <div className="field">
+            <label>{ex.timed ? 'Max soniya' : 'Max takror'}</label>
+            <Stepper value={pe.repMax} min={1} max={120} onChange={(n) => set({ repMax: Math.max(n, pe.repMin) })} label="Max takror" />
+          </div>
+        </div>
+        <div className="field mt-8">
+          <label>Dam olish</label>
+          <Stepper value={pe.restSec} min={30} max={300} step={15} onChange={(n) => set({ restSec: n })} unit="s" label="Dam olish" />
+        </div>
+      </Fold>
+      <div className="stack gap-8">
+        <button className="btn btn-secondary btn-block" onClick={() => setSwap(true)}>
+          <Icon name="swap" size={18} /> Boshqa mashqqa almashtirish
+        </button>
+        <Link to={`/exercise/${ex.id}`} className="btn btn-ghost btn-block">
+          <Icon name="eye" size={18} /> Texnikasini ko‘rish
+        </Link>
+        <button
+          className="btn btn-ghost btn-block"
+          style={{ color: 'var(--red)' }}
+          disabled={day.exercises.length <= 1}
+          onClick={() => {
+            removePlanned(srcId, index);
+            onClose();
+          }}
+        >
+          <Icon name="trash" size={18} /> Bu kundan olib tashlash
+        </button>
+      </div>
+      <p className="tiny faint">O‘zgarish har hafta shu kunga saqlanadi.</p>
+    </div>
+  );
+}
+
+/** Mashg‘ulotni boshqa kunga ko‘chirish: faqat shu hafta (bo'sh kunlarga) yoki har hafta (jadval o'zgaradi) */
+export function MoveSheet({
+  open,
+  onClose,
+  day,
+  days,
+  today,
+  week,
+  onMoved,
+}: {
+  open: boolean;
+  onClose: () => void;
+  day: WorkoutDay | null;
+  days: WorkoutDay[];
+  today: number;
+  week: string;
+  onMoved?: (text: string, revert: () => void) => void;
+}) {
+  const weekMoves = useStore((s) => s.weekMoves);
+  const setWeekMoves = useStore((s) => s.setWeekMoves);
+  const moveDay = useStore((s) => s.moveDay);
+  const program = useStore((s) => s.program);
+  const [scope, setScope] = useState<'week' | 'always'>('week');
+  const [pick, setPick] = useState<number | null>(null);
+  if (!day) return null;
+  const free = freeDays(days, today, day.id);
+  // har hafta: istalgan boshqa kun (u kunda mashg'ulot bo'lsa — almashadi)
+  const base = program?.days ?? [];
+  const always = DAYS.map((_, w) => w)
+    .filter((w) => w !== (base.find((d) => d.id === day.id)?.weekday ?? day.weekday))
+    .map((w) => {
+      const other = base.find((d) => d.weekday === w && d.id !== day.id);
+      const rest = base.filter((d) => d.id !== day.id && d.id !== other?.id).map((d) => d.weekday);
+      return { weekday: w, other, adjacent: rest.includes(w - 1) || rest.includes(w + 1) };
+    });
+  const options = scope === 'week' ? free.map((f) => ({ ...f, other: undefined as WorkoutDay | undefined })) : always;
+  const chosen = options.find((o) => o.weekday === pick) ?? null;
+  const name = (w: number) => DAYS[w].toLowerCase();
+  const go = () => {
+    if (!chosen) return;
+    if (scope === 'week') {
+      const prev = weekMoves;
+      setWeekMoves({ week, moves: { ...(prev?.week === week ? prev.moves : {}), [day.id]: chosen.weekday } });
+      onMoved?.(`«${day.title}» shu hafta ${name(chosen.weekday)}ga ko‘chirildi`, () => setWeekMoves(prev));
+    } else {
+      const from = base.find((d) => d.id === day.id)?.weekday ?? day.weekday;
+      moveDay(day.id, chosen.weekday);
+      onMoved?.(`«${day.title}» endi har hafta ${name(chosen.weekday)} kuni`, () => moveDay(day.id, from));
+    }
+    setPick(null);
+    onClose();
+  };
+  return (
+    <Sheet
+      open={open}
+      onClose={() => {
+        setPick(null);
+        onClose();
+      }}
+      label="Mashg‘ulotni ko‘chirish"
+    >
+      <div className="stack gap-12">
+        <h3 className="title">«{day.title}» qaysi kunga?</h3>
+        <Segmented
+          label="Qancha muddatga"
+          options={[
+            { value: 'week', label: 'Faqat shu hafta' },
+            { value: 'always', label: 'Har hafta' },
+          ]}
+          value={scope}
+          onChange={(v) => {
+            setScope(v);
+            setPick(null);
+          }}
+        />
+        {options.length === 0 ? (
+          <p className="small muted">Bu haftada bo‘sh kun qolmadi. «Har hafta» bilan jadvalni o‘zgartirish mumkin.</p>
+        ) : (
+          <div className="h4-days">
+            {options.map((o) => (
+              <button key={o.weekday} className={`${pick === o.weekday ? 'on' : ''} ${o.adjacent ? 'warn' : ''}`} onClick={() => setPick(o.weekday)} aria-pressed={pick === o.weekday}>
+                <b>{DAYS_SHORT[o.weekday]}</b>
+                <span>{o.other ? `«${o.other.title}» bilan almashadi` : o.weekday === today + 1 ? 'ertaga' : 'dam kuni'}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {chosen?.adjacent && (
+          <div className="notice warn small">
+            <Icon name="alert" size={18} />
+            <span>Ketma-ket 2 kun mashg‘ulot bo‘ladi. Ikkinchi kuni «Charchagan»ni tanlang — yuk va yondashuvlar kamayadi.</span>
+          </div>
+        )}
+        <button className="btn btn-primary btn-block" disabled={!chosen} onClick={go}>
+          {chosen ? `${DAYS[chosen.weekday]}ga ko‘chirish` : 'Kunni tanlang'}
+        </button>
+        <p className="tiny faint">
+          {scope === 'week' ? 'Keyingi haftadan odatdagi jadval. Bot eslatmasi odatdagi kunga keladi.' : 'Jadval o‘zgaradi: har hafta shu kuni. Boshqa sozlamalar — «Reja» → ⚙.'}
+        </p>
+      </div>
+    </Sheet>
+  );
+}
