@@ -856,16 +856,18 @@ export default function Workout() {
                 const x = EXERCISE_MAP[e.exerciseId];
                 const d = e.sets.filter((q) => q.done).length;
                 const done = e.sets.length > 0 && d === e.sets.length;
+                // keyingi mashq kartasi ochiq — «hozir» keyingisi
+                const now = i === (nextCard ? idx + 1 : idx);
                 const kgNow = e.sets.find((q) => !q.done && q.kg > 0)?.kg ?? sugs[i]?.kg;
                 return (
                   <li key={i}>
                     <button
-                      className={`pl-row ${i === idx ? 'cur' : ''} ${done && i !== idx ? 'dim' : ''}`}
+                      className={`pl-row ${now ? 'cur' : ''} ${done && !now ? 'dim' : ''}`}
                       onClick={() => {
                         st.setActiveIndex(i);
                         setListOpen(false);
                       }}
-                      aria-current={i === idx ? 'step' : undefined}
+                      aria-current={now ? 'step' : undefined}
                     >
                       {x ? <ExerciseThumb ex={x} size={44} /> : <span className="pill-num">{i + 1}</span>}
                       <span className="pl-row-t">
@@ -874,7 +876,7 @@ export default function Workout() {
                           {d}/{e.sets.length} yondashuv{kgNow && !done ? ` · ${fmtKg(kgNow).replace('.', ',')} kg` : ''}
                         </span>
                       </span>
-                      {i === idx ? (
+                      {now ? (
                         <span className="wo2-now">HOZIR</span>
                       ) : done ? (
                         <span className="pl-ok" aria-label="bajarildi">
