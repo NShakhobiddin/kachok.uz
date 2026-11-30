@@ -64,11 +64,50 @@ export function ReadySheet({ open, onClose, onPick }: { open: boolean; onClose: 
   );
 }
 
+const FACES = [
+  { v: 1.8, emoji: '😴', label: 'Charchagan' },
+  { v: 3.2, emoji: '🙂', label: 'Odatdagidek' },
+  { v: 4.6, emoji: '💪', label: 'Zo‘r' },
+];
+
+/** Kayfiyat — butun ekran: rasm ustida bitta savol va 3 ta yuz (bosish = javob) */
+export function ReadyStep({ open, img, starting, current, onClose, onPick }: { open: boolean; img?: string | null; starting?: boolean; current?: number; onClose: () => void; onPick: (v: number) => void }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  const chosen = current === undefined ? null : FACES.reduce((a, o) => (Math.abs(o.v - current) < Math.abs(a.v - current) ? o : a));
+  return (
+    <div className="hx-ready" role="dialog" aria-modal="true" aria-label="Bugun o‘zingizni qanday his qilyapsiz?">
+      {img && <img className="hx-ready-bg" src={img} alt="" decoding="async" />}
+      <button className="hx-x" onClick={onClose} aria-label="Yopish">
+        <Icon name="x" size={22} />
+      </button>
+      <div className="hx-ready-in">
+        <h2>Bugun o‘zingizni qanday his qilyapsiz?</h2>
+        <p>Javobga qarab vazn va yondashuvlar moslanadi</p>
+        <div className="hx-faces" role="radiogroup" aria-label="Kayfiyat">
+          {FACES.map((o) => (
+            <button key={o.v} role="radio" aria-checked={chosen?.v === o.v} className={chosen?.v === o.v ? 'on' : ''} onClick={() => onPick(o.v)} autoFocus={o.v === 3.2}>
+              <span aria-hidden="true">{o.emoji}</span>
+              {o.label}
+            </button>
+          ))}
+        </div>
+        <p className="hx-ready-hint">{starting ? 'Bosing — mashg‘ulot boshlanadi' : 'Bosing — reja shunga moslanadi'}</p>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Kunni boshlash: tayyorlik bugun so'ralmagan bo'lsa — avval bitta savol (set/vazn shunga moslanadi),
  * javobdan keyin reja qayta hisoblangach boshlanadi. sheet — sahifada chiziladigan savol oynasi.
  */
-export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems) {
+export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems, o: { full?: boolean; img?: string | null } = {}) {
   const nav = useNavigate();
   const startWorkout = useStore((s) => s.startWorkout);
   const setReadiness = useStore((s) => s.setReadiness);
@@ -93,6 +132,24 @@ export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems) {
     begin();
   }, [pending, plan]); // eslint-disable-line react-hooks/exhaustive-deps
   const start = () => (asked ? begin() : setAsk(true));
+  // butun ekran savol: tarixga yozilmaydi — javobdan keyin darhol boshlanadi
+  if (o.full)
+    return {
+      start,
+      sheet: (
+        <ReadyStep
+          open={ask}
+          img={o.img}
+          starting
+          onClose={() => setAsk(false)}
+          onPick={(v) => {
+            setReadiness(v);
+            setAsk(false);
+            setPending(true);
+          }}
+        />
+      ),
+    };
   const sheet = (
     <ReadySheet
       open={ask}

@@ -18,6 +18,24 @@ export function useUzVoice(): SpeechSynthesisVoice | null {
   return voice;
 }
 
+/** Matnni o‘zbekcha ovozda o‘qish (ovoz yo‘q bo‘lsa — hech narsa qilmaydi); o‘qiyotgan bo‘lsa — to‘xtatadi */
+export function speakText(voice: SpeechSynthesisVoice | null, text: string, onEnd?: () => void): boolean {
+  const s = synth();
+  if (!s || !voice) return false;
+  if (s.speaking) {
+    s.cancel();
+    return false;
+  }
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice;
+  u.lang = voice.lang;
+  u.rate = 0.95;
+  u.onend = () => onEnd?.();
+  u.onerror = () => onEnd?.();
+  s.speak(u);
+  return true;
+}
+
 export function SpeakButton({ text, className = '' }: { text: string; className?: string }) {
   const voice = useUzVoice();
   const [on, setOn] = useState(false);
