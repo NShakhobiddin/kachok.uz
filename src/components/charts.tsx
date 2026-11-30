@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const BLUE = 'var(--blue)';
 
-function useWidth(initial = 320) {
+export function useWidth(initial = 320) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(initial);
   useEffect(() => {
@@ -263,6 +263,101 @@ export function MacroBar({ p, f, c }: { p: number; f: number; c: number }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/* ---------- O'tgan natija + bashorat (maqsad chizig'i, oraliq) ---------- */
+
+/**
+ * Natija → Tana / maqsad bashorati: o'tgan qiymatlar (yaxlit chiziq), bugundan maqsadgacha bashorat (uzuq chiziq),
+ * erta–kech oralig'i (soya) va maqsad chizig'i.
+ */
+export function ProjectionChart({
+  past,
+  dots,
+  target,
+  targetLabel,
+  proj,
+  band,
+  unit = '',
+  label,
+  fmtX,
+  height = 150,
+}: {
+  past: LinePoint[];
+  dots?: LinePoint[];
+  target?: number;
+  targetLabel?: string;
+  /** bashorat oxiri: maqsadga yetiladigan nuqta */
+  proj?: LinePoint;
+  /** erta va kech sana (ms) — maqsad qiymatida */
+  band?: { early: number; late: number };
+  unit?: string;
+  label: string;
+  fmtX: (t: number) => string;
+  height?: number;
+}) {
+  const [box, W] = useWidth();
+  if (!past.length) return null;
+  const pad = { l: 34, r: 12, t: 14, b: 22 };
+  const last = past[past.length - 1];
+  const ts = [...past.map((p) => p.t), ...(dots ?? []).map((p) => p.t), proj?.t ?? last.t, band?.late ?? last.t];
+  const vs = [...past.map((p) => p.v), ...(dots ?? []).map((p) => p.v), ...(target !== undefined ? [target] : []), ...(proj ? [proj.v] : [])];
+  const minT = Math.min(...ts);
+  const maxT = Math.max(...ts);
+  const span = Math.max(1, Math.max(...vs) - Math.min(...vs));
+  const minV = Math.floor(Math.min(...vs) - span * 0.12);
+  const maxV = Math.ceil(Math.max(...vs) + span * 0.12);
+  const iw = W - pad.l - pad.r;
+  const ih = height - pad.t - pad.b;
+  const x = (t: number) => pad.l + (maxT === minT ? iw / 2 : ((t - minT) / (maxT - minT)) * iw);
+  const y = (v: number) => pad.t + ih - ((v - minV) / Math.max(1e-9, maxV - minV)) * ih;
+  const d = past.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`).join(' ');
+  const ticks = [minV, (minV + maxV) / 2, maxV];
+  const nowX = x(last.t);
+  const showNow = proj && nowX - pad.l > 46 && W - pad.r - nowX > 46;
+  return (
+    <div ref={box}>
+      <svg width={W} height={height} role="img" aria-label={label}>
+        {ticks.map((t, i) => (
+          <g key={i}>
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth={1} />
+            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize={10} fill="var(--text-3)" className="num">
+              {compact(t)}
+            </text>
+          </g>
+        ))}
+        {target !== undefined && (
+          <g>
+            <line x1={pad.l} x2={W - pad.r} y1={y(target)} y2={y(target)} stroke="var(--accent)" strokeOpacity={0.55} strokeDasharray="4 5" />
+            <text x={pad.l + 4} y={y(target) + (y(target) < pad.t + 14 ? 13 : -5)} fontSize={10.5} fontWeight={800} fill="var(--accent)">
+              {targetLabel ?? `${compact(target)} ${unit}`}
+            </text>
+          </g>
+        )}
+        {band && target !== undefined && (
+          <path d={`M${nowX} ${y(last.v)} L${x(band.early)} ${y(target)} L${x(band.late)} ${y(target)} Z`} fill="var(--accent)" opacity={0.1} />
+        )}
+        {dots?.map((p, i) => (
+          <circle key={i} cx={x(p.t)} cy={y(p.v)} r={2.5} fill="var(--text-3)" />
+        ))}
+        <path d={d} fill="none" stroke="var(--text)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+        {proj && <path d={`M${nowX} ${y(last.v)} L${x(proj.t)} ${y(proj.v)}`} stroke="var(--accent)" strokeWidth={2.2} strokeDasharray="6 6" fill="none" />}
+        {proj && <circle cx={x(proj.t)} cy={y(proj.v)} r={5} fill="var(--accent)" />}
+        <circle cx={nowX} cy={y(last.v)} r={5} fill="var(--text)" stroke="var(--surface)" strokeWidth={2.5} />
+        <text x={pad.l} y={height - 6} fontSize={10} fill="var(--text-3)">
+          {fmtX(minT)}
+        </text>
+        {showNow && (
+          <text x={nowX} y={height - 6} textAnchor="middle" fontSize={10} fill="var(--text-2)">
+            bugun
+          </text>
+        )}
+        <text x={W - pad.r} y={height - 6} textAnchor="end" fontSize={10} fill="var(--text-3)">
+          {fmtX(maxT)}
+        </text>
+      </svg>
     </div>
   );
 }

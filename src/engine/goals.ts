@@ -84,6 +84,18 @@ export function weightCurrent(body: BodyEntry[], profile: Pick<Profile, 'weightK
   return w.length ? w[w.length - 1].weightKg! : (profile?.weightKg ?? null);
 }
 
+/**
+ * Kuch maqsadi sur'ati (kuniga kg): 8 haftalik taxminiy 1RM trendi.
+ * Yangi boshlaganlarda har mashg'ulot +2.5 kg — bu sur'at uzoq davom etmaydi: haftasiga 2.5% bilan cheklanadi.
+ */
+export function liftSlope(exId: string, logs: WorkoutLog[], current: number, now = new Date()): number | null {
+  const pts = exerciseSeries(exId, logs)
+    .filter((p) => now.getTime() - new Date(p.date).getTime() <= 56 * DAY)
+    .map((p) => ({ t: new Date(p.date).getTime(), y: p.e1rm }));
+  const raw = slopePerDay(pts);
+  return raw === null ? null : Math.min(raw, (current * 0.025) / 7);
+}
+
 export function goalStatus(g: UserGoal, ctx: GoalCtx): GoalStatus {
   const now = ctx.now ?? new Date();
   if (g.kind === 'workouts') {
@@ -118,12 +130,7 @@ export function goalStatus(g: UserGoal, ctx: GoalCtx): GoalStatus {
     const current = liftCurrent(g.exerciseId!, ctx.logs, now);
     if (current === null) return { title, current: null, progress: 0, state: 'nodata', text: 'Bu mashqni bajarganingizdan keyin hisoblanadi', unit: 'kg' };
     if (current >= g.target) return { title, current, progress: 1, state: 'done', text: `Taxminiy 1RM ${fmtKg(Math.round(current * 2) / 2)} kg — maqsadga yetdingiz!`, unit: 'kg' };
-    const pts = exerciseSeries(g.exerciseId!, ctx.logs)
-      .filter((p) => now.getTime() - new Date(p.date).getTime() <= 56 * DAY)
-      .map((p) => ({ t: new Date(p.date).getTime(), y: p.e1rm }));
-    // yangi boshlaganlarda har mashg'ulot +2.5 kg — bu sur'at uzoq davom etmaydi: bashorat haftasiga 2.5% bilan cheklanadi
-    const raw = slopePerDay(pts);
-    const slope = raw === null ? null : Math.min(raw, (current * 0.025) / 7);
+    const slope = liftSlope(g.exerciseId!, ctx.logs, current, now);
     const f = forecast(current, g.target, slope, now, g.deadline);
     const base = `Taxminiy 1RM: ${fmtKg(Math.round(current * 2) / 2)} / ${fmtKg(g.target)} kg`;
     return {

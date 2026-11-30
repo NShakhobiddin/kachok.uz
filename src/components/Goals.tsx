@@ -10,7 +10,7 @@ import { useStore } from '../store/useStore';
 import type { UserGoal } from '../types';
 import { Choice, Stepper } from './ui/controls';
 import { Icon } from './ui/Icon';
-import { Sheet } from './ui/Sheet';
+import { Sheet, afterSheetClosed } from './ui/Sheet';
 
 const STATE_COLOR: Record<GoalStatus['state'], string> = {
   done: 'var(--accent)',
@@ -51,7 +51,7 @@ export function useGoals() {
   return list;
 }
 
-export function GoalCard({ goal, status, onEdit }: { goal: UserGoal; status: GoalStatus; onEdit?: () => void }) {
+export function GoalCard({ goal, status, onEdit, onOpen }: { goal: UserGoal; status: GoalStatus; onEdit?: () => void; onOpen?: () => void }) {
   const done = !!goal.doneAt || status.state === 'done';
   return (
     <div className="card stack gap-8" style={done ? { borderColor: 'var(--accent-line)' } : undefined}>
@@ -74,8 +74,20 @@ export function GoalCard({ goal, status, onEdit }: { goal: UserGoal; status: Goa
       </div>
       <span className="small muted num">{status.text}</span>
       {status.tip && !done && <p className="tiny muted">{status.tip}</p>}
+      {onOpen && !done && goal.kind !== 'workouts' && (
+        <button className="goal-open small strong" onClick={onOpen}>
+          {goal.kind === 'lift' ? 'Qachon yetaman?' : 'Vazn rejasi'} <Icon name="right" size={14} />
+        </button>
+      )}
     </div>
   );
+}
+
+export interface GoalDetail {
+  goal: UserGoal | null;
+  status: GoalStatus | null;
+  onClose: () => void;
+  onEdit: () => void;
 }
 
 const KINDS: { kind: UserGoal['kind']; title: string; desc: string }[] = [
@@ -217,9 +229,11 @@ function GoalForm({ edit, onDone }: { edit: UserGoal | null; onDone: () => void 
 }
 
 /** Natija sahifasidagi bo'lim: barcha maqsadlar va "qo'shish" */
-export function GoalsSection() {
+export function GoalsSection({ detail }: { detail?: (d: GoalDetail) => React.ReactNode } = {}) {
   const list = useGoals();
   const [sheet, setSheet] = useState<{ edit: UserGoal | null } | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const cur = list.find((x) => x.goal.id === open) ?? null;
   // Bugun sahifasidan "?goal=new" bilan kelinsa — darhol yangi maqsad oynasi
   useEffect(() => {
     if (new URLSearchParams(location.search).get('goal') === 'new') setSheet({ edit: null });
@@ -245,11 +259,21 @@ export function GoalsSection() {
       ) : (
         <div className="stack gap-8">
           {[...active, ...done].map(({ goal, status }) => (
-            <GoalCard key={goal.id} goal={goal} status={status} onEdit={() => setSheet({ edit: goal })} />
+            <GoalCard key={goal.id} goal={goal} status={status} onEdit={() => setSheet({ edit: goal })} onOpen={detail ? () => setOpen(goal.id) : undefined} />
           ))}
         </div>
       )}
       <GoalSheet open={!!sheet} onClose={() => setSheet(null)} edit={sheet?.edit} />
+      {detail?.({
+        goal: cur?.goal ?? null,
+        status: cur?.status ?? null,
+        onClose: () => setOpen(null),
+        onEdit: () => {
+          const g = cur?.goal ?? null;
+          setOpen(null);
+          if (g) afterSheetClosed(() => setSheet({ edit: g }));
+        },
+      })}
     </section>
   );
 }

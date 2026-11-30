@@ -9,7 +9,7 @@ import { ProductList } from '../components/FoodGuide';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
 import { Sheet } from '../components/ui/Sheet';
-import { Stepper } from '../components/ui/controls';
+import { WeightLogSheet } from '../components/BodyBasics';
 import { CATEGORIES, type Category } from '../data/foodCatalog';
 import { sourceById } from '../data/sources';
 import { ACTIVITY, SUPPLEMENTS, clampKcalAdjust, mealPlan, weeklyCheck, weightTrend } from '../engine/nutrition';
@@ -38,7 +38,6 @@ export default function Nutrition() {
   const setKcalAdjust = useStore((s) => s.setKcalAdjust);
   const updateProfile = useStore((s) => s.updateProfile);
   const body = useStore((s) => s.body);
-  const addBody = useStore((s) => s.addBody);
   const setSettings = useStore((s) => s.setSettings);
   const { np, est, adaptiveOn, useAdaptive } = useNutrition();
   const t = useToday();
@@ -126,7 +125,6 @@ export default function Nutrition() {
   const onPlan = !!check && check.delta === 0 && check.message.includes('reja bo‘yicha');
   const [how, setHow] = useState(false);
   const [logW, setLogW] = useState(false);
-  const [w, setW] = useState(profile.weightKg);
   const [openMeal, setOpenMeal] = useState<number | null>(0);
   const mealKcal = meals.reduce((a, m) => a + m.kcal, 0);
   const mealProtein = Math.round(meals.reduce((a, m) => a + m.p, 0));
@@ -429,21 +427,7 @@ export default function Nutrition() {
         </div>
       </Sheet>
 
-      <Sheet open={logW} onClose={() => setLogW(false)} label="Vazn kiritish">
-        <h3 className="title">Bugungi vazn</h3>
-        <div className="mt-12">
-          <Stepper value={w} onChange={setW} step={0.1} min={30} max={300} unit="kg" label="Vazn" />
-        </div>
-        <button
-          className="btn btn-primary btn-block mt-16"
-          onClick={() => {
-            addBody({ date: isoDate(), weightKg: w });
-            setLogW(false);
-          }}
-        >
-          Saqlash
-        </button>
-      </Sheet>
+      <WeightLogSheet open={logW} onClose={() => setLogW(false)} />
     </div>
   );
 }

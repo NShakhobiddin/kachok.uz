@@ -5034,3 +5034,182 @@ ol.steps li::before {
     font-size: 12.5px;
   }
 }
+
+/* ---------- Natija: 4 bo'lim, tana asoslari, hisoblagichlar ---------- */
+.nt-answer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nt-a {
+  margin: 6px 0 4px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.nt-a em {
+  font-style: normal;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.nt-unit {
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+.nt-q {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-2);
+  display: inline-grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 900;
+  font-style: normal;
+  color: var(--text-3);
+  flex: none;
+}
+.nt-met {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  color: inherit;
+  width: 100%;
+  min-height: 96px;
+}
+.nt-met b {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.nt-met b small {
+  font-size: 13px;
+  color: var(--text-2);
+  letter-spacing: 0;
+}
+.nt-met .nt-q {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+.nt-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 22px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(212, 250, 80, 0.07), var(--surface));
+  border: 1.5px solid var(--accent-line);
+}
+.nt-result > b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.nt-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nt-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.nt-rows > div b {
+  color: var(--text);
+  font-size: 15px;
+  text-align: right;
+}
+.nt-pct {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.nt-pct > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.nt-pct span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-3);
+  line-height: 1.25;
+}
+.nt-pct b {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+}
+.nt-tile {
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  align-items: center;
+}
+.nt-tile b {
+  font-size: 15.5px;
+}
+.nt-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  flex: none;
+}
+.nt-link {
+  width: 100%;
+  text-align: left;
+  color: inherit;
+}
+.nt-level {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.nt-info p {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.nt-info p b {
+  color: var(--text);
+}
+.goal-open {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  margin-top: -4px;
+  color: var(--accent);
+}

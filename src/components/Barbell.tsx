@@ -117,7 +117,7 @@ const KG_COLOR: Record<number, string> = {
 };
 const KG_H: Record<number, number> = { 25: 44, 20: 44, 15: 40, 10: 36, 5: 28, 2.5: 22, 1.25: 18 };
 
-export function PlateStack({ plates }: { plates: number[] }) {
+export function PlateStack({ plates, height = 50 }: { plates: number[]; height?: number }) {
   let x = 18;
   const items = plates.map((p) => {
     const w = p >= 10 ? 9 : 6;
@@ -127,7 +127,7 @@ export function PlateStack({ plates }: { plates: number[] }) {
   });
   const W = Math.max(80, x + 24);
   return (
-    <svg viewBox={`0 0 ${W} 50`} height={50} style={{ maxWidth: '100%' }} role="img" aria-label={`Har tomonga: ${plates.join(' + ') || "disk yo‘q"} kg`}>
+    <svg viewBox={`0 0 ${W} 50`} height={height} style={{ maxWidth: '100%' }} role="img" aria-label={`Har tomonga: ${plates.join(' + ') || "disk yo‘q"} kg`}>
       <rect x={0} y={22} width={W} height={6} rx={3} fill="#b9c2ce" />
       <rect x={10} y={15} width={6} height={20} rx={2} fill="#8f99a6" />
       {items.map((it, i) => (
