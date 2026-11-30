@@ -228,6 +228,12 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
   );
 }
 
+/** ro'yxatdagi kichik rasm (bo'lsa) yoki belgi */
+export function FoodThumb({ f }: { f: Pick<FoodItem, 'id' | 'cat'> }) {
+  const src = foodImg(f.id);
+  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" /> : <span className="recipe-ico" aria-hidden="true">{foodEmoji(f)}</span>;
+}
+
 function FoodList({ items, onPick }: { items: FoodItem[]; onPick: (f: FoodItem) => void }) {
   return (
     <div className="stack" style={{ gap: 0 }}>
@@ -235,8 +241,9 @@ function FoodList({ items, onPick }: { items: FoodItem[]; onPick: (f: FoodItem) 
         const u = f.units?.[0];
         const v = portion(f, u?.g ?? 100);
         return (
-          <button key={f.id} className="row between gap-12 food-row" onClick={() => onPick(f)}>
-            <span className="stack" style={{ gap: 2, minWidth: 0, textAlign: 'left' }}>
+          <button key={f.id} className="row gap-12 food-row" onClick={() => onPick(f)}>
+            <FoodThumb f={f} />
+            <span className="stack grow" style={{ gap: 2, minWidth: 0, textAlign: 'left' }}>
               <span className="small strong">{f.name}</span>
               <span className="tiny faint num">
                 {u ? (f.noGram ? `1 ${u.name}` : `1 ${u.name} (${u.g} g)`) : '100 g'} · oqsil {v.p} g

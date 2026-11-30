@@ -103,3 +103,114 @@ export const RECIPE_SHOTS: Record<string, FoodShot> = {
   chalop: { dish: 'cold yogurt soup with diced cucumber and dill', serve: KOSA },
   'egg-white-omelet': { dish: 'light egg-white omelet with spinach and tomato', serve: PLATE },
 };
+
+/* ---------------- Mahsulotlar (foods.ts: taom va retsept emas) ---------------- */
+
+const SMALL = 'a small matte dark ceramic bowl';
+const GLASS = 'a clear drinking glass';
+const PIALA = 'a traditional Uzbek piala tea bowl with a cobalt-blue cotton-flower pattern';
+
+/** ilovadagi odatiy porsiya ko‘rinishida (1 dona, 1 stakan, 1 porsiya); cho‘chqa go‘shti yo‘q */
+export const PRODUCT_SHOTS: Record<string, FoodShot> = {
+  // Go‘sht, baliq, tuxum
+  'chicken-breast': { dish: 'a sliced grilled skinless chicken breast, juicy white meat with light grill marks, a sprig of parsley', serve: PLATE },
+  'chicken-thigh': { dish: 'two roasted chicken thighs with golden-brown crispy skin', serve: PLATE },
+  beef: { dish: 'slices of lean boiled beef with a few fresh herbs', serve: PLATE },
+  lamb: { dish: 'pieces of roasted lamb meat, juicy, browned edges', serve: PLATE },
+  mince: { dish: 'fresh raw minced beef (ground beef) in a neat mound', serve: BOARD },
+  liver: { dish: 'pan-fried beef liver slices with soft fried onion', serve: PLATE },
+  'fish-white': { dish: 'a baked white fish fillet with a lemon slice and dill', serve: PLATE },
+  salmon: { dish: 'a seared salmon fillet with pink flesh and crispy skin, a lemon wedge', serve: PLATE },
+  tuna: { dish: 'flaked canned tuna in its own juice, a plain unlabeled open tin beside', serve: SMALL },
+  egg: { dish: 'three whole brown chicken eggs and one hard-boiled egg cut in half showing the yellow yolk', serve: PLATE },
+  'egg-white': { dish: 'two hard-boiled egg white halves with the yolks removed', serve: PLATE },
+  sausage: { dish: 'round slices of boiled beef bologna-style sausage (doktorskaya kolbasa)', serve: BOARD },
+  'hotdog-sausage': { dish: 'three boiled beef frankfurter sausages', serve: PLATE },
+  // Sut mahsulotlari
+  milk: { dish: 'a glass of fresh white milk, a small ceramic milk jug beside', serve: GLASS },
+  qatiq: { dish: 'Uzbek qatiq: thick white drinking yogurt (kefir), a little poured into a piala beside the glass', serve: GLASS },
+  suzma: { dish: 'Uzbek suzma: thick strained yogurt, creamy white with a spoon swirl', serve: KOSA },
+  tvorog: { dish: 'fresh crumbly cottage cheese (tvorog)', serve: KOSA },
+  'tvorog-0': { dish: 'low-fat grainy cottage cheese, fine white curds', serve: SMALL },
+  'yogurt-greek': { dish: 'thick Greek yogurt with a smooth swirl on top', serve: 'a small glass bowl' },
+  'yogurt-sweet': { dish: 'sweet pink fruit yogurt with a few berries on top', serve: 'a small plain glass jar without any label' },
+  cheese: { dish: 'a wedge and several thin slices of hard yellow cheese', serve: BOARD },
+  brynza: { dish: 'cubes of white brined cheese (brynza)', serve: SMALL },
+  qaymoq: { dish: 'Uzbek qaymoq: thick clotted cream, a torn piece of round Uzbek non bread beside', serve: PIALA },
+  smetana: { dish: 'thick sour cream (smetana) with a spoon', serve: SMALL },
+  whey: { dish: 'a scoop of vanilla whey protein powder, a plain black shaker bottle without branding beside', serve: 'a dark stone surface' },
+  // Non va yormalar
+  'bread-white': { dish: 'slices of white sandwich loaf bread', serve: BOARD },
+  'bread-rye': { dish: 'slices of dark rye bread', serve: BOARD },
+  lavash: { dish: 'a folded thin lavash flatbread', serve: BOARD },
+  rice: { dish: 'boiled fluffy long-grain white rice', serve: KOSA },
+  buckwheat: { dish: 'boiled buckwheat (grechka), brown grains, with a small piece of butter melting', serve: KOSA },
+  oats: { dish: 'dry rolled oats with a wooden scoop', serve: SMALL },
+  pasta: { dish: 'boiled penne pasta with a little butter', serve: PLATE },
+  potato: { dish: 'two boiled potatoes sprinkled with fresh dill', serve: PLATE },
+  'potato-fried': { dish: 'pan-fried potato slices, golden and crispy, with soft onion, home style', serve: PLATE },
+  'corn-flakes': { dish: 'a bowl of golden corn flakes', serve: KOSA },
+  // Sabzavot va dukkaklilar
+  salad: { dish: 'fresh salad of chopped tomato and cucumber with herbs, no dressing', serve: KOSA },
+  'salad-oil': { dish: 'tomato and cucumber salad dressed with sunflower oil, glistening', serve: KOSA },
+  tomato: { dish: 'two ripe red tomatoes, one sliced', serve: BOARD },
+  cucumber: { dish: 'two fresh green cucumbers, one sliced into rounds', serve: BOARD },
+  carrot: { dish: 'fresh orange carrots and yellow Uzbek carrots', serve: BOARD },
+  chickpea: { dish: 'boiled chickpeas', serve: SMALL },
+  mung: { dish: 'boiled green mung beans', serve: SMALL },
+  beans: { dish: 'boiled red kidney beans', serve: SMALL },
+  lentil: { dish: 'boiled brown lentils', serve: SMALL },
+  // Mevalar
+  apple: { dish: 'two fresh red-green apples, one cut in half', serve: 'a dark stone surface' },
+  banana: { dish: 'a bunch of three ripe yellow bananas', serve: 'a dark stone surface' },
+  grape: { dish: 'a bunch of green Uzbek grapes (husayni)', serve: PLATE },
+  pomegranate: { dish: 'a whole pomegranate and a half showing glossy ruby seeds', serve: 'a dark stone surface' },
+  watermelon: { dish: 'a large triangular slice of red watermelon with black seeds', serve: PLATE },
+  melon: { dish: 'slices of sweet yellow Uzbek melon (qovun)', serve: PLATE },
+  apricot: { dish: 'fresh ripe orange apricots, one halved showing the pit', serve: PLATE },
+  peach: { dish: 'two ripe peaches, one halved', serve: 'a dark stone surface' },
+  persimmon: { dish: 'two ripe orange persimmons, one cut open', serve: 'a dark stone surface' },
+  orange: { dish: 'two oranges, one cut into segments', serve: 'a dark stone surface' },
+  raisin: { dish: 'a handful of dark and golden Uzbek raisins', serve: SMALL },
+  'dried-apricot': { dish: 'Uzbek dried apricots (turshak)', serve: SMALL },
+  dates: { dish: 'a few soft medjool dates', serve: SMALL },
+  // Yong‘oqlar
+  walnut: { dish: 'shelled walnut halves and a few whole walnuts in shell', serve: SMALL },
+  almond: { dish: 'a handful of almonds', serve: SMALL },
+  pistachio: { dish: 'roasted pistachios in shells, a few opened', serve: SMALL },
+  sunflower: { dish: 'roasted sunflower seeds in shell, a small pile', serve: SMALL },
+  'peanut-butter': { dish: 'creamy peanut butter with a spoon, a plain unlabeled glass jar beside', serve: SMALL },
+  // Yog‘lar va souslar
+  oil: { dish: 'golden sunflower oil in a small plain glass bottle, a tablespoon of oil beside', serve: 'a dark stone surface' },
+  butter: { dish: 'a block of butter with one slice cut off', serve: SMALL },
+  mayo: { dish: 'mayonnaise in a small bowl', serve: SMALL },
+  ketchup: { dish: 'tomato ketchup in a small bowl', serve: SMALL },
+  // Shirinliklar
+  sugar: { dish: 'white sugar cubes and granulated sugar', serve: SMALL },
+  honey: { dish: 'golden honey with a wooden honey dipper', serve: SMALL },
+  chocolate: { dish: 'a broken dark chocolate bar, a few pieces', serve: BOARD },
+  cookies: { dish: 'a few round golden butter cookies', serve: PLATE },
+  cake: { dish: 'a slice of layered cream cake (honey cake style)', serve: PLATE },
+  icecream: { dish: 'vanilla ice cream (plombir) in a waffle cone', serve: 'a dark stone surface' },
+  halva: { dish: 'pieces of sunflower halva', serve: SMALL },
+  navvot: { dish: 'Uzbek navvot: amber crystal sugar on strings', serve: PIALA },
+  // Ichimliklar
+  tea: { dish: 'Uzbek green tea, a teapot (choynak) with a cobalt-blue cotton pattern behind', serve: PIALA },
+  'coffee-milk': { dish: 'a cup of latte coffee with milk foam', serve: 'a dark ceramic cup on a saucer' },
+  cola: { dish: 'a glass of dark cola with ice cubes and bubbles', serve: GLASS },
+  juice: { dish: 'a glass of fresh orange juice', serve: GLASS },
+  kompot: { dish: 'Uzbek homemade kompot: dried-fruit compote drink with apricots and cherries in it', serve: GLASS },
+  ayran: { dish: 'a glass of frothy salted ayran yogurt drink with a mint leaf', serve: GLASS },
+  // Fastfud
+  shawarma: { dish: 'Uzbek lavash shawarma wrap cut in half showing chicken, fries, cabbage and sauce', serve: BOARD },
+  burger: { dish: 'a beef burger with cheese, lettuce and tomato', serve: BOARD },
+  pizza: { dish: 'a slice of cheese and beef pizza with melted mozzarella', serve: PLATE },
+  hotdog: { dish: 'a beef hot dog in a bun with ketchup and mustard', serve: BOARD },
+  fries: { dish: 'a portion of golden French fries', serve: PLATE },
+};
+
+/** birinchi navbatda — kundalikda eng ko‘p yoziladigan mahsulotlar (ovqat qo‘shish plitkalari va qidiruv) */
+export const PRODUCT_FIRST = [
+  'egg', 'chicken-breast', 'qatiq', 'tea', 'rice', 'buckwheat', 'potato', 'salad', 'tvorog', 'milk', 'apple', 'banana',
+  'bread-rye', 'beef', 'oats', 'yogurt-greek', 'cheese', 'tomato', 'cucumber', 'fish-white', 'lavash', 'coffee-milk', 'walnut', 'grape',
+];

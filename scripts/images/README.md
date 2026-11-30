@@ -19,4 +19,5 @@ Rasmlar AI bilan yaratiladi, ichida matn bo'lmaydi: mushak foizlari (EMG) va tex
 
 1. Promptlar: `npx vite-node scripts/images/food-pack.ts -- <papka>` — 51 ta milliy taom va 34 ta retsept (`foodSpecs.ts`), ilova dizayniga mos (qora fon, lime aksent).
 2. Flow’da har papkaga `natija.png` saqlanadi.
-3. Joylash: `python3 -I scripts/images/place_food.py <papka>` — `public/food/<id>.webp` (512 px) va `src/data/foodImages.ts` ro‘yxati. Rasmi yo‘q taomda belgi (emoji) ko‘rinadi.
+3. Joylash: `python3 -I scripts/images/place_food.py <papka>` — `public/food/<id>.webp` (512 px), `card/` (320 px), `thumb/` (160 px) va `src/data/foodImages.ts` ro‘yxati. Rasmi yo‘q taomda belgi (emoji) ko‘rinadi.
+4. Mahsulotlar (tuxum, qatiq, mevalar…): `npx vite-node scripts/images/food-pack.ts -- <papka> --products` — faqat rasmi hali yo‘qlari, eng ko‘p yoziladiganlari birinchi (`PRODUCT_SHOTS`, `PRODUCT_FIRST` — `foodSpecs.ts`); `HAMMA-PROMPTLAR.txt` — hammasi bitta faylda. Joylash — xuddi shu `place_food.py`.

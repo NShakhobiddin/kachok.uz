@@ -13,6 +13,7 @@ import { isoDate } from '../lib/date';
 import { useStore } from '../store/useStore';
 import { MACRO_COLORS } from './charts';
 import { EatBar } from './EatBar';
+import { FoodThumb } from './FoodDiary';
 import { RecipeSheet } from './Recipes';
 import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
@@ -276,6 +277,7 @@ export function ProductList() {
       <div className="card flush" style={{ padding: '0 14px' }}>
         {list.slice(0, shown).map((f) => (
           <button key={f.id} className="recipe-row" onClick={() => setOpen(f)}>
+            <FoodThumb f={f} />
             <span className="grow stack" style={{ gap: 4, minWidth: 0, textAlign: 'left' }}>
               <span className="small strong ellipsis">{f.name}</span>
               <span className="tiny muted num">
