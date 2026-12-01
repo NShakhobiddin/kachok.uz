@@ -229,15 +229,15 @@ function GoalForm({ edit, onDone }: { edit: UserGoal | null; onDone: () => void 
 }
 
 /** Natija sahifasidagi bo'lim: barcha maqsadlar va "qo'shish" */
-export function GoalsSection({ detail }: { detail?: (d: GoalDetail) => React.ReactNode } = {}) {
+export function GoalsSection({ detail, autoNew }: { detail?: (d: GoalDetail) => React.ReactNode; autoNew?: boolean } = {}) {
   const list = useGoals();
   const [sheet, setSheet] = useState<{ edit: UserGoal | null } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const cur = list.find((x) => x.goal.id === open) ?? null;
-  // Bugun sahifasidan "?goal=new" bilan kelinsa — darhol yangi maqsad oynasi
+  // Bugun sahifasidan "?goal=new" bilan kelinsa — darhol yangi maqsad oynasi (bir marta: Natija o'zi aytadi)
   useEffect(() => {
-    if (new URLSearchParams(location.search).get('goal') === 'new') setSheet({ edit: null });
-  }, []);
+    if (autoNew) setSheet({ edit: null });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const active = list.filter((x) => !x.goal.doneAt);
   const done = list.filter((x) => x.goal.doneAt).slice(0, 3);
   return (

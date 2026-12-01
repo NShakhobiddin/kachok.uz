@@ -184,10 +184,10 @@ export function LineChart({ series, dots, height = 170, unit = '', label, fmtX }
 export function TargetBars({ rows, label }: { rows: { label: string; value: number; mev: number; mav: [number, number]; mrv: number }[]; label: string }) {
   const max = niceMax(Math.max(...rows.map((r) => Math.max(r.value, r.mrv))) * 1.04);
   const STATUS = {
-    low: { t: 'MEV dan kam', c: 'var(--text-2)' },
-    ok: { t: 'Samarali', c: 'var(--green)' },
-    high: { t: 'Yuqori', c: 'var(--yellow)' },
-    over: { t: 'MRV dan ko‘p', c: 'var(--red)' },
+    low: { t: 'kam', c: 'var(--yellow)' },
+    ok: { t: 'yetarli', c: 'var(--green)' },
+    high: { t: 'ko‘p', c: 'var(--yellow)' },
+    over: { t: 'juda ko‘p', c: 'var(--red)' },
   };
   return (
     <div className="stack gap-10" role="table" aria-label={label}>
@@ -214,15 +214,15 @@ export function TargetBars({ rows, label }: { rows: { label: string; value: numb
           </div>
         );
       })}
-      <div className="row wrap gap-12 tiny faint">
+      <div className="row wrap gap-12 small muted">
         <span className="row gap-6">
           <i style={{ width: 14, height: 6, borderRadius: 3, background: BLUE, display: 'inline-block' }} /> Haftalik setlar
         </span>
         <span className="row gap-6">
-          <i style={{ width: 14, height: 8, background: 'var(--green-soft)', border: '1px solid var(--green)', display: 'inline-block' }} /> MEV–MAV: samarali oraliq
+          <i style={{ width: 14, height: 8, background: 'var(--green-soft)', border: '1px solid var(--green)', display: 'inline-block' }} /> o‘sish uchun yetarli oraliq
         </span>
         <span className="row gap-6">
-          <i style={{ width: 2, height: 10, background: 'var(--red)', display: 'inline-block' }} /> MRV: tiklanish chegarasi
+          <i style={{ width: 2, height: 10, background: 'var(--red)', display: 'inline-block' }} /> tiklanish chegarasi
         </span>
       </div>
     </div>

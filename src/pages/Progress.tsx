@@ -1,17 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { PlateBadge } from '../components/Barbell';
 import { ColumnChart, TargetBars } from '../components/charts';
 import { BodyHero } from '../components/BodyHero';
+import { BodyMap } from '../components/BodyMap';
 import { BodyStats } from '../components/BodyStats';
-import { BodyTab, WeightPlanSheet } from '../components/BodyBasics';
+import { BodyTab, TONE_COLOR, WeightPlanSheet } from '../components/BodyBasics';
 import { LiftForecastSheet } from '../components/GoalForecast';
 import { StrengthLab } from '../components/StrengthLab';
 import { StrengthLevels } from '../components/StrengthLevels';
 import { TrainingHeatmap } from '../components/TrainingHeatmap';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
-import { GoalsSection, type GoalDetail } from '../components/Goals';
+import { GoalsSection, useGoals, type GoalDetail } from '../components/Goals';
 import { PageBack } from '../components/PageBack';
 import { LogEditor } from '../components/LogEditor';
 import { Sheet } from '../components/ui/Sheet';
@@ -21,16 +22,16 @@ import { LESSONS } from '../data/lessons';
 import { M3_INFO, type M3 } from '../data/muscles3d';
 import { weekLoad } from '../engine/bodyLoad';
 import { ACHIEVEMENTS } from '../data/motivation';
-import { bmi, progressHeadline } from '../engine/body';
+import { bmi, bmiZone, nextRecord, progressHeadline } from '../engine/body';
 import { latestBodyFat } from '../engine/bodycomp';
-import { weightCurrent } from '../engine/goals';
+import { fmtDay, weightCurrent } from '../engine/goals';
 import { groupFrequency } from '../engine/program';
 import { fmtKg } from '../engine/progression';
 import { allPRs, finished, lastWeeks, logSets, logVolume, totals, volumeComparison, weekStreak, weeklyInsights } from '../engine/stats';
 import { fmtDate, fmtDuration, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
 import { useStore } from '../store/useStore';
-import type { WorkoutLog } from '../types';
+import type { MuscleId, WorkoutLog } from '../types';
 
 const shortDate = (d: Date | string) => {
   const x = new Date(d);
@@ -40,41 +41,44 @@ const num = (x: number) => fmtKg(x).replace('.', ',');
 
 const PLATE_VAR: Record<string, string> = { red: 'var(--plate-red)', blue: 'var(--plate-blue)', yellow: 'var(--plate-yellow)', green: 'var(--plate-green)', white: 'var(--plate-white)' };
 
-type Tab = 'umumiy' | 'kuch' | 'tana' | 'tarix';
-const TABS: { id: Tab; name: string }[] = [
-  { id: 'umumiy', name: 'Umumiy' },
-  { id: 'kuch', name: 'Kuch' },
-  { id: 'tana', name: 'Tana' },
-  { id: 'tarix', name: 'Tarix' },
-];
-const isTab = (t: string | null): t is Tab => TABS.some((x) => x.id === t);
+// Natija — «bir qarashda»: bitta ekranda plitkalar (kuch, vazn, ketma-ketlik, mushaklar, rekordlar, yutuqlar, maqsad, tana).
+// Har plitka — bitta katta raqam va o'zgarish; bosilsa to'liq bo'lim pastdan oynada ochiladi. Hech bir bo'lim olib tashlanmagan.
+type Panel = 'kuch' | 'vazn' | 'muntazam' | 'mushak' | 'rekord' | 'yutuq' | 'maqsad' | 'tana' | 'tarix' | 'maslahat';
+const TITLES: Record<Panel, string> = {
+  kuch: 'Kuch',
+  vazn: 'Vazn',
+  muntazam: 'Muntazamlik',
+  mushak: 'Mushaklar',
+  rekord: 'Rekordlar',
+  yutuq: 'Yutuqlar',
+  maqsad: 'Maqsadlar',
+  tana: 'Tana',
+  tarix: 'Mashg‘ulotlar tarixi',
+  maslahat: 'Maslahatlar',
+};
+const isPanel = (t: string | null): t is Panel => !!t && t in TITLES;
 
 export default function Progress() {
   const logs = useStore((s) => s.logs);
   const profile = useStore((s) => s.profile)!;
+  const body = useStore((s) => s.body);
+  const barKg = useStore((s) => s.settings.barKg);
   const lessonsDone = useStore((s) => s.lessonsDone);
-  const [params, setParams] = useSearchParams();
-  const fromUrl = params.get('tab');
-  // maqsad havolalari (?goal=new, #goals) — «Umumiy»da
-  const tab: Tab = isTab(fromUrl) ? fromUrl : 'umumiy';
-  const setTab = (t: Tab) => {
-    if (t === tab) return;
-    setParams((p) => {
-      const n = new URLSearchParams(p);
-      n.set('tab', t);
-      n.delete('goal');
-      return n;
-    });
-  };
-  const prevTab = useRef(tab);
-  useEffect(() => {
-    if (prevTab.current === tab) return;
-    prevTab.current = tab;
-    window.scrollTo({ top: 0 });
-  }, [tab]);
+  const [params] = useSearchParams();
+  const { hash } = useLocation();
+  // eski havolalar: ?tab=kuch|tana|tarix, ?open=…, ?goal=new, #goals — mos oyna darhol ochiladi
+  const [panel, setPanel] = useState<Panel | null>(() => {
+    const o = params.get('open') ?? params.get('tab');
+    if (isPanel(o)) return o;
+    if (params.get('goal') === 'new' || hash === '#goals') return 'maqsad';
+    return null;
+  });
+  // «yangi maqsad» oynasi faqat birinchi marta (havoladan kelganda) o'zi ochiladi
+  const autoNew = useRef(params.get('goal') === 'new');
 
   const t = useMemo(() => totals(logs), [logs]);
   const prs = useMemo(() => allPRs(logs), [logs]);
+  const prsWeek = prs.filter((p) => p.date >= startOfWeek().toISOString()).length;
   const streak = useMemo(() => weekStreak(logs, profile.daysPerWeek), [logs, profile.daysPerWeek]);
   const exIds = useMemo(() => {
     const count = new Map<string, number>();
@@ -85,54 +89,39 @@ export default function Progress() {
       .map(([id]) => id);
   }, [logs]);
   const ctx = { logs, totalWorkouts: t.workouts, totalVolume: t.volume, totalMinutes: t.minutes, prCount: prs.length, streak, lessonsDone: lessonsDone.length, lessonsTotal: LESSONS.length };
-
-  return (
-    <div className="page">
-      <PageBack />
-      <div className="page-head row between">
-        <h1 className="display">Natija</h1>
-        {t.workouts > 0 && (
-          <Link to="/report" className="btn btn-secondary btn-sm">
-            <Icon name="calendar" size={16} /> Hisobot
-          </Link>
-        )}
-      </div>
-
-      <div className="ix-tabs" role="tablist" aria-label="Bo‘lim">
-        {TABS.map((x) => (
-          <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? 'on' : ''} onClick={() => setTab(x.id)}>
-            {x.name}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'umumiy' && <Overview prs={prs.length} prsWeek={prs.filter((p) => p.date >= startOfWeek().toISOString()).length} streak={streak} ctx={ctx} onTab={setTab} />}
-
-      {tab === 'kuch' && <StrengthTab exIds={exIds} prs={prs} />}
-
-      {tab === 'tana' && (
-        <div className="stack gap-12">
-          <BodyTab />
-          <BodyStats />
-        </div>
-      )}
-
-      {tab === 'tarix' && <HistoryTab ctx={ctx} />}
-    </div>
-  );
-}
-
-/** «Umumiy»: bitta javob (nima o'zgardi), maqsadlar bashorat bilan, 4 raqam, maslahatlar va tana qisqachasi */
-function Overview({ prs, prsWeek, streak, ctx, onTab }: { prs: number; prsWeek: number; streak: number; ctx: Parameters<(typeof ACHIEVEMENTS)[number]['test']>[0]; onTab: (t: Tab) => void }) {
-  const logs = useStore((s) => s.logs);
-  const body = useStore((s) => s.body);
-  const profile = useStore((s) => s.profile)!;
   const h = useMemo(() => progressHeadline(logs, body), [logs, body]);
   const insights = useMemo(() => weeklyInsights(logs, profile), [logs, profile]);
-  const t = useMemo(() => totals(logs), [logs]);
+  const thisWeek = useMemo(() => lastWeeks(logs, 1)[0], [logs]);
+  const load = useMemo(() => weekLoad(logs, startOfWeek()), [logs]);
+  const goals = useGoals();
+  const goal = goals.find((g) => !g.goal.doneAt);
+  const activeGoals = goals.filter((g) => !g.goal.doneAt).length;
   const got = ACHIEVEMENTS.filter((a) => a.test(ctx)).length;
+  const nextAch = ACHIEVEMENTS.find((a) => !a.test(ctx));
   const w = weightCurrent(body, profile) ?? profile.weightKg;
+  const b = bmi(w, profile.heightCm);
   const bf = useMemo(() => latestBodyFat(body, profile.sex, profile.heightCm), [body, profile.sex, profile.heightCm]);
+  const weights = useMemo(
+    () =>
+      body
+        .filter((x) => x.weightKg && Date.now() - new Date(x.date + 'T12:00:00').getTime() <= 56 * 86400000)
+        .sort((a, c) => a.date.localeCompare(c.date))
+        .map((x) => x.weightKg!),
+    [body],
+  );
+  const lift = h?.lift;
+  const next = useMemo(() => (lift ? nextRecord(lift.exerciseId, logs, barKg) : null), [lift, logs, barKg]);
+  const any = t.workouts > 0;
+  const [primary, secondary] = useMemo(() => {
+    const p = new Set<MuscleId>(),
+      s2 = new Set<MuscleId>();
+    for (const a of load) {
+      const g = M3_INFO[a.key].group;
+      if (!g) continue;
+      (a.mvic >= 50 ? p : s2).add(g);
+    }
+    return [[...p], [...s2].filter((g) => !p.has(g))];
+  }, [load]);
 
   const goalDetail = (d: GoalDetail) => (
     <>
@@ -140,32 +129,27 @@ function Overview({ prs, prsWeek, streak, ctx, onTab }: { prs: number; prsWeek: 
       <WeightPlanSheet open={d.goal?.kind === 'weight'} onClose={d.onClose} initialTarget={d.goal?.target} />
     </>
   );
+  const close = () => {
+    if (panel === 'maqsad') autoNew.current = false;
+    setPanel(null);
+  };
+  const wDelta = h?.weight ? h.weight.to - h.weight.from : weights.length >= 2 ? weights[weights.length - 1] - weights[0] : null;
+  const zone = bmiZone(b);
+  const zoneText = b >= 25 && b < 27 ? 'me’yordan biroz yuqori' : zone.name.toLowerCase();
 
   return (
-    <div className="stack">
-      {h ? (
-        <div className="card nt-answer">
-          <div className="grow" style={{ minWidth: 0 }}>
-            <span className="eyebrow">{h.weeks} hafta natijasi</span>
-            {h.lift ? (
-              <div className="nt-a">
-                {EXERCISE_MAP[h.lift.exerciseId]?.name}{' '}
-                <em className="num">
-                  {h.lift.to !== h.lift.from ? `${num(h.lift.from)} → ${num(h.lift.to)} kg` : `${num(h.lift.to)} kg`}
-                </em>
-              </div>
-            ) : (
-              <div className="nt-a">
-                <em className="num">{h.workouts}</em> ta mashg‘ulot
-              </div>
-            )}
-            <span className="small muted num">
-              {[h.weight && `Vazn ${num(h.weight.from)} → ${num(h.weight.to)} kg`, h.lift && `${h.workouts} ta mashg‘ulot`].filter(Boolean).join(' · ') || `${fmtDuration(t.minutes)} mashg‘ulot`}
-            </span>
-          </div>
-          {h.lift && h.lift.spark.length >= 2 && <Spark values={h.lift.spark} />}
-        </div>
-      ) : (
+    <div className="page">
+      <PageBack />
+      <div className="page-head row between">
+        <h1 className="display">Natija</h1>
+        {any && (
+          <Link to="/report" className="btn btn-secondary btn-sm">
+            <Icon name="calendar" size={16} /> Hisobot
+          </Link>
+        )}
+      </div>
+
+      {!any && (
         <div className="card glow week-body stack gap-12">
           <div className="week-body-3d">
             <BodyHero load={[]} label="Anatomik model: hali mashg‘ulot yo‘q" />
@@ -180,170 +164,307 @@ function Overview({ prs, prsWeek, streak, ctx, onTab }: { prs: number; prsWeek: 
         </div>
       )}
 
-      <GoalsSection detail={goalDetail} />
-
-      {t.workouts > 0 && (
-        <section className="section">
-          <div className="section-head">
-            <h2>Raqamlarda</h2>
-          </div>
-          <div className="grid-2">
-            <MiniTile icon="flame" value={`${streak} hafta`} sub="ketma-ket" />
-            <MiniTile icon="clock" value={t.minutes >= 60 ? `${num(Math.round(t.minutes / 6) / 10)} soat` : `${t.minutes} daq`} sub="jami vaqt" />
-            <MiniTile icon="trophy" value={`${prs} rekord`} sub={prsWeek ? `${prsWeek} tasi shu hafta` : 'shaxsiy'} onClick={() => onTab('kuch')} />
-            <MiniTile icon="target" value={`${got} / ${ACHIEVEMENTS.length}`} sub="yutuq" onClick={() => onTab('tarix')} />
-          </div>
-        </section>
-      )}
-
-      {t.workouts > 0 && insights.length > 0 && (
-        <section className="section">
-          <div className="section-head">
-            <h2>Maslahatlar</h2>
-            <span className="small muted">shu hafta</span>
-          </div>
-          <div className="stack gap-8">
-            {insights.map((ins, i) => (
-              <div key={i} className={`notice ${ins.tone === 'good' ? 'good' : ins.tone === 'warn' ? 'warn' : 'info'}`}>
-                <Icon name={ins.tone === 'good' ? 'check' : ins.tone === 'warn' ? 'alert' : 'info'} size={18} />
-                <span>
-                  <b>{ins.title}.</b> {ins.text}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <button className="card row gap-12 mt-16 nt-link" onClick={() => onTab('tana')}>
-        <Icon name="scale" size={20} style={{ color: 'var(--accent)', flex: 'none' }} />
-        <span className="grow stack" style={{ gap: 2, minWidth: 0 }}>
-          <b className="small num">
-            Tana: BMI {num(bmi(w, profile.heightCm))}
-            {bf !== null ? ` · yog‘ ${num(bf)}%` : ''}
+      <div className={`nb ${any ? '' : 'mt-16'}`}>
+        {any && (
+          <button className="nb-t w hot" onClick={() => setPanel('kuch')} aria-label={lift ? `Kuch: ${EXERCISE_MAP[lift.exerciseId]?.name} ${num(lift.to)} kg` : 'Kuch'}>
+            <span className="nb-k">Kuch{lift ? ` · ${EXERCISE_MAP[lift.exerciseId]?.name}` : ''}</span>
+            {lift ? (
+              <>
+                <b className="num">
+                  {num(lift.to)} <small>kg</small>
+                </b>
+                <span className={`nb-s ${lift.to > lift.from ? 'g' : ''}`}>{lift.to > lift.from ? `+${num(lift.to - lift.from)} kg · ${h!.weeks} hafta` : `${h!.weeks} hafta`}</span>
+                {next && (
+                  <span className="nb-s num">
+                    keyingi rekord: {next.weight ? `${num(next.weight.kg)} × ${next.weight.reps}` : `${num(next.reps!.kg)} × ${next.reps!.reps}`}
+                  </span>
+                )}
+                {lift.spark.length >= 2 && <Spark values={lift.spark} w={140} h={54} />}
+              </>
+            ) : (
+              <>
+                <b>1RM, daraja</b>
+                <span className="nb-s">Yukli mashq 2 marta bajarilgach — o‘sish grafigi</span>
+              </>
+            )}
+          </button>
+        )}
+        <button className="nb-t" onClick={() => setPanel('vazn')}>
+          <span className="nb-k">Vazn</span>
+          <b className="num">
+            {num(Math.round(w * 10) / 10)} <small>kg</small>
           </b>
-          <span className="tiny muted">bo‘y va vazndan: sog‘lom vazn, kunlik sarf, vazn rejasi</span>
-        </span>
-        <Icon name="right" size={16} style={{ color: 'var(--text-3)' }} />
-      </button>
+          {wDelta !== null && Math.abs(wDelta) >= 0.1 ? (
+            <span className="nb-s num">
+              {wDelta > 0 ? '+' : '−'}
+              {num(Math.round(Math.abs(wDelta) * 10) / 10)} kg
+            </span>
+          ) : (
+            <span className="nb-s acc">+ vazn kiritish</span>
+          )}
+          {weights.length >= 3 && <Spark values={weights} w={64} h={34} />}
+        </button>
+        {any ? (
+          <button className="nb-t" onClick={() => setPanel('muntazam')}>
+            <span className="nb-k">Ketma-ket</span>
+            <b>{streak} hafta</b>
+            <span className="nb-s num">
+              bu hafta {thisWeek.workouts} / {profile.daysPerWeek}
+            </span>
+          </button>
+        ) : (
+          <button className="nb-t" onClick={() => setPanel('tana')}>
+            <span className="nb-k">Tana</span>
+            <b className="num">BMI {num(b)}</b>
+            <span className="nb-s" style={{ color: TONE_COLOR[zone.tone] }}>
+              {zoneText}
+            </span>
+          </button>
+        )}
+        {any && (
+          <button className="nb-t w nb-mus" onClick={() => setPanel('mushak')} aria-label={`Bu hafta mushaklar: ${load.slice(0, 4).map((a) => `${M3_INFO[a.key].name} ${a.sets} set`).join(', ') || 'hali yo‘q'}`}>
+            <span className="nb-map" aria-hidden="true">
+              <BodyMap primary={primary} secondary={secondary} views={['front']} height={104} showLabels={false} />
+            </span>
+            <span className="nb-mr" aria-hidden="true">
+              <span className="nb-k">Bu hafta mushaklar</span>
+              {load.length === 0 ? (
+                <span className="nb-s">Bu hafta hali mashg‘ulot yo‘q — o‘tgan haftalar ichkarida</span>
+              ) : (
+                load.slice(0, 4).map((a) => (
+                  <span key={a.key} className="nb-row">
+                    <span>{M3_INFO[a.key].name.replace(/\s*\(.*\)\s*/, '')}</span>
+                    <u>
+                      <i style={{ width: `${a.mvic}%` }} />
+                    </u>
+                    <em className="num">{a.sets}</em>
+                  </span>
+                ))
+              )}
+            </span>
+          </button>
+        )}
+        {any && (
+          <button className="nb-t" onClick={() => setPanel('rekord')}>
+            <span className="nb-k">Rekordlar</span>
+            <b className="num">{prs.length}</b>
+            <span className="nb-s">{prsWeek ? `${prsWeek} tasi shu hafta` : 'shaxsiy'}</span>
+          </button>
+        )}
+        <button className="nb-t" onClick={() => setPanel('yutuq')}>
+          <span className="nb-k">Yutuqlar</span>
+          <b className="num">
+            {got} / {ACHIEVEMENTS.length}
+          </b>
+          <span className="nb-s">{nextAch ? `keyingisi: ${nextAch.desc.toLowerCase()}` : 'hammasi olindi'}</span>
+        </button>
+        <button className="nb-t" onClick={() => setPanel('maqsad')}>
+          <span className="nb-k">Maqsad{activeGoals > 1 ? ` · ${activeGoals}` : ''}</span>
+          {goal ? (
+            <>
+              <span className="nb-s nb-1">{goal.status.title}</span>
+              <span className="nb-bar" aria-hidden="true">
+                <i style={{ width: `${Math.round(goal.status.progress * 100)}%` }} />
+              </span>
+              <span className="nb-s acc num">{goal.status.eta ? `~${fmtDay(goal.status.eta)}` : `${Math.round(goal.status.progress * 100)}%`}</span>
+            </>
+          ) : (
+            <>
+              <b>Qo‘yish</b>
+              <span className="nb-s">masalan, o‘tirib-turish 100 kg</span>
+            </>
+          )}
+        </button>
+        {any && (
+          <button className="nb-t" onClick={() => setPanel('tana')}>
+            <span className="nb-k">Tana</span>
+            <b className="num">BMI {num(b)}</b>
+            <span className="nb-s" style={{ color: TONE_COLOR[zone.tone] }}>
+              {zoneText}
+              {bf !== null ? ` · yog‘ ${num(bf)}%` : ''}
+            </span>
+          </button>
+        )}
+      </div>
+
+      {any && (
+        <div className="nb-2">
+          <button className="btn btn-secondary" onClick={() => setPanel('tarix')}>
+            <Icon name="list" size={18} /> Tarix · {t.workouts} ta
+          </button>
+          <button className="btn btn-secondary" onClick={() => setPanel('maslahat')}>
+            <Icon name="info" size={18} /> Maslahat{insights.length ? ` · ${insights.length}` : ''}
+          </button>
+        </div>
+      )}
+
+      <Sheet open={!!panel} onClose={close} label={panel ? TITLES[panel] : undefined}>
+        {panel && (
+          <div className="stack gap-12 nb-in">
+            <h3 className="title">{TITLES[panel]}</h3>
+            {panel === 'kuch' && (
+              <>
+                <StrengthLab exIds={exIds} />
+                <section className="section">
+                  <div className="section-head">
+                    <h2>Kuch darajasi</h2>
+                    <span className="small muted">dunyo me’yorlari bo‘yicha</span>
+                  </div>
+                  <StrengthLevels />
+                </section>
+              </>
+            )}
+            {panel === 'vazn' && <BodyTab part="weight" />}
+            {panel === 'tana' && (
+              <>
+                <BodyTab part="body" />
+                <BodyStats />
+              </>
+            )}
+            {panel === 'muntazam' && <RegularityBody />}
+            {panel === 'mushak' && <MusclesBody />}
+            {panel === 'rekord' && <RecordsBody prs={prs} />}
+            {panel === 'yutuq' && <Achievements ctx={ctx} />}
+            {panel === 'maqsad' && <GoalsSection detail={goalDetail} autoNew={autoNew.current} />}
+            {panel === 'tarix' && <HistoryBody />}
+            {panel === 'maslahat' &&
+              (insights.length ? (
+                <div className="stack gap-8">
+                  {insights.map((ins, i) => (
+                    <div key={i} className={`notice ${ins.tone === 'good' ? 'good' : ins.tone === 'warn' ? 'warn' : 'info'}`}>
+                      <Icon name={ins.tone === 'good' ? 'check' : ins.tone === 'warn' ? 'alert' : 'info'} size={18} />
+                      <span>
+                        <b>{ins.title}.</b> {ins.text}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="small muted">Bu hafta maxsus maslahat yo‘q — reja bo‘yicha davom eting.</p>
+              ))}
+          </div>
+        )}
+      </Sheet>
     </div>
   );
 }
 
-function Spark({ values }: { values: number[] }) {
-  const W = 86;
-  const H = 46;
+function Spark({ values, w = 86, h = 46 }: { values: number[]; w?: number; h?: number }) {
+  const W = w;
+  const H = h;
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const pts = values.map((v, i) => [3 + (i / (values.length - 1)) * (W - 8), H - 5 - ((v - lo) / Math.max(1e-9, hi - lo)) * (H - 12)]);
   const last = pts[pts.length - 1];
   return (
-    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" style={{ flex: 'none' }}>
+    <svg className="nb-sp" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" style={{ flex: 'none' }}>
       <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
       <circle cx={last[0]} cy={last[1]} r={4} fill="var(--accent)" />
     </svg>
   );
 }
 
-function MiniTile({ icon, value, sub, onClick }: { icon: 'flame' | 'clock' | 'trophy' | 'target'; value: string; sub: string; onClick?: () => void }) {
-  const inner = (
+/** «Muntazamlik»: kalendar (rioya, seriya) va haftalik vaqt */
+function RegularityBody() {
+  const logs = useStore((s) => s.logs);
+  const profile = useStore((s) => s.profile)!;
+  const weeks = useMemo(() => lastWeeks(logs, 8), [logs]);
+  const cur = weeks[weeks.length - 1];
+  return (
     <>
-      <span className="nt-ico">
-        <Icon name={icon} size={20} />
-      </span>
-      <span className="stack" style={{ gap: 1, minWidth: 0 }}>
-        <b className="num">{value}</b>
-        <span className="tiny muted">{sub}</span>
-      </span>
+      <TrainingHeatmap logs={logs} perWeek={profile.daysPerWeek} since={profile.createdAt} />
+      <section className="section">
+        <div className="section-head">
+          <h2>Haftalik vaqt</h2>
+          <span className="small muted">{fmtDuration(cur.minutes)} bu hafta</span>
+        </div>
+        <div className="card">
+          <ColumnChart
+            label="Haftalik mashg‘ulot daqiqalari"
+            unit="daq"
+            data={weeks.map((w, i) => ({
+              // tor ekranda 8 ta "14-sen" sig'maydi — qisqa raqamli sana (14.09)
+              label: i === weeks.length - 1 ? 'Shu' : shortDate(w.start),
+              value: w.minutes,
+              note: `${w.workouts} mashg‘ulot`,
+              highlight: i === weeks.length - 1,
+            }))}
+          />
+        </div>
+      </section>
     </>
-  );
-  return onClick ? (
-    <button className="card tight row gap-10 nt-tile" onClick={onClick}>
-      {inner}
-    </button>
-  ) : (
-    <div className="card tight row gap-10 nt-tile">{inner}</div>
   );
 }
 
-/** «Kuch»: tanlangan mashq (1RM, daraja, keyingi rekord, hisoblagichlar), bu haftaning mushaklari, hajm, darajalar, rekordlar */
-function StrengthTab({ exIds, prs }: { exIds: string[]; prs: ReturnType<typeof allPRs> }) {
+/** «Mushaklar»: 3D xarita (old/orqa, mushakni tanlash) va haftalik setlar mushak guruhlari bo'yicha */
+function MusclesBody() {
   const logs = useStore((s) => s.logs);
   const program = useStore((s) => s.program);
   const freq = useMemo(() => groupFrequency(program ?? { days: [] }), [program]);
   const weeks = useMemo(() => lastWeeks(logs, 2), [logs]);
   const cur = weeks[weeks.length - 1];
   const volWeek = cur.workouts > 0 ? cur : weeks[weeks.length - 2];
-  const any = finished(logs).length > 0;
   return (
-    <div className="stack">
-      <StrengthLab exIds={exIds} />
-      {any && <WeekBody />}
-      {any && (
-        <section className="section">
-          <div className="section-head">
-            <h2>Mushaklar bo‘yicha hajm</h2>
-            <span className="small muted">{volWeek === cur ? 'bu hafta' : 'o‘tgan hafta'}</span>
-          </div>
-          <div className="card">
-            <TargetBars
-              label="Haftalik setlar mushak guruhlari bo‘yicha"
-              rows={GROUP_ORDER.map((g) => ({ label: GROUPS[g].name, value: volWeek.groups[g], mev: VOLUME_LANDMARKS[g].mev, mav: VOLUME_LANDMARKS[g].mav, mrv: mrvAt(g, freq[g]) }))}
-            />
-          </div>
-        </section>
-      )}
+    <>
+      <WeekBody />
       <section className="section">
         <div className="section-head">
-          <h2>Kuch darajasi</h2>
-          <span className="small muted">dunyo me’yorlari bo‘yicha</span>
+          <h2>Haftalik setlar</h2>
+          <span className="small muted">{volWeek === cur ? 'bu hafta' : 'o‘tgan hafta'}</span>
         </div>
-        <StrengthLevels />
+        <div className="card">
+          <TargetBars
+            label="Haftalik setlar mushak guruhlari bo‘yicha"
+            rows={GROUP_ORDER.map((g) => ({ label: GROUPS[g].name, value: volWeek.groups[g], mev: VOLUME_LANDMARKS[g].mev, mav: VOLUME_LANDMARKS[g].mav, mrv: mrvAt(g, freq[g]) }))}
+          />
+        </div>
       </section>
-      {prs.length > 0 && (
-        <section className="section">
-          <div className="section-head">
-            <h2>Rekordlar</h2>
-            <span className="small muted num">{prs.length} ta</span>
-          </div>
-          <div className="card flush">
-            {[...prs]
-              .reverse()
-              .slice(0, 8)
-              .map((p, i) => (
-                <div key={i} className="row gap-12" style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)' }}>
-                  <Icon name="trophy" size={18} style={{ color: 'var(--yellow)' }} />
-                  <div className="grow" style={{ minWidth: 0 }}>
-                    <div className="small strong ellipsis">{EXERCISE_MAP[p.exerciseId]?.name}</div>
-                    <div className="tiny faint">{fmtDate(p.date)}</div>
-                  </div>
-                  <span className="strong num small">
-                    {fmtKg(p.kg)} × {p.reps}
-                  </span>
-                </div>
-              ))}
-          </div>
-        </section>
-      )}
-    </div>
+    </>
   );
 }
 
-/** «Tarix»: kalendar, haftalik vaqt, jami raqamlar, mashg'ulotlar ro'yxati va yutuqlar */
-function HistoryTab({ ctx }: { ctx: Parameters<(typeof ACHIEVEMENTS)[number]['test']>[0] }) {
+/** «Rekordlar»: eng yangisi birinchi, 30 tadan */
+function RecordsBody({ prs }: { prs: ReturnType<typeof allPRs> }) {
+  const [shown, setShown] = useState(30);
+  const list = useMemo(() => [...prs].reverse(), [prs]);
+  if (!list.length) return <p className="small muted">Yukli mashqda yangi eng yaxshi natija bo‘lsa — shu yerda chiqadi.</p>;
+  return (
+    <>
+      <div className="card flush">
+        {list.slice(0, shown).map((p, i) => (
+          <div key={i} className="row gap-12" style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)' }}>
+            <Icon name="trophy" size={18} style={{ color: 'var(--yellow)' }} />
+            <div className="grow" style={{ minWidth: 0 }}>
+              <div className="small strong ellipsis">{EXERCISE_MAP[p.exerciseId]?.name}</div>
+              <div className="small muted">{fmtDate(p.date)}</div>
+            </div>
+            <span className="strong num small">
+              {fmtKg(p.kg)} × {p.reps}
+            </span>
+          </div>
+        ))}
+      </div>
+      {list.length > shown && (
+        <button className="btn btn-ghost btn-block" onClick={() => setShown((n) => n + 30)}>
+          Yana {Math.min(30, list.length - shown)} ta
+        </button>
+      )}
+    </>
+  );
+}
+
+/** «Tarix»: jami raqamlar va mashg'ulotlar ro'yxati (tafsilot, setlarni tuzatish, o'chirish) */
+function HistoryBody() {
   const logs = useStore((s) => s.logs);
-  const profile = useStore((s) => s.profile)!;
   const deleteLog = useStore((s) => s.deleteLog);
   const updateLog = useStore((s) => s.updateLog);
   const t = useMemo(() => totals(logs), [logs]);
-  const weeks = useMemo(() => lastWeeks(logs, 8), [logs]);
   const cmp = volumeComparison(t.volume);
   const history = useMemo(() => finished(logs).sort((a, b) => b.startedAt.localeCompare(a.startedAt)), [logs]);
   const [open, setOpen] = useState<WorkoutLog | null>(null);
   const [editing, setEditing] = useState(false);
   const [shown, setShown] = useState(30);
   const del = useArmed();
-  const cur = weeks[weeks.length - 1];
 
   return (
     <div className="stack">
@@ -356,34 +477,6 @@ function HistoryTab({ ctx }: { ctx: Parameters<(typeof ACHIEVEMENTS)[number]['te
             <Tile label="Ko‘tarilgan" value={`${(t.volume / 1000).toFixed(1)} t`} sub={cmp.text} />
           </div>
           {cmp.next && <p className="tiny faint mt-8">Keyingi bosqich: {cmp.next}</p>}
-
-          <section className="section">
-            <div className="section-head">
-              <h2>Mashg‘ulot kalendari</h2>
-              <span className="small muted">20 hafta</span>
-            </div>
-            <TrainingHeatmap logs={logs} perWeek={profile.daysPerWeek} since={profile.createdAt} />
-          </section>
-
-          <section className="section">
-            <div className="section-head">
-              <h2>Haftalik vaqt</h2>
-              <span className="small muted">{fmtDuration(cur.minutes)} bu hafta</span>
-            </div>
-            <div className="card">
-              <ColumnChart
-                label="Haftalik mashg‘ulot daqiqalari"
-                unit="daq"
-                data={weeks.map((w, i) => ({
-                  // tor ekranda 8 ta "14-sen" sig'maydi — qisqa raqamli sana (14.09)
-                  label: i === weeks.length - 1 ? 'Shu' : shortDate(w.start),
-                  value: w.minutes,
-                  note: `${w.workouts} mashg‘ulot`,
-                  highlight: i === weeks.length - 1,
-                }))}
-              />
-            </div>
-          </section>
 
           <section className="section">
             <div className="section-head">
@@ -415,8 +508,6 @@ function HistoryTab({ ctx }: { ctx: Parameters<(typeof ACHIEVEMENTS)[number]['te
           </section>
         </>
       )}
-
-      <Achievements ctx={ctx} />
 
       <Sheet
         open={!!open}
@@ -562,7 +653,7 @@ function Achievements({ ctx }: { ctx: Parameters<(typeof ACHIEVEMENTS)[number]['
               <span className="tiny strong" style={{ lineHeight: 1.2, color: ok ? 'var(--text)' : 'var(--text-3)' }}>
                 {a.title}
               </span>
-              <span className="tiny faint" style={{ lineHeight: 1.2, fontSize: 10.5 }}>
+              <span className="tiny muted" style={{ lineHeight: 1.25 }}>
                 {a.desc}
               </span>
             </div>
