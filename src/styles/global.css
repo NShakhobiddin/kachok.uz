@@ -6781,7 +6781,7 @@ ol.steps li::before {
 }
 .hx-gt {
   margin-bottom: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -6858,6 +6858,315 @@ ol.steps li::before {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 22px;
+}
+/* «Hammasi» — kun paneli */
+.hk {
+  position: relative;
+}
+.hk-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin-top: -12px;
+  padding-right: 44px;
+}
+.hk-head .title {
+  flex: 1;
+  min-width: 0;
+}
+.hk-sbtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+}
+.hk-cancel {
+  flex: none;
+  min-height: 40px;
+  padding: 0 4px 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.hk-sbtn.on {
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.hk-rings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.hk-ring {
+  min-width: 0;
+  min-height: 84px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  color: var(--text);
+}
+.hk-ring.on {
+  border-color: var(--accent-line);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+}
+.hk-ri {
+  position: relative;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.hk-ri svg.arc {
+  position: absolute;
+  inset: 0;
+  width: 54px;
+  height: 54px;
+  transform: rotate(-90deg);
+}
+.hk-ri .arc circle {
+  fill: none;
+  stroke-width: 6;
+}
+.hk-ri .arc circle.bg {
+  stroke: var(--surface-3);
+}
+.hk-ri .arc circle.fg {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.35s ease;
+}
+.hk-rt {
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.hk-rt b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 19px;
+  white-space: nowrap;
+}
+.hk-rt em {
+  display: block;
+  margin-top: 1px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hk-food {
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1.5px solid var(--accent-line);
+}
+.hk-food-k {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.hk-food h4 {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.hk-food p {
+  margin-top: 4px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.hk-food .hk-food-s {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.hk-bar {
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.hk-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.hk-food-row {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+.hk-food-row button {
+  flex: 1;
+  height: 46px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  color: var(--text);
+}
+.hk-food-row button.p {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.hk-link {
+  margin-top: 8px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+.hk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hk-chip {
+  height: 44px;
+  max-width: 100%;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--line-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+.hk-chip svg {
+  flex: none;
+  color: var(--accent);
+}
+.hk-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.hk-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 78px;
+  padding: 8px 4px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+}
+.hk-cell > svg {
+  flex: none;
+  color: var(--accent);
+}
+.hk-cell em {
+  margin-top: -2px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-3);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hk-cell.hot {
+  border-color: var(--accent-line);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+}
+.hk-cell.hot em {
+  color: var(--accent);
+}
+.hk-dot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.hk-toast {
+  position: sticky;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 6px 0 14px;
+  border-radius: 16px;
+  background: #26262a;
+  border: 1px solid var(--line-2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  font-size: 15px;
+  font-weight: 800;
+}
+.hk-toast > svg {
+  flex: none;
+  color: var(--accent);
+}
+.hk-toast span {
+  flex: 1;
+  min-width: 0;
+}
+.hk-toast button {
+  min-height: 44px;
+  padding: 0 10px;
+  font-weight: 800;
+  color: var(--accent);
+}
+@media (max-width: 340px) {
+  .hk-ri,
+  .hk-ri svg.arc {
+    width: 42px;
+    height: 42px;
+  }
+  .hk-ring {
+    padding: 10px 8px;
+    gap: 8px;
+  }
+  .hk-rt b {
+    font-size: 17px;
+  }
+  .hk-rt em {
+    white-space: normal;
+  }
 }
 /* kayfiyat — butun ekran */
 .hx-ready {
