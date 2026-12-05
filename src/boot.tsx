@@ -8,8 +8,11 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { registerPwa } from './lib/pwa';
 import { installAudioUnlock } from './lib/sound';
 import { initTelegram } from './lib/telegram';
+import { initMetrics } from './lib/metrics';
 
 initTelegram();
+// GBMetrics analitikasi (sozlanmagan bo'lsa hech narsa yubormaydi): src/lib/metrics.ts
+initMetrics();
 installAudioUnlock();
 
 createRoot(document.getElementById('root')!).render(

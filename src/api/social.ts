@@ -8,6 +8,7 @@ import { api, apiEnabled, refreshMe } from './client';
 import { scall, serverless, tgInitData } from './serverless';
 export { serverless, tgInitData };
 import { syncNow } from './sync';
+import { emit } from '../lib/metricsBus';
 
 type WorkoutCard = Omit<Extract<CardData, { kind: 'workout' }>, 'kind'>;
 type WeekCard = Omit<Extract<CardData, { kind: 'week' }>, 'kind'>;
@@ -81,7 +82,10 @@ export async function getFriendCode(): Promise<{ code: string; invite: string }>
 }
 export const listFriends = () => (serverless() ? scall<{ friends: Friend[] }>('friends') : api<{ friends: Friend[] }>('/social/friends')).then((r) => r.friends);
 export const addFriend = (code: string) =>
-  (serverless() ? scall<{ friend: { id: string; name: string } }>('friendAdd', { code }) : api<{ friend: { id: string; name: string } }>('/social/friends', { body: { code } })).then((r) => r.friend);
+  (serverless() ? scall<{ friend: { id: string; name: string } }>('friendAdd', { code }) : api<{ friend: { id: string; name: string } }>('/social/friends', { body: { code } })).then((r) => {
+    emit('friend_added');
+    return r.friend;
+  });
 export const removeFriend = (id: string) => (serverless() ? scall('friendRemove', { id }) : api(`/social/friends/${id}`, { method: 'DELETE' }));
 export const getFeed = (before?: string) =>
   serverless()

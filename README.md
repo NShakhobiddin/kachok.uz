@@ -95,6 +95,42 @@ Repo — yagona manba: BotFather'da qo'lda o'zgartirilgan kod keyingi push'da us
 
 Telegram ichidagi ilova boshqa manzilda (`app<id>.tgcloud.ai`) bo'lgani uchun, avval GitHub Pages manzilida ishlatilgan bo'lsa, qurilmadagi ma'lumotlar o'zi ko'chmaydi: *Profil → zaxira nusxa* bilan ko'chiring (keyin ro'yxatdan o'tilsa — bulutga ham yoziladi).
 
+### Analitika va mijozlar bilan ishlash (serversiz, /admin)
+
+Bot va Mini App harakatlari Telegram Serverless bazasining o'ziga yoziladi — alohida server kerak emas.
+Ko'rish: botga **/admin** yozing (yoki Mini App'da `/admin`) — sahifa faqat adminlarga ochiladi.
+
+| Bo'lim | Nima ko'rsatadi |
+|---|---|
+| **Umumiy** | Bugun/hafta/oy faol, qaytib kelish (DAU/MAU), yangi foydalanuvchilar, mashg'ulotlar, voronka (yangi → ilovani ochdi → ro'yxatdan o'tdi → 1-mashg'ulot → 3+), qayerdan kelishdi (`src_…`, `site_…`, do'st taklifi), hafta kuni × soat faolligi, haftalik retention, eng ko'p harakatlar |
+| **Tugmalar** | Qaysi tugma (qaysi ekranda) necha marta, nechta odam bosgan, eng faol soati; eng ko'p bosilgani kunma-kun |
+| **Harakatlar** | Har bir harakat necha marta va nechta odam; bosilsa — kunlar, soatlar, tafsilotlar kesimi |
+| **Jurnal** | Kim, qachon, nima qildi (filtr: harakat turi yoki bitta foydalanuvchi) |
+| **Foydalanuvchilar** | To'xtaganlar (10–45 kun mashg'ulot yo'q), hali mashq qilmaganlar, faollar, bloklaganlar; tanlab **bot orqali xabar** (`{name}` — ism) |
+
+Nima yoziladi:
+
+| Qayerdan | Harakatlar |
+|---|---|
+| Mini App (`src/lib/metrics.ts` → `tgcloud/endpoints/track.js`) | `app_open` (`startapp` bilan), `screen_view`, `button_click` (tugma matni yoki `data-track`), `workout_started` / `workout_completed`, `program_created`, `food_logged`, `lesson_completed`, `goal_set`, `stretch_completed`, `account_registered`, `friend_added` |
+| Bot (`tgcloud/lib/metrics.js`) | `bot_start` (`/start` parametri), `bot_command`, `bot_message` (faqat turi va uzunligi), `bot_contact_shared` (faqat o'z raqami), `bot_reminder_sent`, `bot_blocked` |
+
+Yozilmaydi: xabar matnlari, ovqat nomlari, do'stlar/murabbiy/akkaunt sahifalaridagi tugma matnlari (u yerda boshqa odamlarning ismlari bor —
+faqat `data-track` belgilangan tugmalar). Tugmaga alohida nom — `data-track="Nom"`, yozmaslik — `data-track-ignore`.
+Mini App pul/abonement va bot eventlarini yubora olmaydi (`endpoints/track.js` tozalaydi). Akkaunt o'chirilsa — shaxsga bog'liq
+analitika ham o'chadi (anonim kunlik yig'indilar qoladi). Jurnal 90 kun saqlanadi (`lib/analytics.js`).
+
+Jadvallar (`tgcloud/schema.js`): `ev_daily` (kun × harakat × yorliq), `active_days`, `act_hourly`, `ev_log`, `ustats`.
+
+Yoqish (bir marta):
+1. Telegram ID'ingizni bilish: botga `/admin` yozing — ID'ingizni aytadi.
+2. Repo *Settings → Secrets and variables → Actions → Variables* → `ADMIN_TG_IDS` = ID (bir nechta bo'lsa — vergul bilan).
+3. *Actions → Telegram Serverless → Run workflow* (yoki `main` ga push). Keyin botga `/admin` — «📊 Hisobotlarni ochish».
+
+O'chirish: Variables → `ANALYTICS=off`. **Ixtiyoriy** — tashqi [GBMetrics](https://github.com/NShakhobiddin/GBMetrics) serveri
+(to'liq CRM, kampaniyalar, CSV, API): Variables → `GBM_URL`, Secrets → `GBM_BOT_KEY`; shunda harakatlar u yerga ham uzatiladi
+(`GBM_URL=off` — uzish). Telegram'dan tashqaridagi versiya (GitHub Pages) uchun: `VITE_GBM_URL` va ochiq `VITE_GBM_KEY` — `.env.example`.
+
 ### Muqobil: o'z serveri (akkaunt, sinxronlash, murabbiy, to'lov)
 
 `server/` ni [render.com/deploy?repo=https://github.com/NShakhobiddin/kachok.uz](https://render.com/deploy?repo=https://github.com/NShakhobiddin/kachok.uz) orqali joylash mumkin (`render.yaml`: API + PostgreSQL; SMS ulanmagan bo'lsa `SMS_PROVIDER=none` — kirish Telegram orqali). So'ng repo *Variables* ga `API_URL` qo'shing — GitHub Pages versiyasi serverga ulanadi. Bepul tarifda server 15 daqiqa so'rovsiz "uxlaydi", bepul Postgres muddatli.

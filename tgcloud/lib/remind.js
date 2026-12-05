@@ -5,6 +5,8 @@
 import { api, db } from 'sdk';
 import { sql } from 'sdk/db';
 import { appUrl } from './bot.js';
+import { recordAndSend } from './metrics.js';
+import { pruneAnalytics } from './analytics.js';
 
 /** eslatma soatidan keyin shuncha soat ichida yuboriladi (rejalashtiruvchi kechiksa ham) */
 const WINDOW_H = 3;
@@ -85,6 +87,9 @@ export async function runReminders(nowMs = Date.now(), send = (p) => api.sendMes
   const base = await appUrl();
   const url = base && !base.endsWith('/') ? base + '/' : base;
   const out = { checked: users.length, sent: 0, off: 0, errors: 0 };
+  // analitika uchun: yuborilgan eslatmalar va botni bloklaganlar (oxirida birga yoziladi)
+  const events = [];
+  const at = new Date(nowMs).toISOString();
   for (const u of users) {
     let r = null;
     try {
@@ -92,18 +97,26 @@ export async function runReminders(nowMs = Date.now(), send = (p) => api.sendMes
       if (!r) continue;
       await send(r.msg);
       out.sent++;
+      events.push({ event: 'bot_reminder_sent', event_id: `remind:${u.tg_id}:${r.kind}:${r.day}`, timestamp: at, user: { telegram_id: Number(u.tg_id) }, properties: { kind: r.kind } });
     } catch (e) {
       // foydalanuvchi botni bloklagan / botga hech yozmagan — eslatmalar o'chiriladi
       const blocked = e && (e.code === 403 || (e.code === 400 && /chat not found/i.test(String(e.description ?? ''))));
       if (blocked) {
         await db.run(sql`UPDATE users SET remind = 0 WHERE id = ${u.id}`);
         out.off++;
+        events.push({ event: 'bot_blocked', timestamp: at, user: { telegram_id: Number(u.tg_id) }, properties: { via: 'reminder' } });
       } else {
         // vaqtinchalik xato — keyingi soatda qayta urinish uchun belgi olib tashlanadi
         if (r) await db.run(sql`DELETE FROM notified WHERE user_id = ${u.id} AND kind = ${r.kind} AND day = ${r.day}`);
         out.errors++;
       }
     }
+  }
+  await recordAndSend(events, 'bot');
+  try {
+    await pruneAnalytics(nowMs);
+  } catch {
+    /* analitika jadvallari hali yo'q */
   }
   return out;
 }

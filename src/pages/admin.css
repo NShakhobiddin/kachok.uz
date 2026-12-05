@@ -1,0 +1,166 @@
+/* Admin (analitika) sahifasi — faqat /admin da yuklanadi */
+.adm-tabs,
+.adm-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.adm-tabs::-webkit-scrollbar,
+.adm-chips::-webkit-scrollbar {
+  display: none;
+}
+.adm-chips.adm-wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.adm-tabs .chip,
+.adm-chips .chip {
+  flex: none;
+}
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.adm-kpi {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.adm-kpi b {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  margin-top: 2px;
+}
+.adm-kpi span {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.adm-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.adm-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+.adm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.adm-row:last-child {
+  border-bottom: 0;
+}
+.adm-row .adm-bar {
+  grid-column: 1 / -1;
+}
+.adm-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.adm-heat {
+  display: grid;
+  grid-template-columns: 22px repeat(24, minmax(0, 1fr));
+  gap: 2px;
+  font-size: 9px;
+  color: var(--text-3);
+}
+.adm-heat i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.adm-table th,
+.adm-table td {
+  padding: 5px 4px;
+  text-align: center;
+}
+.adm-table th {
+  color: var(--text-3);
+  font-weight: 600;
+}
+.adm-table td:first-child,
+.adm-table th:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+.adm-scroll {
+  overflow-x: auto;
+}
+.adm-user {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.adm-user input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.adm-log {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 2px;
+}
+.adm-props {
+  font-size: 11px;
+  color: var(--text-3);
+  word-break: break-word;
+}
+.adm-textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  resize: vertical;
+}
+.adm-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.adm-badge.bad {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.adm-badge.warn {
+  background: var(--yellow-soft);
+  color: var(--yellow);
+}
+.adm-badge.ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

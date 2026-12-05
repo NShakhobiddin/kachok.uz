@@ -8,6 +8,7 @@ import { FriendInvitePrompt, StorageWarning } from './components/AppNotices';
 import { startAutoSync } from './api/sync';
 import { Icon } from './components/ui/Icon';
 import { useTelegramBridge } from './lib/telegram';
+import { useScreenTracking } from './lib/metrics';
 import { useStore } from './store/useStore';
 import Home from './pages/Home';
 
@@ -21,6 +22,7 @@ const Workout = lazy(() => import('./pages/Workout'));
 const Summary = lazy(() => import('./pages/Summary'));
 const Nutrition = lazy(() => import('./pages/Nutrition'));
 const Progress = lazy(() => import('./pages/Progress'));
+const Admin = lazy(() => import('./pages/Admin'));
 const Profile = lazy(() => import('./pages/Profile'));
 const LessonView = lazy(() => import('./pages/LessonView'));
 const Sources = lazy(() => import('./pages/Sources'));
@@ -68,9 +70,9 @@ function TabBar() {
   );
 }
 
-const NO_TAB = ['/onboarding', '/workout', '/summary', '/lesson', '/lab', '/account', '/premium', '/stretch', '/report'];
+const NO_TAB = ['/onboarding', '/workout', '/summary', '/lesson', '/lab', '/account', '/premium', '/stretch', '/report', '/admin'];
 // profil to'ldirilmasdan ham ochiladigan sahifalar
-const NO_PROFILE_OK = ['/onboarding', '/lab', '/exercise', '/library', '/lesson', '/sources', '/account', '/premium', '/coach', '/muscle', '/routine', '/stretch'];
+const NO_PROFILE_OK = ['/onboarding', '/lab', '/exercise', '/library', '/lesson', '/sources', '/account', '/premium', '/coach', '/muscle', '/routine', '/stretch', '/admin'];
 
 type Gate = 'ok' | 'checking' | 'restoring' | 'register';
 /**
@@ -147,6 +149,7 @@ function Shell() {
   const profile = useStore((s) => s.profile);
   const loc = useLocation();
   useTelegramBridge();
+  useScreenTracking();
   const gate = useCloudGate();
   useScrollMemory();
   const hideTab = NO_TAB.some((p) => loc.pathname.startsWith(p));
@@ -200,6 +203,7 @@ function Shell() {
           <Route path="/premium" element={<Premium />} />
           <Route path="/coach" element={<Coach />} />
           <Route path="/coach/:id" element={<CoachClient />} />
+          <Route path="/admin" element={<Admin />} />
           {import.meta.env.DEV && <Route path="/lab" element={<Lab />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
