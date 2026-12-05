@@ -66,8 +66,16 @@ jobs:
         if: steps.token.outputs.ok == 'true'
         continue-on-error: true
         run: |
-          set -o pipefail
-          npx tgcloud webhook sync | tee webhook.out
+          # joylash webhook'ni hozirgina yangilagan bo'lishi mumkin — Telegram «Too Many Requests»: kutib, qayta urinamiz
+          ok=0
+          for i in 1 2 3 4; do
+            sleep $((i * 3))
+            if npx tgcloud webhook sync > webhook.out 2>&1; then ok=1; break; fi
+            cat webhook.out
+          done
+          cat webhook.out
+          npx tgcloud webhook 2>&1 | tee -a webhook.out || true
+          [ "$ok" = 1 ] || echo "- ⚠️ Webhook sinxronlanmadi" >> "$GITHUB_STEP_SUMMARY"
           if grep -q widget_query webhook.out; then echo "- Webhook: widget_query ✓ («Bugungi karta» tugmalari ishlaydi)" >> "$GITHUB_STEP_SUMMARY";
           else echo "- ⚠️ Webhook: widget_query yo'q — «Bugungi karta»dagi «+1 suv» ishlamaydi (karta ko'rinadi)" >> "$GITHUB_STEP_SUMMARY"; fi
       # haqiqiy platformada: sxema, SQL va Bot API ishlaydimi (sinov foydalanuvchisi oxirida o'chiriladi)
