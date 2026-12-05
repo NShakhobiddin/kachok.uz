@@ -38,12 +38,13 @@ export async function inviteLink(code) {
   }
 }
 
-/** /admin — analitika sahifasini ochish tugmasi (faqat adminlarga); boshqalarga o'z Telegram ID si */
+/**
+ * /admin — analitika sahifasini ochish tugmasi, faqat adminlarga.
+ * Boshqalar uchun null: bot odatdagi javobni beradi (admin paneli borligi bilinmaydi).
+ */
 export async function adminReply(message, isAdmin) {
   if (!message || !message.chat || message.chat.type !== 'private' || !message.from) return null;
-  if (!(await isAdmin(message.from.id))) {
-    return { chat_id: message.chat.id, text: `Bu buyruq faqat adminlar uchun.\nSizning Telegram ID: ${message.from.id}` };
-  }
+  if (!(await isAdmin(message.from.id))) return null;
   const url = await appUrl();
   if (!url) return { chat_id: message.chat.id, text: 'Ilova manzili topilmadi: menyu tugmasi sozlanmagan (CI → Bot sozlamalari).' };
   const href = `${url.endsWith('/') ? url : url + '/'}admin`;

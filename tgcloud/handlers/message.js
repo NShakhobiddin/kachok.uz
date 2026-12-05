@@ -10,9 +10,7 @@ export default async function (message) {
   const text = message && typeof message.text === 'string' ? message.text.trim() : '';
   const reply = message && message.contact
     ? await savePhone(message)
-    : /^\/admin(@\w+)?$/.test(text)
-      ? await adminReply(message, isAdmin)
-      : await startReply(message);
+    : ((/^\/admin(@\w+)?$/.test(text) && (await adminReply(message, isAdmin))) || (await startReply(message)));
   if (reply) await api.sendMessage(reply);
   // analitika (serversiz + ixtiyoriy GBMetrics) — javobdan keyin; xato bo'lsa jim o'tadi
   await recordAndSend(botEvents(message), 'bot');

@@ -1,6 +1,7 @@
 // Admin: serversiz analitika (tgcloud/endpoints/admin.js). Faqat ADMIN_TG_IDS dagilar ko'radi; botda /admin buyrug'i ochadi.
 // Bo'limlar: Umumiy · Tugmalar · Harakatlar · Jurnal · Foydalanuvchilar (to'xtaganlarga bot orqali xabar).
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { ColumnChart } from '../components/charts';
 import { Icon } from '../components/ui/Icon';
 import { ApiError } from '../api/client';
@@ -75,17 +76,21 @@ export function toColumns(days: string[], values: number[]) {
 function useAdmin<T>(input: Record<string, unknown> | null) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [forbidden, setForbidden] = useState(false);
   const key = JSON.stringify(input);
   const load = useCallback(() => {
     if (!input) return;
     setError(null);
     scall<T>('admin', input)
       .then(setData)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : 'Yuklab bo‘lmadi'));
+      .catch((e: unknown) => {
+        if (e instanceof ApiError && e.code === 'FORBIDDEN') setForbidden(true);
+        setError(e instanceof ApiError ? e.message : 'Yuklab bo‘lmadi');
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   useEffect(load, [load]);
-  return { data, error, reload: load };
+  return { data, error, forbidden, reload: load };
 }
 
 function Kpi({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
@@ -521,7 +526,7 @@ function UsersTab({ segment, setSegment, showLog }: { segment: string; setSegmen
                   {u.name} {u.username && <span className="faint">@{u.username}</span>}
                 </span>
                 <span className="tiny faint ellipsis">
-                  {u.workouts} mashg‘ulot · oxirgisi {ago(u.lastWorkout)} · {srcLabel(u.source || 'nomaʼlum')}
+                  ID {u.tgId} · {u.workouts} mashg‘ulot · oxirgisi {ago(u.lastWorkout)} · {srcLabel(u.source || 'nomaʼlum')}
                   {u.phone ? ` · +${u.phone.replace(/^\+/, '')}` : ''}
                 </span>
               </button>
@@ -573,19 +578,13 @@ export default function Admin() {
       <h1 className="display display-l">Analitika</h1>
     </>
   );
-  if (!serverless())
-    return (
-      <div className="page">
-        {head}
-        <p className="muted mt-8">Bu sahifa faqat Telegram ichida ishlaydi: botga /admin yozing.</p>
-      </div>
-    );
+  // admin bo'lmaganlar va Telegram'dan tashqarida — sahifa yo'qdek: bosh sahifaga
+  if (!serverless() || ping.forbidden) return <Navigate to="/" replace />;
   if (!ping.data)
     return (
       <div className="page">
         {head}
         <p className={`mt-8 ${ping.error ? '' : 'muted'}`}>{ping.error ?? 'Tekshirilmoqda…'}</p>
-        {ping.error && <p className="small muted mt-8">Admin qilish: GitHub → kachok.uz → Settings → Secrets and variables → Actions → Variables → ADMIN_TG_IDS ga shu ID ni yozing va «Telegram Serverless» workflow’ini qayta ishga tushiring.</p>}
       </div>
     );
 

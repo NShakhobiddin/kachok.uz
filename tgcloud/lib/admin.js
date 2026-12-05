@@ -29,9 +29,8 @@ export async function isAdmin(tgId) {
 export async function requireAdmin(ctx) {
   const u = ctx && ctx.initData && ctx.initData.user;
   if (!u || !Number.isSafeInteger(u.id)) throw new EndpointError('Ilovani Telegram ichida oching', { code: 'NO_USER' });
-  if (!(await isAdmin(u.id))) {
-    throw new EndpointError(`Bu sahifa faqat adminlar uchun. Sizning Telegram ID: ${u.id}`, { code: 'FORBIDDEN', id: u.id });
-  }
+  // admin bo'lmaganlarga hech qanday tafsilot aytilmaydi (ilova ularni bosh sahifaga qaytaradi)
+  if (!(await isAdmin(u.id))) throw new EndpointError('Sahifa topilmadi', { code: 'FORBIDDEN' });
   return u;
 }
 

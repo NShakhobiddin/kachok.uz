@@ -156,14 +156,15 @@ describe('analitika: hisobotlar', () => {
 });
 
 describe('analitika: kirish va oqim', () => {
-  it('admin endpoint: faqat ADMIN_TG_IDS dagilar; boshqalarga o‘z ID si aytiladi', async () => {
+  it('admin endpoint: faqat ADMIN_TG_IDS dagilar; boshqalarga hech qanday tafsilot aytilmaydi', async () => {
     try {
       await admin({ view: 'ping' }, USER);
       throw new Error('kutilmagan');
     } catch (e) {
       expect(e).toBeInstanceOf(EndpointError);
-      expect((e as EndpointError).parameters).toMatchObject({ code: 'FORBIDDEN', id: 888 });
-      expect((e as EndpointError).description).toContain('888');
+      expect((e as EndpointError).parameters).toEqual({ code: 'FORBIDDEN' });
+      expect((e as EndpointError).description).not.toContain('888');
+      expect((e as EndpointError).description).not.toMatch(/admin/i);
     }
     await setupAnalytics({ admins: '777' }, {});
     expect(await admin({ view: 'ping' }, ADMIN)).toEqual({ ok: true, id: 777 });
@@ -197,7 +198,7 @@ describe('analitika: bot', () => {
     expect((await db.get(sql`SELECT blocked FROM ustats WHERE tg_id = 5`)).blocked).toBe(0);
   });
 
-  it('/admin: admin — hisobot tugmasi, boshqa — o‘z ID si', async () => {
+  it('/admin: admin — hisobot tugmasi, boshqalarga — odatdagi javob (admin paneli bilinmaydi)', async () => {
     const { calls } = await import('./sdk');
     const message = (await import('../../tgcloud/handlers/message.js')).default;
     replies.getChatMenuButton = () => ({ type: 'web_app', text: 'Ochish', web_app: { url: 'https://app1.tgcloud.ai/' } });
@@ -206,8 +207,10 @@ describe('analitika: bot', () => {
     await message(m(888, '/admin'));
     await message(m(777, '/admin'));
     const sent = calls.filter((c) => c.method === 'sendMessage').map((c) => c.params as { text: string; reply_markup?: { inline_keyboard: { web_app: { url: string } }[][] } });
-    expect(sent[0].text).toContain('888');
-    expect(sent[0].reply_markup).toBeUndefined();
+    expect(sent[0].text).not.toContain('888');
+    expect(sent[0].text).not.toMatch(/admin/i);
+    expect(sent[0].text).toContain('Ilovani ochish');
+    expect(JSON.stringify(sent[0].reply_markup)).not.toContain('/admin');
     expect(sent[1].reply_markup!.inline_keyboard[0][0].web_app.url).toBe('https://app1.tgcloud.ai/admin');
   });
 });

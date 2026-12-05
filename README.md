@@ -123,9 +123,12 @@ analitika ham o'chadi (anonim kunlik yig'indilar qoladi). Jurnal 90 kun saqlanad
 Jadvallar (`tgcloud/schema.js`): `ev_daily` (kun × harakat × yorliq), `active_days`, `act_hourly`, `ev_log`, `ustats`.
 
 Yoqish (bir marta):
-1. Telegram ID'ingizni bilish: botga `/admin` yozing — ID'ingizni aytadi.
+1. Telegram ID'ingizni bilish: masalan, @userinfobot ga yozing. Yangi admin qo'shishda — uning ID si /admin →
+   «Foydalanuvchilar» ro'yxatida ko'rinadi.
 2. Repo *Settings → Secrets and variables → Actions → Variables* → `ADMIN_TG_IDS` = ID (bir nechta bo'lsa — vergul bilan).
 3. *Actions → Telegram Serverless → Run workflow* (yoki `main` ga push). Keyin botga `/admin` — «📊 Hisobotlarni ochish».
+
+Admin bo'lmaganlar uchun `/admin` hech narsa bildirmaydi: bot odatdagi javobni beradi, Mini App'dagi `/admin` esa bosh sahifaga qaytaradi.
 
 O'chirish: Variables → `ANALYTICS=off`. **Ixtiyoriy** — tashqi [GBMetrics](https://github.com/NShakhobiddin/GBMetrics) serveri
 (to'liq CRM, kampaniyalar, CSV, API): Variables → `GBM_URL`, Secrets → `GBM_BOT_KEY`; shunda harakatlar u yerga ham uzatiladi
