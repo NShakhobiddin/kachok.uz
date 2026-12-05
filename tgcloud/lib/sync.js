@@ -119,11 +119,11 @@ export async function sync(user, input) {
 }
 
 /**
- * Bot «Bugungi karta»dan suv qo'shadi: meta:state hujjatidagi water[kun] ga ml qo'shiladi va yangi seq bilan yoziladi.
- * Vaqt belgisi hujjatdagidan katta qilinadi — ilova uni "yangi" deb oladi va suvni hisoblagich sifatida birlashtiradi
- * (ilovada o'sha paytda qo'shilgan stakanlar ham saqlanadi). Natija — kunning yangi qiymati (ml).
+ * Bot «Bugungi karta»dan hisoblagich qo'shadi (suv — ml, cho'zilish — daqiqa): meta:state hujjatidagi key[kun] ga qiymat qo'shiladi
+ * va yangi seq bilan yoziladi. Vaqt belgisi hujjatdagidan katta qilinadi — ilova uni "yangi" deb oladi va hisoblagich sifatida
+ * birlashtiradi (ilovada o'sha paytda qo'shilganlari ham saqlanadi). Natija — kunning yangi qiymati.
  */
-export async function bumpWater(uid, day, ml) {
+export async function bumpMeta(uid, key, day, delta, max) {
   const row = await db.get(sql`SELECT data, updated_at, deleted FROM docs WHERE user_id = ${uid} AND kind = 'meta' AND doc_id = 'state'`);
   let meta = {};
   if (row && !Number(row.deleted) && row.data) {
@@ -134,9 +134,9 @@ export async function bumpWater(uid, day, ml) {
       /* buzuq hujjat — yangisi yoziladi */
     }
   }
-  const water = isObj(meta.water) ? { ...meta.water } : {};
-  water[day] = Math.min(20000, Math.max(0, (Number(water[day]) || 0) + ml));
-  meta.water = water;
+  const counter = isObj(meta[key]) ? { ...meta[key] } : {};
+  counter[day] = Math.min(max, Math.max(0, Math.round(((Number(counter[day]) || 0) + delta) * 10) / 10));
+  meta[key] = counter;
   const json = JSON.stringify(meta);
   const at = Math.max(Date.now(), (row ? Number(row.updated_at) : 0) + 1);
   await db.run(
@@ -145,5 +145,10 @@ export async function bumpWater(uid, day, ml) {
         ON CONFLICT(user_id, kind, doc_id) DO UPDATE
           SET data = excluded.data, updated_at = excluded.updated_at, deleted = 0, seq = excluded.seq, size = excluded.size`,
   );
-  return water[day];
+  return counter[day];
 }
+
+/** +ml suv (kunlik 20 L gacha) */
+export const bumpWater = (uid, day, ml) => bumpMeta(uid, 'water', day, ml, 20000);
+/** +daqiqa cho'zilish (ilovadagi addStretch bilan bir xil: stretchLog) */
+export const bumpStretch = (uid, day, min) => bumpMeta(uid, 'stretchLog', day, min, 600);

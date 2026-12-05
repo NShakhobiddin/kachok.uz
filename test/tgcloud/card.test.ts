@@ -11,11 +11,14 @@ import onMessage from '../../tgcloud/handlers/message.js';
 import { resetBotCache } from '../../tgcloud/lib/bot.js';
 import { cardState, onWidgetQuery, pack, WIDGET_HTML } from '../../tgcloud/lib/card.js';
 import { EX_NAMES } from '../../tgcloud/lib/exnames.js';
+import { STRETCHES } from '../../tgcloud/lib/stretches.js';
 import { EXERCISE_MAP } from '../../src/data/exercises';
+import { ROUTINE_MAP, routineMinutes, stretchSteps } from '../../src/data/routines';
 
 const A = { initData: { user: { id: 4001, first_name: 'Sardor' } } };
 // 2026-11-25 — chorshanba, Toshkent (UTC+5) 08:30
 const NOW = Date.parse('2026-11-25T03:30:00Z');
+const THU = Date.parse('2026-11-26T03:30:00Z'); // payshanba 08:30 — dam olish kuni
 const user = { id: 1, tz_offset: 300 };
 
 const program = {
@@ -88,6 +91,30 @@ describe('Bugungi karta: holat', () => {
     expect(st).toMatchObject({ t: '', n: 0, x: [], s: [0, 8], k: [0, 0] });
   });
 
+  it('dam kuni: ertalab / kechqurun cho‘zilish to‘plami, bugungi daqiqalar va keyingi mashg‘ulot', async () => {
+    await setup([meta({ stretchLog: { '2026-11-26': 2 } })]);
+    const am = await cardState(user, THU);
+    expect(am).toMatchObject({ t: '', f: 0, z: [2, STRETCHES['stretch-morning'].m], nx: 'Keyingi — dushanba: Yuqori tana · 1 mashq' });
+    expect(am.rt).toEqual(STRETCHES['stretch-morning'].st);
+    const pm = await cardState(user, Date.parse('2026-11-26T14:00:00Z')); // 19:00
+    expect(pm.rt).toEqual(STRETCHES['stretch-evening'].st);
+    expect(pm.z[1]).toBe(STRETCHES['stretch-evening'].m);
+    // seshanba: ertaga chorshanba — «Pastki tana»
+    expect((await cardState(user, Date.parse('2026-11-24T03:30:00Z'))).nx).toBe('Ertaga: Pastki tana · 4 mashq');
+    // haqiqiy holat qisqartirilmaydi
+    expect(JSON.parse(pack(am)).rt).toEqual(am.rt);
+    // mashg'ulot kunida dam kuni maydonlari yo'q
+    expect(await cardState(user, NOW)).not.toHaveProperty('rt');
+  });
+
+  it('chat_data 1024 baytdan oshmaydi (dam kuni ham — uzun qadam nomlari qisqaradi)', () => {
+    const long = 'Juda uzun cho‘zilish nomi — o‘zbekcha harflar bilan '.repeat(3);
+    const rest = { d: '2026-11-26', wd: 'Payshanba', t: '', n: 0, m: 0, x: [], e: 0, s: [3, 10], k: [820, 2400], h: [1, 3], f: 0, z: [0, 6], nx: 'Ertaga: kuch mashg‘uloti · 6 mashq', rt: Array.from({ length: 16 }, (_, i) => [long + i, 30]) };
+    const out = pack(rest);
+    expect(new TextEncoder().encode(out).length).toBeLessThanOrEqual(1024);
+    expect(JSON.parse(out).rt.length).toBeGreaterThanOrEqual(6);
+  });
+
   it('chat_data 1024 baytdan oshmaydi', () => {
     const long = 'Juda uzun mashq nomi — o‘zbekcha harflar bilan '.repeat(4);
     const st = { d: '2026-11-25', wd: 'Chorshanba', t: long, n: 9, m: 90, x: [[long, '3×8 · 100 kg'], [long, '3×8'], [long, '3×8']], e: 6, s: [3, 10], k: [820, 2400], h: [1, 3], f: 0 };
@@ -127,6 +154,20 @@ describe('Bugungi karta: vidjet so‘rovlari', () => {
     expect(answers()).toHaveLength(3);
     const st = await cardState(user, NOW);
     expect(st.s[0]).toBe(2);
+  });
+
+  it('cho‘zilish (s:KUN:DAQ): daqiqalar bulutga — ilovadagi «Cho‘zilish» halqasiga; 1–30 oralig‘ida', async () => {
+    await setup([meta({ stretchLog: { '2026-11-26': 1 }, water: { '2026-11-26': 250 } })]);
+    await onWidgetQuery(q('s:2026-11-26:6'), THU);
+    expect(JSON.parse(answers()[0].data!).z).toEqual([7, 6]);
+    expect(calls.some((c) => c.method === 'editMessageWidgetData')).toBe(true);
+    await onWidgetQuery(q('s:2026-11-26:99'), THU); // ko'pi bilan 30
+    await onWidgetQuery(q('s:2026-11-26'), THU); // daqiqasiz — 1
+    await onWidgetQuery(q('s:2026-11-25:5'), THU); // o'tgan kun — yozilmaydi
+    const docs = (await sync({ since: 0, changes: [] }, A)).docs as { kind: string; data: { stretchLog: Record<string, number>; water: Record<string, number> } }[];
+    const m = docs.find((d) => d.kind === 'meta')!;
+    expect(m.data.stretchLog).toEqual({ '2026-11-26': 38 });
+    expect(m.data.water).toEqual({ '2026-11-26': 250 });
   });
 
   it('suv hech qachon yozilmagan foydalanuvchida meta hujjati yaratiladi', async () => {
@@ -203,5 +244,18 @@ describe('Bugungi karta: vidjet kodi', () => {
 
   it('mashq nomlari ilova katalogi bilan bir xil (npx vite-node scripts/tgcloud/genExNames.ts)', () => {
     expect(EX_NAMES).toEqual(Object.fromEntries(Object.values(EXERCISE_MAP).map((e) => [e.id, e.name])));
+  });
+
+  it('cho‘zilish to‘plamlari ilovadagi bilan bir xil (npx vite-node scripts/tgcloud/genExNames.ts)', () => {
+    for (const id of ['stretch-morning', 'stretch-evening']) {
+      const r = ROUTINE_MAP[id];
+      expect(STRETCHES[id as keyof typeof STRETCHES]).toEqual({ t: r.title, m: routineMinutes(r), st: stretchSteps(r).map((x) => [x.side ? `${x.ex.name} — ${x.side}` : x.ex.name, x.sec]) });
+    }
+  });
+
+  it('dam kuni pleyeri: cho‘zilish va nafas tugmalari, pauza / keyingi / to‘xtatish, tugagach daqiqalar yoziladi', () => {
+    for (const id of ['gs', 'gb', 'pp', 'nx', 'xx', 'sv', 'wa']) expect(WIDGET_HTML).toContain(`id="${id}"`);
+    expect(WIDGET_HTML).toContain("W.request('s:'+S.d+':'+L.min)");
+    expect(WIDGET_HTML).toMatch(/Nafas oling.*Ushlang.*Chiqaring/);
   });
 });

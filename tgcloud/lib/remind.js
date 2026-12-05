@@ -6,6 +6,7 @@ import { api, db } from 'sdk';
 import { sql } from 'sdk/db';
 import { appUrl } from './bot.js';
 import { cardState, pack, WIDGET_HTML } from './card.js';
+import { STRETCHES } from './stretches.js';
 import { recordAndSend } from './metrics.js';
 import { pruneAnalytics } from './analytics.js';
 import { autoDigest } from './reports.js';
@@ -59,6 +60,13 @@ export async function reminderFor(u, nowMs, url) {
   const title = !day ? '' : program?.method === 'linear' ? 'kuch mashg‘uloti' : day.title;
   const todayLine = day && !trainedToday ? `Bugun — ${title}: ${(day.exercises ?? []).length} ta mashq${day.estMin ? `, ~${day.estMin} daqiqa` : ''}.` : '';
   const open = (text, path = '') => (url ? { text, web_app: { url: url + path } } : null);
+  // dam olish kuni (dastur bor, bugun mashg'ulot yo'q va qilinmagan) — karta ichida cho'zilish / nafas mashqi
+  const rest = !day && days.length > 0 && !trainedToday;
+  const rid = hour < 15 ? 'stretch-morning' : 'stretch-evening';
+  const restMin = STRETCHES[rid].m;
+  const restCard = rest ? `🧘 Bugun dam olish kuni — ${restMin} daqiqa cho‘zilish yoki 1 daqiqa nafas mashqi shu yerning o‘zida.` : '';
+  const restText = rest ? `🧘 Bugun dam olish kuni — mushaklar tiklanadi. ${restMin} daqiqalik cho‘zilish bunga yordam beradi.` : '';
+  const restBtn = rest ? open('🧘 Cho‘zilishni ochish', `stretch/${rid}`) : null;
 
   if (weekday === 0 && (await claim(u.id, 'week', today))) {
     const from = localDate(nowMs - 7 * DAY_MS, tz);
@@ -77,11 +85,17 @@ export async function reminderFor(u, nowMs, url) {
           }
     const planned = days.length;
     const verdict = !week.length ? 'Bu hafta qaytamizmi? Kichik qadamdan boshlang — 30 daqiqa ham hisob.' : planned && week.length >= planned ? 'Reja to‘liq bajarildi — zo‘r! 🔥' : 'Bu hafta yana bir qadam oldinga!';
-    const text = [`📊 ${hi} O‘tgan hafta: ${week.length}${planned ? `/${planned}` : ''} mashg‘ulot${sets ? `, ${sets} set, ${fmtNum(volume)} kg` : ''}.`, verdict, todayLine].filter(Boolean).join('\n\n');
-    const rows = [[open('📈 Hisobotni ochish', `report?w=${from}`)], todayLine ? [open('💪 Mashg‘ulotni boshlash')] : []].map((r) => r.filter(Boolean)).filter((r) => r.length);
+    const head = [`📊 ${hi} O‘tgan hafta: ${week.length}${planned ? `/${planned}` : ''} mashg‘ulot${sets ? `, ${sets} set, ${fmtNum(volume)} kg` : ''}.`, verdict];
+    const text = [...head, todayLine || restText].filter(Boolean).join('\n\n');
+    const rows = [[open('📈 Hisobotni ochish', `report?w=${from}`)], todayLine ? [open('💪 Mashg‘ulotni boshlash')] : [restBtn]].map((r) => r.filter(Boolean)).filter((r) => r.length);
     const markup = rows.length ? { reply_markup: { inline_keyboard: rows } } : {};
-    // mashg'ulot kuni — hafta natijasi «Bugungi karta» izohida (bitta xabar)
-    return { kind: 'week', day: today, msg: { chat_id: u.tg_id, text, ...markup }, card: todayLine ? { caption: text, ...markup } : null };
+    // hafta natijasi «Bugungi karta» izohida (bitta xabar): mashg'ulot yoki dam olish kuni
+    const caption = [...head, todayLine || restCard].filter(Boolean).join('\n\n');
+    return { kind: 'week', day: today, msg: { chat_id: u.tg_id, text, ...markup }, card: todayLine || rest ? { caption, ...markup } : null };
+  }
+  if (weekday !== 0 && rest && (await claim(u.id, 'day', today))) {
+    const markup = restBtn ? { reply_markup: { inline_keyboard: [[restBtn]] } } : {};
+    return { kind: 'day', day: today, rest: true, msg: { chat_id: u.tg_id, text: restText.replace('🧘 ', `🧘 ${hi} `), ...markup }, card: { caption: restCard.replace('🧘 ', `🧘 ${hi} `), ...markup } };
   }
   if (weekday !== 0 && todayLine && (await claim(u.id, 'day', today))) {
     const btn = open('💪 Boshlash');
@@ -94,7 +108,7 @@ export async function reminderFor(u, nowMs, url) {
 const isBlocked = (e) => e && (e.code === 403 || (e.code === 400 && /chat not found/i.test(String(e.description ?? ''))));
 
 /**
- * Eslatmani yuborish: mashg'ulot kuni — «Bugungi karta» vidjeti (lib/card.js), izohda — matn, ostida — «Boshlash».
+ * Eslatmani yuborish: «Bugungi karta» vidjeti (lib/card.js) — mashg'ulot kuni reja, dam olish kuni cho'zilish / nafas; izohda — matn, ostida — tugma.
  * Vidjet yuborilmasa (eski Telegram, Bot API xatosi) — oddiy matn. Bloklangan / juda ko'p so'rov — xato yuqoriga.
  */
 async function deliver(u, r, nowMs, send) {
@@ -127,7 +141,7 @@ export async function runReminders(nowMs = Date.now(), send = (p, method = 'send
       if (!r) continue;
       const via = await deliver(u, r, nowMs, send);
       out.sent++;
-      events.push({ event: 'bot_reminder_sent', event_id: `remind:${u.tg_id}:${r.kind}:${r.day}`, timestamp: at, user: { telegram_id: Number(u.tg_id) }, properties: { kind: r.kind, via } });
+      events.push({ event: 'bot_reminder_sent', event_id: `remind:${u.tg_id}:${r.kind}:${r.day}`, timestamp: at, user: { telegram_id: Number(u.tg_id) }, properties: { kind: r.kind, via, ...(r.rest ? { rest: true } : {}) } });
     } catch (e) {
       // foydalanuvchi botni bloklagan / botga hech yozmagan — eslatmalar o'chiriladi
       if (isBlocked(e)) {

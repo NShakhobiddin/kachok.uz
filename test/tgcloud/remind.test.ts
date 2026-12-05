@@ -68,12 +68,58 @@ describe('Eslatmalar', () => {
     expect(sent).toHaveLength(1);
   });
 
-  it('bugun allaqachon shug‘ullangan, dam kuni yoki vaqt oynasidan tashqari — xabar yo‘q', async () => {
-    await setup([log('L1', '2026-11-25T02:00:00Z', [[100, 5]])]);
+  it('bugun allaqachon shug‘ullangan yoki vaqt oynasidan tashqari — xabar yo‘q', async () => {
+    await setup([log('L1', '2026-11-25T02:00:00Z', [[100, 5]]), log('L2', '2026-11-26T02:00:00Z', [[100, 5]])]);
     await runReminders(WED_0830, send);
-    await runReminders(at('2026-11-26T03:30:00Z'), send); // payshanba — dam
+    await runReminders(at('2026-11-26T03:30:00Z'), send); // payshanba — dam, lekin shug'ullangan
     await runReminders(at('2026-11-27T08:00:00Z'), send); // juma 13:00 — oynadan tashqari
     expect(sent).toHaveLength(0);
+  });
+
+  it('dam olish kuni — cho‘zilish / nafas kartasi, kuniga bitta; dastur yo‘q — xabar yo‘q', async () => {
+    await setup();
+    const THU = at('2026-11-26T03:30:00Z');
+    expect(await runReminders(THU, send)).toMatchObject({ sent: 1 });
+    expect(sent[0].method).toBe('sendWidget');
+    expect(body(sent[0])).toBe('🧘 Salom, Sardor! Bugun dam olish kuni — 6 daqiqa cho‘zilish yoki 1 daqiqa nafas mashqi shu yerning o‘zida.');
+    expect(card(sent[0])).toMatchObject({ wd: 'Payshanba', t: '', z: [0, 6], nx: 'Ertaga: Butun tana · 1 mashq' });
+    expect(card(sent[0]).rt.length).toBeGreaterThan(3);
+    const btn = sent[0].reply_markup!.inline_keyboard[0][0];
+    expect(btn.text).toMatch(/Cho‘zilish/);
+    expect(btn.web_app!.url).toBe('https://app1.tgcloud.ai/stretch/stretch-morning');
+    await runReminders(THU + 3600_000, send);
+    expect(sent).toHaveLength(1);
+    // dastur hali tuzilmagan — dam kuni ham, mashg'ulot kuni ham jim
+    sent.length = 0;
+    await setup([], { method: 'hypertrophy', days: [] });
+    await runReminders(at('2026-11-27T03:30:00Z'), send);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('dam olish kuni, vidjet yuborilmasa — oddiy matn va «Cho‘zilishni ochish»', async () => {
+    await setup();
+    const sendNoWidget = async (p: unknown, method = 'sendMessage') => {
+      if (method === 'sendWidget') throw Object.assign(new Error('x'), { code: 400, description: 'Bad Request: method not found' });
+      await send(p, method);
+    };
+    await runReminders(at('2026-11-26T03:30:00Z'), sendNoWidget);
+    expect(sent[0].method).toBe('sendMessage');
+    expect(sent[0].text).toBe('🧘 Salom, Sardor! Bugun dam olish kuni — mushaklar tiklanadi. 6 daqiqalik cho‘zilish bunga yordam beradi.');
+    expect(sent[0].reply_markup!.inline_keyboard[0][0].text).toBe('🧘 Cho‘zilishni ochish');
+  });
+
+  it('dushanba dam kuni bo‘lsa — hafta natijasi dam kuni kartasi izohida', async () => {
+    const prog = program();
+    prog.days[0].weekday = 1; // «Yuqori tana» seshanbaga
+    await setup([], prog);
+    await runReminders(MON_0900, send);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].method).toBe('sendWidget');
+    expect(body(sent[0])).toContain('O‘tgan hafta: 0/3 mashg‘ulot');
+    expect(body(sent[0])).toContain('Bugun dam olish kuni — 6 daqiqa cho‘zilish');
+    expect(card(sent[0])).toMatchObject({ wd: 'Dushanba', t: '', nx: 'Ertaga: Yuqori tana · 2 mashq' });
+    const kb = sent[0].reply_markup!.inline_keyboard;
+    expect(kb[1][0].web_app!.url).toBe('https://app1.tgcloud.ai/stretch/stretch-morning');
   });
 
   it('dushanba: o‘tgan hafta natijasi + bugungi reja; hisobot havolasi', async () => {
@@ -134,10 +180,11 @@ describe('Eslatmalar', () => {
     // chorshanbadagi «Pastki tana» shu hafta payshanbaga ko'chirilgan
     await setup([{ kind: 'meta', id: 'state', updatedAt: Date.now(), data: { weekMoves: { week: '2026-11-23', moves: { d2: 3 } } } }]);
     await runReminders(WED_0830, send);
-    expect(sent).toHaveLength(0);
+    // chorshanba endi dam kuni — ertaga ko'chirilgan mashg'ulot
+    expect(card(sent[0])).toMatchObject({ wd: 'Chorshanba', t: '', nx: 'Ertaga: Pastki tana · 3 mashq' });
     await runReminders(at('2026-11-26T03:30:00Z'), send);
-    expect(sent).toHaveLength(1);
-    expect(card(sent[0])).toMatchObject({ wd: 'Payshanba', t: 'Pastki tana' });
+    expect(sent).toHaveLength(2);
+    expect(card(sent[1])).toMatchObject({ wd: 'Payshanba', t: 'Pastki tana' });
   });
 
   it('sozlash: ro‘yxatdan o‘tmagan — rad; noto‘g‘ri soat/mintaqa — eskisi qoladi', async () => {
