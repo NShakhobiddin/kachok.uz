@@ -154,7 +154,8 @@ export function initMetrics(): void {
   started = true;
   setMetricsSink((event, props) => track(event, props));
   if (!transport()) return;
-  emit('app_open', { version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '' });
+  const platform = (window as unknown as { Telegram?: { WebApp?: { platform?: string } } }).Telegram?.WebApp?.platform;
+  emit('app_open', { version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '', ...(platform && platform !== 'unknown' ? { platform } : {}) });
   document.addEventListener('click', onClick, { capture: true, passive: true });
   setInterval(() => void flush(), FLUSH_MS);
   document.addEventListener('visibilitychange', () => {
