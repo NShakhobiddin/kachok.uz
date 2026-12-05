@@ -1,5 +1,5 @@
 // Shaxsiy chatdagi xabarlar: kontakt — ro'yxatdan o'tishda raqamni ulash; /start — salom va ilovani ochish tugmasi
-// (/start f_KOD — do'st taklifi). Har xabar analitikaga ham yoziladi (lib/metrics.js).
+// (/start f_KOD — do'st taklifi); ro'yxatdan o'tgan foydalanuvchiga /start va /bugun — «Bugungi karta». Har xabar analitikaga ham yoziladi (lib/metrics.js).
 import { api } from 'sdk';
 import { savePhone } from '../lib/account.js';
 import { adminReply, startReply } from '../lib/bot.js';
@@ -9,14 +9,29 @@ import { botEvents, recordAndSend } from '../lib/metrics.js';
 
 export default async function (message) {
   const text = message && typeof message.text === 'string' ? message.text.trim() : '';
-  // /bugun — «Bugungi karta» vidjeti (eski Telegram'da yoki xatoda — oddiy matn); ro'yxatdan o'tmagan — /start javobi
-  if (/^\/bugun(@\w+)?$/i.test(text) && message.chat && message.chat.type === 'private') {
-    const card = await cardMessage(message.from && message.from.id);
+  // /bugun va ro'yxatdan o'tgan foydalanuvchining /start'i — «Bugungi karta» vidjeti (eski Telegram'da yoki xatoda — oddiy matn).
+  // Ro'yxatdan o'tmagan: /start — salom; /bugun — nima qilish kerakligi. /start f_KOD (do'st taklifi) — har doim salom.
+  const isStart = /^\/start(@\w+)?$/i.test(text);
+  const isToday = /^\/bugun(@\w+)?$/i.test(text);
+  if ((isStart || isToday) && message.chat && message.chat.type === 'private') {
+    const name = ((message.from && message.from.first_name) || '').slice(0, 64).trim();
+    const card = await cardMessage(message.from && message.from.id, Date.now(), isStart ? `Salom${name ? `, ${name}` : ''}! 👋` : '');
     if (card) {
       try {
         await api.sendWidget(card.widget);
       } catch {
         await api.sendMessage(card.text);
+      }
+      await recordAndSend(botEvents(message), 'bot');
+      return;
+    }
+    if (isToday) {
+      const r = await startReply(message);
+      if (r) {
+        await api.sendMessage({
+          ...r,
+          text: '📋 Bugungi karta ilovada ro‘yxatdan o‘tgandan keyin ishlaydi: pastdagi tugma bilan GYMbos’ni oching va telefon raqamingizni ulang. Keyin /bugun ni qayta yozing.',
+        });
       }
       await recordAndSend(botEvents(message), 'bot');
       return;

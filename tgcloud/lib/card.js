@@ -205,12 +205,13 @@ export async function onWidgetQuery(q, nowMs = Date.now()) {
  * /bugun buyrug'i: istalgan paytda bugungi karta (dam kunida ham — suv va halqalar). Ro'yxatdan o'tmagan — null.
  * { widget: sendWidget parametrlari, text: vidjet yuborilmasa — sendMessage parametrlari }
  */
-export async function cardMessage(tgId, nowMs = Date.now()) {
+export async function cardMessage(tgId, nowMs = Date.now(), greet = '') {
   const u = Number.isSafeInteger(Number(tgId)) ? await db.get(sql`SELECT id, tg_id, tz_offset, registered_at FROM users WHERE tg_id = ${Number(tgId)}`) : null;
   if (!u || u.registered_at == null) return null;
   const st = await cardState(u, nowMs);
   const url = await appUrl();
-  const caption = st.t ? `💪 Bugun — ${st.t}: ${st.n} ta mashq${st.m ? `, ~${st.m} daqiqa` : ''}.` : '🧘 Bugun dam olish kuni — suv iching va yengil cho‘ziling.';
+  const line = st.t ? `💪 Bugun — ${st.t}: ${st.n} ta mashq${st.m ? `, ~${st.m} daqiqa` : ''}.` : '🧘 Bugun dam olish kuni — suv iching va yengil cho‘ziling.';
+  const caption = greet ? `${greet}\n${line}` : line;
   const markup = url ? { reply_markup: { inline_keyboard: [[{ text: st.t && !st.f ? '💪 Boshlash' : '💪 Ilovani ochish', web_app: { url } }]] } } : {};
   return {
     widget: { chat_id: u.tg_id, html: WIDGET_HTML, chat_data: pack(st), allow_queries: true, show_caption_above_media: true, caption, ...markup },

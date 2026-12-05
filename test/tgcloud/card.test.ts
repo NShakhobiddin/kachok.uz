@@ -166,6 +166,31 @@ describe('/bugun buyrug‘i', () => {
   });
 });
 
+describe('/start — ro‘yxatdan o‘tgan foydalanuvchiga karta', () => {
+  const msg = (text: string, from = 4001) => ({ message_id: 5, chat: { id: from, type: 'private' }, from: { id: from, first_name: 'Sardor' }, text, date: 0 });
+
+  it('/start — salom va bugungi karta; /start f_KOD — do‘st taklifi salomi', async () => {
+    await setup();
+    await onMessage(msg('/start'));
+    const w = calls.find((c) => c.method === 'sendWidget')!.params as { caption: string };
+    expect(w.caption.startsWith('Salom, Sardor! 👋\n')).toBe(true);
+    calls.length = 0;
+    await onMessage(msg('/start f_ab12cd34'));
+    expect(calls.some((c) => c.method === 'sendWidget')).toBe(false);
+    expect((calls.find((c) => c.method === 'sendMessage')!.params as { text: string }).text).toContain('taklif qildi');
+  });
+
+  it('ro‘yxatdan o‘tmagan: /start — odatiy salom, /bugun — nima qilish kerakligi va «Ochish» tugmasi', async () => {
+    await onMessage(msg('/start', 6006));
+    await onMessage(msg('/bugun', 6006));
+    const [a, b] = calls.filter((c) => c.method === 'sendMessage').map((c) => c.params as { text: string; reply_markup: { inline_keyboard: { web_app?: { url: string } }[][] } });
+    expect(a.text).toContain('Salom, Sardor!');
+    expect(b.text).toContain('ro‘yxatdan o‘tgandan keyin');
+    expect(b.reply_markup.inline_keyboard[0][0].web_app?.url).toBe('https://app1.tgcloud.ai/');
+    expect(calls.some((c) => c.method === 'sendWidget')).toBe(false);
+  });
+});
+
 describe('Bugungi karta: vidjet kodi', () => {
   it('HTML chegaralarda: ≤ 32 KB va siqilganda ≤ 4 KB (zaxira bilan)', () => {
     const raw = new TextEncoder().encode(WIDGET_HTML);
