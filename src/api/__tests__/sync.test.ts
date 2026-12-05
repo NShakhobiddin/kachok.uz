@@ -217,6 +217,60 @@ describe('sinxronlash', () => {
     expect((rows.get('profile:me')?.data as Profile).name).toBe('A');
   });
 
+  it('davom etayotgan mashg‘ulot: boshqa qurilmada tiklanadi, tugatilsa u yerda ham yopiladi', async () => {
+    S().setAccount(acc);
+    const day = S().program!.days[0];
+    S().startWorkout(day, day.exercises);
+    S().updateSet(0, 0, { kg: 40, reps: 8, done: true });
+    await tick();
+    await syncNow();
+    expect(rows.get('active:current')?.deleted).toBe(false);
+    const devA = snap();
+    // B qurilma (yangi telefon): mashg'ulot va bajarilgan set tiklanadi
+    S().reset();
+    S().setProfile(profile);
+    S().setAccount(acc);
+    await syncNow();
+    expect(S().active?.log.id).toBe(devA.active.log.id);
+    expect(S().active?.log.exercises[0].sets[0]).toMatchObject({ kg: 40, reps: 8, done: true });
+    // B da yana bitta set va tugatish
+    S().updateSet(0, 1, { kg: 40, reps: 7, done: true });
+    await tick();
+    const log = S().finishWorkout();
+    await tick();
+    await syncNow();
+    expect(rows.get('active:current')?.deleted).toBe(true);
+    // A qurilma: mashg'ulot yopiladi, tugagan mashg'ulot tarixda
+    device(devA);
+    await syncNow();
+    expect(S().active).toBeNull();
+    expect(S().logs.map((l) => l.id)).toContain(log!.id);
+  });
+
+  it('bulutdan kelgan buzuq mashg‘ulot qurilmani yiqitmaydi', async () => {
+    S().setAccount(acc);
+    rows.set('active:current', { kind: 'active', id: 'current', data: { plan: 'x', index: 'y' }, updated_at: Date.now(), deleted: false, seq: 999 });
+    await syncNow();
+    expect(S().active).toBeNull();
+  });
+
+  it('hafta ko‘chirishlari boshqa qurilmaga o‘tadi; buzuq qiymat tozalanadi', async () => {
+    S().setAccount(acc);
+    await syncNow();
+    const devA = snap();
+    S().setWeekMoves({ week: '2026-10-26', moves: { d1: 3 } });
+    await tick();
+    await syncNow();
+    device(devA);
+    await syncNow();
+    expect(S().weekMoves).toEqual({ week: '2026-10-26', moves: { d1: 3 } });
+    // eski yoki buzuq mijoz yozgan qiymat
+    const meta = rows.get('meta:state')!;
+    rows.set('meta:state', { ...meta, data: { ...(meta.data as object), weekMoves: { week: 'yo‘q', moves: { d1: 9 } } }, updated_at: Date.now() + 1000, seq: 1000 });
+    await syncNow();
+    expect(S().weekMoves).toBeUndefined();
+  });
+
   it('tahrir vaqti: qaysi hujjat o‘zgargani aniqlanadi', () => {
     const prev = S();
     S().addFood(food('x', 0));

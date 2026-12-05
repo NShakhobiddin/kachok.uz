@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { clickSign } from '../src/billing/click.js';
 import { createDb, migrate, type Db, type Queryable } from '../src/db/index.js';
 import { loadEnv } from '../src/env.js';
 import { rateLimit, scrubError } from '../src/lib/http.js';
 import { MAX_FAILS_PER_DAY } from '../src/routes/auth.js';
+import { LIMITS } from '../src/routes/sync.js';
 import { ConsoleSms } from '../src/sms/index.js';
 
 const SECRET = 'Qm9yZXRo-7uKx2LpV9aN3cW8dT5fH1jS6gZ4bY0eR';
@@ -515,7 +516,16 @@ describe('15. Sportchiga qaytgan murabbiy', () => {
 });
 
 describe('16. Foydalanuvchi kvotasi', () => {
-  it('20 MB dan oshsa — 413 quota; o‘chirish har doim mumkin', async () => {
+  it('chegara — 100 MB', () => {
+    expect(LIMITS.quotaBytes).toBe(100 * 1024 * 1024);
+  });
+
+  it('hajmdan oshsa — 413 quota; o‘chirish har doim mumkin (testda 20 MB)', async () => {
+    const keep = LIMITS.quotaBytes;
+    LIMITS.quotaBytes = 20 * 1024 * 1024;
+    onTestFinished(() => {
+      LIMITS.quotaBytes = keep;
+    });
     const { app } = await setup();
     const u = await login(app, '998901999999');
     const batch = (b: number) => Array.from({ length: 15 }, (_, i) => ({ kind: 'meta', id: `m${b}-${i}`, updatedAt: 1, data: { blob: 'x'.repeat(250 * 1024 - 20) } }));

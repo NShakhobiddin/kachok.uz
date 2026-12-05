@@ -2,6 +2,8 @@
 // versiyadagi fayl) ilovani buzib qo'ymasin. Faqat exportData yozadigan kalitlar qabul qilinadi.
 import { clampKcalAdjust } from '../engine/nutrition';
 import { GROUP_ORDER } from '../data/catalog';
+import type { WeekMoves } from '../engine/today';
+import type { ActiveWorkout } from './useStore';
 import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
 
 type Obj = Record<string, unknown>;
@@ -305,13 +307,23 @@ export function repairState(st: unknown): Record<string, unknown> {
   if (isObj(sync) && isNum(sync.cursor) && isObj(sync.hashes) && isObj(sync.stamps)) out.sync = { ...sync, status: 'idle', error: undefined };
   out.seenNotes = strs(s.seenNotes);
   if (isStr(s.programAck)) out.programAck = s.programAck;
-  out.active = null;
-  const a = s.active;
-  if (isObj(a) && Array.isArray(a.plan) && isNum(a.index)) {
-    const log = sanitizeLog(a.log);
-    const plan = a.plan.map(sanitizePlanned);
-    if (log && log.exercises.length === plan.length && plan.every(Boolean) && log.exercises.length > 0)
-      out.active = { ...a, log, plan, restEndsAt: isNum(a.restEndsAt) ? a.restEndsAt : null, restTotal: isNum(a.restTotal) ? a.restTotal : 0, index: Math.min(Math.max(0, a.index), plan.length - 1) };
-  }
+  out.active = sanitizeActive(s.active);
   return out;
+}
+
+/** Davom etayotgan mashg'ulot (qurilmada saqlangan yoki bulutdan kelgan): buzuq bo'lsa — null */
+export function sanitizeActive(a: unknown): ActiveWorkout | null {
+  if (!isObj(a) || !Array.isArray(a.plan) || !isNum(a.index)) return null;
+  const log = sanitizeLog(a.log);
+  const plan = a.plan.map(sanitizePlanned);
+  if (!log || log.exercises.length !== plan.length || !plan.every(Boolean) || log.exercises.length === 0) return null;
+  return { ...a, log, plan, restEndsAt: isNum(a.restEndsAt) ? a.restEndsAt : null, restTotal: isNum(a.restTotal) ? a.restTotal : 0, index: Math.min(Math.max(0, a.index), plan.length - 1) } as unknown as ActiveWorkout;
+}
+
+/** Shu haftaga ko'chirilgan kunlar: { week: YYYY-MM-DD, moves: { kun id: 0..6 } } */
+export function sanitizeWeekMoves(v: unknown): WeekMoves | undefined {
+  if (!isObj(v) || !isStr(v.week) || !/^\d{4}-\d{2}-\d{2}$/.test(v.week) || !isObj(v.moves)) return undefined;
+  const moves: Record<string, number> = {};
+  for (const [k, d] of Object.entries(v.moves)) if (k.length <= 64 && isNum(d) && Number.isInteger(d) && d >= 0 && d <= 6) moves[k] = d;
+  return { week: v.week, moves };
 }

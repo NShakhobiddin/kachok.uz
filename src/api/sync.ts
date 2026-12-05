@@ -4,12 +4,14 @@
 // ovqat kundaligi va meta hujjatini (bir nechta qurilma bir vaqtda yozadigan) birlashtiramiz, keyin yuboramiz.
 import { clampKcalAdjust } from '../engine/nutrition';
 import { useStore } from '../store/useStore';
-import { sanitizeBody, sanitizeFood, sanitizeLog, sanitizeProfile, sanitizeProgram } from '../store/sanitize';
+import { sanitizeActive, sanitizeBody, sanitizeFood, sanitizeLog, sanitizeProfile, sanitizeProgram, sanitizeWeekMoves } from '../store/sanitize';
+import type { ActiveWorkout } from '../store/useStore';
 import type { BodyEntry, FoodEntry, Profile, Program, WorkoutLog } from '../types';
 import { api, apiEnabled, refreshMe } from './client';
 import { scall, serverless, TGCLOUD, tgUserId } from './serverless';
 
-type Kind = 'profile' | 'program' | 'log' | 'body' | 'food' | 'meta';
+/** active — davom etayotgan mashg'ulot (id «current»): tugasa yoki bekor qilinsa — bulutda ham o'chiriladi */
+type Kind = 'profile' | 'program' | 'log' | 'body' | 'food' | 'meta' | 'active';
 interface Doc {
   kind: Kind;
   id: string;
@@ -29,7 +31,7 @@ const key = (kind: string, id: string) => `${kind}:${id}`;
 const SINGLETONS: Kind[] = ['profile', 'program', 'meta'];
 
 /** meta:state hujjatidagi kalitlar */
-export const META_KEYS = ['water', 'stretchLog', 'readiness', 'lessonsDone', 'kcalAdjust', 'kcalAdjustAt', 'setDelta', 'setDeltaMeso', 'seenAchievements', 'settings', 'exNotes', 'goals'] as const;
+export const META_KEYS = ['water', 'stretchLog', 'readiness', 'lessonsDone', 'kcalAdjust', 'kcalAdjustAt', 'setDelta', 'setDeltaMeso', 'seenAchievements', 'settings', 'exNotes', 'goals', 'weekMoves'] as const;
 type MetaKey = (typeof META_KEYS)[number];
 
 /** Tez xesh (FNV-1a) — hujjat o'zgarganini aniqlash uchun */
@@ -52,6 +54,7 @@ export function collectDocs(): Map<string, Doc> {
   const put = (kind: Kind, id: string, data: unknown) => out.set(key(kind, id), { kind, id, data });
   if (s.profile) put('profile', 'me', s.profile);
   if (s.program) put('program', 'current', s.program);
+  if (s.active) put('active', 'current', s.active);
   for (const l of s.logs) if (l.finishedAt) put('log', l.id, l);
   for (const b of s.body) put('body', b.date, b);
   // ovqat kundaligi — har kun bitta hujjat
@@ -134,7 +137,7 @@ function applyRemote(docs: RemoteDoc[], c: Ctx, preferServer: boolean) {
   if (!docs.length) return;
   const st = useStore.getState();
   const local = collectDocs();
-  let { profile, program, logs, body, food } = st;
+  let { profile, program, logs, body, food, active } = st;
   let meta: Record<string, unknown> | null = null;
   for (const d of docs) {
     const k = key(d.kind, d.id);
@@ -185,24 +188,40 @@ function applyRemote(docs: RemoteDoc[], c: Ctx, preferServer: boolean) {
       delete c.hashes[k];
       if (d.kind === 'log') logs = logs.filter((l) => l.id !== d.id);
       if (d.kind === 'body') body = body.filter((b) => b.date !== d.id);
+      // mashg'ulot boshqa qurilmada tugatilgan yoki bekor qilingan
+      if (d.kind === 'active') active = null;
       continue;
     }
     const h = hash(d.data);
     if (c.hashes[k] === h) continue; // o'zimiz yuborgan nusxa qaytdi
     // serverdagi buzuq yoki eski sxemadagi hujjat qurilmani yiqitmasin: tozalanadi, yaroqsizi o'tkazib yuboriladi
-    const clean = d.kind === 'profile' ? sanitizeProfile(d.data) : d.kind === 'program' ? sanitizeProgram(d.data) : d.kind === 'log' ? sanitizeLog(d.data) : d.kind === 'body' ? sanitizeBody(d.data) : null;
+    const clean =
+      d.kind === 'profile'
+        ? sanitizeProfile(d.data)
+        : d.kind === 'program'
+          ? sanitizeProgram(d.data)
+          : d.kind === 'log'
+            ? sanitizeLog(d.data)
+            : d.kind === 'body'
+              ? sanitizeBody(d.data)
+              : d.kind === 'active'
+                ? sanitizeActive(d.data)
+                : null;
     if (!clean) continue;
     c.hashes[k] = h;
     if (d.kind === 'profile') profile = clean as Profile;
     else if (d.kind === 'program') program = clean as Program;
     else if (d.kind === 'log') logs = [...logs.filter((l) => l.id !== d.id), clean as WorkoutLog];
     else if (d.kind === 'body') body = [...body.filter((b) => b.date !== d.id), clean as BodyEntry].sort((a, b) => a.date.localeCompare(b.date));
+    else if (d.kind === 'active') active = clean as ActiveWorkout;
   }
   // eski mijozdan kelgan haddan tashqari kaloriya tuzatishi chegaraga keltiriladi
   if (meta && typeof meta.kcalAdjust === 'number') meta.kcalAdjust = clampKcalAdjust(meta.kcalAdjust);
+  // hafta ko'chirishlari: buzuq qiymat Bugun sahifasini yiqitmasin
+  if (meta && 'weekMoves' in meta) meta.weekMoves = sanitizeWeekMoves(meta.weekMoves);
   applying = true;
   try {
-    useStore.setState({ profile, program, logs, body, food, ...(meta ?? {}) });
+    useStore.setState({ profile, program, logs, body, food, active, ...(meta ?? {}) });
   } finally {
     applying = false;
   }
@@ -304,7 +323,7 @@ async function run() {
     for (const k of Object.keys(c.hashes)) {
       if (local.has(k)) continue;
       const [kind, ...rest] = k.split(':');
-      if (kind !== 'log' && kind !== 'body' && kind !== 'food') continue;
+      if (kind !== 'log' && kind !== 'body' && kind !== 'food' && kind !== 'active') continue;
       pending.push({ ch: { kind: kind as Kind, id: rest.join(':'), data: null, updatedAt: at(k), deleted: true }, k });
     }
 
@@ -345,6 +364,7 @@ export function touchedDocs(s: ReturnType<typeof useStore.getState>, prev: Retur
   const touched: string[] = [];
   if (s.profile !== prev.profile) touched.push('profile:me');
   if (s.program !== prev.program) touched.push('program:current');
+  if (s.active !== prev.active) touched.push('active:current');
   if (META_KEYS.some((k) => s[k] !== prev[k])) touched.push('meta:state');
   if (s.logs !== prev.logs) {
     const before = new Map(prev.logs.map((l) => [l.id, l]));

@@ -62,6 +62,8 @@ export const SYNC_DOC_SCHEMAS = {
   body: syncBody,
   food: syncFood,
   meta: z.object({}).passthrough(),
+  /** davom etayotgan mashg'ulot: ilova o'qishda tozalaydi (sanitizeActive) */
+  active: z.object({}).passthrough(),
 } as const;
 
 // --- Murabbiy yuborgan dastur: qat'iy tekshiruv (ilova muharriri chegaralaridan biroz kengroq) ---

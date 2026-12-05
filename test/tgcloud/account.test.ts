@@ -147,13 +147,38 @@ describe('tgcloud: bulutga sinxronlash', () => {
     expect(await errCode(sync({ since: -1, changes: [] }, A))).toBe('BAD_REQUEST');
   });
 
-  it('kvota: 20 MB dan oshsa — QUOTA', async () => {
+  it('chegaralar: 100 MB va 50 000 hujjat (yillar davomida yetadi)', async () => {
+    const { LIMITS } = await import('../../tgcloud/lib/sync.js');
+    expect(LIMITS).toEqual({ quotaBytes: 100 * 1024 * 1024, maxDocs: 50_000 });
+  });
+
+  it('kvota: hajmdan oshsa — QUOTA (testda 20 MB)', async () => {
+    const { LIMITS } = await import('../../tgcloud/lib/sync.js');
+    const keep = { ...LIMITS };
+    LIMITS.quotaBytes = 20 * 1024 * 1024;
+    try {
+      await register({}, A);
+      const chunk = 'x'.repeat(250 * 1024);
+      for (let i = 0; i < 81; i++) await sync({ since: 0, changes: [doc('log', `L${i}`, { s: chunk })] }, A);
+      const err = await sync({ since: 0, changes: [doc('log', 'L-over', { s: chunk })] }, A).catch((e) => e);
+      expect(await errCode(sync({ since: 0, changes: [doc('log', 'L-over', { s: chunk })] }, A))).toBe('QUOTA');
+      expect(String(err.message)).toContain('20 MB');
+      // mavjud hujjatni almashtirish kvotaga qo'shilmaydi
+      expect(await errCode(sync({ since: 0, changes: [doc('log', 'L0', { s: 'small' }, 9999)] }, A))).toBeNull();
+    } finally {
+      Object.assign(LIMITS, keep);
+    }
+  });
+
+  it('davom etayotgan mashg‘ulot (active) saqlanadi va o‘chiriladi', async () => {
     await register({}, A);
-    const chunk = 'x'.repeat(250 * 1024);
-    for (let i = 0; i < 81; i++) await sync({ since: 0, changes: [doc('log', `L${i}`, { s: chunk })] }, A);
-    expect(await errCode(sync({ since: 0, changes: [doc('log', 'L-over', { s: chunk })] }, A))).toBe('QUOTA');
-    // mavjud hujjatni almashtirish kvotaga qo'shilmaydi
-    expect(await errCode(sync({ since: 0, changes: [doc('log', 'L0', { s: 'small' }, 9999)] }, A))).toBeNull();
+    const t = Date.now();
+    await sync({ since: 0, changes: [doc('active', 'current', { index: 1, plan: [] }, t)] }, A);
+    let got = (await sync({ since: 0, changes: [] }, A)).docs.find((d: { kind: string }) => d.kind === 'active');
+    expect(got?.data).toEqual({ index: 1, plan: [] });
+    await sync({ since: 0, changes: [{ kind: 'active', id: 'current', updatedAt: t + 1, deleted: true }] }, A);
+    got = (await sync({ since: 0, changes: [] }, A)).docs.find((d: { kind: string }) => d.kind === 'active');
+    expect(got?.deleted).toBe(true);
   });
 });
 
@@ -177,14 +202,23 @@ describe('tgcloud: audit tuzatishlari', () => {
     expect((await friendCode({}, A)).code).not.toBe(code);
   });
 
-  it('hujjatlar soni cheklangan (o‘chirilganlari ham); bo‘sh hujjatlar ham kvotada', async () => {
-    const { MAX_DOCS } = await import('../../tgcloud/lib/sync.js');
-    await register({}, A);
-    const t = Date.now();
-    for (let i = 0; i < MAX_DOCS; i += 400) await sync({ since: 0, changes: Array.from({ length: Math.min(400, MAX_DOCS - i) }, (_, j) => doc('log', `L${i + j}`, {}, t)) }, A);
-    expect(await errCode(sync({ since: 0, changes: [doc('log', 'one-more', {}, t)] }, A))).toBe('QUOTA');
-    // mavjud hujjatni yangilash — mumkin
-    expect(await errCode(sync({ since: 0, changes: [doc('log', 'L0', { x: 1 }, t + 1)] }, A))).toBeNull();
+  it('hujjatlar soni cheklangan; bo‘sh hujjatlar ham kvotada; o‘chirish joy bo‘shatadi (testda 2 000)', async () => {
+    const { LIMITS } = await import('../../tgcloud/lib/sync.js');
+    const keep = { ...LIMITS };
+    LIMITS.maxDocs = 2000;
+    try {
+      const MAX_DOCS = LIMITS.maxDocs;
+      await register({}, A);
+      const t = Date.now();
+      for (let i = 0; i < MAX_DOCS; i += 400) await sync({ since: 0, changes: Array.from({ length: Math.min(400, MAX_DOCS - i) }, (_, j) => doc('log', `L${i + j}`, {}, t)) }, A);
+      expect(await errCode(sync({ since: 0, changes: [doc('log', 'one-more', {}, t)] }, A))).toBe('QUOTA');
+      // mavjud hujjatni yangilash — mumkin
+      expect(await errCode(sync({ since: 0, changes: [doc('log', 'L0', { x: 1 }, t + 1)] }, A))).toBeNull();
+      // bittasini o'chirib, yangisini qo'shish — mumkin
+      expect(await errCode(sync({ since: 0, changes: [{ kind: 'log', id: 'L1', updatedAt: t + 2, deleted: true }, doc('log', 'one-more', {}, t + 2)] }, A))).toBeNull();
+    } finally {
+      Object.assign(LIMITS, keep);
+    }
   });
 
   it('so‘rov cheklovi Telegram id bo‘yicha — ma’lumotlarni o‘chirib qayta kirish uni nolga tushirmaydi', async () => {
