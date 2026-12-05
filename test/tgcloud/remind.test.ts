@@ -36,8 +36,12 @@ async function setup(extra: unknown[] = [], prog = program()) {
   await sync({ since: 0, changes: [{ kind: 'program', id: 'current', data: prog, updatedAt: Date.now() }, ...extra] }, A);
 }
 
-const sent: { chat_id: number; text: string; reply_markup?: { inline_keyboard: { text: string; web_app?: { url: string } }[][] } }[] = [];
-const send = async (p: unknown) => void sent.push(p as (typeof sent)[number]);
+type Sent = { method: string; chat_id: number; text?: string; caption?: string; chat_data?: string; html?: string; reply_markup?: { inline_keyboard: { text: string; web_app?: { url: string } }[][] } };
+const sent: Sent[] = [];
+const send = async (p: unknown, method = 'sendMessage') => void sent.push({ ...(p as Sent), method });
+/** yuborilgan xabar matni: kartada — izoh, oddiy xabarda — matn */
+const body = (m: Sent) => m.caption ?? m.text ?? '';
+const card = (m: Sent) => JSON.parse(m.chat_data!);
 
 beforeEach(() => {
   resetDb(schema);
@@ -52,10 +56,14 @@ describe('Eslatmalar', () => {
   it('mashg‘ulot kuni 8:00 da — bugungi reja va "Boshlash"; ikkinchi marta yuborilmaydi', async () => {
     await setup();
     expect(await runReminders(WED_0830, send)).toMatchObject({ checked: 1, sent: 1 });
+    // «Bugungi karta» vidjeti: izohda — matn, ostida — «Boshlash», ichida — holat
+    expect(sent[0].method).toBe('sendWidget');
     expect(sent[0].chat_id).toBe(3001);
-    expect(sent[0].text).toContain('Salom, Sardor!');
-    expect(sent[0].text).toContain('Pastki tana: 3 ta mashq, ~55 daqiqa');
+    expect(body(sent[0])).toContain('Salom, Sardor!');
+    expect(body(sent[0])).toContain('Pastki tana: 3 ta mashq, ~55 daqiqa');
     expect(sent[0].reply_markup!.inline_keyboard[0][0].web_app!.url).toBe('https://app1.tgcloud.ai/');
+    expect(card(sent[0])).toMatchObject({ d: '2026-11-25', wd: 'Chorshanba', t: 'Pastki tana', n: 3, m: 55, f: 0 });
+    expect(card(sent[0]).x.map((r: string[]) => r[0])).toEqual(['Shtanga bilan o‘tirib-turish', 'Rumincha o‘lik tortish']);
     await runReminders(WED_0830 + 3600_000, send);
     expect(sent).toHaveLength(1);
   });
@@ -72,8 +80,10 @@ describe('Eslatmalar', () => {
     await setup([log('L1', '2026-11-23T13:00:00Z', [[100, 5], [100, 5]]), log('L2', '2026-11-25T13:00:00Z', [[60, 10]]), log('old', '2026-11-16T13:00:00Z', [[50, 5]])]);
     await runReminders(MON_0900, send);
     expect(sent).toHaveLength(1);
-    expect(sent[0].text).toContain('O‘tgan hafta: 2/3 mashg‘ulot, 3 set, 1 600 kg');
-    expect(sent[0].text).toContain('Bugun — Yuqori tana');
+    expect(sent[0].method).toBe('sendWidget');
+    expect(body(sent[0])).toContain('O‘tgan hafta: 2/3 mashg‘ulot, 3 set, 1 600 kg');
+    expect(body(sent[0])).toContain('Bugun — Yuqori tana');
+    expect(card(sent[0]).h).toEqual([0, 3]);
     const kb = sent[0].reply_markup!.inline_keyboard;
     expect(kb[0][0].web_app!.url).toBe('https://app1.tgcloud.ai/report?w=2026-11-23');
     expect(kb[1][0].text).toMatch(/boshlash/i);
@@ -82,7 +92,8 @@ describe('Eslatmalar', () => {
   it('chiziqli A/B dasturida kun nomi aytilmaydi (navbatni ilova hisoblaydi)', async () => {
     await setup([], program('linear'));
     await runReminders(WED_0830, send);
-    expect(sent[0].text).toContain('Bugun — kuch mashg‘uloti');
+    expect(body(sent[0])).toContain('Bugun — kuch mashg‘uloti');
+    expect(card(sent[0])).toMatchObject({ t: 'Kuch mashg‘uloti', x: [] });
   });
 
   it('eslatma o‘chiq yoki ro‘yxatdan o‘tmagan — xabar yo‘q; boshqa soat va mintaqa hisobga olinadi', async () => {
@@ -105,6 +116,28 @@ describe('Eslatmalar', () => {
     await setup();
     expect(await runReminders(at('2026-11-27T03:30:00Z'), fail(403))).toMatchObject({ off: 1 });
     expect(await runReminders(at('2026-11-27T04:30:00Z'), send)).toMatchObject({ checked: 0 });
+  });
+
+  it('vidjet yuborilmasa (eski Telegram, Bot API xatosi) — oddiy matnli eslatma', async () => {
+    await setup();
+    const sendNoWidget = async (p: unknown, method = 'sendMessage') => {
+      if (method === 'sendWidget') throw Object.assign(new Error('x'), { code: 400, description: 'Bad Request: method not found' });
+      await send(p, method);
+    };
+    expect(await runReminders(WED_0830, sendNoWidget)).toMatchObject({ sent: 1, errors: 0 });
+    expect(sent[0].method).toBe('sendMessage');
+    expect(sent[0].text).toContain('Pastki tana: 3 ta mashq');
+    expect(sent[0].reply_markup!.inline_keyboard[0][0].text).toMatch(/boshlash/i);
+  });
+
+  it('kun boshqa kunga ko‘chirilgan bo‘lsa — eslatma yangi kuni keladi', async () => {
+    // chorshanbadagi «Pastki tana» shu hafta payshanbaga ko'chirilgan
+    await setup([{ kind: 'meta', id: 'state', updatedAt: Date.now(), data: { weekMoves: { week: '2026-11-23', moves: { d2: 3 } } } }]);
+    await runReminders(WED_0830, send);
+    expect(sent).toHaveLength(0);
+    await runReminders(at('2026-11-26T03:30:00Z'), send);
+    expect(sent).toHaveLength(1);
+    expect(card(sent[0])).toMatchObject({ wd: 'Payshanba', t: 'Pastki tana' });
   });
 
   it('sozlash: ro‘yxatdan o‘tmagan — rad; noto‘g‘ri soat/mintaqa — eskisi qoladi', async () => {

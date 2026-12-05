@@ -271,6 +271,18 @@ describe('sinxronlash', () => {
     expect(S().weekMoves).toBeUndefined();
   });
 
+  it('kunlik maqsadlar bulutga yoziladi (bot karta uchun o‘qiydi); buzuq qiymat tozalanadi', async () => {
+    S().setAccount(acc);
+    S().setTargets({ kcal: 2400, waterMl: 2000, waterTrainMl: 500 });
+    await tick();
+    await syncNow();
+    expect((rows.get('meta:state')?.data as { targets: unknown }).targets).toEqual({ kcal: 2400, waterMl: 2000, waterTrainMl: 500 });
+    const meta = rows.get('meta:state')!;
+    rows.set('meta:state', { ...meta, data: { ...(meta.data as object), targets: { kcal: -5, waterMl: 'x' } }, updated_at: Date.now() + 1000, seq: 2000 });
+    await syncNow();
+    expect(S().targets).toBeUndefined();
+  });
+
   it('tahrir vaqti: qaysi hujjat o‘zgargani aniqlanadi', () => {
     const prev = S();
     S().addFood(food('x', 0));

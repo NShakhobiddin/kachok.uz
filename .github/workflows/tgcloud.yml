@@ -61,6 +61,15 @@ jobs:
           mkdir -p .tgcloud
           npx tgcloud migrate --safe --local
           npx tgcloud push --force
+      # webhook: Telegram yangi handlerlarning yangilanishlarini ham yuborsin (masalan, widget_query — «Bugungi karta»)
+      - name: Webhook (allowed_updates)
+        if: steps.token.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx tgcloud webhook sync | tee webhook.out
+          if grep -q widget_query webhook.out; then echo "- Webhook: widget_query ✓ («Bugungi karta» tugmalari ishlaydi)" >> "$GITHUB_STEP_SUMMARY";
+          else echo "- ⚠️ Webhook: widget_query yo'q — «Bugungi karta»dagi «+1 suv» ishlamaydi (karta ko'rinadi)" >> "$GITHUB_STEP_SUMMARY"; fi
       # haqiqiy platformada: sxema, SQL va Bot API ishlaydimi (sinov foydalanuvchisi oxirida o'chiriladi)
       - name: Tekshiruv (smoke)
         if: steps.token.outputs.ok == 'true'

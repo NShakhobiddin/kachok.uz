@@ -22,7 +22,7 @@ export default async function (input, ctx) {
   await api.setChatMenuButton({ menu_button: { type: 'web_app', text: 'Ochish', web_app: { url } } });
   await api.setMyDescription({ description: DESCRIPTION });
   await api.setMyShortDescription({ short_description: SHORT });
-  await api.setMyCommands({ commands: [{ command: 'start', description: 'Ilovani ochish' }] });
+  await api.setMyCommands({ commands: [{ command: 'start', description: 'Ilovani ochish' }, { command: 'bugun', description: 'Bugungi karta: reja, suv, ovqat' }] });
   const me = await api.getMe();
   return { bot: me.username, mainApp: Boolean(me.has_main_web_app), menu: url };
 }

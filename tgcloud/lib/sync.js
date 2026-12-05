@@ -117,3 +117,33 @@ export async function sync(user, input) {
     more: heads.length > n,
   };
 }
+
+/**
+ * Bot «Bugungi karta»dan suv qo'shadi: meta:state hujjatidagi water[kun] ga ml qo'shiladi va yangi seq bilan yoziladi.
+ * Vaqt belgisi hujjatdagidan katta qilinadi — ilova uni "yangi" deb oladi va suvni hisoblagich sifatida birlashtiradi
+ * (ilovada o'sha paytda qo'shilgan stakanlar ham saqlanadi). Natija — kunning yangi qiymati (ml).
+ */
+export async function bumpWater(uid, day, ml) {
+  const row = await db.get(sql`SELECT data, updated_at, deleted FROM docs WHERE user_id = ${uid} AND kind = 'meta' AND doc_id = 'state'`);
+  let meta = {};
+  if (row && !Number(row.deleted) && row.data) {
+    try {
+      const v = JSON.parse(row.data);
+      if (isObj(v)) meta = v;
+    } catch {
+      /* buzuq hujjat — yangisi yoziladi */
+    }
+  }
+  const water = isObj(meta.water) ? { ...meta.water } : {};
+  water[day] = Math.min(20000, Math.max(0, (Number(water[day]) || 0) + ml));
+  meta.water = water;
+  const json = JSON.stringify(meta);
+  const at = Math.max(Date.now(), (row ? Number(row.updated_at) : 0) + 1);
+  await db.run(
+    sql`INSERT INTO docs (user_id, kind, doc_id, data, updated_at, deleted, seq, size)
+        VALUES (${uid}, 'meta', 'state', ${json}, ${at}, 0, (SELECT COALESCE(max(seq), 0) + 1 FROM docs WHERE user_id = ${uid}), ${utf8Len(json)})
+        ON CONFLICT(user_id, kind, doc_id) DO UPDATE
+          SET data = excluded.data, updated_at = excluded.updated_at, deleted = 0, seq = excluded.seq, size = excluded.size`,
+  );
+  return water[day];
+}

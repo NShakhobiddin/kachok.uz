@@ -85,6 +85,7 @@ Bot va do'stlar lentasi [Telegram Serverless](https://core.telegram.org/bots/ser
 - Mini App shu yerda yig'iladi va `https://app<id>.tgcloud.ai/` da joylanadi (`tgcloud.jsonc`, `VITE_TGCLOUD=1`).
 
 - **Eslatmalar** (*Akkaunt → Telegram’da eslatmalar*, ro'yxatdan o'tishda ham taklif qilinadi): mashg'ulot kuni tanlangan soatda bot bugungi rejani, dushanba — o'tgan hafta natijasini yuboradi (`tgcloud/lib/remind.js`). Serverless'da rejalashtiruvchi yo'q — [`.github/workflows/reminders.yml`](.github/workflows/reminders.yml) har soat `npx tgcloud run` bilan ishga tushiradi (o'sha `TGCLOUD_TOKEN`). Har tur kuniga bir marta; botni bloklagan foydalanuvchiga eslatma o'chadi.
+- **«Bugungi karta»** (Bot API 10.4 — xabar ichidagi HTML vidjet, `tgcloud/lib/card.js`): mashg'ulot kunidagi eslatma — jonli karta: bugungi mashqlar (oxirgi vazni bilan), suv · ovqat · hafta halqalari va «+1 stakan suv» (bulutga yoziladi, ilova keyingi sinxronda oladi). Karta ko'ringanda botdan yangi holatni so'raydi (`handlers/widget_query.js`), ostida — «Boshlash». `/bugun` — istalgan paytda karta (dam kunida ham). Vidjet yuborilmasa (eski Telegram) — oddiy matn. Kunlik kaloriya/suv maqsadini ilova bulutga yozadi (`meta.targets`); mashq nomlari — `tgcloud/lib/exnames.js` (`npx vite-node scripts/tgcloud/genExNames.ts`).
 
 Ulash (bir marta):
 1. @BotFather → bot → **Serverless** → **CLI Access** → *Access token* ni nusxalang va repo *Settings → Secrets and variables → Actions → New repository secret* ga `TGCLOUD_TOKEN` nomi bilan qo'shing.

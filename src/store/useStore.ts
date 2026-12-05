@@ -20,6 +20,13 @@ export interface FinishFeedback {
   pain: string[];
 }
 
+/** Kunlik maqsadlar: kaloriya, suv (ml) va mashg'ulot kuni qo'shimcha suv (ml) */
+export interface DayTargets {
+  kcal: number;
+  waterMl: number;
+  waterTrainMl: number;
+}
+
 export interface ActiveWorkout {
   log: WorkoutLog;
   /** hozirgi mashq indeksi */
@@ -180,6 +187,8 @@ interface State {
   reportSeen?: string;
   /** faqat shu haftaga ko'chirilgan mashg'ulot kunlari (Bugun → «Ko‘chirish»); boshqa haftada e'tiborga olinmaydi */
   weekMoves?: WeekMoves;
+  /** kunlik maqsadlar (ilova hisoblaydi): bot «Bugungi karta»da halqalar uchun bulutdan o'qiydi */
+  targets?: DayTargets;
   /** mashq bo'yicha doimiy eslatmalar ("o'rindiq 4-teshik, keng ushlash") */
   exNotes: Record<string, string>;
   /** maqsadlar (id bo'yicha — sinxronlashda har biri alohida birlashadi) */
@@ -244,6 +253,7 @@ interface State {
   ackProgram: (at: string) => void;
   setReportSeen: (week: string) => void;
   setWeekMoves: (wm: WeekMoves | undefined) => void;
+  setTargets: (t: DayTargets) => void;
   setExNote: (exId: string, text: string) => void;
   saveGoal: (g: UserGoal) => void;
   removeGoal: (id: string) => void;
@@ -276,6 +286,7 @@ const initial = {
   programAck: undefined as string | undefined,
   reportSeen: undefined as string | undefined,
   weekMoves: undefined as WeekMoves | undefined,
+  targets: undefined as DayTargets | undefined,
   exNotes: {} as Record<string, string>,
   goals: {} as Record<string, UserGoal>,
 };
@@ -705,6 +716,7 @@ export const useStore = create<State>()(
       // faqat oldinga: eski haftaning hisobotini ko'rish Bugun'dagi eslatmani qaytarib chiqarmasin
       setReportSeen: (week) => set({ reportSeen: !get().reportSeen || week > get().reportSeen! ? week : get().reportSeen }),
       setWeekMoves: (wm) => set({ weekMoves: wm }),
+      setTargets: (t) => set({ targets: t }),
       saveGoal: (g) => {
         emit(get().goals[g.id] ? 'goal_updated' : 'goal_set');
         set({ goals: { ...get().goals, [g.id]: g } });

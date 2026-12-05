@@ -1,0 +1,182 @@
+// «Bugungi karta» vidjeti: holat, «+1 suv» (bulutga), o'tgan kun kartasi, hajm chegaralari (haqiqiy SQLite bilan).
+import { deflateSync } from 'node:zlib';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { calls, replies } from './sdk';
+import { resetDb } from './sdk-db';
+import * as schema from '../../tgcloud/schema.js';
+import register from '../../tgcloud/endpoints/register.js';
+import sync from '../../tgcloud/endpoints/sync.js';
+import widgetQuery from '../../tgcloud/handlers/widget_query.js';
+import onMessage from '../../tgcloud/handlers/message.js';
+import { resetBotCache } from '../../tgcloud/lib/bot.js';
+import { cardState, onWidgetQuery, pack, WIDGET_HTML } from '../../tgcloud/lib/card.js';
+import { EX_NAMES } from '../../tgcloud/lib/exnames.js';
+import { EXERCISE_MAP } from '../../src/data/exercises';
+
+const A = { initData: { user: { id: 4001, first_name: 'Sardor' } } };
+// 2026-11-25 — chorshanba, Toshkent (UTC+5) 08:30
+const NOW = Date.parse('2026-11-25T03:30:00Z');
+const user = { id: 1, tz_offset: 300 };
+
+const program = {
+  method: 'hypertrophy',
+  days: [
+    { id: 'd1', title: 'Yuqori tana', weekday: 0, estMin: 50, exercises: [{ exerciseId: 'bench-press', sets: 3, repMin: 6, repMax: 10 }] },
+    {
+      id: 'd2',
+      title: 'Pastki tana',
+      weekday: 2,
+      estMin: 55,
+      exercises: [
+        { exerciseId: 'back-squat', sets: 3, repMin: 6, repMax: 8 },
+        { exerciseId: 'rdl', sets: 3, repMin: 8, repMax: 10 },
+        { exerciseId: 'deadlift', sets: 2, repMin: 5, repMax: 5 },
+        { exerciseId: 'bench-press', sets: 3, repMin: 6, repMax: 10 },
+      ],
+    },
+  ],
+};
+const log = (id: string, startedAt: string, exerciseId: string, sets: [number, number][], durationMin = 50) => ({
+  kind: 'log',
+  id,
+  updatedAt: Date.parse(startedAt),
+  data: { id, title: 't', startedAt, finishedAt: startedAt, durationMin, exercises: [{ exerciseId, sets: sets.map(([kg, reps]) => ({ kg, reps, done: true })) }] },
+});
+const meta = (data: object) => ({ kind: 'meta', id: 'state', updatedAt: NOW - 1000, data });
+
+async function setup(extra: unknown[] = []) {
+  await register({}, A);
+  await sync({ since: 0, changes: [{ kind: 'program', id: 'current', data: program, updatedAt: NOW - 5000 }, ...extra] }, A);
+}
+const answers = () => calls.filter((c) => c.method === 'answerWidgetQuery').map((c) => c.params as { widget_query_id: string; data?: string });
+const q = (data: string, extra: object = {}) => ({ id: 'q1', from: { id: 4001 }, chat: { id: 4001, type: 'private' }, message_id: 77, chat_instance: 'x', data, ...extra });
+
+beforeEach(() => {
+  resetDb(schema);
+  resetBotCache();
+  calls.length = 0;
+  for (const k of Object.keys(replies)) delete replies[k];
+  replies.getChatMenuButton = () => ({ type: 'web_app', text: 'Ochish', web_app: { url: 'https://app1.tgcloud.ai/' } });
+});
+
+describe('Bugungi karta: holat', () => {
+  it('mashg‘ulot kuni: nom, daqiqa, 3 ta mashq oxirgi vazni bilan, suv · ovqat · hafta (maqsadlar ilovadan)', async () => {
+    await setup([
+      log('L0', '2026-11-18T13:00:00Z', 'back-squat', [[50, 8], [52.5, 8]]),
+      log('L1', '2026-11-23T13:00:00Z', 'bench-press', [[45, 8]]),
+      meta({ water: { '2026-11-25': 750 }, targets: { kcal: 2400, waterMl: 2000, waterTrainMl: 500 } }),
+      { kind: 'food', id: '2026-11-25', updatedAt: NOW - 1000, data: [{ id: 'f1', kcal: 500 }, { id: 'f2', kcal: 320 }] },
+    ]);
+    const st = await cardState(user, NOW);
+    expect(st).toMatchObject({ d: '2026-11-25', wd: 'Chorshanba', t: 'Pastki tana', n: 4, m: 55, e: 1, s: [3, 10], k: [820, 2400], h: [1, 2], f: 0 });
+    expect(st.x).toEqual([
+      ['Shtanga bilan o‘tirib-turish', '3×8 · 52,5 kg'],
+      ['Rumincha o‘lik tortish', '3×10'],
+      ['O‘lik tortish', '2×5'],
+    ]);
+  });
+
+  it('bugun bajarilgan: daqiqa, set, kg va rekord (avvalgi eng og‘ir setdan og‘irroq)', async () => {
+    await setup([log('L0', '2026-11-18T13:00:00Z', 'back-squat', [[50, 8]]), log('L1', '2026-11-25T02:00:00Z', 'back-squat', [[52.5, 8], [52.5, 7]], 52)]);
+    const st = await cardState(user, NOW);
+    expect(st.f).toEqual([52, 2, 788, 1]); // 52,5×8 + 52,5×7 = 787,5
+  });
+
+  it('maqsadlar yo‘q (eski ilova) va dam kuni — taxminiy suv maqsadi, ovqat maqsadsiz', async () => {
+    await setup();
+    const st = await cardState(user, Date.parse('2026-11-26T03:30:00Z')); // payshanba — dam
+    expect(st).toMatchObject({ t: '', n: 0, x: [], s: [0, 8], k: [0, 0] });
+  });
+
+  it('chat_data 1024 baytdan oshmaydi', () => {
+    const long = 'Juda uzun mashq nomi — o‘zbekcha harflar bilan '.repeat(4);
+    const st = { d: '2026-11-25', wd: 'Chorshanba', t: long, n: 9, m: 90, x: [[long, '3×8 · 100 kg'], [long, '3×8'], [long, '3×8']], e: 6, s: [3, 10], k: [820, 2400], h: [1, 3], f: 0 };
+    expect(new TextEncoder().encode(pack(st)).length).toBeLessThanOrEqual(1024);
+  });
+});
+
+describe('Bugungi karta: vidjet so‘rovlari', () => {
+  it('+1 suv: bulutga yoziladi (ilova sinxronda oladi), xabar holati yangilanadi, javobda yangi holat', async () => {
+    await setup([meta({ water: { '2026-11-25': 500 }, settings: { sound: true } })]);
+    await onWidgetQuery(q('w:2026-11-25'), NOW);
+    const ans = answers();
+    expect(JSON.parse(ans[0].data!).s[0]).toBe(3);
+    const edit = calls.find((c) => c.method === 'editMessageWidgetData')!.params as { chat_id: number; message_id: number; chat_data: string };
+    expect(edit).toMatchObject({ chat_id: 4001, message_id: 77 });
+    expect(JSON.parse(edit.chat_data).s[0]).toBe(3);
+    // ilova keyingi sinxronda suvni oladi; boshqa sozlamalar saqlanadi
+    const docs = (await sync({ since: 0, changes: [] }, A)).docs as { kind: string; data: { water: Record<string, number>; settings: object } }[];
+    const m = docs.find((d) => d.kind === 'meta')!;
+    expect(m.data.water['2026-11-25']).toBe(750);
+    expect(m.data.settings).toEqual({ sound: true });
+  });
+
+  it('yangilash (r:) — holat qaytadi, xabar tahrirlanmaydi; handler ham shunday', async () => {
+    await setup();
+    await widgetQuery(q('r:2026-11-25'));
+    expect(calls.some((c) => c.method === 'editMessageWidgetData')).toBe(false);
+    expect(answers()).toHaveLength(1);
+  });
+
+  it('o‘tgan kun kartasi, noto‘g‘ri so‘rov yoki ro‘yxatdan o‘tmagan — holat o‘zgarmaydi, bo‘sh javob', async () => {
+    await setup([meta({ water: { '2026-11-25': 500 } })]);
+    await onWidgetQuery(q('w:2026-11-24'), NOW);
+    await onWidgetQuery(q('w:yo‘q'), NOW);
+    await onWidgetQuery(q('w:2026-11-25', { from: { id: 999 } }), NOW);
+    expect(answers().every((a) => a.data === undefined)).toBe(true);
+    expect(answers()).toHaveLength(3);
+    const st = await cardState(user, NOW);
+    expect(st.s[0]).toBe(2);
+  });
+
+  it('suv hech qachon yozilmagan foydalanuvchida meta hujjati yaratiladi', async () => {
+    await setup();
+    await onWidgetQuery(q('w:2026-11-25'), NOW);
+    const st = await cardState(user, NOW);
+    expect(st.s[0]).toBe(1);
+  });
+});
+
+describe('/bugun buyrug‘i', () => {
+  const msg = (from = 4001) => ({ message_id: 5, chat: { id: from, type: 'private' }, from: { id: from, first_name: 'Sardor' }, text: '/bugun', date: 0 });
+  type W = { chat_id: number; caption: string; chat_data: string; allow_queries: boolean; reply_markup: { inline_keyboard: { text: string; web_app: { url: string } }[][] } };
+
+  it('ro‘yxatdan o‘tgan — karta vidjeti, izohi va «Boshlash» tugmasi', async () => {
+    await setup();
+    await onMessage(msg());
+    const w = calls.find((c) => c.method === 'sendWidget')!.params as W;
+    expect(w.chat_id).toBe(4001);
+    expect(w.allow_queries).toBe(true);
+    expect(JSON.parse(w.chat_data)).toHaveProperty('s');
+    expect(w.reply_markup.inline_keyboard[0][0].web_app.url).toBe('https://app1.tgcloud.ai/');
+  });
+
+  it('vidjet yuborilmasa — oddiy matn; ro‘yxatdan o‘tmagan — /start javobi', async () => {
+    await setup();
+    replies.sendWidget = () => {
+      throw Object.assign(new Error('x'), { code: 400, description: 'Bad Request: method not found' });
+    };
+    await onMessage(msg());
+    const t = calls.find((c) => c.method === 'sendMessage')!.params as { text: string };
+    expect(t.text).toMatch(/Bugun/);
+    calls.length = 0;
+    await onMessage(msg(5555));
+    expect(calls.some((c) => c.method === 'sendWidget')).toBe(false);
+    expect((calls.find((c) => c.method === 'sendMessage')!.params as { text: string }).text).toMatch(/Ilovani ochish|GYMbos/);
+  });
+});
+
+describe('Bugungi karta: vidjet kodi', () => {
+  it('HTML chegaralarda: ≤ 32 KB va siqilganda ≤ 4 KB (zaxira bilan)', () => {
+    const raw = new TextEncoder().encode(WIDGET_HTML);
+    expect(raw.length).toBeLessThan(32768);
+    expect(deflateSync(raw, { level: 9 }).length).toBeLessThan(3800);
+    expect(WIDGET_HTML).not.toContain('\u0000');
+    // tarmoq yo'q: tashqi manbalar ishlatilmaydi
+    expect(WIDGET_HTML).not.toMatch(/src=|fetch\(|https?:/);
+  });
+
+  it('mashq nomlari ilova katalogi bilan bir xil (npx vite-node scripts/tgcloud/genExNames.ts)', () => {
+    expect(EX_NAMES).toEqual(Object.fromEntries(Object.values(EXERCISE_MAP).map((e) => [e.id, e.name])));
+  });
+});

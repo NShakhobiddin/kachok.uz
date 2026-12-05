@@ -3,7 +3,7 @@
 import { clampKcalAdjust } from '../engine/nutrition';
 import { GROUP_ORDER } from '../data/catalog';
 import type { WeekMoves } from '../engine/today';
-import type { ActiveWorkout } from './useStore';
+import type { ActiveWorkout, DayTargets } from './useStore';
 import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
 
 type Obj = Record<string, unknown>;
@@ -318,6 +318,14 @@ export function sanitizeActive(a: unknown): ActiveWorkout | null {
   const plan = a.plan.map(sanitizePlanned);
   if (!log || log.exercises.length !== plan.length || !plan.every(Boolean) || log.exercises.length === 0) return null;
   return { ...a, log, plan, restEndsAt: isNum(a.restEndsAt) ? a.restEndsAt : null, restTotal: isNum(a.restTotal) ? a.restTotal : 0, index: Math.min(Math.max(0, a.index), plan.length - 1) } as unknown as ActiveWorkout;
+}
+
+/** Kunlik maqsadlar (bulutdan): musbat sonlar, aks holda — undefined */
+export function sanitizeTargets(v: unknown): DayTargets | undefined {
+  if (!isObj(v)) return undefined;
+  const ok = (n: unknown, max: number) => isNum(n) && n >= 0 && n <= max;
+  if (!ok(v.kcal, 10000) || !ok(v.waterMl, 10000) || !ok(v.waterTrainMl, 5000)) return undefined;
+  return { kcal: Math.round(v.kcal as number), waterMl: Math.round(v.waterMl as number), waterTrainMl: Math.round(v.waterTrainMl as number) };
 }
 
 /** Shu haftaga ko'chirilgan kunlar: { week: YYYY-MM-DD, moves: { kun id: 0..6 } } */

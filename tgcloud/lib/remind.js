@@ -5,6 +5,7 @@
 import { api, db } from 'sdk';
 import { sql } from 'sdk/db';
 import { appUrl } from './bot.js';
+import { cardState, pack, WIDGET_HTML } from './card.js';
 import { recordAndSend } from './metrics.js';
 import { pruneAnalytics } from './analytics.js';
 
@@ -41,7 +42,12 @@ export async function reminderFor(u, nowMs, url) {
   const progRow = await db.get(sql`SELECT data FROM docs WHERE user_id = ${u.id} AND kind = 'program' AND doc_id = 'current' AND deleted = 0`);
   const program = progRow ? json(progRow.data) : null;
   const days = Array.isArray(program?.days) ? program.days : [];
-  const day = days.find((d) => d && d.weekday === weekday) ?? null;
+  // shu haftaga ko'chirilgan kunlar (ilovadagi «Boshqa kunga») — karta bilan bir xil
+  const metaRow = await db.get(sql`SELECT data FROM docs WHERE user_id = ${u.id} AND kind = 'meta' AND doc_id = 'state' AND deleted = 0`);
+  const wmRaw = metaRow ? json(metaRow.data)?.weekMoves : null;
+  const weekStart = localDate(nowMs - weekday * DAY_MS, tz);
+  const moves = wmRaw && wmRaw.week === weekStart && wmRaw.moves && typeof wmRaw.moves === 'object' ? wmRaw.moves : null;
+  const day = days.find((d) => d && (moves && Number.isInteger(moves[d.id]) ? moves[d.id] : d.weekday) === weekday) ?? null;
   const logs = (await db.all(sql`SELECT data FROM docs WHERE user_id = ${u.id} AND kind = 'log' AND deleted = 0 AND updated_at >= ${nowMs - 16 * DAY_MS}`))
     .map((r) => json(r.data))
     .filter((l) => l && l.finishedAt && typeof l.startedAt === 'string');
@@ -72,17 +78,40 @@ export async function reminderFor(u, nowMs, url) {
     const verdict = !week.length ? 'Bu hafta qaytamizmi? Kichik qadamdan boshlang — 30 daqiqa ham hisob.' : planned && week.length >= planned ? 'Reja to‘liq bajarildi — zo‘r! 🔥' : 'Bu hafta yana bir qadam oldinga!';
     const text = [`📊 ${hi} O‘tgan hafta: ${week.length}${planned ? `/${planned}` : ''} mashg‘ulot${sets ? `, ${sets} set, ${fmtNum(volume)} kg` : ''}.`, verdict, todayLine].filter(Boolean).join('\n\n');
     const rows = [[open('📈 Hisobotni ochish', `report?w=${from}`)], todayLine ? [open('💪 Mashg‘ulotni boshlash')] : []].map((r) => r.filter(Boolean)).filter((r) => r.length);
-    return { kind: 'week', day: today, msg: { chat_id: u.tg_id, text, ...(rows.length ? { reply_markup: { inline_keyboard: rows } } : {}) } };
+    const markup = rows.length ? { reply_markup: { inline_keyboard: rows } } : {};
+    // mashg'ulot kuni — hafta natijasi «Bugungi karta» izohida (bitta xabar)
+    return { kind: 'week', day: today, msg: { chat_id: u.tg_id, text, ...markup }, card: todayLine ? { caption: text, ...markup } : null };
   }
   if (weekday !== 0 && todayLine && (await claim(u.id, 'day', today))) {
     const btn = open('💪 Boshlash');
-    return { kind: 'day', day: today, msg: { chat_id: u.tg_id, text: `💪 ${hi} ${todayLine}\nVazn va takrorlar sizga moslab tayyorlangan. Boshlaymizmi?`, ...(btn ? { reply_markup: { inline_keyboard: [[btn]] } } : {}) } };
+    const markup = btn ? { reply_markup: { inline_keyboard: [[btn]] } } : {};
+    return { kind: 'day', day: today, msg: { chat_id: u.tg_id, text: `💪 ${hi} ${todayLine}\nVazn va takrorlar sizga moslab tayyorlangan. Boshlaymizmi?`, ...markup }, card: { caption: `💪 ${hi} ${todayLine}`, ...markup } };
   }
   return null;
 }
 
-/** Barcha eslatmalar (rejalashtiruvchi chaqiradi): { checked, sent, off, errors } */
-export async function runReminders(nowMs = Date.now(), send = (p) => api.sendMessage(p)) {
+const isBlocked = (e) => e && (e.code === 403 || (e.code === 400 && /chat not found/i.test(String(e.description ?? ''))));
+
+/**
+ * Eslatmani yuborish: mashg'ulot kuni — «Bugungi karta» vidjeti (lib/card.js), izohda — matn, ostida — «Boshlash».
+ * Vidjet yuborilmasa (eski Telegram, Bot API xatosi) — oddiy matn. Bloklangan / juda ko'p so'rov — xato yuqoriga.
+ */
+async function deliver(u, r, nowMs, send) {
+  if (r.card) {
+    try {
+      const st = await cardState(u, nowMs);
+      await send({ chat_id: u.tg_id, html: WIDGET_HTML, chat_data: pack(st), allow_queries: true, show_caption_above_media: true, ...r.card }, 'sendWidget');
+      return 'card';
+    } catch (e) {
+      if (isBlocked(e) || (e && e.code === 429)) throw e;
+    }
+  }
+  await send(r.msg, 'sendMessage');
+  return 'text';
+}
+
+/** Barcha eslatmalar (rejalashtiruvchi chaqiradi): { checked, sent, off, errors }. send(params, usul) — Bot API chaqiruvi */
+export async function runReminders(nowMs = Date.now(), send = (p, method = 'sendMessage') => api[method](p)) {
   const users = await db.all(sql`SELECT id, tg_id, name, tz_offset, remind_hour FROM users WHERE remind = 1 AND registered_at IS NOT NULL LIMIT 5000`);
   const base = await appUrl();
   const url = base && !base.endsWith('/') ? base + '/' : base;
@@ -95,13 +124,12 @@ export async function runReminders(nowMs = Date.now(), send = (p) => api.sendMes
     try {
       r = await reminderFor(u, nowMs, url);
       if (!r) continue;
-      await send(r.msg);
+      const via = await deliver(u, r, nowMs, send);
       out.sent++;
-      events.push({ event: 'bot_reminder_sent', event_id: `remind:${u.tg_id}:${r.kind}:${r.day}`, timestamp: at, user: { telegram_id: Number(u.tg_id) }, properties: { kind: r.kind } });
+      events.push({ event: 'bot_reminder_sent', event_id: `remind:${u.tg_id}:${r.kind}:${r.day}`, timestamp: at, user: { telegram_id: Number(u.tg_id) }, properties: { kind: r.kind, via } });
     } catch (e) {
       // foydalanuvchi botni bloklagan / botga hech yozmagan — eslatmalar o'chiriladi
-      const blocked = e && (e.code === 403 || (e.code === 400 && /chat not found/i.test(String(e.description ?? ''))));
-      if (blocked) {
+      if (isBlocked(e)) {
         await db.run(sql`UPDATE users SET remind = 0 WHERE id = ${u.id}`);
         out.off++;
         events.push({ event: 'bot_blocked', timestamp: at, user: { telegram_id: Number(u.tg_id) }, properties: { via: 'reminder' } });

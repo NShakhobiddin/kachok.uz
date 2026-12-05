@@ -6,6 +6,7 @@ import { serverless, tgUserId } from './api/serverless';
 import { capturePendingFriend } from './api/social';
 import { FriendInvitePrompt, StorageWarning } from './components/AppNotices';
 import { startAutoSync } from './api/sync';
+import { useNutrition } from './lib/useNutrition';
 import { Icon } from './components/ui/Icon';
 import { useTelegramBridge } from './lib/telegram';
 import { useScreenTracking } from './lib/metrics';
@@ -145,6 +146,18 @@ function useScrollMemory() {
   }, [loc.key]);
 }
 
+/** Kunlik maqsadlar (kaloriya, suv) bulutga yoziladi — bot «Bugungi karta»da halqalarni ilova bilan bir xil ko'rsatadi */
+function TargetsSync() {
+  const { np } = useNutrition();
+  const targets = useStore((s) => s.targets);
+  const setTargets = useStore((s) => s.setTargets);
+  useEffect(() => {
+    const next = { kcal: Math.round(np.kcal), waterMl: Math.round(np.waterL * 1000), waterTrainMl: Math.round(np.waterTrainingL * 1000) };
+    if (!targets || targets.kcal !== next.kcal || targets.waterMl !== next.waterMl || targets.waterTrainMl !== next.waterTrainMl) setTargets(next);
+  }, [np.kcal, np.waterL, np.waterTrainingL, targets, setTargets]);
+  return null;
+}
+
 function Shell() {
   const profile = useStore((s) => s.profile);
   const loc = useLocation();
@@ -176,6 +189,7 @@ function Shell() {
     <div className="app">
       <StorageWarning />
       <FriendInvitePrompt />
+      {profile && <TargetsSync />}
       <Suspense fallback={<div className="page" />}>
         <Routes>
           <Route path="/" element={<Home />} />
