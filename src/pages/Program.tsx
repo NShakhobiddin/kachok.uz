@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { TargetBars } from '../components/charts';
+import { PageBack } from '../components/PageBack';
 import { SplitBuilder } from '../components/SplitBuilder';
 import { Icon } from '../components/ui/Icon';
 import { Fold, Note } from '../components/ui/Fold';
@@ -63,16 +64,12 @@ export default function ProgramPage() {
 
   return (
     <div className="page">
+      <PageBack fallback="/plan" />
       <div className="page-head">
-        <div className="stack gap-4">
-          <Link to="/" className="small muted row gap-4" style={{ alignItems: 'center' }}>
-            <Icon name="left" size={16} /> Bugun
-          </Link>
-          <h1 className="display">Haftalik reja</h1>
-        </div>
+        <h1 className="display">Reja sozlamalari</h1>
       </div>
 
-      {/* Kunlar: bosilsa — Bugun sahifasida o'sha kun ochiladi (mashqlar o'sha yerda tahrirlanadi) */}
+      {/* Kunlar: bosilsa — Reja → Hafta sahifasida o'sha kun ochiladi (mashqlar o'sha yerda tahrirlanadi) */}
       <section>
         <div className="section-head">
           <h2>Kunlar</h2>
@@ -83,7 +80,7 @@ export default function ProgramPage() {
             const shown = thisWeek.get(d.id) ?? d;
             return (
               <div key={d.id} className="row gap-8" style={{ padding: '6px 6px 6px 12px', borderBottom: i < days.length - 1 ? '1px solid var(--line)' : 0 }}>
-                <Link to={`/?day=${d.weekday}`} className="row gap-12 grow" style={{ color: 'inherit', minWidth: 0, padding: '6px 0' }}>
+                <Link to={`/plan?tab=hafta&day=${d.weekday}`} className="row gap-12 grow" style={{ color: 'inherit', minWidth: 0, padding: '6px 0' }}>
                   <span className="pill-num">{DAYS_SHORT[d.weekday]}</span>
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span className="strong" style={{ display: 'block' }}>
@@ -106,7 +103,7 @@ export default function ProgramPage() {
             <Icon name="plus" size={18} /> Kun qo‘shish
           </button>
         )}
-        <p className="tiny faint mt-8">Kunni bosing — mashqlari «Bugun» sahifasida ochiladi: o‘sha yerda soni, seti va almashtirish.</p>
+        <p className="tiny faint mt-8">Kunni bosing — mashqlari «Reja → Hafta»da ochiladi: o‘sha yerda seti, almashtirish va qo‘shish.</p>
       </section>
 
       <Link to="/routines?tab=programs" className="card row between gap-12 mt-16" style={{ color: 'inherit' }}>

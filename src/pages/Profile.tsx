@@ -123,7 +123,7 @@ export default function Profile() {
           <Item icon="scale" label="Tana ko‘rsatkichlari" value={`${profile.weightKg} kg`} onClick={() => open('body')} />
           <Item icon="target" label="Maqsad va daraja" value={GOALS.find((g) => g.id === profile.goal)?.title.split(' (')[0] ?? ''} onClick={() => open('goal')} />
           <Item icon="calendar" label="Jadval" value={`${profile.daysPerWeek} kun · ${profile.sessionMin} daq`} onClick={() => open('schedule')} />
-          <Item icon="list" label="Haftalik reja" value={program?.split ?? ''} onClick={() => nav('/program')} />
+          <Item icon="list" label="Reja sozlamalari" value={program?.split ?? ''} onClick={() => nav('/program')} />
           <Item icon="dumbbell" label="Zal jihozlari" value={`${profile.equipment.length} ta`} onClick={() => open('equipment')} />
           <Item icon="alert" label="Cheklovlar va ustuvorlik" value={profile.injuries.length ? `${profile.injuries.length} ta` : 'Yo‘q'} onClick={() => open('limits')} />
           <Item icon="bolt" label="Kundalik faollik" value={ACTIVITY[profile.activity].name} onClick={() => open('activity')} />
@@ -389,7 +389,7 @@ export default function Profile() {
               {/* kunlar soni o'zgarsa eski dastur yangi jadvalga mos kelmaydi — faqat qayta tuzish */}
               {panel === 'schedule' && profile && draft.daysPerWeek !== profile.daysPerWeek ? (
                 <p className="tiny faint" style={{ textAlign: 'center' }}>
-                  Kunlar soni o‘zgargani uchun dastur yangi jadvalga qayta tuziladi{customSplitOf(profile) ? '; o‘zingiz tanlagan mushaklar taqsimoti ham moslanadi («Haftalik reja» → «Kunlar taqsimoti»)' : ''}.
+                  Kunlar soni o‘zgargani uchun dastur yangi jadvalga qayta tuziladi{customSplitOf(profile) ? '; o‘zingiz tanlagan mushaklar taqsimoti ham moslanadi («Reja sozlamalari» → «Kunlar taqsimoti»)' : ''}.
                 </p>
               ) : (
                 <button className="btn btn-ghost btn-block" disabled={panel === 'schedule' && draft.trainingDays.length !== draft.daysPerWeek} onClick={() => save(false)}>

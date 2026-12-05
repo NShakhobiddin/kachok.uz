@@ -49,7 +49,8 @@ export function ZoneScale({ zones, min, max, value, ticks, label }: { zones: { m
 type Info = 'bmi' | 'bf' | 'ffmi' | 'tdee' | 'protein';
 
 /** Natija → Tana bo'limi */
-export function BodyTab() {
+/** part: «weight» — faqat vazn kartasi; «body» — BMI, ko'rsatkichlar va hisoblagichlar; berilmasa — hammasi */
+export function BodyTab({ part }: { part?: 'weight' | 'body' } = {}) {
   const profile = useStore((s) => s.profile)!;
   const body = useStore((s) => s.body);
   const { np } = useNutrition();
@@ -66,8 +67,10 @@ export function BodyTab() {
 
   return (
     <div className="stack gap-12">
-      <WeightCard onLog={() => setSheet('weight')} onPlan={() => setSheet('plan')} />
+      {part !== 'body' && <WeightCard onLog={() => setSheet('weight')} onPlan={() => setSheet('plan')} />}
 
+      {part !== 'weight' && (
+        <>
       <div className="card stack gap-12">
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div className="stack" style={{ gap: 2 }}>
@@ -159,6 +162,8 @@ export function BodyTab() {
           <Icon name="ruler" size={18} /> Yog‘ foizi
         </button>
       </div>
+        </>
+      )}
 
       <InfoSheet info={info} onClose={() => setInfo(null)} bf={bf} ff={ff} />
       <WeightLogSheet open={sheet === 'weight'} onClose={() => setSheet(null)} />

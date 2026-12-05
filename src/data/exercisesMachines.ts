@@ -523,7 +523,7 @@ export const MACHINE_EXERCISES: Exercise[] = [
     setup: [
       'O‘rindiq balandligini shunday sozlangki, qo‘ltiq yostiqning yuqori chetiga tegib tursin.',
       'Qo‘lning yuqori qismini (tirsakdan qo‘ltiqqacha) yostiqqa to‘liq qo‘ying.',
-      'EZ-shtangani yelka kengligida, kaftlar yuqoriga qaragan holda ushlang.',
+      'EZ-shtanga (yoki to‘g‘ri shtanga)ni yelka kengligida, kaftlar yuqoriga qaragan holda ushlang.',
     ],
     steps: [
       'Shtangani yelka tomon bukib ko‘taring — qo‘l yostiqdan uzilmasin.',

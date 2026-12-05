@@ -55,7 +55,7 @@ export function StrengthLab({ exIds }: { exIds: string[] }) {
         <div className="card stack gap-10">
           <div className="row between" style={{ alignItems: 'flex-start' }}>
             <div className="stack" style={{ gap: 2 }}>
-              <span className="eyebrow">Taxminiy 1RM</span>
+              <span className="eyebrow">Kuchingiz · 1 martalik maksimum</span>
               <span className="poster num" style={{ fontSize: 36 }}>
                 {cur !== null ? num(Math.round(cur * 2) / 2) : '—'}
                 <small className="nt-unit"> kg</small>

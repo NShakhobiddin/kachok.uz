@@ -15,6 +15,7 @@ import Home from './pages/Home';
 // tanishuv bir marta ochiladi — u bilan birga og'ir mushak-faollik jadvali ham faqat kerak bo'lganda yuklanadi
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const ProgramPage = lazy(() => import('./pages/Program'));
+const PlanPage = lazy(() => import('./pages/Plan'));
 const Library = lazy(() => import('./pages/Library'));
 const ExerciseDetail = lazy(() => import('./pages/ExerciseDetail'));
 const Workout = lazy(() => import('./pages/Workout'));
@@ -180,6 +181,7 @@ function Shell() {
           <Route path="/" element={<Home />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/program" element={<ProgramPage />} />
+          <Route path="/plan" element={<PlanPage />} />
           <Route path="/library" element={<Library />} />
           <Route path="/exercise/:id" element={<ExerciseDetail />} />
           <Route path="/workout" element={<Workout />} />
