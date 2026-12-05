@@ -1,7 +1,8 @@
 // Admin hisobotlari (Mini App /admin sahifasi): { view, ...parametrlar }.
 // Faqat settings.admin_ids dagilar (CI: repo Variables → ADMIN_TG_IDS). Boshqalarga — FORBIDDEN (o'z ID si bilan).
 import { EndpointError } from 'sdk';
-import { activityLog, buttons, eventDetail, events, overview, requireAdmin, sendToUsers, userDetail, usersList } from '../lib/admin.js';
+import { activityLog, audience, buttons, eventDetail, events, overview, requireAdmin, sendToUsers, userDetail, usersList } from '../lib/admin.js';
+import { exportReport, sendDigest } from '../lib/reports.js';
 
 export default async function (input, ctx) {
   const admin = await requireAdmin(ctx);
@@ -25,6 +26,12 @@ export default async function (input, ctx) {
       return userDetail(q);
     case 'send':
       return sendToUsers(q, admin);
+    case 'audience':
+      return audience(q);
+    case 'export':
+      return exportReport(q, admin);
+    case 'digest':
+      return sendDigest(admin);
     default:
       throw new EndpointError('Noma’lum bo‘lim', { code: 'BAD_VIEW' });
   }

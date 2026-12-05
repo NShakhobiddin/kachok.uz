@@ -204,3 +204,24 @@ export const ustats = table('ustats', {
   blockedAt: integer('blocked_at'),
   botSeen: integer('bot_seen'),
 });
+
+/** Foydalanuvchi profili (harakatlardan yig'iladi): qurilma, til, dastur, mashg'ulot/ovqat/dars hisoblagichlari */
+export const uprofile = table('uprofile', {
+  tgId: integer('tg_id').primaryKey(),
+  platform: text('platform'),
+  language: text('language'),
+  version: text('version'),
+  goal: text('goal'),
+  level: text('level'),
+  days: integer('days'),
+  method: text('method'),
+  opens: integer('opens').notNull().default(0),
+  durMin: integer('dur_min').notNull().default(0),
+  sets: integer('sets').notNull().default(0),
+  volume: integer('volume').notNull().default(0),
+  prs: integer('prs').notNull().default(0),
+  foods: integer('foods').notNull().default(0),
+  kcal: integer('kcal').notNull().default(0),
+  lessons: integer('lessons').notNull().default(0),
+  friendsAdded: integer('friends_added').notNull().default(0),
+});

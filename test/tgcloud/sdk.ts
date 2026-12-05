@@ -39,3 +39,12 @@ export async function fetch(url: string, init: { method?: string; headers?: Reco
     text: async () => JSON.stringify(r.body ?? null),
   };
 }
+
+/** SDK `InputFile` nusxasi: baytlar, fayl nomi va turi */
+export class InputFile {
+  constructor(
+    public bytes: Uint8Array,
+    public filename: string,
+    public options?: { type?: string },
+  ) {}
+}

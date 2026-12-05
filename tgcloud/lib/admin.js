@@ -3,10 +3,10 @@
 import { api, db, EndpointError } from 'sdk';
 import { sql } from 'sdk/db';
 import { localDay, recordEvents, TZ_MIN } from './analytics.js';
+import { CHURN_DAYS, GOAL_LABELS, INACTIVE_DAYS, LEVEL_LABELS, PLATFORM_LABELS, SEX_LABELS, SOURCE_LABELS, STAGE_LABELS, cloudHistory, people, stageOf } from './people.js';
 
 const DAY_MS = 864e5;
-export const INACTIVE_DAYS = 10;
-export const CHURN_DAYS = 45;
+export { CHURN_DAYS, INACTIVE_DAYS };
 const WEEKDAYS = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
 
 /** Admin ro'yxati (CI yozadi: ADMIN_TG_IDS) */
@@ -44,7 +44,7 @@ const dowOf = (day) => (new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7;
 const mondayOf = (day) => addDays(day, -dowOf(day));
 /** mahalliy kun boshi (unix ms) */
 const dayStartMs = (day) => Date.parse(day + 'T00:00:00Z') - TZ_MIN * 60000;
-const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+export const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 const num = (v) => Number(v || 0);
 
 function range(input, now) {
@@ -63,6 +63,14 @@ async function distinctActive(from, to) {
 export async function overview(input, now = Date.now()) {
   const { days, start, end, startMs } = range(input, now);
   const list = dayList(start, end);
+  // oldingi teng davr — o'zgarishni (↑/↓) ko'rsatish uchun
+  const prevEnd = addDays(start, -1);
+  const prevStart = addDays(start, -days);
+  const active = await distinctActive(start, end);
+  const activePrev = await distinctActive(prevStart, prevEnd);
+  const dauPrev = await distinctActive(addDays(end, -1), addDays(end, -1));
+  const newPrevRow = await db.get(sql`SELECT COUNT(*) AS n FROM ustats WHERE first_seen >= ${dayStartMs(prevStart)} AND first_seen < ${startMs}`);
+  const wkPrevRow = await db.get(sql`SELECT SUM(count) AS n FROM ev_daily WHERE name = 'workout_completed' AND day >= ${prevStart} AND day <= ${prevEnd}`);
 
   const dau = await distinctActive(end, end);
   const wau = await distinctActive(addDays(end, -6), end);
@@ -107,29 +115,65 @@ export async function overview(input, now = Date.now()) {
   const hourTotals = Array.from({ length: 24 }, (_, h) => heat.reduce((s, row) => s + row[h], 0));
   const totalHits = hourTotals.reduce((a, b) => a + b, 0);
 
-  const nowMs = now;
-  const st = await db.get(sql`SELECT
-      COUNT(*) AS total,
-      SUM(CASE WHEN workouts > 0 AND last_workout >= ${nowMs - INACTIVE_DAYS * DAY_MS} THEN 1 ELSE 0 END) AS active,
-      SUM(CASE WHEN workouts > 0 AND last_workout < ${nowMs - INACTIVE_DAYS * DAY_MS} AND last_workout >= ${nowMs - CHURN_DAYS * DAY_MS} THEN 1 ELSE 0 END) AS at_risk,
-      SUM(CASE WHEN workouts > 0 AND last_workout < ${nowMs - CHURN_DAYS * DAY_MS} THEN 1 ELSE 0 END) AS churned,
-      SUM(CASE WHEN workouts = 0 THEN 1 ELSE 0 END) AS no_workout,
-      SUM(blocked) AS blocked
-    FROM ustats`);
+  // holatlar — to'liq profillar bo'yicha (bulutdagi mashg'ulot tarixi ham hisobga olinadi)
+  const ppl = await people(now);
+  const stageCount = { active: 0, inactive: 0, churned: 0, new: 0 };
+  for (const p of ppl) stageCount[stageOf(p)]++;
+  const blocked = ppl.filter((p) => p.blocked).length;
+  const freshNoWorkout = ppl.filter((p) => !p.workouts && p.firstSeen && p.firstSeen >= now - 14 * DAY_MS && !p.blocked).length;
 
   const top = await db.all(sql`SELECT name, SUM(count) AS n FROM ev_daily WHERE day >= ${start} GROUP BY name ORDER BY n DESC LIMIT 12`);
 
+  const workouts = Object.values(wkBy).reduce((a, b) => a + b, 0);
+  const kpi = {
+    active, activePrev, dau, dauPrev, wau, mau,
+    stickiness: mau ? Math.round((avgDau / mau) * 1000) / 10 : 0,
+    newUsers: n, newPrev: num(newPrevRow && newPrevRow.n),
+    workouts, workoutsPrev: num(wkPrevRow && wkPrevRow.n),
+  };
+  const peakHour = totalHits ? hourTotals.indexOf(Math.max(...hourTotals)) : null;
   return {
     range: { days, start, end },
-    kpi: { dau, wau, mau, stickiness: mau ? Math.round((avgDau / mau) * 1000) / 10 : 0, newUsers: n, workouts: Object.values(wkBy).reduce((a, b) => a + b, 0) },
+    kpi,
+    insights: insightsOf({ days, kpi, stageCount, blocked, freshNoWorkout, sources, funnel, peakHour }),
     series: list.map((d) => ({ day: d, active: num(actBy[d] && actBy[d].n), app: num(actBy[d] && actBy[d].app), bot: num(actBy[d] && actBy[d].bot), new: newBy[d] || 0, workouts: wkBy[d] || 0 })),
     sources,
     funnel,
     retention: await retention(end),
-    heatmap: { weekdays: WEEKDAYS, rows: heat, peakHour: totalHits ? hourTotals.indexOf(Math.max(...hourTotals)) : null },
-    stages: { total: num(st && st.total), active: num(st && st.active), atRisk: num(st && st.at_risk), churned: num(st && st.churned), noWorkout: num(st && st.no_workout), blocked: num(st && st.blocked) },
+    heatmap: { weekdays: WEEKDAYS, rows: heat, peakHour },
+    stages: { total: ppl.length, active: stageCount.active, atRisk: stageCount.inactive, churned: stageCount.churned, noWorkout: stageCount.new, blocked },
     topEvents: top.map((r) => ({ name: r.name, count: num(r.n) })),
   };
+}
+
+const change = (cur, prev) => (prev ? Math.round(((cur - prev) / prev) * 100) : null);
+
+/**
+ * Oddiy tilda xulosalar (eng muhimi birinchi): nima bo'lyapti va nima qilish kerak.
+ * action — ilovada bosilganda qaysi ro'yxat ochiladi.
+ */
+export function insightsOf({ days, kpi, stageCount, blocked, freshNoWorkout, sources, funnel, peakHour }) {
+  const out = [];
+  if (stageCount.inactive > 0) {
+    out.push({ tone: 'warn', text: `${stageCount.inactive} kishi ${INACTIVE_DAYS}–${CHURN_DAYS} kundan beri mashg‘ulot qilmadi. Ularga eslatma yuboring.`, action: 'inactive' });
+  }
+  if (freshNoWorkout > 0) {
+    out.push({ tone: 'warn', text: `${freshNoWorkout} ta yangi foydalanuvchi hali birinchi mashg‘ulotni qilmadi.`, action: 'new' });
+  }
+  const dNew = change(kpi.newUsers, kpi.newPrev);
+  if (kpi.newUsers || kpi.newPrev) {
+    out.push({
+      tone: dNew != null && dNew < 0 ? 'bad' : 'ok',
+      text: `${days} kunda ${kpi.newUsers} ta yangi foydalanuvchi${dNew != null ? ` (oldingi ${days} kunga nisbatan ${dNew > 0 ? '+' : ''}${dNew}%)` : ''}.`,
+    });
+  }
+  const top = sources.find((x) => x.source !== 'togridan' && x.source !== 'nomaʼlum');
+  if (top) out.push({ tone: 'info', text: `Eng ko‘p yangi foydalanuvchi «${SOURCE_LABELS[top.source] || top.source}» dan keldi: ${top.users} kishi, ${top.conversion}% i mashq qildi.` });
+  const first = funnel[3];
+  if (funnel[0].count >= 5) out.push({ tone: first.pct >= 50 ? 'ok' : 'warn', text: `Yangi kelganlarning ${first.pct}% i birinchi mashg‘ulotni qildi.` });
+  if (peakHour != null) out.push({ tone: 'info', text: `Eng faol vaqt: ${peakHour}:00–${peakHour + 1}:00. Xabarlarni shu vaqtdan oldin yuboring.` });
+  if (blocked > 0) out.push({ tone: 'bad', text: `${blocked} kishi botni bloklagan — ularga xabar bormaydi.`, action: 'blocked' });
+  return out.slice(0, 5);
 }
 
 /** Haftalik kogortalar: birinchi kelgan haftasi bo'yicha, N-haftada necha foiz qaytgan */
@@ -266,58 +310,88 @@ const safeJson = (s) => {
   }
 };
 
-const SEGMENTS = ['inactive', 'new', 'active', 'blocked', 'all'];
+const SEGMENTS = ['inactive', 'new', 'active', 'churned', 'blocked', 'registered', 'all'];
 
-/** Foydalanuvchilar ro'yxati: inactive — mashg'ulotni to'xtatganlar (10–45 kun), new — hali mashg'ulot qilmagan yangilar */
+/** Foydalanuvchilar ro'yxati — to'liq profillar bo'yicha (filtr, qidiruv, sahifalash) */
 export async function usersList(input, now = Date.now()) {
   const seg = SEGMENTS.includes(input.segment) ? input.segment : 'inactive';
-  const q = typeof input.q === 'string' ? input.q.trim().slice(0, 40) : '';
+  const q = typeof input.q === 'string' ? input.q.trim().toLowerCase().slice(0, 40) : '';
   const offset = Number.isSafeInteger(input.offset) && input.offset >= 0 ? input.offset : 0;
-  const inactiveFrom = now - CHURN_DAYS * DAY_MS;
-  const inactiveTo = now - INACTIVE_DAYS * DAY_MS;
-  const where =
-    seg === 'inactive'
-      ? sql`u.workouts > 0 AND u.last_workout < ${inactiveTo} AND u.last_workout >= ${inactiveFrom} AND u.blocked = 0`
-      : seg === 'new'
-        ? sql`u.workouts = 0 AND u.first_seen >= ${now - 14 * DAY_MS} AND u.blocked = 0`
-        : seg === 'active'
-          ? sql`u.workouts > 0 AND u.last_workout >= ${inactiveTo}`
-          : seg === 'blocked'
-            ? sql`u.blocked = 1`
-            : sql`1 = 1`;
-  const like = `%${q}%`;
-  const rows = await db.all(sql`SELECT u.tg_id, u.name, u.username, u.source, u.first_seen, u.last_seen, u.last_workout, u.workouts, u.blocked,
-      r.phone, r.registered_at
-    FROM ustats u LEFT JOIN users r ON r.tg_id = u.tg_id
-    WHERE ${where} ${q ? sql`AND (u.name LIKE ${like} OR u.username LIKE ${like} OR r.phone LIKE ${like})` : sql``}
-    ORDER BY ${seg === 'inactive' ? sql`u.last_workout DESC` : sql`u.last_seen DESC`} LIMIT 50 OFFSET ${offset}`);
-  const cnt = await db.get(sql`SELECT COUNT(*) AS n FROM ustats u LEFT JOIN users r ON r.tg_id = u.tg_id WHERE ${where}`);
-  return { segment: seg, total: num(cnt && cnt.n), offset, users: rows.map(userRow(now)) };
+  let list = (await people(now)).filter((p) => {
+    const st = stageOf(p);
+    if (seg === 'blocked') return p.blocked;
+    if (seg === 'registered') return p.registered;
+    if (seg === 'all') return true;
+    if (seg === 'new') return st === 'new' && !p.blocked && p.firstSeen && p.firstSeen >= now - 14 * DAY_MS;
+    return st === seg && (seg === 'active' || !p.blocked);
+  });
+  if (q) list = list.filter((p) => [p.name, p.username, p.phone, String(p.tgId)].some((v) => v && String(v).toLowerCase().includes(q)));
+  list.sort(seg === 'inactive' || seg === 'churned' ? (a, b) => (b.lastWorkout || 0) - (a.lastWorkout || 0) : (a, b) => (b.lastSeen || b.firstSeen || 0) - (a.lastSeen || a.firstSeen || 0));
+  return { segment: seg, total: list.length, offset, users: list.slice(offset, offset + 50).map((p) => ({ ...p, stage: stageOf(p) })) };
 }
 
-const userRow = (now) => (r) => ({
-  tgId: num(r.tg_id),
-  name: r.name || (r.username ? '@' + r.username : `#${r.tg_id}`),
-  username: r.username || null,
-  phone: r.phone || null,
-  registered: r.registered_at != null,
-  source: r.source || '',
-  firstSeen: num(r.first_seen),
-  lastSeen: num(r.last_seen),
-  lastWorkout: r.last_workout == null ? null : num(r.last_workout),
-  daysSinceWorkout: r.last_workout == null ? null : Math.round((Date.parse(localDay(now)) - Date.parse(localDay(num(r.last_workout)))) / DAY_MS),
-  workouts: num(r.workouts),
-  blocked: !!num(r.blocked),
-});
-
-/** Bitta foydalanuvchi: qisqacha va oxirgi harakatlari */
+/** Bitta foydalanuvchi: to'liq profil, mashg'ulotlar tarixi (bulutdan), vazn va oxirgi harakatlari */
 export async function userDetail(input, now = Date.now()) {
   const tg = Number(input.tgId);
-  const r = await db.get(sql`SELECT u.*, r.phone, r.registered_at FROM ustats u LEFT JOIN users r ON r.tg_id = u.tg_id WHERE u.tg_id = ${tg}`);
-  if (!r) throw new EndpointError('Foydalanuvchi topilmadi', { code: 'NOT_FOUND' });
-  const act = await db.get(sql`SELECT COUNT(*) AS n FROM active_days WHERE tg_id = ${tg} AND day >= ${localDay(now - 29 * DAY_MS)}`);
+  const [p] = await people(now, tg);
+  if (!p) throw new EndpointError('Foydalanuvchi topilmadi', { code: 'NOT_FOUND' });
+  const history = await cloudHistory(tg, now);
   const log = await activityLog({ tgId: tg });
-  return { user: userRow(now)(r), activeDays30: num(act && act.n), log: log.items };
+  return {
+    user: { ...p, stage: stageOf(p) },
+    labels: {
+      stage: STAGE_LABELS[stageOf(p)],
+      goal: p.goal ? GOAL_LABELS[p.goal] || p.goal : null,
+      level: p.level ? LEVEL_LABELS[p.level] || p.level : null,
+      sex: p.sex ? SEX_LABELS[p.sex] || p.sex : null,
+      platform: p.platform ? PLATFORM_LABELS[p.platform] || p.platform : null,
+      source: SOURCE_LABELS[p.source] ?? p.source,
+    },
+    history,
+    log: log.items.slice(0, 30),
+  };
+}
+
+/** Auditoriya: kimlar foydalanadi (maqsad, daraja, jins, yosh, qurilma, til, manba) va nimalardan foydalanadi */
+export async function audience(input, now = Date.now()) {
+  const ppl = await people(now);
+  const total = ppl.length;
+  const count = (get, labels = {}) => {
+    const m = new Map();
+    let known = 0;
+    for (const p of ppl) {
+      const v = get(p);
+      if (v == null || v === '') continue;
+      known++;
+      m.set(v, (m.get(v) || 0) + 1);
+    }
+    return { known, rows: [...m.entries()].map(([k, n]) => ({ key: String(k), label: labels[k] ?? String(k), count: n, pct: pct(n, known) })).sort((a, b) => b.count - a.count) };
+  };
+  const ageGroup = (a) => (!a ? null : a < 18 ? '18 gacha' : a < 25 ? '18–24' : a < 35 ? '25–34' : a < 45 ? '35–44' : '45+');
+  const share = (f) => ({ count: ppl.filter(f).length, pct: pct(ppl.filter(f).length, total) });
+  return {
+    total,
+    stages: count((p) => stageOf(p), STAGE_LABELS),
+    goals: count((p) => p.goal, GOAL_LABELS),
+    levels: count((p) => p.level, LEVEL_LABELS),
+    sex: count((p) => p.sex, SEX_LABELS),
+    ages: count((p) => ageGroup(p.age)),
+    days: count((p) => (p.daysPerWeek ? `${p.daysPerWeek} kun/hafta` : null)),
+    platforms: count((p) => p.platform, PLATFORM_LABELS),
+    languages: count((p) => p.language, { uz: 'O‘zbek', ru: 'Rus', en: 'Ingliz' }),
+    sources: count((p) => p.source || null, SOURCE_LABELS),
+    features: [
+      { label: 'Ro‘yxatdan o‘tgan (bulut)', ...share((p) => p.registered) },
+      { label: 'Telefon raqamini bergan', ...share((p) => !!p.phone) },
+      { label: 'Kamida 1 mashg‘ulot', ...share((p) => p.workouts > 0) },
+      { label: '10+ mashg‘ulot', ...share((p) => p.workouts >= 10) },
+      { label: 'Ovqat kundaligi', ...share((p) => p.foods > 0 || p.foodDays > 0) },
+      { label: 'Darslarni o‘qigan', ...share((p) => p.lessons > 0) },
+      { label: 'Do‘sti bor', ...share((p) => p.friends > 0) },
+      { label: 'Eslatmalar yoqilgan', ...share((p) => p.reminders) },
+      { label: 'Botni bloklagan', ...share((p) => p.blocked) },
+    ],
+  };
 }
 
 /** Tanlanganlarga bot orqali xabar ({name} — ism). Bir chaqiruvda 30 tagacha (Telegram limiti) */

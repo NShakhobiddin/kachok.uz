@@ -101,13 +101,21 @@ Telegram ichidagi ilova boshqa manzilda (`app<id>.tgcloud.ai`) bo'lgani uchun, a
 Bot va Mini App harakatlari Telegram Serverless bazasining o'ziga yoziladi — alohida server kerak emas.
 Ko'rish: botga **/admin** yozing (yoki Mini App'da `/admin`) — sahifa faqat adminlarga ochiladi.
 
+Ochilganda — oddiy: 4 ta asosiy raqam (oldingi davrga nisbatan ↑/↓) va 3–5 ta xulosa («13 kishi 10 kundan beri mashg'ulot
+qilmadi — ro'yxatni ochish»). Batafsil ko'rsatkichlar yig'ilgan bo'limlarda.
+
 | Bo'lim | Nima ko'rsatadi |
 |---|---|
-| **Umumiy** | Bugun/hafta/oy faol, qaytib kelish (DAU/MAU), yangi foydalanuvchilar, mashg'ulotlar, voronka (yangi → ilovani ochdi → ro'yxatdan o'tdi → 1-mashg'ulot → 3+), qayerdan kelishdi (`src_…`, `site_…`, do'st taklifi), hafta kuni × soat faolligi, haftalik retention, eng ko'p harakatlar |
-| **Tugmalar** | Qaysi tugma (qaysi ekranda) necha marta, nechta odam bosgan, eng faol soati; eng ko'p bosilgani kunma-kun |
-| **Harakatlar** | Har bir harakat necha marta va nechta odam; bosilsa — kunlar, soatlar, tafsilotlar kesimi |
+| **Asosiy** | Faol / yangi / mashg'ulotlar / bugun faol (↑/↓ bilan), xulosalar, kunlik faollik, mijozlar holati; batafsil: voronka, manbalar, soatlar, retention, barcha harakatlar |
+| **Foydalanuvchilar** | To'xtaganlar, hali mashq qilmaganlar, faollar, ketganlar, ro'yxatdan o'tganlar, bloklaganlar; qidiruv (ism, @username, telefon, ID); tanlab **bot orqali xabar** (`{name}`). Bosilsa — **to'liq profil**: aloqa, manba, qurilma, til; mashg'ulotlar (jami, haftalik grafik, oxirgilari, daqiqa, set, hajm, rekord); dastur va tana (maqsad, daraja, jins, yosh, bo'y, vazn o'zgarishi); ovqat, darslar, do'stlar, eslatmalar; oxirgi harakatlari |
+| **Auditoriya** | Nimalardan foydalanadi (%), holati, maqsadi, darajasi, jinsi, yoshi, haftasiga necha kun, qurilmasi, tili, qayerdan kelgani |
+| **Tugmalar** | Qaysi tugma (qaysi ekranda) necha marta, nechta odam bosgan, eng faol soati |
 | **Jurnal** | Kim, qachon, nima qildi (filtr: harakat turi yoki bitta foydalanuvchi) |
-| **Foydalanuvchilar** | To'xtaganlar (10–45 kun mashg'ulot yo'q), hali mashq qilmaganlar, faollar, bloklaganlar; tanlab **bot orqali xabar** (`{name}` — ism) |
+| **Hisobotlar** | Excel'da ochiladigan fayl **bot orqali Telegram'ga keladi**: foydalanuvchilar (39 ustunli to'liq profil), kunlik statistika, harakatlar jurnali, tugmalar; haftalik hisobot xabari. Har **dushanba 9:00** da haftalik hisobot adminlarga avtomatik keladi |
+
+Profil ma'lumotlari: analitika (`ustats`, `uprofile`, `active_days`) + akkaunt (`users`) + bulutga sinxronlangan ma'lumotlar
+(`docs`: anketa, mashg'ulotlar, vazn, ovqat, darslar) + do'stlar — analitikadan oldin ro'yxatdan o'tganlar ham tarixi bilan ko'rinadi
+(`tgcloud/lib/people.js`). Hisobotlar — `tgcloud/lib/reports.js`.
 
 Nima yoziladi:
 
@@ -121,7 +129,7 @@ faqat `data-track` belgilangan tugmalar). Tugmaga alohida nom — `data-track="N
 Mini App pul/abonement va bot eventlarini yubora olmaydi (`endpoints/track.js` tozalaydi). Akkaunt o'chirilsa — shaxsga bog'liq
 analitika ham o'chadi (anonim kunlik yig'indilar qoladi). Jurnal 90 kun saqlanadi (`lib/analytics.js`).
 
-Jadvallar (`tgcloud/schema.js`): `ev_daily` (kun × harakat × yorliq), `active_days`, `act_hourly`, `ev_log`, `ustats`.
+Jadvallar (`tgcloud/schema.js`): `ev_daily` (kun × harakat × yorliq), `active_days`, `act_hourly`, `ev_log`, `ustats`, `uprofile`.
 
 Yoqish (bir marta):
 1. Telegram ID'ingizni bilish: masalan, @userinfobot ga yozing. Yangi admin qo'shishda — uning ID si /admin →

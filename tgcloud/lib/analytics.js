@@ -4,6 +4,7 @@
 //  • act_hourly  — soatlar bo'yicha faollik (issiqlik xaritasi)
 //  • ev_log      — oxirgi 90 kunlik harakatlar jurnali (kim, qachon, nima)
 //  • ustats      — har foydalanuvchi bo'yicha qisqacha (manba, oxirgi faollik, mashg'ulotlar soni)
+//  • uprofile    — qurilma, til, dastur va mashg'ulot/ovqat/dars hisoblagichlari
 // O'qish — endpoints/admin.js (Mini App'dagi /admin sahifasi, faqat adminlar).
 import { db } from 'sdk';
 import { sql } from 'sdk/db';
@@ -73,6 +74,7 @@ export async function recordEvents(events, channel) {
   const active = new Map();
   const hourly = new Map();
   const users = new Map();
+  const profiles = new Map();
   const logs = [];
   for (const e of events) {
     const tg = Number(e.user && e.user.telegram_id);
@@ -108,6 +110,7 @@ export async function recordEvents(events, channel) {
     if (typeof e.user.telegram_username === 'string' && e.user.telegram_username) u.username = e.user.telegram_username.slice(0, 64);
     if (!u.source && (e.event === 'bot_start' || e.event === 'app_open')) u.source = sourceOf((e.properties || {}).start_param) || 'togridan';
     users.set(tg, u);
+    collectProfile(profiles, tg, e, ch);
     if (!NO_LOG.has(e.event)) logs.push({ tg, ts, name: e.event, props: JSON.stringify(e.properties || {}).slice(0, 500) });
   }
 
@@ -144,7 +147,63 @@ export async function recordEvents(events, channel) {
   for (const l of logs) {
     await db.run(sql`INSERT INTO ev_log (tg_id, ts, name, channel, props) VALUES (${l.tg}, ${l.ts}, ${l.name}, ${ch}, ${l.props})`);
   }
+  for (const p of profiles.values()) {
+    await db.run(sql`INSERT INTO uprofile (tg_id, platform, language, version, goal, level, days, method, opens, dur_min, sets, volume, prs, foods, kcal, lessons, friends_added)
+      VALUES (${p.tg}, ${p.platform}, ${p.language}, ${p.version}, ${p.goal}, ${p.level}, ${p.days}, ${p.method}, ${p.opens}, ${p.durMin}, ${p.sets}, ${p.volume}, ${p.prs}, ${p.foods}, ${p.kcal}, ${p.lessons}, ${p.friends})
+      ON CONFLICT(tg_id) DO UPDATE SET
+        platform = COALESCE(excluded.platform, uprofile.platform),
+        language = COALESCE(excluded.language, uprofile.language),
+        version = COALESCE(excluded.version, uprofile.version),
+        goal = COALESCE(excluded.goal, uprofile.goal),
+        level = COALESCE(excluded.level, uprofile.level),
+        days = COALESCE(excluded.days, uprofile.days),
+        method = COALESCE(excluded.method, uprofile.method),
+        opens = uprofile.opens + excluded.opens,
+        dur_min = uprofile.dur_min + excluded.dur_min,
+        sets = uprofile.sets + excluded.sets,
+        volume = uprofile.volume + excluded.volume,
+        prs = uprofile.prs + excluded.prs,
+        foods = uprofile.foods + excluded.foods,
+        kcal = uprofile.kcal + excluded.kcal,
+        lessons = uprofile.lessons + excluded.lessons,
+        friends_added = uprofile.friends_added + excluded.friends_added`);
+  }
   return logs.length;
+}
+
+const str = (v, n) => (typeof v === 'string' && v ? v.slice(0, n) : null);
+const int = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.round(Number(v))) : 0);
+
+/** Profil hisoblagichlari: qurilma va til — oxirgisi, dastur — oxirgi tuzilgani, qolganlari — yig'indi */
+function collectProfile(map, tg, e, ch) {
+  const p = e.properties || {};
+  const tr = e.traits || {};
+  const x = map.get(tg) || { tg, platform: null, language: null, version: null, goal: null, level: null, days: null, method: null, opens: 0, durMin: 0, sets: 0, volume: 0, prs: 0, foods: 0, kcal: 0, lessons: 0, friends: 0 };
+  if (tr.language) x.language = str(tr.language, 8);
+  if (ch === 'app' && e.event === 'app_open') {
+    x.opens++;
+    if (p.platform) x.platform = str(p.platform, 16);
+    if (p.version) x.version = str(p.version, 20);
+  }
+  if (e.event === 'program_created' || e.event === 'program_regenerated') {
+    x.goal = str(p.goal, 20) || x.goal;
+    x.level = str(p.level, 20) || x.level;
+    x.days = Number.isInteger(p.days) ? p.days : x.days;
+    x.method = str(p.method, 20) || x.method;
+  }
+  if (e.event === 'workout_completed') {
+    x.durMin += int(p.duration_min);
+    x.sets += int(p.sets);
+    x.volume += int(p.volume_kg);
+    x.prs += int(p.prs);
+  }
+  if (e.event === 'food_logged') {
+    x.foods++;
+    x.kcal += int(p.kcal);
+  }
+  if (e.event === 'lesson_completed') x.lessons++;
+  if (e.event === 'friend_added') x.friends++;
+  map.set(tg, x);
 }
 
 /** Eski yozuvlarni tozalash (eslatmalar rejalashtiruvchisi har soat chaqiradi) */
@@ -159,4 +218,5 @@ export async function forgetAnalytics(tgId) {
   await db.run(sql`DELETE FROM ev_log WHERE tg_id = ${tgId}`);
   await db.run(sql`DELETE FROM active_days WHERE tg_id = ${tgId}`);
   await db.run(sql`DELETE FROM ustats WHERE tg_id = ${tgId}`);
+  await db.run(sql`DELETE FROM uprofile WHERE tg_id = ${tgId}`);
 }

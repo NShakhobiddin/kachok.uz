@@ -8,6 +8,7 @@ import { appUrl } from './bot.js';
 import { cardState, pack, WIDGET_HTML } from './card.js';
 import { recordAndSend } from './metrics.js';
 import { pruneAnalytics } from './analytics.js';
+import { autoDigest } from './reports.js';
 
 /** eslatma soatidan keyin shuncha soat ichida yuboriladi (rejalashtiruvchi kechiksa ham) */
 const WINDOW_H = 3;
@@ -143,6 +144,8 @@ export async function runReminders(nowMs = Date.now(), send = (p, method = 'send
   await recordAndSend(events, 'bot');
   try {
     await pruneAnalytics(nowMs);
+    // dushanba 9:00 dan keyin — adminlarga haftalik hisobot (haftada bir marta)
+    out.digest = await autoDigest(nowMs, send);
   } catch {
     /* analitika jadvallari hali yo'q */
   }
