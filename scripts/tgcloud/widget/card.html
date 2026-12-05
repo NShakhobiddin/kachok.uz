@@ -1,0 +1,86 @@
+<!-- «Bugungi karta» vidjeti (Bot API 10.4 sendWidget). O'zgartirgandan keyin: npx vite-node scripts/tgcloud/genExNames.ts → tgcloud/lib/widget.js (siqilgan). Cheklov: siqilganda ≤ 4 KB. -->
+<style>
+body{margin:0;padding:12px 12px max(12px,env(safe-area-inset-bottom));font-family:system-ui,sans-serif}
+.k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tg-theme-hint-color)}
+.t{font-size:19px;font-weight:800;margin-top:3px;line-height:1.2}
+.s{font-size:14px;color:var(--tg-theme-hint-color);margin-top:3px}
+.a{color:light-dark(#4d7a00,#c6f432);font-weight:700}
+.n{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.12);font-size:14px}
+ul{list-style:none;margin:10px 0 0;padding:0}
+li{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14.5px}
+li+li{border-top:1px solid rgba(127,127,127,.18)}
+li i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(127,127,127,.45);box-sizing:border-box;flex:none;font-style:normal;font-size:11px;font-weight:900;text-align:center;line-height:14px}
+li b{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li em{font-style:normal;color:var(--tg-theme-hint-color);white-space:nowrap}
+.r{display:flex;justify-content:space-around;margin-top:12px}
+.r div{text-align:center;font-size:13px;color:var(--tg-theme-hint-color)}
+.r svg{display:block;width:58px;height:58px;margin:0 auto 4px}
+.r text{font-size:14px;font-weight:800;fill:var(--tg-theme-text-color)}
+.b{display:flex;gap:8px;margin-top:12px}
+.b button{flex:1;height:42px;border-radius:12px;font-weight:700;font-size:15px;padding:0 6px}
+.p,.ok,li .o{background:#c6f432;border-color:#c6f432;color:#11150a}
+.b.g button{flex:1 1 auto;font-size:14px;white-space:nowrap}
+.e{color:var(--tg-theme-destructive-text-color);text-align:center}
+.pl{text-align:center}
+.big{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;margin:8px 0 2px}
+.o button{display:block;width:100%;margin-top:8px;min-height:42px;border-radius:12px;font-size:15px;font-weight:600;text-align:left;padding:8px 12px}
+.no{background:rgba(229,57,53,.18);color:var(--tg-theme-destructive-text-color)}
+.bar{height:6px;border-radius:6px;background:rgba(127,127,127,.22);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:#c6f432}
+.ci{width:120px;height:120px;margin:12px auto 4px;border-radius:50%;background:radial-gradient(circle,#c6f432 0 35%,rgba(198,244,50,.3) 70%,transparent 71%);transform:scale(.55)}
+</style><div id="w"></div><script>
+const W=window.TelegramWidget,box=document.getElementById('w'),$=i=>document.getElementById(i);
+let S=null,L=null,Q=0,qp=0,busy='',err='';
+const P=s=>{try{return JSON.parse(s)}catch(e){return null}};
+const z=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const sp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const BR=[['Nafas oling',4],['Ushlang',4],['Chiqaring',6]],C=144.5,E='Yozilmadi — qayta bosing';
+function ring(v,max,txt,lbl){const p=max>0?Math.min(1,v/max):0;return '<div><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="23" fill="none" stroke="rgba(127,127,127,.22)" stroke-width="6"/>'+(p?'<circle cx="29" cy="29" r="23" fill="none" stroke="#c6f432" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(p*C).toFixed(1)+' '+C+'" transform="rotate(-90 29 29)"/>':'')+'<text x="29" y="34" text-anchor="middle">'+txt+'</text></svg>'+lbl+'</div>'}
+function hap(k){try{const h=W.HapticFeedback;k==='ok'||k==='no'?h.notificationOccurred(k==='ok'?'success':'error'):h.impactOccurred(k||'light')}catch(e){}}
+function card(){
+const old=S.d!==today(),f=S.f,rest=!S.t,live=!old&&W;
+let h='<div class="k">'+esc(S.wd)+' · '+(old?'o‘tgan kun':f?'bajarildi ✓':rest?'dam olish kuni':'bugun')+'</div>';
+if(!rest){
+h+=f?'<div class="t">'+esc(S.t)+' — '+f[0]+' daqiqa</div><div class="s">'+f[1]+' set · '+sp(f[2])+' kg'+(f[3]?' · <span class="a">'+f[3]+' ta rekord</span>':'')+'</div>'
+:'<div class="t">'+esc(S.t)+' — '+S.n+' mashq</div><div class="s">'+(S.m?'~'+S.m+' daqiqa · ':'')+'vaznlar ilovada tayyor</div>';
+const ck='<i class="'+(f?'o':'')+'">'+(f?'✓':'')+'</i>';
+if(S.x.length)h+='<ul>'+S.x.map(r=>'<li>'+ck+'<b>'+esc(r[0])+'</b><em>'+esc(r[1])+'</em></li>').join('')+(S.e?'<li>'+ck+'<b>+'+S.e+' ta mashq</b></li>':'')+'</ul>';
+}else{
+h+='<div class="t">Tiklanish kuni</div><div class="s">Mushaklar dam olganda o‘sadi</div>'+(S.nx?'<div class="n">📅 '+esc(S.nx)+'</div>':'');
+if(L&&L.done)h+='<div class="n a">✓ '+(L.k==='s'?'Cho‘zilish':'Nafas mashqi')+' tugadi'+(L.saved?' — ilovaga yozildi':'')+'</div>'+(L.fail?'<div class="b"><button class="p" id="sv">Ilovaga yozish</button></div>':'');
+if(live&&S.rt)h+='<div class="b g"><button class="p" id="gs">🧘 Cho‘zilish · '+S.z[1]+' daq</button><button id="gb">🌬 Nafas · 1 daq</button></div>';
+const q=S.q;if(live&&q)h+='<div class="b"><button id="gq">❓ Kunlik savol'+(q[2]<0?'':q[2]===q[3]?' — ✓':' — ✗')+(q[6]?' · 🔥 '+q[6]:'')+'</button></div>';
+}
+h+='<div class="r">'+ring(S.s[0],S.s[1],S.s[0]+'/'+S.s[1],'Suv')+ring(S.k[0],S.k[1],S.k[0],'Ovqat')+(rest&&S.z?ring(S.z[0],S.z[1],S.z[0]+'/'+S.z[1],'Cho‘zilish'):ring(S.h[0],S.h[1],S.h[0]+'/'+S.h[1],'Hafta'))+'</div>';
+if(live)h+='<div class="b"><button id="wa"'+(busy?' disabled':'')+'>'+(busy||'+1 stakan suv')+'</button></div>';
+if(err)h+='<p class="s e">'+err+'</p>';
+return h}
+function player(){const s=L.st[L.i],b=L.k==='b',left=L.pause||Math.max(0,L.end-Date.now());
+return '<div class="pl"><div class="k">'+(b?'Nafas mashqi':'Cho‘zilish · '+(L.i+1)+' / '+L.st.length)+'</div><div class="t">'+esc(s[0])+'</div>'+(b?'<div class="ci" id="ci"></div><div class="s">'+(L.i/3+1|0)+' / 4</div>':'<div class="big" id="sec">'+Math.ceil(left/1000)+'</div><div class="s">'+(L.i+1<L.st.length?'Keyingisi: '+esc(L.st[L.i+1][0]):'Oxirgisi')+'</div>')+'<div class="bar"><i id="br" style="width:'+(100-left/(s[1]*10))+'%"></i></div></div><div class="b"><button id="pp">'+(L.pause?'▶ Davom':'⏸ Pauza')+'</button><button id="nx">Keyingi</button><button id="xx">To‘xtatish</button></div>'}
+function quiz(){const q=S.q,a=q[2],c=q[3];let h='<div class="k">Kunlik savol'+(q[6]?' · 🔥 '+q[6]+' ketma-ket':'')+'</div><div class="t">'+esc(q[0])+'</div><div class="o">'+q[1].map((o,i)=>'<button id="q'+i+'"'+(a>=0||qp?' disabled':'')+(a>=0&&(i===c||i===a)?' class="'+(i===c?'ok':'no')+'"':'')+'>'+esc(o)+'</button>').join('')+'</div>';
+if(a>=0)h+='<p class="s"><b class="'+(a===c?'a':'e')+'">'+(a===c?'✓ To‘g‘ri!':'✗ Noto‘g‘ri.')+'</b> '+esc(q[4])+(q[5]?'<br>📖 «'+esc(q[5])+'» darsidan':'')+'</p>';
+if(err)h+='<p class="s e">'+err+'</p>';
+return h+'<div class="b"><button id="qb">← Orqaga</button></div>'}
+function render(){if(!S){box.innerHTML='<p class="s">Karta yuklanmoqda…</p>';return}
+if(L&&!L.done){box.innerHTML=player();breath();return}box.innerHTML=Q&&S.q?quiz():card()}
+function breath(){const c=$('ci');if(!c||L.pause)return;const n=L.st[L.i][0][0],sec=(L.end-Date.now())/1000;c.style.transition='none';c.style.transform='scale('+(n==='N'?.55:1)+')';setTimeout(()=>{c.style.transition='transform '+sec+'s ease-in-out';c.style.transform='scale('+(n==='C'?.55:1)+')'},50)}
+function next(){L.i++;if(L.i>=L.st.length)return finish();L.end=Date.now()+L.st[L.i][1]*1000;L.pause=0;hap('medium');render()}
+function finish(){L.done=1;hap('ok');render();if(L.k!=='s'||Date.now()-L.t0<30000)return;const min=Math.max(1,Math.round((Date.now()-L.t0)/60000));L.min=min;save()}
+function save(){L.fail=0;W.request('s:'+S.d+':'+L.min).then(a=>{const n=P(a&&a.result);if(n)S=n;L.saved=1;render()},()=>{L.fail=1;render()})}
+box.addEventListener('click',e=>{const id=e.target&&e.target.id;if(!W||!S||!id)return;
+if(id==='wa'&&!busy){const q=W.request('w:'+S.d);busy='Yozilmoqda…';err='';hap();render();q.then(a=>{const n=P(a&&a.result);if(n)S=n;busy='';hap('ok');render()},()=>{busy='';err=E;render()})}
+if(id==='sv')save();
+if(id==='gq'||id==='qb'){Q=id==='gq';err='';render()}
+if(/^q\d$/.test(id)&&S.q&&S.q[2]<0&&!qp){qp=1;err='';render();const no=()=>{qp=0;err=E;render()};W.request('a:'+S.d+':'+id[1]).then(a=>{const n=P(a&&a.result);if(!n||!n.q||n.q[2]<0)return no();qp=0;S=n;hap(n.q[2]===n.q[3]?'ok':'no');render()},no)}
+if(id==='gs'||id==='gb'){const k=id==='gs'?'s':'b';L={k,st:k==='s'?S.rt:BR.concat(BR,BR,BR),i:-1,t0:Date.now()};next()}
+if(!L||L.done)return;
+if(id==='pp'){if(L.pause){L.end=Date.now()+L.pause;L.pause=0}else L.pause=Math.max(0,L.end-Date.now());render()}
+if(id==='nx')next();
+if(id==='xx'){L=null;render()}});
+setInterval(()=>{if(!L||L.done||L.pause)return;const left=Math.max(0,L.end-Date.now()),se=$('sec'),br=$('br');if(se)se.textContent=Math.ceil(left/1000);if(br)br.style.width=(100-left/(L.st[L.i][1]*10))+'%';if(left<=0)next()},250);
+function refresh(){if(!W||!W.isActive||!S||busy||(L&&!L.done)||S.d!==today())return;W.request('r:'+S.d).then(a=>{const n=P(a&&a.result);if(n){S=n;render()}},()=>{})}
+if(W){S=P(W.chatData);W.onEvent('chatDataChanged',()=>{S=P(W.chatData)||S;if(!L||L.done)render()});W.onEvent('activated',refresh);setInterval(refresh,60000)}
+render();refresh();
+</script>

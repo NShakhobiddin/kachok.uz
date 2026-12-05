@@ -12,8 +12,12 @@ import { resetBotCache } from '../../tgcloud/lib/bot.js';
 import { cardState, onWidgetQuery, pack, WIDGET_HTML } from '../../tgcloud/lib/card.js';
 import { EX_NAMES } from '../../tgcloud/lib/exnames.js';
 import { STRETCHES } from '../../tgcloud/lib/stretches.js';
+import { QUIZ } from '../../tgcloud/lib/quiz.js';
+import { buildWidget } from '../../scripts/tgcloud/widget';
+import { quizItems } from '../../scripts/tgcloud/quizItems';
 import { EXERCISE_MAP } from '../../src/data/exercises';
 import { ROUTINE_MAP, routineMinutes, stretchSteps } from '../../src/data/routines';
+import { LESSONS } from '../../src/data/lessons';
 
 const A = { initData: { user: { id: 4001, first_name: 'Sardor' } } };
 // 2026-11-25 — chorshanba, Toshkent (UTC+5) 08:30
@@ -105,6 +109,7 @@ describe('Bugungi karta: holat', () => {
     expect(JSON.parse(pack(am)).rt).toEqual(am.rt);
     // mashg'ulot kunida dam kuni maydonlari yo'q
     expect(await cardState(user, NOW)).not.toHaveProperty('rt');
+    expect(await cardState(user, NOW)).not.toHaveProperty('q');
   });
 
   it('chat_data 1024 baytdan oshmaydi (dam kuni ham — uzun qadam nomlari qisqaradi)', () => {
@@ -168,6 +173,42 @@ describe('Bugungi karta: vidjet so‘rovlari', () => {
     const m = docs.find((d) => d.kind === 'meta')!;
     expect(m.data.stretchLog).toEqual({ '2026-11-26': 38 });
     expect(m.data.water).toEqual({ '2026-11-26': 250 });
+  });
+
+  it('kunlik savol: javobgacha to‘g‘risi yashirin; javobdan keyin — to‘g‘ri/xato, izoh, dars; kuniga bitta javob', async () => {
+    await setup();
+    const st = await cardState(user, THU);
+    const [text, opts, a, c, e, lesson, streak] = st.q;
+    const item = QUIZ.find((x) => x[0] === text)!;
+    expect([opts, a, c, e, lesson, streak]).toEqual([item[1], -1, -1, '', '', 0]);
+    const right = item[2];
+    const wrong = (right + 1) % item[1].length;
+    await onWidgetQuery(q(`a:2026-11-26:${wrong}`), THU);
+    const after = JSON.parse(answers()[0].data!).q;
+    expect(after.slice(2)).toEqual([wrong, right, item[3], item[4], 0]);
+    expect(calls.some((x) => x.method === 'editMessageWidgetData')).toBe(true);
+    // ikkinchi javob hisoblanmaydi; noto'g'ri raqam — e'tiborsiz
+    await onWidgetQuery(q(`a:2026-11-26:${right}`), THU);
+    await onWidgetQuery(q('a:2026-11-26:9'), THU);
+    expect((await cardState(user, THU)).q[2]).toBe(wrong);
+  });
+
+  it('kunlik savol: ketma-ket to‘g‘ri javoblar seriyasi; har kuni boshqa savol', async () => {
+    await setup();
+    const days = ['2026-11-26', '2026-11-27', '2026-11-28'];
+    const texts = new Set<string>();
+    for (const [i, d] of days.entries()) {
+      const at = Date.parse(`${d}T03:30:00Z`);
+      const st = await cardState(user, at);
+      texts.add(st.q[0]);
+      const item = QUIZ.find((x) => x[0] === st.q[0])!;
+      await onWidgetQuery(q(`a:${d}:${i === 0 ? (item[2] + 1) % item[1].length : item[2]}`), at); // birinchisi — xato
+    }
+    expect(texts.size).toBe(3);
+    expect((await cardState(user, Date.parse('2026-11-28T05:00:00Z'))).q[6]).toBe(2);
+    // o'tgan kunga javob — yozilmaydi
+    await onWidgetQuery(q('a:2026-11-27:0'), Date.parse('2026-11-29T03:30:00Z'));
+    expect(JSON.parse(answers()[answers().length - 1].data ?? 'null')).toBeNull();
   });
 
   it('suv hech qachon yozilmagan foydalanuvchida meta hujjati yaratiladi', async () => {
@@ -253,9 +294,28 @@ describe('Bugungi karta: vidjet kodi', () => {
     }
   });
 
-  it('dam kuni pleyeri: cho‘zilish va nafas tugmalari, pauza / keyingi / to‘xtatish, tugagach daqiqalar yoziladi', () => {
-    for (const id of ['gs', 'gb', 'pp', 'nx', 'xx', 'sv', 'wa']) expect(WIDGET_HTML).toContain(`id="${id}"`);
-    expect(WIDGET_HTML).toContain("W.request('s:'+S.d+':'+L.min)");
+  it('vidjet manbadan yaratilgan (scripts/tgcloud/widget/card.html → npx vite-node scripts/tgcloud/genExNames.ts)', () => {
+    expect(WIDGET_HTML).toBe(buildWidget());
+  });
+
+  it('dam kuni: cho‘zilish va nafas pleyeri (pauza / keyingi / to‘xtatish), kunlik savol, tugagach daqiqalar yoziladi', () => {
+    for (const id of ['gs', 'gb', 'pp', 'nx', 'xx', 'sv', 'wa', 'gq', 'qb']) expect(WIDGET_HTML).toContain(`id="${id}"`);
+    expect(WIDGET_HTML).toMatch(/request\("s:"\+\w+\.d\+":"\+\w+\.min\)/);
+    expect(WIDGET_HTML).toMatch(/request\("a:"\+\w+\.d\+":"\+\w+\[1\]\)/);
     expect(WIDGET_HTML).toMatch(/Nafas oling.*Ushlang.*Chiqaring/);
+  });
+
+  it('kunlik savollar ilovadagi darslar testlaridan (javob joyi aralashtirilgan, to‘g‘risi o‘zgarmagan)', () => {
+    expect(QUIZ).toEqual(quizItems());
+    expect(QUIZ.length).toBeGreaterThanOrEqual(20);
+    for (const [, opts, c] of QUIZ) expect(c).toBeLessThan(opts.length);
+    // to'g'ri javob doim bir joyda emas, lekin matni darsdagi bilan bir xil
+    expect(new Set(QUIZ.map((x) => x[2])).size).toBeGreaterThan(1);
+    const orig = LESSONS.flatMap((l) => l.quiz);
+    QUIZ.forEach(([q, opts, c], i) => {
+      expect(q).toBe(orig[i].q);
+      expect(opts[c]).toBe(orig[i].options[orig[i].correct]);
+      expect([...opts].sort()).toEqual([...orig[i].options].sort());
+    });
   });
 });

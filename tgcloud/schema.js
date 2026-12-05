@@ -111,6 +111,23 @@ export const notified = table(
   }),
 );
 
+/** «Kunlik savol» (dam kuni kartasi): kuniga bitta javob — birinchisi hisoblanadi; ketma-ket to'g'ri javoblar seriyasi shundan */
+export const quizAnswers = table(
+  'quiz_answers',
+  {
+    userId: integer('user_id').notNull(),
+    day: text('day').notNull(),
+    /** savol raqami (lib/quiz.js) */
+    q: integer('q').notNull(),
+    /** tanlangan javob */
+    a: integer('a').notNull(),
+    ok: integer('ok').notNull(),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.userId, t.day] }),
+  }),
+);
+
 /**
  * Ichki sozlamalar (kalit → qiymat), masalan GBMetrics manzili va kaliti.
  * Faqat CI'dagi bir martalik `npx tgcloud run` yozadi (scripts/tgcloud/setupMetrics.js); endpointlar faqat o'qiydi.

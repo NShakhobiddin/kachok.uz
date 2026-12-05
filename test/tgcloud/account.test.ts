@@ -1,7 +1,7 @@
 // Telegram Serverless: ro'yxatdan o'tish, raqam (bot orqali kontakt) va bulutga sinxronlash — haqiqiy SQLite bilan.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { calls, EndpointError, replies } from './sdk';
-import { resetDb } from './sdk-db';
+import { db, resetDb, sql } from './sdk-db';
 import * as schema from '../../tgcloud/schema.js';
 import account from '../../tgcloud/endpoints/account.js';
 import register from '../../tgcloud/endpoints/register.js';
@@ -74,7 +74,9 @@ describe('tgcloud: ro‘yxatdan o‘tish', () => {
   it('akkauntni o‘chirish: bulutdagi ma’lumotlar, raqam va lenta o‘chadi', async () => {
     await register({}, A);
     await sync({ since: 0, changes: [doc('profile', 'me', { name: 'Ali' })] }, A);
+    await db.run(sql`INSERT INTO quiz_answers (user_id, day, q, a, ok) SELECT id, '2026-11-26', 0, 0, 1 FROM users`);
     await accountDelete({}, A);
+    expect(await db.all(sql`SELECT * FROM quiz_answers`)).toEqual([]);
     const again = await account({}, A);
     expect(again).toMatchObject({ registered: false, phone: null });
     await register({}, A);

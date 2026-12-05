@@ -81,7 +81,7 @@ describe('Eslatmalar', () => {
     const THU = at('2026-11-26T03:30:00Z');
     expect(await runReminders(THU, send)).toMatchObject({ sent: 1 });
     expect(sent[0].method).toBe('sendWidget');
-    expect(body(sent[0])).toBe('🧘 Salom, Sardor! Bugun dam olish kuni — 6 daqiqa cho‘zilish yoki 1 daqiqa nafas mashqi shu yerning o‘zida.');
+    expect(body(sent[0])).toBe('🧘 Salom, Sardor! Bugun dam olish kuni — 6 daqiqa cho‘zilish, 1 daqiqa nafas mashqi va kunlik savol shu yerning o‘zida.');
     expect(card(sent[0])).toMatchObject({ wd: 'Payshanba', t: '', z: [0, 6], nx: 'Ertaga: Butun tana · 1 mashq' });
     expect(card(sent[0]).rt.length).toBeGreaterThan(3);
     const btn = sent[0].reply_markup!.inline_keyboard[0][0];

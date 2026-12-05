@@ -43,6 +43,7 @@ export async function register(user) {
 export async function deleteAccount(user) {
   await db.run(sql`DELETE FROM docs WHERE user_id = ${user.id}`);
   await db.run(sql`DELETE FROM notified WHERE user_id = ${user.id}`);
+  await db.run(sql`DELETE FROM quiz_answers WHERE user_id = ${user.id}`);
   await deleteSocial(user);
   await db.run(sql`DELETE FROM users WHERE id = ${user.id}`);
 }

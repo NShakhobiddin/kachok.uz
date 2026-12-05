@@ -64,7 +64,7 @@ export async function reminderFor(u, nowMs, url) {
   const rest = !day && days.length > 0 && !trainedToday;
   const rid = hour < 15 ? 'stretch-morning' : 'stretch-evening';
   const restMin = STRETCHES[rid].m;
-  const restCard = rest ? `🧘 Bugun dam olish kuni — ${restMin} daqiqa cho‘zilish yoki 1 daqiqa nafas mashqi shu yerning o‘zida.` : '';
+  const restCard = rest ? `🧘 Bugun dam olish kuni — ${restMin} daqiqa cho‘zilish, 1 daqiqa nafas mashqi va kunlik savol shu yerning o‘zida.` : '';
   const restText = rest ? `🧘 Bugun dam olish kuni — mushaklar tiklanadi. ${restMin} daqiqalik cho‘zilish bunga yordam beradi.` : '';
   const restBtn = rest ? open('🧘 Cho‘zilishni ochish', `stretch/${rid}`) : null;
 
