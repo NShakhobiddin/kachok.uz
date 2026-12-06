@@ -3,7 +3,7 @@
 import { api } from 'sdk';
 import { savePhone } from '../lib/account.js';
 import { adminReply, startReply } from '../lib/bot.js';
-import { cardMessage } from '../lib/card.js';
+import { cardMessage, widgetError } from '../lib/card.js';
 import { isAdmin } from '../lib/admin.js';
 import { botEvents, recordAndSend } from '../lib/metrics.js';
 
@@ -17,12 +17,17 @@ export default async function (message) {
     const name = ((message.from && message.from.first_name) || '').slice(0, 64).trim();
     const card = await cardMessage(message.from && message.from.id, Date.now(), isStart ? `Salom${name ? `, ${name}` : ''}! 👋` : '');
     if (card) {
+      const events = botEvents(message);
       try {
         await api.sendWidget(card.widget);
-      } catch {
-        await api.sendMessage(card.text);
+      } catch (e) {
+        // sabab analitikaga (/admin → Harakatlar) va adminning o'ziga — xabar tagida
+        const why = widgetError(e);
+        if (events[0]) events.push({ ...events[0], event_id: `${events[0].event_id}:widget`, event: 'widget_error', properties: why, traits: undefined });
+        const admin = await isAdmin(message.from && message.from.id);
+        await api.sendMessage(admin ? { ...card.text, text: `${card.text.text}\n\n⚙️ Vidjet yuborilmadi (faqat adminga ko‘rinadi): ${why.code} ${why.description}` } : card.text);
       }
-      await recordAndSend(botEvents(message), 'bot');
+      await recordAndSend(events, 'bot');
       return;
     }
     if (isToday) {

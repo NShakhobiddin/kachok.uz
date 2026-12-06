@@ -2,7 +2,7 @@
 import { deflateSync } from 'node:zlib';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { calls, replies } from './sdk';
-import { resetDb } from './sdk-db';
+import { db, resetDb, sql } from './sdk-db';
 import * as schema from '../../tgcloud/schema.js';
 import register from '../../tgcloud/endpoints/register.js';
 import sync from '../../tgcloud/endpoints/sync.js';
@@ -241,6 +241,12 @@ describe('/bugun buyrug‘i', () => {
     await onMessage(msg());
     const t = calls.find((c) => c.method === 'sendMessage')!.params as { text: string };
     expect(t.text).toMatch(/Bugun/);
+    expect(t.text).not.toMatch(/Vidjet yuborilmadi/);
+    // admin — sababni xabar tagida ko'radi
+    await db.run(sql`INSERT INTO settings (key, value) VALUES ('admin_ids', '4001')`);
+    calls.length = 0;
+    await onMessage(msg());
+    expect((calls.find((c) => c.method === 'sendMessage')!.params as { text: string }).text).toMatch(/Vidjet yuborilmadi \(faqat adminga ko‘rinadi\): 400 Bad Request: method not found$/);
     calls.length = 0;
     await onMessage(msg(5555));
     expect(calls.some((c) => c.method === 'sendWidget')).toBe(false);

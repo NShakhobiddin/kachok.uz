@@ -160,6 +160,9 @@ export async function cardState(u, nowMs = Date.now()) {
  * Manba — scripts/tgcloud/widget/card.html; bu yerga siqilgan nusxasi keladi (lib/widget.js, genExNames.ts yaratadi). */
 export { WIDGET_HTML };
 
+/** sendWidget xatosi — qisqa tavsif (analitika va adminga): { code, description } */
+export const widgetError = (e) => ({ code: Number(e && e.code) || 0, description: String((e && (e.description || e.message)) || e || '').slice(0, 200) });
+
 const bytes = (s) => new TextEncoder().encode(s).length;
 /** chat_data / javob: 1024 baytdan oshmasin (uzun nomlar qisqartiriladi, kerak bo'lsa ro'yxat tushiriladi) */
 export function pack(st) {

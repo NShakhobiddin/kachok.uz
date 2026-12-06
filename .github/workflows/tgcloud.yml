@@ -113,6 +113,15 @@ jobs:
             [ -n "$GBM_URL" ] && echo "- GBMetrics: ${GBM_URL}"
             true
           } >> "$GITHUB_STEP_SUMMARY"
+      # «Bugungi karta» vidjeti haqiqiy Bot API'da yuboriladimi (birinchi adminga jim xabar, darhol o'chiriladi)
+      - name: Vidjet tekshiruvi
+        if: steps.token.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          cp scripts/tgcloud/widgetCheck.js tgcloud/endpoints/widgetCheck.js
+          npx tgcloud run endpoints/widgetCheck '{}' 2>&1 | tee widget.out || true
+          rm tgcloud/endpoints/widgetCheck.js
+          echo "- Vidjet (sendWidget): $(tr -s '\n' ' ' < widget.out | cut -c1-400)" >> "$GITHUB_STEP_SUMMARY"
       # bir martalik endpoint: faqat `run` bilan ishlaydi, deploy qilinmaydi
       - name: Bot sozlamalari (menyu tugmasi, tavsif, /start)
         if: steps.token.outputs.ok == 'true'
