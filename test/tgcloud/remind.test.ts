@@ -85,7 +85,7 @@ describe('Eslatmalar', () => {
     expect(card(sent[0])).toMatchObject({ wd: 'Payshanba', t: '', z: [0, 6], nx: 'Ertaga: Butun tana · 1 mashq' });
     expect(card(sent[0]).rt.length).toBeGreaterThan(3);
     const btn = sent[0].reply_markup!.inline_keyboard[0][0];
-    expect(btn.text).toMatch(/Cho‘zilish/);
+    expect(btn.text).toBe('📱 Ilovada cho‘zilish');
     expect(btn.web_app!.url).toBe('https://app1.tgcloud.ai/stretch/stretch-morning');
     await runReminders(THU + 3600_000, send);
     expect(sent).toHaveLength(1);
@@ -96,7 +96,7 @@ describe('Eslatmalar', () => {
     expect(sent).toHaveLength(0);
   });
 
-  it('dam olish kuni, vidjet yuborilmasa — oddiy matn va «Cho‘zilishni ochish»', async () => {
+  it('dam olish kuni, vidjet yuborilmasa — tugmali matnli karta: cho‘zilish, kunlik savol, suv va ilova', async () => {
     await setup();
     const sendNoWidget = async (p: unknown, method = 'sendMessage') => {
       if (method === 'sendWidget') throw Object.assign(new Error('x'), { code: 400, description: 'Bad Request: method not found' });
@@ -104,8 +104,12 @@ describe('Eslatmalar', () => {
     };
     await runReminders(at('2026-11-26T03:30:00Z'), sendNoWidget);
     expect(sent[0].method).toBe('sendMessage');
-    expect(sent[0].text).toBe('🧘 Salom, Sardor! Bugun dam olish kuni — mushaklar tiklanadi. 6 daqiqalik cho‘zilish bunga yordam beradi.');
-    expect(sent[0].reply_markup!.inline_keyboard[0][0].text).toBe('🧘 Cho‘zilishni ochish');
+    expect(sent[0].text).toBe(
+      '🧘 Salom, Sardor! Bugun dam olish kuni — mushaklar tiklanadi. 6 daqiqalik cho‘zilishni shu yerda qiling yoki kunlik savolga javob bering.\n\n📅 Ertaga: Butun tana · 1 mashq\n\n💧 Suv 0/8 stakan · 🍽 0 kkal · 🧘 0/6 daq',
+    );
+    const kb = sent[0].reply_markup!.inline_keyboard as { text: string; callback_data?: string; web_app?: object }[][];
+    expect(kb.map((r) => r.map((b) => b.callback_data ?? 'app'))).toEqual([['k:s:2026-11-26:0:0:m', 'k:q:2026-11-26'], ['k:w:2026-11-26'], ['app']]);
+    expect(kb[2][0].text).toBe('📱 Ilovada cho‘zilish');
   });
 
   it('dushanba dam kuni bo‘lsa — hafta natijasi dam kuni kartasi izohida', async () => {
@@ -173,7 +177,12 @@ describe('Eslatmalar', () => {
     expect(await runReminders(WED_0830, sendNoWidget)).toMatchObject({ sent: 1, errors: 0 });
     expect(sent[0].method).toBe('sendMessage');
     expect(sent[0].text).toContain('Pastki tana: 3 ta mashq');
-    expect(sent[0].reply_markup!.inline_keyboard[0][0].text).toMatch(/boshlash/i);
+    // mashqlar ro'yxati va halqalar matnda, tugmalar: suv va «Boshlash»
+    expect(sent[0].text).toContain('• Shtanga bilan o‘tirib-turish');
+    expect(sent[0].text).toContain('💧 Suv 0/');
+    const kb = sent[0].reply_markup!.inline_keyboard;
+    expect(kb[0][0].text).toBe('💧 +1 stakan suv');
+    expect(kb[kb.length - 1][0].text).toMatch(/boshlash/i);
   });
 
   it('kun boshqa kunga ko‘chirilgan bo‘lsa — eslatma yangi kuni keladi', async () => {

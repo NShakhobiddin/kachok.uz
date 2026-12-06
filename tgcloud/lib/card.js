@@ -9,6 +9,7 @@ import { EX_NAMES } from './exnames.js';
 import { QUIZ } from './quiz.js';
 import { STRETCHES } from './stretches.js';
 import { WIDGET_HTML } from './widget.js';
+import { textCard } from './cardText.js';
 import { bumpStretch, bumpWater } from './sync.js';
 
 const DAY_MS = 24 * 3600 * 1000;
@@ -33,7 +34,7 @@ async function docOf(uid, kind, id) {
 const quizIndex = (uid, day) => (((Math.floor(Date.parse(day) / DAY_MS) + num(uid) * 7) % QUIZ.length) + QUIZ.length) % QUIZ.length;
 
 /** q: [savol, [javoblar], tanlangan (-1 — hali yo'q), to'g'risi (javobdan keyin), izoh, dars, ketma-ket to'g'ri javoblar] */
-async function quizState(uid, day) {
+export async function quizState(uid, day) {
   const ans = await db.get(sql`SELECT q, a FROM quiz_answers WHERE user_id = ${uid} AND day = ${day}`);
   const hist = await db.all(sql`SELECT ok FROM quiz_answers WHERE user_id = ${uid} ORDER BY day DESC LIMIT 100`);
   let streak = 0;
@@ -43,7 +44,7 @@ async function quizState(uid, day) {
 }
 
 /** Javob: kuniga bittasi hisoblanadi (keyingilari e'tiborsiz) */
-async function answerQuiz(uid, day, a) {
+export async function answerQuiz(uid, day, a) {
   const qi = quizIndex(uid, day);
   if (!(a >= 0 && a < QUIZ[qi][1].length)) return;
   await db.run(sql`INSERT INTO quiz_answers (user_id, day, q, a, ok) VALUES (${uid}, ${day}, ${qi}, ${a}, ${a === QUIZ[qi][2] ? 1 : 0}) ON CONFLICT DO NOTHING`);
@@ -217,9 +218,11 @@ export async function cardMessage(tgId, nowMs = Date.now(), greet = '') {
   const url = await appUrl();
   const line = st.t ? `💪 Bugun — ${st.t}: ${st.n} ta mashq${st.m ? `, ~${st.m} daqiqa` : ''}.` : `🧘 Bugun dam olish kuni — ${st.z ? st.z[1] : 6} daqiqa cho‘zilish, 1 daqiqa nafas mashqi va kunlik savol shu yerning o‘zida.`;
   const caption = greet ? `${greet}\n${line}` : line;
-  const markup = url ? { reply_markup: { inline_keyboard: [[{ text: st.t && !st.f ? '💪 Boshlash' : '💪 Ilovani ochish', web_app: { url } }]] } } : {};
+  const rows = url ? [[{ text: st.t && !st.f ? '💪 Boshlash' : '💪 Ilovani ochish', web_app: { url } }]] : [];
+  // vidjet yuborilmasa — matnli karta: tugmalar bilan suv, cho'zilish va kunlik savol shu chatda (lib/cardText.js)
+  const textHead = st.t ? caption : `${greet ? `${greet}\n` : ''}🧘 Bugun dam olish kuni — mushaklar tiklanadi. Shu yerda cho‘ziling yoki kunlik savolga javob bering.`;
   return {
-    widget: { chat_id: u.tg_id, html: WIDGET_HTML, chat_data: pack(st), allow_queries: true, show_caption_above_media: true, caption, ...markup },
-    text: { chat_id: u.tg_id, text: caption, ...markup },
+    widget: { chat_id: u.tg_id, html: WIDGET_HTML, chat_data: pack(st), allow_queries: true, show_caption_above_media: true, caption, ...(rows.length ? { reply_markup: { inline_keyboard: rows } } : {}) },
+    text: { chat_id: u.tg_id, ...textCard(st, { head: textHead, rows }) },
   };
 }

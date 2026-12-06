@@ -6,6 +6,7 @@ import { api, db } from 'sdk';
 import { sql } from 'sdk/db';
 import { appUrl } from './bot.js';
 import { cardState, pack, WIDGET_HTML } from './card.js';
+import { textCard } from './cardText.js';
 import { STRETCHES } from './stretches.js';
 import { recordAndSend } from './metrics.js';
 import { pruneAnalytics } from './analytics.js';
@@ -65,8 +66,8 @@ export async function reminderFor(u, nowMs, url) {
   const rid = hour < 15 ? 'stretch-morning' : 'stretch-evening';
   const restMin = STRETCHES[rid].m;
   const restCard = rest ? `🧘 Bugun dam olish kuni — ${restMin} daqiqa cho‘zilish, 1 daqiqa nafas mashqi va kunlik savol shu yerning o‘zida.` : '';
-  const restText = rest ? `🧘 Bugun dam olish kuni — mushaklar tiklanadi. ${restMin} daqiqalik cho‘zilish bunga yordam beradi.` : '';
-  const restBtn = rest ? open('🧘 Cho‘zilishni ochish', `stretch/${rid}`) : null;
+  const restText = rest ? `🧘 Bugun dam olish kuni — mushaklar tiklanadi. ${restMin} daqiqalik cho‘zilishni shu yerda qiling yoki kunlik savolga javob bering.` : '';
+  const restBtn = rest ? open('📱 Ilovada cho‘zilish', `stretch/${rid}`) : null;
 
   if (weekday === 0 && (await claim(u.id, 'week', today))) {
     const from = localDate(nowMs - 7 * DAY_MS, tz);
@@ -113,13 +114,16 @@ const isBlocked = (e) => e && (e.code === 403 || (e.code === 400 && /chat not fo
  */
 async function deliver(u, r, nowMs, send) {
   if (r.card) {
+    const st = await cardState(u, nowMs);
     try {
-      const st = await cardState(u, nowMs);
       await send({ chat_id: u.tg_id, html: WIDGET_HTML, chat_data: pack(st), allow_queries: true, show_caption_above_media: true, ...r.card }, 'sendWidget');
       return 'card';
     } catch (e) {
       if (isBlocked(e) || (e && e.code === 429)) throw e;
     }
+    // vidjet yo'q (production'da hali ochilmagan / eski ilova) — matnli karta: suv, cho'zilish, kunlik savol tugmalari
+    await send({ chat_id: u.tg_id, ...textCard(st, { head: r.msg.text, rows: r.msg.reply_markup?.inline_keyboard ?? [] }) }, 'sendMessage');
+    return 'buttons';
   }
   await send(r.msg, 'sendMessage');
   return 'text';

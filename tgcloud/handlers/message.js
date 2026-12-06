@@ -24,7 +24,8 @@ export default async function (message) {
         // sabab analitikaga (/admin → Harakatlar) va adminning o'ziga — xabar tagida
         const why = widgetError(e);
         if (events[0]) events.push({ ...events[0], event_id: `${events[0].event_id}:widget`, event: 'widget_error', properties: why, traits: undefined });
-        const admin = await isAdmin(message.from && message.from.id);
+        // kutilgan holat (production'da vidjetlar botga hali ochilmagan) — adminga ham ko'rsatilmaydi; CI «Vidjet tekshiruvi» kuzatadi
+        const admin = !/WIDGET_NOT_ALLOWED/.test(why.description) && (await isAdmin(message.from && message.from.id));
         await api.sendMessage(admin ? { ...card.text, text: `${card.text.text}\n\n⚙️ Vidjet yuborilmadi (faqat adminga ko‘rinadi): ${why.code} ${why.description}` } : card.text);
       }
       await recordAndSend(events, 'bot');
