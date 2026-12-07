@@ -1,0 +1,107 @@
+/* «Mushakka bosing» (Mashqlar C) — MusclePicker.tsx */
+.mp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mp-title {
+  margin: 0;
+  font-size: 28px;
+  font-stretch: 115%;
+  line-height: 1;
+}
+.mp-sub {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+.mp-list {
+  flex: none;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+/* xarita ekran chetidan 12 px: sahifa chetidagi 16 px dan 4 px tashqariga */
+.mp-map {
+  margin: 0 -4px;
+}
+.mp-parts {
+  display: grid;
+  gap: 8px;
+}
+.mp-parts button {
+  height: 44px;
+  padding: 0 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.mp-parts button.on {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--accent-ink);
+}
+.mp-ex {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+.mp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 8px 12px 8px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--text);
+}
+.mp-row b {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-row > svg {
+  flex: none;
+  color: var(--text-2);
+}
+.mp-img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.mp-none {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-parts button {
+    transition: none;
+  }
+}

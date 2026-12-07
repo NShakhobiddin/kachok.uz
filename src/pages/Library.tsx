@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BodyMap2D } from '../components/BodyMap2D';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { MuscleAtlas } from '../components/MuscleAtlas';
+import { MusclePicker, PICKER_START } from '../components/MusclePicker';
 import { RiskTag } from '../components/Safety';
 import { Icon } from '../components/ui/Icon';
 import { Segmented, Toggle } from '../components/ui/controls';
@@ -10,6 +10,7 @@ import { MUSCLES } from '../data/catalog';
 import { EXERCISES, STRETCHES } from '../data/exercises';
 import { normalize } from '../data/foods';
 import { LESSONS } from '../data/lessons';
+import type { M3 } from '../data/muscles3d';
 import { isHomeExercise } from '../data/routines';
 import { safetyFor } from '../data/safety';
 import { hasEquipment } from '../engine/program';
@@ -32,6 +33,8 @@ export default function Library() {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'lessons' ? 'lessons' : params.get('tab') === 'muscles' ? 'muscles' : 'exercises';
   const back = useBack('/');
+  // «Mushakka bosing» o'z sarlavhasi bilan (guruh nomi) — ekranga sig'ishi uchun sahifa sarlavhasi va bo'limlar yashiriladi
+  const picker = tab === 'exercises' && params.get('view') === 'mushak';
   return (
     <div className="page">
       {/* pastki menyuda emas — Bugun sahifasidagi 🔍 va mashq nomlaridan ochiladi */}
@@ -41,20 +44,26 @@ export default function Library() {
         </button>
         <span className="eyebrow">Ma’lumotnoma</span>
       </div>
-      <div className="page-head">
-        <h1 className="display">{tab === 'lessons' ? 'Darslar' : tab === 'muscles' ? 'Mushaklar' : 'Mashqlar'}</h1>
-      </div>
-      <Segmented
-        label="Bo‘lim"
-        value={tab}
-        onChange={(v) => setParams(v === 'exercises' ? {} : { tab: v })}
-        options={[
-          { value: 'exercises', label: 'Mashqlar' },
-          { value: 'muscles', label: 'Mushaklar' },
-          { value: 'lessons', label: 'Darsliklar' },
-        ]}
-      />
-      <div className="mt-16">{tab === 'lessons' ? <Lessons /> : tab === 'muscles' ? <MuscleAtlas /> : <Exercises />}</div>
+      {picker ? (
+        <h1 className="sr-only">Mashqlar</h1>
+      ) : (
+        <>
+          <div className="page-head">
+            <h1 className="display">{tab === 'lessons' ? 'Darslar' : tab === 'muscles' ? 'Mushaklar' : 'Mashqlar'}</h1>
+          </div>
+          <Segmented
+            label="Bo‘lim"
+            value={tab}
+            onChange={(v) => setParams(v === 'exercises' ? {} : { tab: v })}
+            options={[
+              { value: 'exercises', label: 'Mashqlar' },
+              { value: 'muscles', label: 'Mushaklar' },
+              { value: 'lessons', label: 'Darsliklar' },
+            ]}
+          />
+        </>
+      )}
+      <div className={picker ? undefined : 'mt-16'}>{tab === 'lessons' ? <Lessons /> : tab === 'muscles' ? <MuscleAtlas /> : <Exercises />}</div>
     </div>
   );
 }
@@ -86,20 +95,16 @@ function Exercises() {
   const q = params.get('q') ?? '';
   const setQ = (v: string) => patch({ q: v || null });
   const area = params.get('area') ?? 'all';
-  const picked = useMemo(() => (params.get('m') ?? '').split(',').filter(Boolean) as MuscleId[], [params]);
-  const setPicked = (f: MuscleId[] | ((p: MuscleId[]) => MuscleId[])) => {
-    const next = typeof f === 'function' ? f(picked) : f;
-    patch({ m: next.length ? next.join(',') : null });
-  };
+  // «Mushakka bosing» ko'rinishi va tanlangan mushak ham URL'da (mashqdan qaytganda joyida qoladi)
+  const byMuscle = params.get('view') === 'mushak';
+  const muscle = (params.get('mm') ?? PICKER_START) as M3;
   const mine = params.has('mine') ? params.get('mine') === '1' : !!profile;
   const setMine = (v: boolean) => patch({ mine: v === !!profile ? null : v ? '1' : '0' });
-  const [showMap, setShowMap] = useState(false);
   const injuries = profile?.injuries ?? [];
   const safeOnly = params.get('safe') === '1';
   const setSafeOnly = (v: boolean) => patch({ safe: v ? '1' : null });
   const list = useMemo(() => {
-    const areaM = AREAS.find((a) => a.k === area)?.muscles ?? [];
-    const filterM = picked.length ? picked : areaM;
+    const filterM = AREAS.find((a) => a.k === area)?.muscles ?? [];
     const base = cat === 'stretch' ? STRETCHES : EXERCISES.filter((e) => (cat === 'home' ? isHomeExercise(e) : cat === 'gym' ? !isHomeExercise(e) : true));
     return base.filter((e) => {
       // telefon klaviaturasidagi har xil apostrof (o', oʻ, o`) ham topilsin
@@ -109,7 +114,9 @@ function Exercises() {
       if (safeOnly && personalSafety(e, injuries).avoid.length) return false;
       return true;
     }).sort((a, b) => b.score - a.score);
-  }, [q, area, picked, mine, profile, safeOnly, injuries, cat]);
+  }, [q, area, mine, profile, safeOnly, injuries, cat]);
+
+  if (byMuscle) return <MusclePicker m={muscle} onPick={(m) => patch({ mm: m === PICKER_START ? null : m })} onList={() => patch({ view: null, mm: null })} />;
 
   return (
     <div className="stack gap-12">
@@ -143,42 +150,18 @@ function Exercises() {
           <Icon name="search" size={18} style={{ position: 'absolute', left: 14, top: 16, color: 'var(--text-3)' }} />
           <input className="input" style={{ paddingLeft: 40 }} placeholder="Mashq qidirish…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Mashq qidirish" />
         </div>
-        <button
-          className={`icon-btn ${showMap ? 'filled' : ''}`}
-          style={{ width: 50, height: 50, border: '1px solid var(--line)' }}
-          onClick={() => setShowMap((v) => !v)}
-          aria-label="Tana xaritasi"
-          aria-pressed={showMap}
-        >
+        <button className="icon-btn" style={{ width: 50, height: 50, border: '1px solid var(--line)' }} onClick={() => patch({ view: 'mushak' })} aria-label="Mushakka bosing — tana xaritasi">
           <Icon name="user" />
         </button>
       </div>
-
-      {showMap && (
-        <div className="card">
-          <p className="small muted" style={{ marginBottom: 8 }}>
-            Mushakka bosing — unga mos mashqlar chiqadi.
-          </p>
-          <BodyMap2D selected={picked} onSelect={(m) => setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]))} height={230} />
-          {picked.length > 0 && (
-            <div className="row wrap gap-6 mt-12">
-              {picked.map((m) => (
-                <button key={m} className="chip sm on" onClick={() => setPicked((p) => p.filter((x) => x !== m))}>
-                  {MUSCLES[m].name} <Icon name="x" size={12} />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
       <div className="hscroll">
         {AREAS.map((a) => (
           <button
             key={a.k}
-            className={`chip ${area === a.k && !picked.length ? 'on' : ''}`}
+            className={`chip ${area === a.k ? 'on' : ''}`}
             onClick={() => {
-              patch({ area: a.k === 'all' ? null : a.k, m: null });
+              patch({ area: a.k === 'all' ? null : a.k });
             }}
           >
             {a.label}
