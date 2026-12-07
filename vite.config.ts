@@ -47,7 +47,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'bodymap/*.webp', 'illustrations/thumb/*.webp'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'bodymap/*.webp', 'bodymap2d/*.webp', 'illustrations/thumb/*.webp'],
         navigateFallback: `${base}index.html`,
         // Telegram Serverless endpointlari (POST /api/<nom>) — ilova sahifasi emas
         navigateFallbackDenylist: [/^\/api\//],

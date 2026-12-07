@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BodyMap } from '../components/BodyMap';
+import { BodyMap2D } from '../components/BodyMap2D';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { MuscleAtlas } from '../components/MuscleAtlas';
 import { RiskTag } from '../components/Safety';
@@ -159,7 +159,7 @@ function Exercises() {
           <p className="small muted" style={{ marginBottom: 8 }}>
             Mushakka bosing — unga mos mashqlar chiqadi.
           </p>
-          <BodyMap selected={picked} onSelect={(m) => setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]))} height={230} />
+          <BodyMap2D selected={picked} onSelect={(m) => setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]))} height={230} />
           {picked.length > 0 && (
             <div className="row wrap gap-6 mt-12">
               {picked.map((m) => (

@@ -1,7 +1,7 @@
 // Bitta mushak haqida qo'llanma: 3D modelda ajratilgan holda, anatomiya, vazifa va EMG bo'yicha eng yaxshi mashqlar.
 import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { BodyMap } from '../components/BodyMap';
+import { BodyMap2D } from '../components/BodyMap2D';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import type { View3D } from '../components/Muscle3D';
 import { Fold, Note } from '../components/ui/Fold';
@@ -57,7 +57,7 @@ export default function MuscleDetail() {
         >
           <Muscle3D
             onState={setM3State}
-            placeholder={info.group ? <BodyMap selected={[info.group]} views={[info.view === 'back' ? 'back' : 'front']} height={300} showLabels={false} /> : undefined}
+            placeholder={<BodyMap2D lit={[key]} views={[info.view === 'back' ? 'back' : 'front']} height={300} />}
             acts={[{ key, mvic: 100 }]}
             selected={key}
             focus

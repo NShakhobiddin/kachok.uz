@@ -3,7 +3,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ATLAS_ORDER, MUSCLE_GUIDE, REGIONS, type Region } from '../data/muscleGuide';
 import { M3_INFO, type M3 } from '../data/muscles3d';
-import { BodyMap } from './BodyMap';
+import { BodyMap2D } from './BodyMap2D';
 import type { View3D } from './Muscle3D';
 import { Icon } from './ui/Icon';
 
@@ -34,7 +34,7 @@ export function MuscleAtlas() {
         >
           <Muscle3D
             onState={setM3State}
-            placeholder={m3State === 'error' ? <BodyMap selected={sel && M3_INFO[sel].group ? [M3_INFO[sel].group!] : []} height={300} showLabels={false} /> : undefined}
+            placeholder={m3State === 'error' ? <BodyMap2D lit={sel ? [sel] : []} height={300} /> : undefined}
             acts={sel ? [{ key: sel, mvic: 100 }] : []}
             selected={sel}
             onSelect={pick}

@@ -48,6 +48,21 @@ export default function Sources() {
         </a>
       </div>
 
+      <h2 className="title mt-24">2D tana rasmi</h2>
+      <div className="card tight stack gap-6 mt-12">
+        <span className="small">
+          Tana xaritasi rasmi va mushak chegaralari yuqoridagi <b>Z-Anatomy</b> modelidan (G. Kervyn, M. Zielinski, L. Vinent) olingan 2D qolip asosida chizilgan. Asos: <b>BodyParts3D</b>, © The
+          Database Center for Life Science (DBCLS).
+        </span>
+        <span className="tiny faint" style={{ lineHeight: 1.45 }}>
+          Moslashtirish: har mushak chegarasi qolipdan saqlangan, ko‘rinishi (gavda, kulrang uslub) sun’iy intellekt yordamida qayta chizilgan, so‘ng chegaralar rasmga qayta moslangan. Rasm va
+          chegaralar ham CC BY-SA 4.0 litsenziyasi ostida.
+        </span>
+        <a className="tiny" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer noopener">
+          creativecommons.org/licenses/by-sa/4.0
+        </a>
+      </div>
+
       <h2 className="title mt-24">Mushak faolligi (EMG)</h2>
       <p className="small muted mt-8">
         Har bir mashqdagi % MVIC qiymatlari — sirt elektromiografiya tadqiqotlaridan; ≈ belgili qiymatlar tadqiqotlardagi oraliq, nisbiy farq yoki o‘xshash mashq asosida baholangan. Manbalar har bir

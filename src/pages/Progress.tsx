@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { PlateBadge } from '../components/Barbell';
 import { ColumnChart, TargetBars } from '../components/charts';
 import { BodyHero } from '../components/BodyHero';
-import { BodyMap } from '../components/BodyMap';
+import { BodyMap2D, litFromLoad } from '../components/BodyMap2D';
 import { BodyStats } from '../components/BodyStats';
 import { BodyTab, TONE_COLOR, WeightPlanSheet } from '../components/BodyBasics';
 import { LiftForecastSheet } from '../components/GoalForecast';
@@ -31,7 +31,7 @@ import { allPRs, finished, lastWeeks, logSets, logVolume, totals, volumeComparis
 import { fmtDate, fmtDuration, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
 import { useStore } from '../store/useStore';
-import type { MuscleId, WorkoutLog } from '../types';
+import type { WorkoutLog } from '../types';
 
 const shortDate = (d: Date | string) => {
   const x = new Date(d);
@@ -112,16 +112,7 @@ export default function Progress() {
   const lift = h?.lift;
   const next = useMemo(() => (lift ? nextRecord(lift.exerciseId, logs, barKg) : null), [lift, logs, barKg]);
   const any = t.workouts > 0;
-  const [primary, secondary] = useMemo(() => {
-    const p = new Set<MuscleId>(),
-      s2 = new Set<MuscleId>();
-    for (const a of load) {
-      const g = M3_INFO[a.key].group;
-      if (!g) continue;
-      (a.mvic >= 50 ? p : s2).add(g);
-    }
-    return [[...p], [...s2].filter((g) => !p.has(g))];
-  }, [load]);
+  const loadMap = useMemo(() => litFromLoad(load), [load]);
 
   const goalDetail = (d: GoalDetail) => (
     <>
@@ -224,7 +215,7 @@ export default function Progress() {
         {any && (
           <button className="nb-t w nb-mus" onClick={() => setPanel('mushak')} aria-label={`Bu hafta mushaklar: ${load.slice(0, 4).map((a) => `${M3_INFO[a.key].name} ${a.sets} set`).join(', ') || 'hali yo‘q'}`}>
             <span className="nb-map" aria-hidden="true">
-              <BodyMap primary={primary} secondary={secondary} views={['front']} height={104} showLabels={false} />
+              <BodyMap2D {...loadMap} views={['front']} height={104} />
             </span>
             <span className="nb-mr" aria-hidden="true">
               <span className="nb-k">Bu hafta mushaklar</span>

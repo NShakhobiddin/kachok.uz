@@ -1,9 +1,8 @@
 // Katta 3D tana (aylanuvchi): tayyor bo'lguncha va trafikni tejash rejimida — 2D anatomik xarita.
 import { lazy, Suspense, useMemo } from 'react';
-import { M3_INFO, type M3 } from '../data/muscles3d';
+import type { M3 } from '../data/muscles3d';
 import type { BodyLoad } from '../engine/bodyLoad';
-import type { MuscleId } from '../types';
-import { BodyMap } from './BodyMap';
+import { BodyMap2D, litFromLoad } from './BodyMap2D';
 import type { View3D } from './Muscle3D';
 
 const Muscle3D = lazy(() => import('./Muscle3D'));
@@ -26,18 +25,10 @@ export function BodyHero({
   /** 2D o'rinbosar balandligi */
   height?: number;
 }) {
-  const [primary, secondary] = useMemo(() => {
-    const p = new Set<MuscleId>(), s = new Set<MuscleId>();
-    for (const a of load) {
-      const g = M3_INFO[a.key].group;
-      if (!g) continue;
-      (a.mvic >= 50 ? p : s).add(g);
-    }
-    return [[...p], [...s].filter((g) => !p.has(g))];
-  }, [load]);
+  const map = useMemo(() => litFromLoad(load), [load]);
   const flat = (
     <div className="body-flat" aria-hidden="true">
-      <BodyMap primary={primary} secondary={secondary} views={[view === 'back' ? 'back' : 'front']} height={height} showLabels={false} />
+      <BodyMap2D {...map} views={[view === 'back' ? 'back' : 'front']} height={height} />
     </div>
   );
   if (saveData())

@@ -72,6 +72,14 @@ export function litFromActivation(muscles: Partial<Record<M3, { mvic: number }>>
   return { lit, dim };
 }
 
+/** Haftalik yuklama (BodyLoad, M3 darajasida): kuchli ishlagani (≥ 50) to'liq, qolgani xira */
+export function litFromLoad(load: { key: M3; mvic: number }[], strong = 50) {
+  return {
+    lit: load.filter((a) => a.mvic >= strong).map((a) => a.key),
+    dim: load.filter((a) => a.mvic < strong).map((a) => a.key),
+  };
+}
+
 export function BodyMap2D({
   primary = [],
   secondary = [],

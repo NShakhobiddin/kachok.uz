@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import { Barbell, PlateBadge } from '../components/Barbell';
-import { BodyMap } from '../components/BodyMap';
+import { BodyMap2D } from '../components/BodyMap2D';
 import { ShareSheet } from '../components/ShareSheet';
 import { autoPostWorkout, serverless } from '../api/social';
 import { GoalsAchieved } from '../components/Goals';
@@ -182,7 +182,7 @@ export default function Summary() {
           <h2>Ishlagan mushaklar</h2>
         </div>
         <div className="card">
-          <BodyMap primary={prim} secondary={sec} height={200} />
+          <BodyMap2D primary={prim} secondary={sec} height={200} />
         </div>
       </section>
 

@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AddToProgram } from '../components/AddToProgram';
 import { BenefitMap } from '../components/BenefitMap';
-import { BodyMap } from '../components/BodyMap';
+import { BodyMap2D, litFromActivation } from '../components/BodyMap2D';
 import { LineChart } from '../components/charts';
 import { MuscleActivation } from '../components/MuscleActivation';
 import { PersonalSafetyNotice, RiskTag, SafetySection } from '../components/Safety';
 import { safetyFor } from '../data/safety';
+import { ACTIVATION } from '../data/activation';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { ExerciseIllustration, type IlluLayer } from '../components/ExerciseIllustration';
 import { ExerciseMotion } from '../components/ExerciseMotion';
@@ -167,6 +168,10 @@ export default function ExerciseDetail() {
   const injuries = profile?.injuries ?? [];
   const safety = safetyFor(ex.id);
   const stretch = ex.kind === 'stretch';
+  const act = ACTIVATION[ex.id]?.muscles;
+  // EMG bo'lsa — aniq mushaklar: 60% dan yuqori to'liq, 30–60% xira. Eng kuchli mushak 60% ga yetmasa (yelka ko'tarish, planka…), u baribir to'liq yonadi
+  const top = act ? Math.max(0, ...Object.values(act).map((v) => v?.mvic ?? 0)) : 0;
+  const map = act ? litFromActivation(act, Math.min(60, top)) : { primary: ex.primary, secondary: ex.secondary };
   const inRoutines = ROUTINES.filter((r) => r.items.some((i) => i.id === ex.id));
   const eqNames = [
     ...ex.equipment.map((e) => EQUIPMENT.find((x) => x.id === e)?.name),
@@ -223,7 +228,9 @@ export default function ExerciseDetail() {
 
       <section className="section">
         <div className="card row gap-16" style={{ alignItems: 'center' }}>
-          <BodyMap primary={ex.primary} secondary={ex.secondary} height={170} />
+          <div style={{ flex: 'none' }}>
+            <BodyMap2D {...map} height={170} />
+          </div>
           <div className="stack gap-8 small">
             {stretch && <div className="eyebrow" style={{ color: 'var(--accent)' }}>Cho‘ziladigan mushaklar</div>}
             <div>
