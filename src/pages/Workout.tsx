@@ -33,6 +33,7 @@ import { safetyFor } from '../data/safety';
 import { loadJump, needsPreSetCheck, reducedLoad } from '../engine/safety';
 import { playTones } from '../lib/sound';
 import { confirmDialog, haptic } from '../lib/telegram';
+import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
 
 /** Dam tugadi: uch qisqa signal (umumiy ovoz konteksti — iOS'da ham eshitiladi) */
 const beep = () =>
@@ -194,6 +195,11 @@ export default function Workout() {
     };
   }, [scrollTarget, restH]);
 
+  // set qatorini o'ngga surib bajarish: hook yuqorida (shartli return'dan oldin), amal pastda completeSet'ga ulanadi
+  const swipeAct = useRef<(j: number) => void>(() => {});
+  const swipe = useSwipeSets((j) => swipeAct.current(j));
+  const swipeHint = useSwipeHint();
+
   if (!active || !profile) return leaving.current ? null : <Navigate to="/" replace />;
   const idx = Math.min(active.index, active.log.exercises.length - 1);
   const exLog = active.log.exercises[idx];
@@ -292,6 +298,10 @@ export default function Workout() {
 
   // ---- «Bitta yondashuv» ko'rinishi (oddiy): ekranda faqat hozirgi set ----
   const table = !!settings.woTable;
+  swipeAct.current = (j) => {
+    swipeHint.seen();
+    if (!exLog.sets[j]?.done) void completeSet(j);
+  };
   const firstOpen = exLog ? exLog.sets.findIndex((x) => !x.done) : -1;
   const cur = sel !== null && exLog?.sets[sel] ? sel : firstOpen;
   const curSet = cur >= 0 ? exLog.sets[cur] : undefined;
@@ -497,7 +507,7 @@ export default function Workout() {
             {exLog.sets.map((s, j) => {
               const prev = sug?.last?.sets[j] ?? sug?.last?.sets[sug.last.sets.length - 1];
               return (
-                <div key={j} data-scroll={`${idx}-${j}`} className={`set-grid set-row ${s.done ? 'done' : ''} ${s.warmup ? 'warm' : ''}`}>
+                <div key={j} data-scroll={`${idx}-${j}`} className={`set-grid set-row swipe-row ${s.done ? 'done' : ''} ${s.warmup ? 'warm' : ''}`} {...swipe.bind(j, s.done)}>
                   <button
                     style={{ minWidth: 34, height: 40 }}
                     className={`pill-num set-type ${s.warmup ? 'w' : s.kind === 'drop' ? 'd' : s.kind === 'failure' ? 'f' : ''}`}
@@ -521,9 +531,15 @@ export default function Workout() {
                   <button className={`set-check ${s.done ? 'on' : ''}`} onClick={() => completeSet(j)} aria-label={s.done ? 'Bekor qilish' : 'Set bajarildi'} aria-pressed={s.done}>
                     <Icon name="check" size={18} stroke={3} />
                   </button>
+                  <SwipeFill />
                 </div>
               );
             })}
+            {swipeHint.show && firstOpen >= 0 && (
+              <div style={{ padding: '12px 16px' }}>
+                <SwipeHint />
+              </div>
+            )}
             <div className="row" style={{ borderTop: '1px solid var(--line)' }}>
               <button className="btn btn-ghost btn-sm grow" onClick={() => st.addSet(idx)}>
                 <Icon name="plus" size={16} /> Set qo‘shish
