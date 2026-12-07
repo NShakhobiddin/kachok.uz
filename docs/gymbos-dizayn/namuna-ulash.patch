@@ -1,0 +1,209 @@
+diff --git a/src/components/BodyHero.tsx b/src/components/BodyHero.tsx
+index 969378c..9d3b661 100644
+--- a/src/components/BodyHero.tsx
++++ b/src/components/BodyHero.tsx
+@@ -3,7 +3,7 @@ import { lazy, Suspense, useMemo } from 'react';
+ import { M3_INFO, type M3 } from '../data/muscles3d';
+ import type { BodyLoad } from '../engine/bodyLoad';
+ import type { MuscleId } from '../types';
+-import { BodyMap } from './BodyMap';
++import { BodyMap2D } from './BodyMap2D';
+ import type { View3D } from './Muscle3D';
+ 
+ const Muscle3D = lazy(() => import('./Muscle3D'));
+@@ -37,7 +37,7 @@ export function BodyHero({
+   }, [load]);
+   const flat = (
+     <div className="body-flat" aria-hidden="true">
+-      <BodyMap primary={primary} secondary={secondary} views={[view === 'back' ? 'back' : 'front']} height={height} showLabels={false} />
++      <BodyMap2D primary={primary} secondary={secondary} views={[view === 'back' ? 'back' : 'front']} height={height} showLabels={false} />
+     </div>
+   );
+   if (saveData())
+diff --git a/src/components/MuscleAtlas.tsx b/src/components/MuscleAtlas.tsx
+index d12bfc1..ff46e00 100644
+--- a/src/components/MuscleAtlas.tsx
++++ b/src/components/MuscleAtlas.tsx
+@@ -3,7 +3,7 @@ import { lazy, Suspense, useState } from 'react';
+ import { Link } from 'react-router-dom';
+ import { ATLAS_ORDER, MUSCLE_GUIDE, REGIONS, type Region } from '../data/muscleGuide';
+ import { M3_INFO, type M3 } from '../data/muscles3d';
+-import { BodyMap } from './BodyMap';
++import { BodyMap2D } from './BodyMap2D';
+ import type { View3D } from './Muscle3D';
+ import { Icon } from './ui/Icon';
+ 
+@@ -34,7 +34,7 @@ export function MuscleAtlas() {
+         >
+           <Muscle3D
+             onState={setM3State}
+-            placeholder={m3State === 'error' ? <BodyMap selected={sel && M3_INFO[sel].group ? [M3_INFO[sel].group!] : []} height={300} showLabels={false} /> : undefined}
++            placeholder={m3State === 'error' ? <BodyMap2D selected={sel && M3_INFO[sel].group ? [M3_INFO[sel].group!] : []} height={300} showLabels={false} /> : undefined}
+             acts={sel ? [{ key: sel, mvic: 100 }] : []}
+             selected={sel}
+             onSelect={pick}
+diff --git a/src/pages/ExerciseDetail.tsx b/src/pages/ExerciseDetail.tsx
+index 0337566..f47fb88 100644
+--- a/src/pages/ExerciseDetail.tsx
++++ b/src/pages/ExerciseDetail.tsx
+@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
+ import { Link, useLocation, useParams } from 'react-router-dom';
+ import { AddToProgram } from '../components/AddToProgram';
+ import { BenefitMap } from '../components/BenefitMap';
+-import { BodyMap } from '../components/BodyMap';
++import { BodyMap2D } from '../components/BodyMap2D';
+ import { LineChart } from '../components/charts';
+ import { MuscleActivation } from '../components/MuscleActivation';
+ import { PersonalSafetyNotice, RiskTag, SafetySection } from '../components/Safety';
+@@ -223,7 +223,7 @@ export default function ExerciseDetail() {
+ 
+       <section className="section">
+         <div className="card row gap-16" style={{ alignItems: 'center' }}>
+-          <BodyMap primary={ex.primary} secondary={ex.secondary} height={170} />
++          <BodyMap2D primary={ex.primary} secondary={ex.secondary} height={170} />
+           <div className="stack gap-8 small">
+             {stretch && <div className="eyebrow" style={{ color: 'var(--accent)' }}>Cho‘ziladigan mushaklar</div>}
+             <div>
+diff --git a/src/pages/Library.tsx b/src/pages/Library.tsx
+index 8a05dee..d1c92de 100644
+--- a/src/pages/Library.tsx
++++ b/src/pages/Library.tsx
+@@ -1,6 +1,6 @@
+ import { useMemo, useState } from 'react';
+ import { Link, useSearchParams } from 'react-router-dom';
+-import { BodyMap } from '../components/BodyMap';
++import { BodyMap2D } from '../components/BodyMap2D';
+ import { ExerciseThumb } from '../components/ExerciseThumb';
+ import { MuscleAtlas } from '../components/MuscleAtlas';
+ import { RiskTag } from '../components/Safety';
+@@ -159,7 +159,7 @@ function Exercises() {
+           <p className="small muted" style={{ marginBottom: 8 }}>
+             Mushakka bosing — unga mos mashqlar chiqadi.
+           </p>
+-          <BodyMap selected={picked} onSelect={(m) => setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]))} height={230} />
++          <BodyMap2D selected={picked} onSelect={(m) => setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]))} height={230} />
+           {picked.length > 0 && (
+             <div className="row wrap gap-6 mt-12">
+               {picked.map((m) => (
+diff --git a/src/pages/MuscleDetail.tsx b/src/pages/MuscleDetail.tsx
+index 6873bce..8ffea28 100644
+--- a/src/pages/MuscleDetail.tsx
++++ b/src/pages/MuscleDetail.tsx
+@@ -1,7 +1,7 @@
+ // Bitta mushak haqida qo'llanma: 3D modelda ajratilgan holda, anatomiya, vazifa va EMG bo'yicha eng yaxshi mashqlar.
+ import { lazy, Suspense, useState } from 'react';
+ import { Link, useNavigate, useParams } from 'react-router-dom';
+-import { BodyMap } from '../components/BodyMap';
++import { BodyMap2D } from '../components/BodyMap2D';
+ import { ExerciseThumb } from '../components/ExerciseThumb';
+ import type { View3D } from '../components/Muscle3D';
+ import { Fold, Note } from '../components/ui/Fold';
+@@ -57,7 +57,7 @@ export default function MuscleDetail() {
+         >
+           <Muscle3D
+             onState={setM3State}
+-            placeholder={info.group ? <BodyMap selected={[info.group]} views={[info.view === 'back' ? 'back' : 'front']} height={300} showLabels={false} /> : undefined}
++            placeholder={info.group ? <BodyMap2D selected={[info.group]} views={[info.view === 'back' ? 'back' : 'front']} height={300} showLabels={false} /> : undefined}
+             acts={[{ key, mvic: 100 }]}
+             selected={key}
+             focus
+diff --git a/src/pages/Progress.tsx b/src/pages/Progress.tsx
+index c60e397..9d104f7 100644
+--- a/src/pages/Progress.tsx
++++ b/src/pages/Progress.tsx
+@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
+ import { PlateBadge } from '../components/Barbell';
+ import { ColumnChart, TargetBars } from '../components/charts';
+ import { BodyHero } from '../components/BodyHero';
+-import { BodyMap } from '../components/BodyMap';
++import { BodyMap2D } from '../components/BodyMap2D';
+ import { BodyStats } from '../components/BodyStats';
+ import { BodyTab, TONE_COLOR, WeightPlanSheet } from '../components/BodyBasics';
+ import { LiftForecastSheet } from '../components/GoalForecast';
+@@ -224,7 +224,7 @@ export default function Progress() {
+         {any && (
+           <button className="nb-t w nb-mus" onClick={() => setPanel('mushak')} aria-label={`Bu hafta mushaklar: ${load.slice(0, 4).map((a) => `${M3_INFO[a.key].name} ${a.sets} set`).join(', ') || 'hali yo‘q'}`}>
+             <span className="nb-map" aria-hidden="true">
+-              <BodyMap primary={primary} secondary={secondary} views={['front']} height={104} showLabels={false} />
++              <BodyMap2D primary={primary} secondary={secondary} views={['front']} height={104} showLabels={false} />
+             </span>
+             <span className="nb-mr" aria-hidden="true">
+               <span className="nb-k">Bu hafta mushaklar</span>
+diff --git a/src/pages/Summary.tsx b/src/pages/Summary.tsx
+index 0b347b7..a0726d0 100644
+--- a/src/pages/Summary.tsx
++++ b/src/pages/Summary.tsx
+@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
+ import { useEffect, useMemo, useState } from 'react';
+ import { Link, useParams, useLocation } from 'react-router-dom';
+ import { Barbell, PlateBadge } from '../components/Barbell';
+-import { BodyMap } from '../components/BodyMap';
++import { BodyMap2D } from '../components/BodyMap2D';
+ import { ShareSheet } from '../components/ShareSheet';
+ import { autoPostWorkout, serverless } from '../api/social';
+ import { GoalsAchieved } from '../components/Goals';
+@@ -182,7 +182,7 @@ export default function Summary() {
+           <h2>Ishlagan mushaklar</h2>
+         </div>
+         <div className="card">
+-          <BodyMap primary={prim} secondary={sec} height={200} />
++          <BodyMap2D primary={prim} secondary={sec} height={200} />
+         </div>
+       </section>
+ 
+diff --git a/src/pages/Workout.tsx b/src/pages/Workout.tsx
+index 3f0b30d..3715cb4 100644
+--- a/src/pages/Workout.tsx
++++ b/src/pages/Workout.tsx
+@@ -33,6 +33,7 @@ import { safetyFor } from '../data/safety';
+ import { loadJump, needsPreSetCheck, reducedLoad } from '../engine/safety';
+ import { playTones } from '../lib/sound';
+ import { confirmDialog, haptic } from '../lib/telegram';
++import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
+ 
+ /** Dam tugadi: uch qisqa signal (umumiy ovoz konteksti — iOS'da ham eshitiladi) */
+ const beep = () =>
+@@ -194,6 +195,11 @@ export default function Workout() {
+     };
+   }, [scrollTarget, restH]);
+ 
++  // set qatorini o'ngga surib bajarish: hook yuqorida (shartli return'dan oldin), amal pastda completeSet'ga ulanadi
++  const swipeAct = useRef<(j: number) => void>(() => {});
++  const swipe = useSwipeSets((j) => swipeAct.current(j));
++  const swipeHint = useSwipeHint();
++
+   if (!active || !profile) return leaving.current ? null : <Navigate to="/" replace />;
+   const idx = Math.min(active.index, active.log.exercises.length - 1);
+   const exLog = active.log.exercises[idx];
+@@ -292,6 +298,10 @@ export default function Workout() {
+ 
+   // ---- «Bitta yondashuv» ko'rinishi (oddiy): ekranda faqat hozirgi set ----
+   const table = !!settings.woTable;
++  swipeAct.current = (j) => {
++    swipeHint.seen();
++    if (!exLog.sets[j]?.done) void completeSet(j);
++  };
+   const firstOpen = exLog ? exLog.sets.findIndex((x) => !x.done) : -1;
+   const cur = sel !== null && exLog?.sets[sel] ? sel : firstOpen;
+   const curSet = cur >= 0 ? exLog.sets[cur] : undefined;
+@@ -497,7 +507,7 @@ export default function Workout() {
+             {exLog.sets.map((s, j) => {
+               const prev = sug?.last?.sets[j] ?? sug?.last?.sets[sug.last.sets.length - 1];
+               return (
+-                <div key={j} data-scroll={`${idx}-${j}`} className={`set-grid set-row ${s.done ? 'done' : ''} ${s.warmup ? 'warm' : ''}`}>
++                <div key={j} data-scroll={`${idx}-${j}`} className={`set-grid set-row swipe-row ${s.done ? 'done' : ''} ${s.warmup ? 'warm' : ''}`} {...swipe.bind(j, s.done)}>
+                   <button
+                     style={{ minWidth: 34, height: 40 }}
+                     className={`pill-num set-type ${s.warmup ? 'w' : s.kind === 'drop' ? 'd' : s.kind === 'failure' ? 'f' : ''}`}
+@@ -521,9 +531,11 @@ export default function Workout() {
+                   <button className={`set-check ${s.done ? 'on' : ''}`} onClick={() => completeSet(j)} aria-label={s.done ? 'Bekor qilish' : 'Set bajarildi'} aria-pressed={s.done}>
+                     <Icon name="check" size={18} stroke={3} />
+                   </button>
++                  <SwipeFill />
+                 </div>
+               );
+             })}
++            {swipeHint.show && firstOpen >= 0 && <SwipeHint />}
+             <div className="row" style={{ borderTop: '1px solid var(--line)' }}>
+               <button className="btn btn-ghost btn-sm grow" onClick={() => st.addSet(idx)}>
+                 <Icon name="plus" size={16} /> Set qo‘shish

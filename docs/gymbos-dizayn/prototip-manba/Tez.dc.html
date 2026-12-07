@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Tez mashg‘ulot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&amp;family=Manrope:wght@400..800&amp;display=swap">
+<style>
+@font-face{font-family:'Tutuq';src:url(/_blob/d99a591adcb4fb99f00758440582797f) format('woff2');font-weight:100 900;unicode-range:U+2018,U+02BB}
+body{margin:0;background:#0b0b0c}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+a{color:#f3f2ec}a:hover{color:#d4fa50}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;overflow:hidden;background:#0b0b0c;color:#f3f2ec;font-family:'Tutuq',Manrope,system-ui,sans-serif;font-size:16px;line-height:1.4">
+<div style="position:absolute;inset:0;box-sizing:border-box;padding:56px 16px 0;display:flex;flex-direction:column;gap:16px;gap:12px">
+<header style="display:flex;align-items:center;gap:12px"><a href="Hammasi.dc.html" aria-label="Orqaga" style="display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:99px;background:#1d1d20"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="margin:0;font-size:28px;line-height:1.15;font-family:'Tutuq',Archivo,Arial,sans-serif;font-stretch:115%;font-weight:800;letter-spacing:-.01em">Tez mashg‘ulot</h1></header>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><sc-for list="{{fs}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="height:48px;padding:0 4px;border:1px solid #35353b;border-radius:16px;background:{{c.bg}};color:{{c.fg}};font:700 14px 'Tutuq',Manrope,system-ui,sans-serif;cursor:pointer">{{c.t}}</button></sc-for></div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><sc-for list="{{ts}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="height:48px;padding:0 4px;border:1px solid #35353b;border-radius:16px;background:{{c.bg}};color:{{c.fg}};font:700 14px 'Tutuq',Manrope,system-ui,sans-serif;cursor:pointer">{{c.t}}</button></sc-for></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><sc-for list="{{qs}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" style="height:48px;padding:0 4px;border:1px solid #35353b;border-radius:16px;background:{{c.bg}};color:{{c.fg}};font:700 14px 'Tutuq',Manrope,system-ui,sans-serif;cursor:pointer">{{c.t}}</button></sc-for></div>
+<div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;flex-direction:column;min-width:0"><b style="font-size:20px;line-height:28px;white-space:nowrap;font-family:'Tutuq',Archivo,Arial,sans-serif;font-stretch:115%;font-weight:800;letter-spacing:-.01em">{{n}} ta mashq, {{m}} daq</b><sc-if value="{{short}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;color:#aeada5">Bu jihozda boshqa mashq yo‘q</span></sc-if></div><button onClick="{{mix}}" style="border:1px solid #35353b;background:#1d1d20;color:#f3f2ec;font:600 16px 'Tutuq',Manrope,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:16px;font-size:14px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M4 7h4l8 10h4M4 17h4l2-2.5M14 9.5L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"></path></svg>Boshqasi</button></div>
+<div style="flex:1;min-height:0;overflow-y:auto;padding-bottom:120px;display:flex;flex-direction:column;gap:8px"><sc-for list="{{list}}" as="x" hint-placeholder-count="4"><div style="background:#151517;border:1px solid #26262a;border-radius:24px;border-radius:16px;flex:none;padding:8px;display:flex;align-items:center;gap:12px"><img src="{{x.img}}" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover"><span style="display:flex;flex-direction:column"><b>{{x.n}}</b><span style="font-size:14px;color:#aeada5">{{x.g}}, 3 set</span></span></div></sc-for></div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:32px 16px 24px;background:linear-gradient(rgba(11,11,12,0),#0b0b0c 36%)"><a href="Mashgulot.dc.html" style="display:flex;align-items:center;justify-content:center;gap:10px;height:60px;border:0;border-radius:24px;background:#d4fa50;color:#11150a;font-size:20px;font-family:'Tutuq',Archivo,Arial,sans-serif;font-stretch:115%;font-weight:800;letter-spacing:-.01em;text-decoration:none;cursor:pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M8 5l11 7-11 7z"></path></svg>Boshlash</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state={f:'Butun tana',t:30,q:'Zal',k:0};
+renderVals(){const EX=[{"img": "/_blob/0304686063803a5060f3f4704d1d2cac", "n": "Shtanga bilan o‘tirib-turish", "g": "Oyoq", "q": "Zal"}, {"img": "/_blob/2802a01889ac59251206f38b330e92ed", "n": "Shtanga bilan yotib jim", "g": "Ko‘krak", "q": "Zal"}, {"img": "/_blob/d3521d1bf7482a38170bf5a25a14ab81", "n": "O‘lik tortish", "g": "Dumba", "q": "Zal"}, {"img": "/_blob/38fcd5e69f502b962730092a8f4ed501", "n": "Turnikda tortilish", "g": "Orqa", "q": "Zal"}, {"img": "/_blob/9ef20704cbb96df6e370d2c1a2be1363", "n": "Gantel bilan yotib jim", "g": "Ko‘krak", "q": "Gantel"}, {"img": "/_blob/fe701ad7d8f95ef2b7a7bb6ec538e82d", "n": "Yuqori blokni ko‘krakka tortish", "g": "Orqa", "q": "Zal"}, {"img": "/_blob/b5dfe677ce2b9a895295f4484e70fc99", "n": "Turib shtanga jimi", "g": "Yelka", "q": "Zal"}, {"img": "/_blob/963c506d8b3d88c1d5f399fc6c9d5d6f", "n": "Shtanga bilan tos ko‘tarish", "g": "Dumba", "q": "Zal"}, {"img": "/_blob/bd1bf8b7d54eb210648df9b286f61f6c", "n": "Bir qo‘llab gantel tortish", "g": "Orqa", "q": "Gantel"}, {"img": "/_blob/cf810348e43c5d57ec9150ae9983dc10", "n": "Oyoq press", "g": "Oyoq", "q": "Zal"}, {"img": "/_blob/ea800a1bd95e617d97903d869235b959", "n": "Gantel bilan bitseps", "g": "Qo‘l", "q": "Gantel"}, {"img": "/_blob/4dfa267411f0198b0176f472ffe1ca84", "n": "Blokda triseps", "g": "Qo‘l", "q": "Zal"}, {"img": "/_blob/543f1be147d2b6b3984fe7179a095bd5", "n": "Gantelni yonga ko‘tarish", "g": "Yelka", "q": "Gantel"}, {"img": "/_blob/12f8bf437d091e1dfd23362169971c22", "n": "O‘tirib oyoq bukish", "g": "Oyoq", "q": "Zal"}, {"img": "/_blob/c71281f189488904e0f030024fbeb14b", "n": "Engashib shtanga tortish", "g": "Orqa", "q": "Zal"}, {"img": "/_blob/cbcfcf856f975cbc19ea0fb114da8a90", "n": "Planka", "g": "Qorin", "q": "Gantel"}, {"img": "/_blob/0201a456dcb20b6a7fbe121b8ebf5218", "n": "Boldir ko‘tarish", "g": "Oyoq", "q": "Gantel"}],{f,t,q,k}=this.state,M={'Butun tana':['Oyoq','Ko‘krak','Orqa','Dumba','Yelka','Qo‘l','Qorin'],'Yuqori':['Ko‘krak','Orqa','Yelka','Qo‘l'],'Pastki':['Oyoq','Dumba','Qorin']}[f];
+const P=M.map(g=>EX.filter(x=>x.g===g&&(q==='Zal'||x.q===q))).filter(a=>a.length),want=t/7.5,L=[];
+for(let r=0;L.length<want&&r<8;r++)for(const a of P){if(L.length>=want)break;if(r<a.length)L.push(a[(r+k)%a.length])}
+const ch=(arr,key,lab)=>arr.map(v=>({t:lab?lab(v):v,pick:()=>this.setState({[key]:v}),bg:this.state[key]===v?'#f3f2ec':'#1d1d20',fg:this.state[key]===v?'#11150a':'#f3f2ec'}));
+return {fs:ch(['Butun tana','Yuqori','Pastki'],'f'),ts:ch([15,30,45,60],'t',v=>v+' daq'),qs:ch(['Zal','Gantel'],'q',v=>v==='Zal'?'To‘liq zal':'Faqat gantel'),list:L,n:L.length,m:Math.round(L.length*7.5),short:L.length*7.5<t,mix:()=>this.setState({k:k+1})}}
+}
+</script>
+</body>
+</html>
