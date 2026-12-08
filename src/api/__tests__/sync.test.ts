@@ -247,6 +247,25 @@ describe('sinxronlash', () => {
     expect(S().logs.map((l) => l.id)).toContain(log!.id);
   });
 
+  it('boshqa qurilmadan kelgan mashg‘ulot qaytarib yuborilmaydi (kalit tartibi boshqa), qo‘lda kiritilgan 0 kg saqlanadi', async () => {
+    S().setAccount(acc);
+    const t0 = Date.now() - 60_000;
+    const log = {
+      id: 'lg1',
+      title: 'A',
+      startedAt: '2026-10-28T10:00:00.000Z',
+      finishedAt: '2026-10-28T11:00:00.000Z',
+      durationMin: 60,
+      exercises: [{ exerciseId: 'pushup', sets: [{ reps: 12, done: true, kgSet: true, kg: 0, rir: 2 }] }],
+    };
+    rows.set('log:lg1', { kind: 'log', id: 'lg1', data: log, updated_at: t0, deleted: false, seq: ++seq });
+    await syncNow();
+    expect(S().logs.find((l) => l.id === 'lg1')?.exercises[0].sets[0]).toMatchObject({ kg: 0, kgSet: true, done: true });
+    await tick();
+    await syncNow();
+    expect(rows.get('log:lg1')?.updated_at).toBe(t0);
+  });
+
   it('bulutdan kelgan buzuq mashg‘ulot qurilmani yiqitmaydi', async () => {
     S().setAccount(acc);
     rows.set('active:current', { kind: 'active', id: 'current', data: { plan: 'x', index: 'y' }, updated_at: Date.now(), deleted: false, seq: 999 });

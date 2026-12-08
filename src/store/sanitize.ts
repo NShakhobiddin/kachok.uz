@@ -113,6 +113,7 @@ function sanitizeSet(v: unknown): SetLog | null {
     ...(isNum(v.rir) ? { rir: v.rir } : {}),
     ...(v.warmup === true ? { warmup: true } : {}),
     ...(v.kind === 'drop' || v.kind === 'failure' ? { kind: v.kind } : {}),
+    ...(v.kgSet === true ? { kgSet: true } : {}),
   };
 }
 

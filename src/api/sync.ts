@@ -208,7 +208,9 @@ function applyRemote(docs: RemoteDoc[], c: Ctx, preferServer: boolean) {
                 ? sanitizeActive(d.data)
                 : null;
     if (!clean) continue;
-    c.hashes[k] = h;
+    // tozalangan nusxaning hash'i: kalitlar tartibi yoki tushib qolgan maydon tufayli qurilma uni «tahrirlangan» deb
+    // hisoblab, serverga (yangi vaqt bilan) qaytarib yubormasin — boshqa qurilmadagi asl nusxa bosib ketilmasin
+    c.hashes[k] = hash(clean);
     if (d.kind === 'profile') profile = clean as Profile;
     else if (d.kind === 'program') program = clean as Program;
     else if (d.kind === 'log') logs = [...logs.filter((l) => l.id !== d.id), clean as WorkoutLog];
