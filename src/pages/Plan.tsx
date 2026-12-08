@@ -97,7 +97,7 @@ function TodayTab({ onWeek }: { onWeek: () => void }) {
           <b className="num">
             {d} / {n}
           </b>
-          yondashuv · {active.log.title}
+          set · {active.log.title}
         </p>
         <button className="btn btn-primary btn-xl btn-block" onClick={() => nav('/workout')}>
           <Icon name="play" size={20} /> Davom ettirish

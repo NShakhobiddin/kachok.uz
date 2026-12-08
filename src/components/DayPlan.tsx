@@ -23,7 +23,7 @@ import { Segmented, Stepper } from './ui/controls';
 export type DayPlanItems = { pe: PlannedExercise; sug: Suggestion }[];
 
 export const READY = [
-  { v: 1.8, label: 'Charchagan', hint: 'yondashuv va vazn biroz kamayadi', icon: 'moon' },
+  { v: 1.8, label: 'Charchagan', hint: 'setlar va vazn biroz kamayadi', icon: 'moon' },
   { v: 3.2, label: 'Odatdagidek', hint: 'reja bo‘yicha', icon: 'balance' },
   { v: 4.6, label: 'Zo‘r', hint: 'to‘liq kuch bilan', icon: 'bolt' },
 ];
@@ -46,7 +46,7 @@ export function ReadySheet({ open, onClose, onPick }: { open: boolean; onClose: 
   return (
     <Sheet open={open} onClose={onClose} label="Tayyorlik">
       <h3 className="title">Bugun o‘zingizni qanday his qilyapsiz?</h3>
-      <p className="small muted mt-4">Javobingizga qarab yondashuvlar soni va vazn moslanadi.</p>
+      <p className="small muted mt-4">Javobingizga qarab setlar soni va vazn moslanadi.</p>
       <div className="stack gap-8 mt-16">
         {READY.map((o) => (
           <button key={o.v} className="choice" onClick={() => onPick(o.v)}>
@@ -88,7 +88,7 @@ export function ReadyStep({ open, img, starting, current, onClose, onPick }: { o
       </button>
       <div className="hx-ready-in">
         <h2>Bugun o‘zingizni qanday his qilyapsiz?</h2>
-        <p>Javobga qarab vazn va yondashuvlar moslanadi</p>
+        <p>Javobga qarab vazn va setlar moslanadi</p>
         <div className="hx-faces" role="radiogroup" aria-label="Kayfiyat">
           {FACES.map((o) => (
             <button key={o.v} role="radio" aria-checked={chosen?.v === o.v} className={chosen?.v === o.v ? 'on' : ''} onClick={() => onPick(o.v)} autoFocus={o.v === 3.2}>
@@ -389,7 +389,7 @@ export function MoveSheet({
         {chosen?.adjacent && (
           <div className="notice warn small">
             <Icon name="alert" size={18} />
-            <span>Ketma-ket 2 kun mashg‘ulot bo‘ladi. Ikkinchi kuni «Charchagan»ni tanlang — yuk va yondashuvlar kamayadi.</span>
+            <span>Ketma-ket 2 kun mashg‘ulot bo‘ladi. Ikkinchi kuni «Charchagan»ni tanlang — yuk va setlar kamayadi.</span>
           </div>
         )}
         <button className="btn btn-primary btn-block" disabled={!chosen} onClick={go}>

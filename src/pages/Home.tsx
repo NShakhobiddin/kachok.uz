@@ -144,7 +144,7 @@ export default function Home() {
   const first = day?.exercises.map((pe) => EXERCISE_MAP[pe.exerciseId]).find(Boolean);
   const speech =
     mode === 'active'
-      ? `Mashg‘ulot davom etyapti. ${activeDone} ta yondashuv bajarildi, ${Math.max(0, activeTotal - activeDone)} ta qoldi. Davom ettirish uchun yashil tugmani bosing.`
+      ? `Mashg‘ulot davom etyapti. ${activeDone} ta set bajarildi, ${Math.max(0, activeTotal - activeDone)} ta qoldi. Davom ettirish uchun yashil tugmani bosing.`
       : mode === 'start'
         ? `Salom${profile.name ? ', ' + profile.name : ''}! ${isToday ? 'Bugun' : DAYS[sel]} ${title.toLowerCase()} mashqi: ${day!.exercises.length} ta mashq, taxminan ${estMin} daqiqa.${first ? ` Birinchisi — ${first.name}.` : ''} Boshlash uchun katta yashil tugmani bosing.`
         : mode === 'done' || mode === 'trained'
@@ -176,14 +176,14 @@ export default function Home() {
   const heading = restLike ? (mode === 'trained' || (isToday && t.trainedToday) ? 'Barakalla! Endi tiklanish' : 'Dam olish kuni') : mode === 'empty' ? 'Bu kun hali bo‘sh' : title;
   const meta =
     mode === 'active'
-      ? `${activeDone} / ${activeTotal} yondashuv bajarildi`
+      ? `${activeDone} / ${activeTotal} set bajarildi`
       : mode === 'start'
         ? `${day!.exercises.length} ta mashq · ${fmtDuration(estMin)}${t.deload ? ' · yengil hafta' : ''}`
         : mode === 'empty'
           ? 'Bitta bosishda dastur mos mashqni o‘zi tanlaydi'
           : mode === 'done'
             ? dayLog
-              ? `${fmtDuration(dayLog.durationMin)} · ${dayLog.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done && !s.warmup).length, 0)} yondashuv`
+              ? `${fmtDuration(dayLog.durationMin)} · ${dayLog.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done && !s.warmup).length, 0)} set`
               : ''
             : '';
   const restMeta = restLike ? `Yengil cho‘zilish · ${stretchMin} daqiqa${nextText ? ` · keyingi mashq — ${nextText}` : ''}` : '';
@@ -286,7 +286,7 @@ export default function Home() {
         {mode === 'active' && staleHours >= 6 && (
           <div className="hx-stale">
             <span className="small">
-              <b>{staleHours} soatdan beri ochiq.</b> {activeDone ? 'Yakunlashni unutdingizmi? Bajarilgan yondashuvlar saqlanadi.' : 'Hech bir yondashuv belgilanmagan.'}
+              <b>{staleHours} soatdan beri ochiq.</b> {activeDone ? 'Yakunlashni unutdingizmi? Bajarilgan setlar saqlanadi.' : 'Hech bir set belgilanmagan.'}
             </span>
             <div className="row gap-8">
               {activeDone > 0 && (
@@ -428,7 +428,7 @@ function TipBody({ tip }: { tip: CoachTip }) {
       ) : tip.reason === 'deload' ? (
         <p className="muted">Yengil hafta: yuk kamroq — texnika va tiklanishga e’tibor bering. Keyingi haftadan yuk yana oshadi.</p>
       ) : (
-        <p className="muted">Bugun charchagansiz: rekord shart emas — muhimi, ketma-ketlik uzilmaydi. Yondashuv va vazn biroz kamaytirildi.</p>
+        <p className="muted">Bugun charchagansiz: rekord shart emas — muhimi, ketma-ketlik uzilmaydi. Setlar va vazn biroz kamaytirildi.</p>
       )}
     </div>
   );

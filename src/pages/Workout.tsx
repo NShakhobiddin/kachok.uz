@@ -562,8 +562,8 @@ export default function Workout() {
           <button className="btn btn-primary btn-xl btn-block wo2-ready" onClick={() => st.setActiveIndex(idx + 1)}>
             Tayyorman
           </button>
-          <button className="btn btn-ghost btn-block" onClick={() => st.addSet(idx)} aria-label={`${ex.name}: yana bir yondashuv qo‘shish`}>
-            <Icon name="plus" size={16} /> Yana bir yondashuv qo‘shish
+          <button className="btn btn-ghost btn-block" onClick={() => st.addSet(idx)} aria-label={`${ex.name}: yana bir set qo‘shish`}>
+            <Icon name="plus" size={16} /> Yana bir set qo‘shish
           </button>
         </motion.div>
       )}
@@ -580,7 +580,7 @@ export default function Workout() {
             </button>
             <div className="wo2-ex-t">
               <h2 className="display">{ex.name}</h2>
-              <span className="num">{curSet ? (curSet.warmup ? 'Isinish seti' : `${workNo}-yondashuv · ${workTotal} tadan`) : `${workTotal} ta yondashuv bajarildi`}</span>
+              <span className="num">{curSet ? (curSet.warmup ? 'Isinish seti' : `${workNo}-set · ${workTotal} tadan`) : `${workTotal} ta set bajarildi`}</span>
             </div>
           </div>
 
@@ -589,18 +589,18 @@ export default function Workout() {
           {noteBox}
 
           <div className="wo-setlbl">
-            <div className="wo-pips" role="group" aria-label="Yondashuvlar">
+            <div className="wo-pips" role="group" aria-label="Setlar">
               {exLog.sets.map((x, j) => (
                 <button
                   key={j}
                   className={`wo-pip ${x.done ? 'done' : ''} ${j === cur ? 'on' : ''} ${x.warmup ? 'warm' : ''}`}
                   onClick={() => setSel(j)}
                   aria-pressed={j === cur}
-                  aria-label={`${x.warmup ? 'Isinish' : `${j + 1 - exLog.sets.slice(0, j).filter((q) => q.warmup).length}-yondashuv`}${x.done ? ', bajarildi' : ''}`}
+                  aria-label={`${x.warmup ? 'Isinish' : `${j + 1 - exLog.sets.slice(0, j).filter((q) => q.warmup).length}-set`}${x.done ? ', bajarildi' : ''}`}
                 />
               ))}
             </div>
-            {curSet?.done && <span>bu yondashuv bajarilgan</span>}
+            {curSet?.done && <span>bu set bajarilgan</span>}
           </div>
 
           {curSet ? (
@@ -683,7 +683,7 @@ export default function Workout() {
           {nextBox}
           {(allDoneHere || exLog.sets.length === 0) && (
             <button className="btn btn-ghost btn-block" onClick={() => st.addSet(idx)}>
-              <Icon name="plus" size={16} /> Yana bir yondashuv
+              <Icon name="plus" size={16} /> Yana bir set
             </button>
           )}
 
@@ -813,8 +813,8 @@ export default function Workout() {
                 ['edit', exNotes[ex.id] ? 'Eslatmani o‘zgartirish' : 'Eslatma yozish', 'Masalan: o‘rindiq 4-teshik, keng ushlash', () => setNoteEdit(true)],
                 ...(table ? ([['info', 'Texnika', 'Qanday bajariladi, ko‘p uchraydigan xatolar', () => setTechOpen(true)]] as const) : ([['target', 'Bugungi maqsad', 'Nima uchun shu vazn, isinish va grifga disklar', () => setTargetOpen(true)]] as const)),
                 ['chart', 'O‘tgan natijalar', 'Avvalgi mashg‘ulotlardagi vazn va takrorlar', () => setHistoryOpen(true)],
-                ...(!table && cur >= 0 ? ([['list', 'Yondashuv turi', 'Isinish, drop-set, chegaragacha yoki o‘chirish', () => setTypeFor(cur)]] as const) : []),
-                ...(!table ? ([['plus', 'Yondashuv qo‘shish', 'Shu mashqqa yana bitta yondashuv', () => st.addSet(idx)]] as const) : []),
+                ...(!table && cur >= 0 ? ([['list', 'Set turi', 'Isinish, drop-set, chegaragacha yoki o‘chirish', () => setTypeFor(cur)]] as const) : []),
+                ...(!table ? ([['plus', 'Set qo‘shish', 'Shu mashqqa yana bitta set', () => st.addSet(idx)]] as const) : []),
                 ...(active.log.exercises.length > 1
                   ? ([
                       [
@@ -829,8 +829,8 @@ export default function Workout() {
                     ] as const)
                   : []),
                 table
-                  ? (['spark', 'Oddiy ko‘rinish', 'Ekranda bitta yondashuv — katta tugmalar bilan', () => st.setSettings({ woTable: false })] as const)
-                  : (['grid', 'Jadval ko‘rinishi', 'Hamma yondashuvlar bitta jadvalda — tajribali foydalanuvchilar uchun', () => st.setSettings({ woTable: true })] as const),
+                  ? (['spark', 'Oddiy ko‘rinish', 'Ekranda bitta set — katta tugmalar bilan', () => st.setSettings({ woTable: false })] as const)
+                  : (['grid', 'Jadval ko‘rinishi', 'Hamma setlar bitta jadvalda — tajribali foydalanuvchilar uchun', () => st.setSettings({ woTable: true })] as const),
               ] as const
             ).map(([icon, title, desc, run]) => (
               <button
@@ -865,7 +865,7 @@ export default function Workout() {
               <b className="num">
                 {doneSets} / {totalSets}
               </b>
-              yondashuv{left ? ` · ~${left} daqiqa qoldi` : ''}
+              set{left ? ` · ~${left} daqiqa qoldi` : ''}
             </p>
             <ol className="pl-list wo2-list">
               {active.log.exercises.map((e, i) => {
@@ -889,7 +889,7 @@ export default function Workout() {
                       <span className="pl-row-t">
                         <b>{x?.name ?? e.exerciseId}</b>
                         <span className="num">
-                          {d}/{e.sets.length} yondashuv{kgNow && !done ? ` · ${fmtKg(kgNow).replace('.', ',')} kg` : ''}
+                          {d}/{e.sets.length} set{kgNow && !done ? ` · ${fmtKg(kgNow).replace('.', ',')} kg` : ''}
                         </span>
                       </span>
                       {now ? (
@@ -1175,7 +1175,7 @@ function TargetCard({ ex, sug, repMax, barKg }: { ex: Exercise; sug: Suggestion;
       <div className="row between">
         <span className="eyebrow accent">Bugungi maqsad</span>
         <span className="tag num" title="Zaxira — set oxirida yana nechta takror qila olishingiz kerak (RIR)">
-          {sug.sets} yondashuv · zaxira {sug.rir}
+          {sug.sets} set · zaxira {sug.rir}
         </span>
       </div>
       <div className="row gap-8" style={{ alignItems: 'baseline' }}>
@@ -1353,9 +1353,9 @@ function FinishSheet({
         <span aria-hidden="true">🎉</span>
         <h3>Barakalla!</h3>
         <p className="num">
-          {title} · {minutes} daqiqa · {saved} yondashuv
+          {title} · {minutes} daqiqa · {saved} set
         </p>
-        {saved < totalSets && <p className="tiny faint num">{totalSets - saved} ta bo‘sh yondashuv saqlanmaydi</p>}
+        {saved < totalSets && <p className="tiny faint num">{totalSets - saved} ta bo‘sh set saqlanmaydi</p>}
       </div>
       {prs.length > 0 && (
         <div className="wo2-pr">
