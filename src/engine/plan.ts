@@ -112,15 +112,33 @@ export function nextSetKg(ex: Exercise, done: { kg: number; reps: number }, rir:
   return Math.abs(kg - base) >= Math.max(ex.increment || 1, base * 0.02) ? kg : base;
 }
 
-/** Qolgan vaqt (daqiqa): har bajarilmagan set ~40 soniya + o'sha mashqning dami (oxirgi setdan keyin dam yo'q) */
-export function minutesLeft(exercises: { sets: { done: boolean }[] }[], restSec: number[]): number {
+/** Qolgan vaqt (daqiqa): har bajarilmagan set ~40 soniya + o'sha mashqning dami (oxirgi setdan keyin dam yo'q).
+ *  meta berilsa — bosh sahifadagi taxmin (estimateMinutes) bilan bir xil hisob: takror × 3,2 s, bir tomonlama ×1,7,
+ *  har boshlanmagan mashqqa 1,5 daq, boshlanmagan mashg'ulotga qizdirish 8 daq (aks holda «45 daqiqa» → «16 daqiqa qoldi») */
+export function minutesLeft(
+  exercises: { sets: { done: boolean; warmup?: boolean }[] }[],
+  restSec: number[],
+  meta?: ({ reps: number; timed?: boolean; unilateral?: boolean } | undefined)[],
+): number {
   let s = 0;
   let open = 0;
+  let started = false;
   exercises.forEach((e, i) => {
-    const n = e.sets.filter((x) => !x.done).length;
-    open += n;
-    s += n * (40 + (restSec[i] ?? 90));
+    const rest = restSec[i] ?? 90;
+    const m = meta?.[i];
+    if (e.sets.some((x) => x.done)) started = true;
+    if (!m) {
+      const n = e.sets.filter((x) => !x.done).length;
+      open += n;
+      s += n * (40 + rest);
+      return;
+    }
+    const work = e.sets.filter((x) => !x.warmup);
+    const n = work.filter((x) => !x.done).length;
+    open += e.sets.filter((x) => !x.done).length;
+    s += n * ((m.timed ? m.reps : m.reps * 3.2) + rest) * (m.unilateral ? 1.7 : 1) + (n && !e.sets.some((x) => x.done) ? 90 : 0);
   });
   if (!open) return 0;
+  if (meta) return Math.max(1, Math.round((s + (started ? 0 : 8 * 60)) / 60));
   return Math.max(1, Math.round((s - (restSec[exercises.length - 1] ?? 90)) / 60));
 }

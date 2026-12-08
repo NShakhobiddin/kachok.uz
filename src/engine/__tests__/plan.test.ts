@@ -115,6 +115,22 @@ describe('Qolgan vaqt', () => {
     expect(minutesLeft(ex, [120, 90])).toBe(8);
     expect(minutesLeft([{ sets: [{ done: true }] }], [90])).toBe(0);
   });
+
+  it('boshlanmagan mashg‘ulot — bosh sahifadagi taxmin bilan bir xil; birinchi setdan keyin qizdirish chiqib ketadi', async () => {
+    const { estimateMinutes } = await import('../program');
+    const plan = [
+      { exerciseId: 'bench-press', sets: 3, repMin: 6, repMax: 10, rir: 2, restSec: 120 },
+      { exerciseId: 'split-squat', sets: 2, repMin: 8, repMax: 12, rir: 2, restSec: 90 },
+    ];
+    const exs = plan.map((pe) => ({ sets: [{ done: false, warmup: true }, ...Array.from({ length: pe.sets }, () => ({ done: false }))] }));
+    const meta = plan.map((pe) => ({ reps: (pe.repMin + pe.repMax) / 2, timed: EXERCISE_MAP[pe.exerciseId]?.timed, unilateral: EXERCISE_MAP[pe.exerciseId]?.unilateral }));
+    const rest = plan.map((pe) => pe.restSec);
+    expect(Math.abs(minutesLeft(exs, rest, meta) - estimateMinutes(plan))).toBeLessThanOrEqual(1);
+    exs[0].sets[1].done = true;
+    const after = minutesLeft(exs, rest, meta);
+    expect(after).toBeLessThan(estimateMinutes(plan) - 8);
+    expect(after).toBeGreaterThan(0);
+  });
 });
 
 describe('«Yaxshi» javobi har qanday tavsiya zaxirasida «Yaxshi» bo‘lib qoladi', () => {

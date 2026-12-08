@@ -253,7 +253,14 @@ export default function Workout() {
   const nextEx = !isLast ? EXERCISE_MAP[active.log.exercises[idx + 1]?.exerciseId] : undefined;
   // dam olish butun ekranda — ortidagi sahifa bosilmaydi va ekran o'quvchiga ko'rinmaydi
   const restFull = remaining !== null && !settings.woTable;
-  const left = minutesLeft(active.log.exercises, active.plan.map((p) => p?.restSec ?? 90));
+  const left = minutesLeft(
+    active.log.exercises,
+    active.plan.map((p) => p?.restSec ?? 90),
+    active.plan.map((p, i) => {
+      const e = EXERCISE_MAP[active.log.exercises[i]?.exerciseId];
+      return p ? { reps: (p.repMin + p.repMax) / 2, timed: e?.timed, unilateral: e?.unilateral } : undefined;
+    }),
+  );
   const safety = ex ? safetyFor(ex.id) : undefined;
   const workingDone = !!exLog?.sets.some((s) => s.done && !s.warmup);
   const showPreSet = !!ex && needsPreSetCheck(ex, profile.injuries) && !workingDone && !safetySeen.includes(ex.id);

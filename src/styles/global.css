@@ -6901,7 +6901,9 @@ ol.steps li::before {
   background: var(--accent);
 }
 .nb-row em {
-  width: 28px;
+  width: 42px;
+  flex: none;
+  white-space: nowrap;
   text-align: right;
   font-style: normal;
   color: var(--text-2);

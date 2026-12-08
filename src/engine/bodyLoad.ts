@@ -49,6 +49,22 @@ export function weekLoad(logs: WorkoutLog[], since: Date, full = 12): BodyLoad[]
     .sort((a, b) => b.mvic - a.mvic);
 }
 
+/** Oddiy ko'rinish uchun: mushak qismlari guruhga birlashadi («Ko‘krak», «Dumba»…).
+ *  Guruh qiymati — eng ko'p ishlagan qismi (qo'shilmaydi: bitta jim ko'krakning uch qismini birdan ishlatadi). */
+export function groupLoad(load: BodyLoad[]): { group: MuscleId; key: M3; sets: number; mvic: number }[] {
+  const by = new Map<MuscleId, BodyLoad>();
+  for (const a of load) {
+    const g = M3_INFO[a.key].group;
+    if (!g) continue;
+    const cur = by.get(g);
+    if (!cur || a.mvic > cur.mvic) by.set(g, a);
+  }
+  return [...by].map(([group, a]) => ({ group, key: a.key, sets: a.sets ?? 0, mvic: a.mvic })).sort((a, b) => b.mvic - a.mvic);
+}
+
+/** «3 set» — butun son (kasr «3,1 samarali set» oddiy foydalanuvchini chalg'itadi), kamida 1 */
+export const setsLabel = (sets: number) => `${Math.max(1, Math.round(sets))} set`;
+
 /** Tiklanish: hali charchagan mushaklar (tiklanish < 80%) */
 export function fatigueLoad(recovery: Partial<Record<MuscleId, number>>): BodyLoad[] {
   const out = new Map<M3, number>();

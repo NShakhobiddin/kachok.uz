@@ -18,11 +18,11 @@ import { GoalsSection, useGoals, type GoalDetail } from '../components/Goals';
 import { PageBack } from '../components/PageBack';
 import { LogEditor } from '../components/LogEditor';
 import { Sheet } from '../components/ui/Sheet';
-import { GROUPS, GROUP_ORDER, VOLUME_LANDMARKS, mrvAt } from '../data/catalog';
+import { GROUPS, GROUP_ORDER, MUSCLES, VOLUME_LANDMARKS, mrvAt } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
 import { LESSONS } from '../data/lessons';
 import { M3_INFO, type M3 } from '../data/muscles3d';
-import { weekLoad } from '../engine/bodyLoad';
+import { groupLoad, setsLabel, weekLoad } from '../engine/bodyLoad';
 import { ACHIEVEMENTS } from '../data/motivation';
 import { bmi, bmiZone, nextRecord, progressHeadline } from '../engine/body';
 import { latestBodyFat } from '../engine/bodycomp';
@@ -33,13 +33,15 @@ import { allPRs, finished, lastWeeks, logSets, logVolume, totals, volumeComparis
 import { addDays, fmtDate, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
 import { useStore } from '../store/useStore';
-import type { WorkoutLog } from '../types';
+import type { MuscleId, WorkoutLog } from '../types';
 
 const shortDate = (d: Date | string) => {
   const x = new Date(d);
   return `${x.getDate()}.${String(x.getMonth() + 1).padStart(2, '0')}`;
 };
 const num = (x: number) => fmtKg(x).replace('.', ',');
+/** oddiy mushak nomi: «Son oldi (kvadritseps)» → «Son oldi» */
+const muscleName = (g: MuscleId) => MUSCLES[g].name.replace(/\s*\(.*\)\s*/, '');
 
 const PLATE_VAR: Record<string, string> = { red: 'var(--plate-red)', blue: 'var(--plate-blue)', yellow: 'var(--plate-yellow)', green: 'var(--plate-green)', white: 'var(--plate-white)' };
 
@@ -101,6 +103,7 @@ export default function Progress() {
   const insights = useMemo(() => weeklyInsights(logs, profile), [logs, profile]);
   const thisWeek = useMemo(() => lastWeeks(logs, 1)[0], [logs]);
   const load = useMemo(() => weekLoad(logs, startOfWeek()), [logs]);
+  const groups = useMemo(() => groupLoad(load), [load]);
   const goals = useGoals();
   const goal = goals.find((g) => !g.goal.doneAt);
   const activeGoals = goals.filter((g) => !g.goal.doneAt).length;
@@ -200,10 +203,13 @@ export default function Progress() {
         </button>
         {any ? (
           <button className="nb-t" onClick={() => setPanel('muntazam')}>
-            <span className="nb-k">Ketma-ket</span>
-            <b>{streak} hafta</b>
+            {/* ketma-ketlik hali 0 bo'lsa — «0 hafta» ruhni tushiradi: bu haftaning holati va nechta qolgani */}
+            <span className="nb-k">{streak ? 'Ketma-ket' : 'Bu hafta'}</span>
+            <b className="num">{streak ? `${streak} hafta` : `${thisWeek.workouts} / ${profile.daysPerWeek}`}</b>
             <span className="nb-s num">
-              bu hafta {thisWeek.workouts} / {profile.daysPerWeek}
+              {streak
+                ? `bu hafta ${thisWeek.workouts} / ${profile.daysPerWeek}`
+                : `yana ${Math.max(1, Math.max(1, profile.daysPerWeek - 1) - thisWeek.workouts)} ta — ketma-ketlik boshlanadi`}
             </span>
           </button>
         ) : (
@@ -216,7 +222,7 @@ export default function Progress() {
           </button>
         )}
         {any && (
-          <button className="nb-t w nb-mus" onClick={() => setPanel('mushak')} aria-label={`Bu hafta mushaklar: ${load.slice(0, 4).map((a) => `${M3_INFO[a.key].name} ${a.sets} set`).join(', ') || 'hali yo‘q'}`}>
+          <button className="nb-t w nb-mus" onClick={() => setPanel('mushak')} aria-label={`Bu hafta mushaklar: ${groups.slice(0, 4).map((a) => `${muscleName(a.group)} ${setsLabel(a.sets)}`).join(', ') || 'hali yo‘q'}`}>
             <span className="nb-map" aria-hidden="true">
               <BodyMap2D {...loadMap} views={['front']} height={104} />
             </span>
@@ -225,13 +231,13 @@ export default function Progress() {
               {load.length === 0 ? (
                 <span className="nb-s">Bu hafta hali mashg‘ulot yo‘q — o‘tgan haftalar ichkarida</span>
               ) : (
-                load.slice(0, 4).map((a) => (
-                  <span key={a.key} className="nb-row">
-                    <span>{M3_INFO[a.key].name.replace(/\s*\(.*\)\s*/, '')}</span>
+                groups.slice(0, 4).map((a) => (
+                  <span key={a.group} className="nb-row">
+                    <span>{muscleName(a.group)}</span>
                     <u>
                       <i style={{ width: `${a.mvic}%` }} />
                     </u>
-                    <em className="num">{a.sets}</em>
+                    <em className="num">{setsLabel(a.sets)}</em>
                   </span>
                 ))
               )}
@@ -590,7 +596,8 @@ function WeekBody() {
   const [view, setView] = useState<'front' | 'back'>('front');
   const [sel, setSel] = useState<M3 | null>(null);
   const cur = sel ? load.find((a) => a.key === sel) : null;
-  const top = load.slice(0, 5);
+  // ro'yxat — oddiy guruh nomlari bilan; bosilganda guruhning eng ko'p ishlagan qismi tanlanadi
+  const groups = useMemo(() => groupLoad(load).slice(0, 5), [load]);
   return (
     <section className="card glow week-body mt-24">
       <div className="row between" style={{ position: 'relative', zIndex: 1 }}>
@@ -604,31 +611,31 @@ function WeekBody() {
         </div>
       </div>
       <div className="week-body-3d">
-        <BodyHero load={load} view={view} selected={sel} onSelect={setSel} label={`Haftalik yuklama: ${top.map((a) => `${M3_INFO[a.key].name} ${a.sets} set`).join(', ') || 'hali yo‘q'}`} />
+        <BodyHero load={load} view={view} selected={sel} onSelect={setSel} label={`Haftalik yuklama: ${groups.map((a) => `${muscleName(a.group)} ${setsLabel(a.sets)}`).join(', ') || 'hali yo‘q'}`} />
       </div>
       {cur || sel ? (
         <div className="week-body-card" role="status">
           <b className="small">{M3_INFO[sel!].name}</b>
-          <span className="small muted">{cur ? `${cur.sets} samarali set bu hafta` : 'Bu hafta deyarli ishlamadi'}</span>
+          <span className="small muted">{cur ? `Bu hafta ~${setsLabel(cur.sets ?? 0)}` : 'Bu hafta deyarli ishlamadi'}</span>
           <Link to={`/muscle/${sel}`} className="small strong row gap-6 mt-4">
             Mushak haqida qo‘llanma <Icon name="right" size={14} />
           </Link>
         </div>
       ) : (
         <div className="stack gap-6 mt-8" style={{ position: 'relative', zIndex: 1 }}>
-          {top.length === 0 && <span className="small muted">Bu hafta hali mashg‘ulot yo‘q — o‘tgan haftalar pastdagi grafiklarda.</span>}
-          {top.map((a) => (
-            <button key={a.key} className="load-row" onClick={() => setSel(a.key)}>
-              <span className="small grow ellipsis">{M3_INFO[a.key].name}</span>
+          {groups.length === 0 && <span className="small muted">Bu hafta hali mashg‘ulot yo‘q — o‘tgan haftalar pastdagi grafiklarda.</span>}
+          {groups.map((a) => (
+            <button key={a.group} className="load-row" onClick={() => setSel(a.key)}>
+              <span className="small grow ellipsis">{muscleName(a.group)}</span>
               <span className="load-bar" aria-hidden="true">
                 <i style={{ width: `${a.mvic}%` }} />
               </span>
-              <span className="small strong num" style={{ width: 44, textAlign: 'right' }}>
-                {a.sets}
+              <span className="small strong num" style={{ width: 52, textAlign: 'right' }}>
+                {setsLabel(a.sets)}
               </span>
             </button>
           ))}
-          {top.length > 0 && <Note label="Raqam nima">Samarali setlar: bajarilgan set × mushakning shu mashqdagi faollik ulushi. Mushakka bosing — qo‘llanma ochiladi.</Note>}
+          {groups.length > 0 && <Note label="Raqam nima">Taxminiy setlar: bajarilgan set × mushakning shu mashqda qancha ishlagani. Mushakka bosing — qo‘llanma ochiladi.</Note>}
         </div>
       )}
     </section>
