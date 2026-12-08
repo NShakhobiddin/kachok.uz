@@ -6,6 +6,7 @@ import { BodyHero } from '../components/BodyHero';
 import { BodyMap2D, litFromLoad } from '../components/BodyMap2D';
 import { BodyStats } from '../components/BodyStats';
 import { RecoveryCard } from '../components/RecoveryCard';
+import { EmptyBody } from '../components/EmptyBody';
 import { BodyTab, TONE_COLOR, WeightPlanSheet } from '../components/BodyBasics';
 import { LiftForecastSheet } from '../components/GoalForecast';
 import { StrengthLab } from '../components/StrengthLab';
@@ -142,18 +143,11 @@ export default function Progress() {
       </div>
 
       {!any && (
-        <div className="card glow week-body stack gap-12">
-          <div className="week-body-3d">
-            <BodyHero load={[]} label="Anatomik model: hali mashg‘ulot yo‘q" />
-          </div>
-          <p className="title" style={{ color: 'var(--text)' }}>
-            Birinchi mashg‘ulotdan keyin ishlagan mushaklaringiz shu yerda yonadi
-          </p>
-          <p className="small muted">Kuch o‘sishi, rekordlar, maqsadgacha bashorat va haftalik tahlil.</p>
+        <EmptyBody>
           <Link to="/" className="btn btn-primary btn-block">
             Bugungi mashqqa o‘tish
           </Link>
-        </div>
+        </EmptyBody>
       )}
 
       <div className={`nb ${any ? '' : 'mt-16'}`}>

@@ -35,6 +35,7 @@ import { playTones } from '../lib/sound';
 import { confirmDialog, haptic } from '../lib/telegram';
 import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
 import { ActiveSetBg } from '../components/ActiveSetBg';
+import { OfflineBanner } from '../components/States';
 
 /** Dam tugadi: uch qisqa signal (umumiy ovoz konteksti — iOS'da ham eshitiladi) */
 const beep = () =>
@@ -503,6 +504,9 @@ export default function Workout() {
         /* Sarlavha: ‹ kichraytirish · «2 / 6 · mashq» · ☰ (bugungi mashqlar va Tugatish) + umumiy progress chizig'i */
         <WoHead inert={restFull} pos={`${idx + 1} / ${active.log.exercises.length}`} what={nextCard ? 'keyingi mashq' : 'mashq'} pct={totalSets ? doneSets / totalSets : 0} onMin={() => nav('/')} onList={() => setListOpen(true)} />
       )}
+
+      {/* Internet yo'q: setlar baribir telefonda saqlanadi */}
+      <OfflineBanner className="wo-st" />
 
       {ex && table && (
         <motion.div

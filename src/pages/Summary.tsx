@@ -17,6 +17,7 @@ import { allPRs, detectPRs, logSets, logVolume, totals, volumeComparison, weekSt
 import { DAYS, MONTHS, fmtDuration } from '../lib/date';
 import { useStore } from '../store/useStore';
 import type { MuscleId } from '../types';
+import { NetState } from '../components/States';
 
 const PLATE_VAR: Record<string, string> = { red: 'var(--plate-red)', blue: 'var(--plate-blue)', yellow: 'var(--plate-yellow)', green: 'var(--plate-green)', white: 'var(--plate-white)' };
 
@@ -116,6 +117,9 @@ export default function Summary() {
           {msg.text}
         </p>
       </motion.div>
+
+      {/* Internet yo'q yoki bulutga saqlanmadi — setlar telefonda */}
+      <NetState className="wo-st" />
 
       <GoalsAchieved />
 

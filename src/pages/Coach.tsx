@@ -9,6 +9,7 @@ import { fmtDate } from '../lib/date';
 import { useStore } from '../store/useStore';
 import type { Goal } from '../types';
 import { useBack } from '../lib/useBack';
+import { SkeletonRows } from '../components/States';
 
 export interface ClientRow {
   id: string;
@@ -139,7 +140,7 @@ export default function Coach() {
       )}
 
       <section className="section">
-        {clients === null && !err && <div className="card empty">Yuklanmoqda...</div>}
+        {clients === null && !err && <SkeletonRows n={3} label="Mijozlar yuklanmoqda" />}
         {clients?.length === 0 && <div className="card empty">Hali mijoz yo‘q. Yuqoridagi kodni yuboring.</div>}
         {clients && clients.length > 0 && (
           <div className="card flush">

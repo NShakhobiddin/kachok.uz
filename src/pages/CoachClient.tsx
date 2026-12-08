@@ -14,6 +14,7 @@ import { allPRs, lastWeeks, logSets, logVolume, totals, weeklyInsights } from '.
 import { DAYS_SHORT, fmtDate, fmtDuration } from '../lib/date';
 import type { BodyEntry, PlannedExercise, Profile, Program, WorkoutDay, WorkoutLog } from '../types';
 import { GOALS, LEVELS } from './Onboarding';
+import { SkeletonRows } from '../components/States';
 
 interface ClientData {
   client: { id: string; name: string; phone: string };
@@ -51,7 +52,7 @@ export default function CoachClient() {
         </button>
       </div>
       {err && <div className="card empty">{err}</div>}
-      {!data && !err && <div className="card empty">Yuklanmoqda...</div>}
+      {!data && !err && <SkeletonRows n={3} />}
       {data && (
         <>
           <Header data={data} />

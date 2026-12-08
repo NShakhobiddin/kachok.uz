@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CoachBanner } from '../components/CoachBanner';
 import { ExercisePicker } from '../components/DayEditor';
-import { MoveSheet, ReadyStep, srcIdFor, useStartDay } from '../components/DayPlan';
+import { MoveSheet, READY, ReadyStep, srcIdFor, useStartDay } from '../components/DayPlan';
+import { NetState } from '../components/States';
 import { useGoals } from '../components/Goals';
 import { MEALS } from '../components/FoodDiary';
 import { useMealIdeas } from '../components/Recipes';
@@ -32,9 +33,13 @@ import { plainTitle } from '../lib/plainTitle';
 import { useNutrition } from '../lib/useNutrition';
 import { useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
+import type { PlannedExercise } from '../types';
 
 const REST_IMG = `${import.meta.env.BASE_URL}illustrations/hamstring-stretch.webp`;
 type Mode = 'active' | 'start' | 'done' | 'empty' | 'trained' | 'rest';
+/** uzoq tanaffusdan keyingi birinchi mashg'ulot: «charchagan» tayyorlik (set va vazn kamayadi), ~15 daqiqa */
+const LIGHT_READINESS = READY[0].v;
+const LIGHT_MIN = 15;
 const kg = (x: number) => fmtKg(x).replace('.', ',');
 
 export default function Home() {
@@ -69,6 +74,9 @@ export default function Home() {
   }
   const day = t.days.find((d) => d.weekday === sel) ?? null;
   const plan = useDayPlan(day);
+  // uzoq tanaffusdan keyin yengil boshlash: bugungi (bo'lmasa keyingi) kun rejasidan, «charchagan» tayyorlik bilan
+  const lightDay = (day && day.exercises.length ? day : t.nextDay) ?? null;
+  const lightPlan = useDayPlan(lightDay, LIGHT_READINESS);
   const srcId = day ? srcIdFor(program, t.meso, t.rotKeys, day) : null;
 
   const ws = startOfWeek(new Date(t.dateKey + 'T12:00:00'));
@@ -121,6 +129,14 @@ export default function Home() {
   const finished = logs.filter((l) => l.finishedAt);
   const lastLog = finished.reduce<(typeof finished)[number] | undefined>((a, l) => (!a || l.startedAt > a.startedAt ? l : a), undefined);
   const daysSince = lastLog ? daysBetween(new Date(lastLog.startedAt), now) : null;
+  // 5+ kun tanaffus: «N kun bo'ldi — 15 daqiqadan boshlaymizmi?» (to'liq mashg'ulot ham qoladi)
+  const longBreak = daysSince !== null && daysSince >= 5 && !active && lightPlan.length > 0;
+  const lightStart = () => {
+    // har mashqqa ~7,5 daqiqa (tez mashg'ulot qoidasi): 15 daqiqa — 2 ta mashq, har biridan ko'pi bilan 2 set
+    const items: PlannedExercise[] = lightPlan.slice(0, Math.max(1, Math.round(LIGHT_MIN / 7.5))).map(({ pe, sug }) => ({ ...pe, sets: Math.min(2, sug.sets) }));
+    startWorkout(null, items, LIGHT_READINESS, undefined, 'Yengil boshlash');
+    nav('/workout');
+  };
   const untilNext = t.nextDay ? (t.nextDay.weekday - t.today + 7) % 7 || 7 : null;
   // yangi hafta boshida (du–cho) o'tgan hafta hisoboti haqida eslatma
   const reportSeen = useStore((s) => s.reportSeen);
@@ -133,6 +149,8 @@ export default function Home() {
   const stretchMin = routineMinutes(ROUTINE_MAP[stretchId]);
   const mode: Mode = active ? 'active' : day && day.exercises.length === 0 ? 'empty' : canStart ? 'start' : day && doneThisWeek ? 'done' : day && isToday && t.doneToday ? 'trained' : 'rest';
   const restLike = mode === 'rest' || mode === 'trained';
+  // 5+ kun tanaffusdan keyin bugungi ekran: «N kun bo'ldi» va lime «Yengil boshlash»
+  const comeback = longBreak && isToday && (mode === 'start' || mode === 'rest' || mode === 'empty');
   const img = restLike ? REST_IMG : exImg;
   const nextText = t.nextDay && untilNext ? `${DAYS[t.nextDay.weekday].toLowerCase()}` : '';
 
@@ -142,8 +160,9 @@ export default function Home() {
 
   // «Eshitish» matni — ekrandagi asosiy narsa oddiy gap bilan
   const first = day?.exercises.map((pe) => EXERCISE_MAP[pe.exerciseId]).find(Boolean);
-  const speech =
-    mode === 'active'
+  const speech = comeback
+    ? `${daysSince} kun bo‘ldi. 15 daqiqalik yengil mashg‘ulotdan boshlaymizmi? Boshlash uchun katta yashil tugmani bosing.`
+    : mode === 'active'
       ? `Mashg‘ulot davom etyapti. ${activeDone} ta set bajarildi, ${Math.max(0, activeTotal - activeDone)} ta qoldi. Davom ettirish uchun yashil tugmani bosing.`
       : mode === 'start'
         ? `Salom${profile.name ? ', ' + profile.name : ''}! ${isToday ? 'Bugun' : DAYS[sel]} ${title.toLowerCase()} mashqi: ${day!.exercises.length} ta mashq, taxminan ${estMin} daqiqa.${first ? ` Birinchisi — ${first.name}.` : ''} Boshlash uchun katta yashil tugmani bosing.`
@@ -173,9 +192,10 @@ export default function Home() {
         : mode === 'trained'
           ? '✓ BUGUN MASHQ QILDINGIZ'
           : `${isToday ? 'BUGUN · ' : ''}${DAYS[sel].toUpperCase()}${past && mode === 'start' ? ' · O‘TKAZIB YUBORILGAN' : ''}`;
-  const heading = restLike ? (mode === 'trained' || (isToday && t.trainedToday) ? 'Barakalla! Endi tiklanish' : 'Dam olish kuni') : mode === 'empty' ? 'Bu kun hali bo‘sh' : title;
-  const meta =
-    mode === 'active'
+  const heading = comeback ? `${daysSince} kun bo‘ldi` : restLike ? (mode === 'trained' || (isToday && t.trainedToday) ? 'Barakalla! Endi tiklanish' : 'Dam olish kuni') : mode === 'empty' ? 'Bu kun hali bo‘sh' : title;
+  const meta = comeback
+    ? '15 daqiqadan boshlaymizmi?'
+    : mode === 'active'
       ? `${activeDone} / ${activeTotal} set bajarildi`
       : mode === 'start'
         ? `${day!.exercises.length} ta mashq · ${fmtDuration(estMin)}${t.deload ? ' · yengil hafta' : ''}`
@@ -186,10 +206,13 @@ export default function Home() {
               ? `${fmtDuration(dayLog.durationMin)} · ${dayLog.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done && !s.warmup).length, 0)} set`
               : ''
             : '';
-  const restMeta = restLike ? `Yengil cho‘zilish · ${stretchMin} daqiqa${nextText ? ` · keyingi mashq — ${nextText}` : ''}` : '';
+  const restMeta = restLike && !comeback ? `Yengil cho‘zilish · ${stretchMin} daqiqa${nextText ? ` · keyingi mashq — ${nextText}` : ''}` : '';
 
-  const cta =
-    mode === 'active' ? (
+  const cta = comeback ? (
+    <button className="hx-go" onClick={lightStart}>
+      <Icon name="play" size={24} /> YENGIL BOSHLASH
+    </button>
+  ) : mode === 'active' ? (
       <button className="hx-go" onClick={() => nav('/workout')}>
         <Icon name="play" size={24} /> DAVOM ETTIRISH
       </button>
@@ -274,7 +297,8 @@ export default function Home() {
           if (y0 !== null && y0 - e.changedTouches[0].clientY > 50) setAllOpen(true);
         }}
       >
-        {daysSince !== null && daysSince >= 5 && !active && <p className="hx-note">{daysSince} kundan beri zalda emassiz — qisqa mashq ham hisobga kiradi</p>}
+        <NetState className="hx-st" />
+        {daysSince !== null && daysSince >= 5 && !active && !comeback && <p className="hx-note">{daysSince} kundan beri zalda emassiz — qisqa mashq ham hisobga kiradi</p>}
         <div className="hx-ey">{eyebrow}</div>
         <h2 className="hx-ttl">{heading}</h2>
         {(meta || restMeta) && <p className="hx-meta num">{meta || restMeta}</p>}
@@ -314,6 +338,11 @@ export default function Home() {
         )}
         {cta}
         <div className="hx-under">
+          {comeback && mode === 'start' && (
+            <button className="hx-back" onClick={onStart}>
+              To‘liq mashg‘ulot
+            </button>
+          )}
           {!isToday && mode !== 'rest' && (
             <button className="hx-back" onClick={() => setSel(t.today)}>
               <Icon name="left" size={16} /> Bugun

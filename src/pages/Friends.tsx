@@ -34,6 +34,7 @@ import { REACTIONS, activity, avatarTone, chaseHint, momentOf, parseMinutes, pos
 import { useArmed } from '../lib/hooks';
 import { telegramShare } from '../lib/share';
 import { useStore } from '../store/useStore';
+import { SkeletonRows } from '../components/States';
 
 const errText = (e: unknown) => (e instanceof ApiError ? e.message : 'Xatolik yuz berdi');
 const DAY = 86_400_000;
@@ -337,7 +338,7 @@ function Feed() {
             </div>
           )}
           {posts === null ? (
-            <p className="small muted">Yuklanmoqda…</p>
+            <SkeletonRows n={3} label="Lenta yuklanmoqda" />
           ) : posts.length === 0 ? (
             friends.length > 0 && (
               <div className="card small muted" style={{ textAlign: 'center' }}>
@@ -516,7 +517,7 @@ function Board({ posts, friends, me, loading }: { posts: FeedPost[]; friends: Fr
   const board = by === 'workouts' ? base : [...base].sort((a, b) => b.minutes - a.minutes || b.workouts - a.workouts);
   const top = Math.max(1, ...board.map((r) => (by === 'workouts' ? r.workouts : r.minutes)));
   const hint = by === 'workouts' ? chaseHint(base) : null;
-  if (loading) return <p className="small muted">Yuklanmoqda…</p>;
+  if (loading) return <SkeletonRows n={3} label="Reyting yuklanmoqda" />;
   return (
     <div className="stack gap-10">
       <Segmented

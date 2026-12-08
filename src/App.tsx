@@ -8,6 +8,7 @@ import { FriendInvitePrompt, StorageWarning } from './components/AppNotices';
 import { startAutoSync } from './api/sync';
 import { useNutrition } from './lib/useNutrition';
 import { Icon } from './components/ui/Icon';
+import { PageSkeleton } from './components/States';
 import { useTelegramBridge } from './lib/telegram';
 import { useScreenTracking } from './lib/metrics';
 import { useStore } from './store/useStore';
@@ -168,10 +169,8 @@ function Shell() {
   const hideTab = NO_TAB.some((p) => loc.pathname.startsWith(p));
   if (gate === 'checking' || gate === 'restoring')
     return (
-      <div className="page" style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh' }}>
-        <p className="small muted" role="status">
-          {gate === 'restoring' ? 'Ma’lumotlaringiz tiklanmoqda…' : 'Yuklanmoqda…'}
-        </p>
+      <div className="app">
+        {gate === 'restoring' ? <PageSkeleton label="Ma’lumotlaringiz tiklanmoqda" note="Ma’lumotlaringiz tiklanmoqda…" /> : <PageSkeleton />}
       </div>
     );
   if (gate === 'register')
@@ -190,7 +189,7 @@ function Shell() {
       <StorageWarning />
       <FriendInvitePrompt />
       {profile && <TargetsSync />}
-      <Suspense fallback={<div className="page" />}>
+      <Suspense fallback={<PageSkeleton />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/onboarding" element={<Onboarding />} />

@@ -8,6 +8,7 @@ const P: Record<string, string> = {
   play: 'M7 4.5v15l12-7.5z',
   pause: 'M7 4h3.5v16H7zM13.5 4H17v16h-3.5z',
   check: 'M4.5 12.5 9.5 17.5 19.5 6.5',
+  wifiOff: 'M4 9c5-4 11-4 16 0M7 13c3-2.5 7-2.5 10 0M12 18v.1M4 4l16 16',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   x: 'M6 6l12 12M18 6 6 18',
