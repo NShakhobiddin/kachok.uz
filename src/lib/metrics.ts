@@ -113,7 +113,16 @@ export function screenOf(pathname: string): { name: string; section: string; ite
   const parts = pathname.replace(/^\/+/, '').split('/');
   const key = parts[0] ?? '';
   const name = SCREENS[key] ?? key;
-  return { name, section: key, ...(WITH_ITEM.has(key) && parts[1] ? { item: decodeURIComponent(parts[1]).slice(0, 60) } : {}) };
+  return { name, section: key, ...(WITH_ITEM.has(key) && parts[1] ? { item: safeDecode(parts[1]).slice(0, 60) } : {}) };
+}
+
+/** buzuq havola (/exercise/%E0%A4) sahifani yiqitmasin */
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
 }
 
 /** App ichida bir marta: har sahifa ochilganda screen_view */

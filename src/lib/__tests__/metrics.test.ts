@@ -24,6 +24,7 @@ describe('metrics: ekranlar va tugmalar', () => {
   it('yo‘ldan ekran nomi va element', () => {
     expect(screenOf('/')).toEqual({ name: 'Bugun', section: '' });
     expect(screenOf('/exercise/bench-press')).toEqual({ name: 'Mashq', section: 'exercise', item: 'bench-press' });
+    expect(screenOf('/exercise/%E0%A4')).toEqual({ name: 'Mashq', section: 'exercise', item: '%E0%A4' });
     expect(screenOf('/summary/abc')).toEqual({ name: 'Mashg‘ulot xulosasi', section: 'summary' });
     expect(screenOf('/friends').name).toBe('Do‘stlar');
   });

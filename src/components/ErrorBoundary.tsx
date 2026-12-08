@@ -2,13 +2,16 @@
 // Foydalanuvchi qayta yuklashi, ma'lumotni tuzatishi, zaxira olishi yoki tozalab boshidan boshlashi mumkin.
 import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
 import { saveFile } from '../lib/download';
+import { memoryOnly, memoryStorage } from '../lib/tgStorage';
 import { repairState } from '../store/sanitize';
 
 const KEY = 'kachok-v1';
+/** umumiy telefonda (tgStorage: joy yetmagan) diskdagi nusxa oldingi egasiniki — bu foydalanuvchiniki xotirada */
+const storage = () => (memoryOnly ? memoryStorage : localStorage);
 
 function readStored(): { state: unknown; version?: number } | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = storage().getItem(KEY);
     return raw ? (JSON.parse(raw) as { state: unknown; version?: number }) : null;
   } catch {
     return null;
@@ -23,7 +26,7 @@ function Fallback({ error }: { error: Error }) {
     const stored = readStored();
     if (!stored) return setMsg('Saqlangan ma’lumot o‘qilmadi. Zaxira nusxa oling yoki tozalang.');
     try {
-      localStorage.setItem(KEY, JSON.stringify({ state: repairState(stored.state), version: stored.version ?? 1 }));
+      storage().setItem(KEY, JSON.stringify({ state: repairState(stored.state), version: stored.version ?? 1 }));
       reload();
     } catch {
       setMsg('Tiklab bo‘lmadi. Zaxira nusxa oling, so‘ng tozalang.');
@@ -32,7 +35,7 @@ function Fallback({ error }: { error: Error }) {
   const backup = () => {
     let raw: string | null = null;
     try {
-      raw = localStorage.getItem(KEY);
+      raw = storage().getItem(KEY);
     } catch {
       /* xotiraga kirish yo'q */
     }
@@ -50,7 +53,7 @@ function Fallback({ error }: { error: Error }) {
   };
   const wipe = () => {
     try {
-      localStorage.removeItem(KEY);
+      storage().removeItem(KEY);
     } catch {
       /* xotiraga kirish yo'q */
     }
