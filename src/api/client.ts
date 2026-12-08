@@ -64,8 +64,10 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   } catch {
     throw new ApiError(0, 'offline', "Internet yo‘q. Ulanish tiklangach qayta urinib ko‘ring.");
   }
-  const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-  if (!res.ok) throw new ApiError(res.status, data.error ?? 'error', data.message ?? 'Xatolik yuz berdi');
+  const data = (await res.json().catch(() => null)) as { error?: string; message?: string } | null;
+  if (!res.ok) throw new ApiError(res.status, data?.error ?? 'error', data?.message ?? 'Xatolik yuz berdi');
+  // 200 bo'lsa-yu, javob JSON bo'lmasa (masalan, Wi-Fi kirish sahifasi) — bo'sh obyekt bilan davom etib, keyin qulab tushmasin
+  if (data === null || typeof data !== 'object') throw new ApiError(0, 'bad_response', 'Server javobi tushunarsiz — internetni tekshirib, qayta urinib ko‘ring.');
   return data as T;
 }
 

@@ -350,6 +350,8 @@ function Notes({ clientId, onRemoved }: { clientId: string; onRemoved: () => voi
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removeErr, setRemoveErr] = useState<string | null>(null);
 
   useEffect(() => {
     api<{ notes: Note[] }>(`/coach/clients/${clientId}/notes`)
@@ -405,21 +407,43 @@ function Notes({ clientId, onRemoved }: { clientId: string; onRemoved: () => voi
       <button className="btn btn-ghost btn-block mt-16" style={{ color: 'var(--danger)' }} onClick={() => setConfirm(true)}>
         Mijozni ro‘yxatdan chiqarish
       </button>
-      <Sheet open={confirm} onClose={() => setConfirm(false)} label="Mijozni chiqarish">
+      <Sheet
+        open={confirm}
+        onClose={() => {
+          setConfirm(false);
+          setRemoveErr(null);
+        }}
+        label="Mijozni chiqarish"
+      >
         <h3 className="title">Mijozni chiqarasizmi?</h3>
         <p className="muted mt-8">Siz endi uning natijalarini ko‘rmaysiz. Uning ma’lumotlari va dasturi o‘zida qoladi.</p>
+        {removeErr && (
+          <p className="small mt-8" role="alert" style={{ color: 'var(--danger)' }}>
+            {removeErr}
+          </p>
+        )}
         <div className="row gap-8 mt-16">
           <button className="btn btn-secondary grow" onClick={() => setConfirm(false)}>
             Bekor qilish
           </button>
           <button
             className="btn btn-danger grow"
+            disabled={removing}
             onClick={async () => {
-              await api(`/coach/clients/${clientId}`, { method: 'DELETE' }).catch(() => null);
-              onRemoved();
+              // xato bo'lsa sahifadan chiqib ketilmaydi — aks holda mijoz ro'yxatda qolib, «chiqarildi» deb o'ylanardi
+              setRemoving(true);
+              setRemoveErr(null);
+              try {
+                await api(`/coach/clients/${clientId}`, { method: 'DELETE' });
+                onRemoved();
+              } catch (e) {
+                setRemoveErr(e instanceof ApiError ? e.message : 'Chiqarib bo‘lmadi — internetni tekshirib, qayta urinib ko‘ring.');
+              } finally {
+                setRemoving(false);
+              }
             }}
           >
-            Chiqarish
+            {removing ? 'Chiqarilmoqda…' : 'Chiqarish'}
           </button>
         </div>
       </Sheet>
