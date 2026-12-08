@@ -43,8 +43,10 @@ export interface WeekReport {
 }
 
 /** hisobot uchun standart hafta: dushanba–chorshanba — o'tgan hafta (yakunlangan), qolgan kunlarda — joriy */
-export function defaultReportWeek(now = new Date()): Date {
+export function defaultReportWeek(now = new Date(), since?: string): Date {
   const cur = startOfWeek(now);
+  // shu hafta boshlagan yangi foydalanuvchiga o'tgan (bo'sh) hafta ko'rsatilmaydi
+  if (since && new Date(since) >= cur) return cur;
   return (now.getDay() + 6) % 7 <= 2 ? addDays(cur, -7) : cur;
 }
 
@@ -61,6 +63,7 @@ const bestE = (sets: { kg: number; reps: number }[]) => Math.max(0, ...sets.map(
 export function weekReport(
   input: { logs: WorkoutLog[]; profile: Profile; body: BodyEntry[]; food: FoodEntry[]; target?: { kcal: number; protein: number } },
   start: Date,
+  now = new Date(),
 ): WeekReport {
   const { logs, profile, body, food, target } = input;
   const end = addDays(start, 7);
@@ -101,9 +104,13 @@ export function weekReport(
   const wTo = [...w].reverse().find((b) => b.date >= s0 && b.date < e0);
   const weight = wFrom && wTo ? { from: wFrom.weightKg!, to: wTo.weightKg! } : null;
 
-  // ovqat: yozilgan kunlar bo'yicha o'rtacha
-  const fw = food.filter((f) => f.date >= s0 && f.date < e0);
-  const fDays = new Set(fw.map((f) => f.date));
+  // ovqat: yozilgan kunlar bo'yicha o'rtacha. Bugun (kun hali tugamagan) va chala yozilgan kunlar (maqsadning 40% idan kam —
+  // yozish unutilgan) o'rtachani pasaytirib, «oqsil kam» degan noto'g'ri maslahat bermasin
+  const today = isoDate(now);
+  const dayKcal = new Map<string, number>();
+  for (const f of food) if (f.date >= s0 && f.date < e0 && f.date < today) dayKcal.set(f.date, (dayKcal.get(f.date) ?? 0) + f.kcal);
+  const fDays = new Set([...dayKcal].filter(([, k]) => !target || k >= target.kcal * 0.4).map(([d]) => d));
+  const fw = food.filter((f) => fDays.has(f.date));
   const foodSum = fDays.size ? { days: fDays.size, kcal: Math.round(fw.reduce((a, f) => a + f.kcal, 0) / fDays.size), protein: Math.round(fw.reduce((a, f) => a + f.p, 0) / fDays.size) } : null;
 
   const pain = [...new Set(inWeek.flatMap((l) => l.painEx ?? []))];
@@ -138,13 +145,13 @@ export function reportTips(r: WeekReport, goal: Goal, target?: { kcal: number; p
   if (r.pain.length)
     out.push({
       tone: 'warn',
-      text: `${r.pain.map((id) => EXERCISE_MAP[id]?.name ?? id).join(', ')} — og‘riq belgilangan. Keyingi safar vaznni kamaytiring yoki «⋯» → «Boshqa mashqqa almashtirish». Og‘riq takrorlansa — shifokorga.`,
+      text: `${r.pain.map((id) => EXERCISE_MAP[id]?.name ?? id).join(', ')} — og‘riq belgilangan. Keyingi safar vaznni kamaytiring yoki mashg‘ulotda «Yana» → «Boshqa mashqqa almashtirish». Og‘riq takrorlansa — shifokorga.`,
     });
-  if (r.workouts === 0) out.push({ tone: 'info', text: 'Bu hafta mashg‘ulot bo‘lmadi. Yangi haftani bitta qisqa mashg‘ulot bilan boshlang — «Bugun» sahifasida «−» bilan mashqlarni kamaytirsa bo‘ladi.' });
+  if (r.workouts === 0) out.push({ tone: 'info', text: 'Shu hafta mashg‘ulot bo‘lmadi. Bitta qisqa mashg‘ulotdan boshlang — «Bugun» → «Yana» → «Tez mashg‘ulot» (15 daqiqadan).' });
   else if (r.workouts < r.planned)
     out.push({
       tone: 'info',
-      text: `Rejada ${r.planned} ta, bajarildi ${r.workouts} ta. Vaqt yetmasa — mashqlar sonini «−» bilan kamaytiring yoki haftalik rejada kunlarni ${Math.max(2, r.workouts)} taga tushiring: kam, lekin muntazam — ko‘p, lekin uzilishli rejadan yaxshi.`,
+      text: `Rejada ${r.planned} ta, bajarildi ${r.workouts} ta. Vaqt yetmasa — «Reja» sahifasida mashqni bosib, ortiqchasini olib tashlang yoki kunlarni ${Math.max(2, r.workouts)} taga tushiring: kam, lekin muntazam — ko‘p, lekin uzilishli rejadan yaxshi.`,
     });
   else out.push({ tone: 'good', text: `Reja to‘liq bajarildi${r.streak > 1 ? ` — ${r.streak} hafta ketma-ket` : ''}. Keyingi haftada ham shu sur’at.` });
   if (r.prs.length) out.push({ tone: 'good', text: `${r.prs.length} ta yangi rekord — progressiya ishlayapti. Vaznni ham shunday asta-sekin oshirishda davom eting.` });
@@ -157,15 +164,15 @@ export function reportTips(r: WeekReport, goal: Goal, target?: { kcal: number; p
         text: `${low
           .slice(0, 2)
           .map((g) => `${g.name} — ${g.sets} set`)
-          .join(', ')} (o‘sish uchun haftasiga kamida ~${low[0].mev}). «Bugun» sahifasida shu mushak kuniga «+» bilan bitta mashq qo‘shing.`,
+          .join(', ')} (o‘sish uchun haftasiga kamida ~${low[0].mev}). «Reja» sahifasida shu mushak kuniga «Mashq qo‘shish» bilan bitta mashq qo‘shing.`,
       });
   }
   if (r.food && target && r.food.protein < target.protein * 0.8)
     out.push({ tone: 'info', text: `Oqsil o‘rtacha ${r.food.protein} g (maqsad ${target.protein} g). Har mahalga tuxum, tvorog, go‘sht yoki dukkakli qo‘shing.` });
   if (r.weight) {
     const d = Math.round((r.weight.to - r.weight.from) * 10) / 10;
-    if (goal === 'fatLoss' && d > 0.3) out.push({ tone: 'warn', text: `Vazn +${d} kg. Ozish maqsadida haftasiga 0.3–0.7 kg kamayish ma’qul — kunlik kaloriyani biroz kamaytiring.` });
-    else if (goal === 'muscle' && d < -0.3) out.push({ tone: 'info', text: `Vazn ${d} kg. Mushak o‘sishi uchun ozgina ortiqcha kaloriya kerak — kuniga 150–250 kkal qo‘shing.` });
+    if (goal === 'fatLoss' && d > 0.3) out.push({ tone: 'warn', text: `Vazn +${String(d).replace('.', ',')} kg. Ozish maqsadida haftasiga 0,3–0,7 kg kamayish ma’qul — kunlik kaloriyani biroz kamaytiring.` });
+    else if (goal === 'muscle' && d < -0.3) out.push({ tone: 'info', text: `Vazn ${String(d).replace('.', ',')} kg. Mushak o‘sishi uchun ozgina ortiqcha kaloriya kerak — kuniga 150–250 kkal qo‘shing.` });
   }
   return out.slice(0, 4);
 }

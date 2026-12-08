@@ -22,7 +22,7 @@ export default function Report() {
   const { np } = useNutrition();
   const cur = startOfWeek(new Date());
   const q = params.get('w');
-  const start = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? startOfWeek(new Date(q + 'T12:00:00')) : defaultReportWeek();
+  const start = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? startOfWeek(new Date(q + 'T12:00:00')) : defaultReportWeek(new Date(), profile.createdAt);
   const isCurrent = isoDate(start) === isoDate(cur);
   const r = useMemo(() => weekReport({ logs, profile, body, food, target: { kcal: np.kcal, protein: np.protein } }, start), [logs, profile, body, food, np.kcal, np.protein, start.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
   const [shareOpen, setShareOpen] = useState(false);
@@ -75,7 +75,15 @@ export default function Report() {
       <div className="card glow mt-16 row gap-16" style={{ alignItems: 'center' }}>
         <Ring done={r.workouts} planned={r.planned} />
         <div className="stack gap-4" style={{ minWidth: 0 }}>
-          <b className="title">{r.workouts >= r.planned && r.planned ? 'Reja bajarildi!' : r.workouts ? `${r.planned - r.workouts} ta mashg‘ulot qoldi` : 'Mashg‘ulot bo‘lmadi'}</b>
+          <b className="title">
+            {r.workouts >= r.planned && r.planned
+              ? 'Reja bajarildi!'
+              : !r.workouts
+                ? 'Mashg‘ulot bo‘lmadi'
+                : isCurrent
+                  ? `Yana ${r.planned - r.workouts} ta mashg‘ulot`
+                  : `${r.workouts} ta mashg‘ulot (rejada ${r.planned})`}
+          </b>
           <span className="small muted">
             {r.streak > 1 ? `${r.streak} hafta ketma-ket` : 'Muntazamlik — natijaning asosi'}
             {r.prev.workouts ? ` · o‘tgan hafta ${r.prev.workouts} ta` : ''}

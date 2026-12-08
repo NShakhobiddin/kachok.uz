@@ -62,5 +62,17 @@ describe('Haftalik hisobot', () => {
     expect(defaultReportWeek(new Date('2026-11-24T10:00:00')).getDate()).toBe(16);
     expect(defaultReportWeek(new Date('2026-11-27T10:00:00')).getDate()).toBe(23);
     expect(weekLabel(startOfWeek(new Date('2026-12-01T12:00:00')))).toBe('30 noyabr – 6 dekabr');
+    // shu hafta boshlagan yangi foydalanuvchi — o'tgan (bo'sh) hafta emas, joriy hafta
+    expect(defaultReportWeek(new Date('2026-11-24T10:00:00'), '2026-11-23T09:00:00').getDate()).toBe(23);
+    expect(defaultReportWeek(new Date('2026-11-24T10:00:00'), '2026-11-01T09:00:00').getDate()).toBe(16);
+  });
+
+  it('ovqat o‘rtachasi: bugungi (tugamagan) va chala yozilgan kunlar hisobga olinmaydi', () => {
+    const f = (date: string, kcal: number, p: number) => ({ id: date + kcal, date, meal: 0 as const, name: 'x', kcal, p, f: 0, c: 0 });
+    const food = [f('2026-11-17', 2400, 150), f('2026-11-18', 300, 10), f('2026-11-19', 2600, 160), f('2026-11-20', 500, 20)];
+    const r = weekReport({ logs: [], profile, body: [], food, target: { kcal: 2500, protein: 150 } }, W, new Date('2026-11-20T15:00:00'));
+    expect(r.food).toEqual({ days: 2, kcal: 2500, protein: 155 });
+    expect(r.tips.some((t) => t.text.includes('Oqsil'))).toBe(false);
+    expect(r.tips.every((t) => !/«−»|«\+»|«⋯»/.test(t.text))).toBe(true);
   });
 });
