@@ -7771,3 +7771,237 @@ ol.steps li::before {
   font-size: 14px;
   color: var(--text-2);
 }
+/* Yakun (GYMbos 12): tabrik, sanab chiquvchi kg, set va daqiqa, hafta nuqtalari; 2-ekran — yangi daraja */
+.page.yk {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: calc(var(--safe-t) + 24px);
+  padding-bottom: calc(var(--safe-b) + 120px);
+}
+.yk-ok {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  animation: yk-pop 0.45s var(--ease-out) both;
+}
+.yk-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.yk-head p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: var(--text-2);
+}
+.yk-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 16px;
+}
+.yk-in {
+  animation: yk-in 0.4s 0.1s var(--ease-out) both;
+}
+.yk-big p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.yk-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.yk-big p > span:last-child {
+  font-size: 16px;
+  color: var(--text-2);
+}
+.yk-big small {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.yk-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.yk-two .yk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.yk-two b {
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.1;
+}
+.yk-two span {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.yk-week,
+.yk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.yk-dots {
+  display: flex;
+  justify-content: space-between;
+}
+.yk-dots > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.yk-dots i {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--accent-ink);
+}
+.yk-dots .done i {
+  background: var(--accent);
+}
+.yk-dots .planned i {
+  background: none;
+  border: 2px solid var(--accent);
+}
+.yk-dots .missed i {
+  background: none;
+  border: 2px solid var(--text-3);
+}
+.yk-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.yk-row span:last-child {
+  color: var(--text-2);
+  flex: none;
+}
+.yk-more {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.yk-sec {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.page.yk-lv {
+  min-height: 100dvh;
+  align-items: center;
+  text-align: center;
+  padding-bottom: calc(var(--safe-b) + 24px);
+}
+.yk-grow {
+  flex: 1;
+}
+.yk-plate {
+  animation: yk-pop 0.5s var(--ease-out) both;
+}
+.yk-lv-sub {
+  font-weight: 700;
+  color: var(--text-2);
+}
+.yk-lv-name {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.yk-goal {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+.yk-goal-h {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.yk-goal-h span {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.yk-goal .mx-track i {
+  transform-origin: left;
+  animation: yk-bar 0.6s 0.2s var(--ease-out) both;
+}
+.yk-goal-t {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.yk-btns {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@keyframes yk-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes yk-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes yk-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yk-ok,
+  .yk-in,
+  .yk-plate,
+  .yk-goal .mx-track i {
+    animation: none;
+  }
+}

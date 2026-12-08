@@ -1,20 +1,26 @@
-import { motion } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useLocation } from 'react-router-dom';
-import { Barbell, PlateBadge } from '../components/Barbell';
+// Yakun (GYMbos 12): 1 — tabrik, ko‘tarilgan kg 1 soniyada sanab chiqadi, set va daqiqa, haftaning nuqtalari;
+// 2 — asosiy mashqda yangi daraja bo‘lsa: daraja va keyingisigacha aniq maqsad («47,5 kg × 8»).
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { PlateBadge } from '../components/Barbell';
 import { BodyMap2D } from '../components/BodyMap2D';
 import { ShareSheet } from '../components/ShareSheet';
 import { autoPostWorkout, serverless } from '../api/social';
 import { GoalsAchieved } from '../components/Goals';
 import type { CardData } from '../lib/shareCard';
+import { Fold } from '../components/ui/Fold';
 import { Icon } from '../components/ui/Icon';
 import { MUSCLES } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
-import { ACHIEVEMENTS, finishMessage } from '../data/motivation';
+import { ACHIEVEMENTS } from '../data/motivation';
 import { LESSONS } from '../data/lessons';
 import { fmtKg } from '../engine/progression';
 import { allPRs, detectPRs, logSets, logVolume, totals, volumeComparison, weekStreak } from '../engine/stats';
-import { DAYS, MONTHS, fmtDuration } from '../lib/date';
+import { DAYS, DAYS_SHORT, MONTHS, fmtDuration, isoDate } from '../lib/date';
+import { usePrefersReducedMotion } from '../lib/hooks';
+import { levelUp } from '../lib/levelUp';
+import { plainTitle } from '../lib/plainTitle';
+import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import type { MuscleId } from '../types';
 import { NetState } from '../components/States';
@@ -30,6 +36,9 @@ export default function Summary() {
   const markAchievements = useStore((s) => s.markAchievements);
   const lessonsDone = useStore((s) => s.lessonsDone);
   const [shareOpen, setShareOpen] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
+  const nav = useNavigate();
+  const t = useToday();
   const log = logs.find((l) => l.id === id);
   // rekordlar tarixdan hisoblanadi (sahifa qayta yuklansa ham yo'qolmaydi): shu mashg'ulotdan oldingilarga nisbatan
   const prs = useMemo(
@@ -42,7 +51,6 @@ export default function Summary() {
         : [],
     [log, logs],
   );
-  const finishedCount = logs.filter((l) => l.finishedAt).length;
   const streak = useMemo(() => weekStreak(logs, profile.daysPerWeek), [logs, profile.daysPerWeek]);
   // yangi yutuqlar sahifa ochilganda bir marta aniqlanadi va "ko'rilgan" deb belgilanadi — ekranda qoladi
   const [newAch] = useState(() => {
@@ -62,6 +70,7 @@ export default function Summary() {
   useEffect(() => {
     if (newAch.length) markAchievements(newAch.map((a) => a.id));
   }, [newAch, markAchievements]);
+  const up = useMemo(() => (log ? levelUp(log, logs, profile.sex, profile.weightKg) : null), [log, logs, profile.sex, profile.weightKg]);
 
   if (!log)
     return (
@@ -74,7 +83,6 @@ export default function Summary() {
     );
   const vol = logVolume(log);
   const sets = logSets(log);
-  const msg = finishMessage(prs.length, finishedCount, streak);
   const cmp = volumeComparison(vol);
   const prim = Array.from(new Set(log.exercises.flatMap((e) => EXERCISE_MAP[e.exerciseId]?.primary ?? []))) as MuscleId[];
   const sec = Array.from(new Set(log.exercises.flatMap((e) => EXERCISE_MAP[e.exerciseId]?.secondary ?? []))).filter((m) => !prim.includes(m)) as MuscleId[];
@@ -106,131 +114,205 @@ export default function Summary() {
   };
   const shareText = `GYMbos: «${log.title}» — ${fmtDuration(log.durationMin)}, ${sets} set, ${Math.round(vol).toLocaleString('ru-RU')} kg${prs.length ? `, ${prs.length} ta yangi rekord` : ''}. Men bilan mashq qil!`;
 
+  // bugungi mashg'ulot bo'lsa — keyingi kun va shu haftaning nuqtalari (tarixdan ochilgan eski mashg'ulotda yo'q)
+  const isToday = isoDate(started) === t.dateKey;
+  const next = isToday && t.nextDay ? ` Keyingisi ${DAYS[t.nextDay.weekday].toLowerCase()} kuni.` : '';
+  const exIds = log.exercises.map((e) => e.exerciseId);
+
+  if (step === 2 && up)
+    return (
+      <div className="page no-tab yk yk-lv">
+        <div className="yk-grow" />
+        <svg className="yk-plate" role="img" aria-label={`Yangi daraja: ${up.rank}`} width="176" height="176" viewBox="0 0 176 176">
+          <circle cx="88" cy="88" r="84" fill={up.plate} />
+          <circle cx="88" cy="88" r="66" fill="none" stroke="rgba(11, 11, 12, 0.2)" strokeWidth="5" />
+          <circle cx="88" cy="88" r="36" fill="rgba(11, 11, 12, 0.2)" />
+          <circle cx="88" cy="88" r="15" fill="var(--bg)" />
+        </svg>
+        <div>
+          <span className="yk-lv-sub">{up.lift}, yangi daraja</span>
+          <h1 className="yk-lv-name">{up.rank}</h1>
+        </div>
+        {up.next && (
+          <section className="yk-card yk-goal">
+            <span className="yk-goal-h">
+              <b>Keyingisi: {up.next.name}</b>
+              <span className="num">{up.next.goal}</span>
+            </span>
+            <span className="mx-track" role="img" aria-label={`Keyingi darajagacha ${Math.round(up.next.progress * 100)}%`}>
+              <i style={{ width: `${Math.max(4, Math.round(up.next.progress * 100))}%` }} />
+            </span>
+            <span className="yk-goal-t">{up.next.text}</span>
+          </section>
+        )}
+        <div className="yk-grow" />
+        <div className="yk-btns">
+          <Link to="/" replace className="qk-start">
+            Bosh sahifa
+          </Link>
+          <button className="yk-sec" onClick={() => setStep(1)}>
+            Natijaga qaytish
+          </button>
+        </div>
+      </div>
+    );
+
   return (
-    <div className="page no-tab">
-      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', damping: 20 }} className="stack gap-8" style={{ marginTop: 18 }}>
-        <span className="eyebrow">{log.title}</span>
-        <h1 className="display" style={{ fontSize: 50 }}>
-          {msg.title}
-        </h1>
-        <p className="muted" style={{ fontSize: 16 }}>
-          {msg.text}
+    <div className="page no-tab yk">
+      <span className="yk-ok" aria-hidden="true">
+        <Icon name="check" size={34} />
+      </span>
+      <div className="yk-head">
+        <h1>Barakalla{profile.name ? `, ${profile.name}` : ''}!</h1>
+        <p>
+          {plainTitle(exIds)} bajarildi.{next}
         </p>
-      </motion.div>
+      </div>
 
       {/* Internet yo'q yoki bulutga saqlanmadi — setlar telefonda */}
       <NetState className="wo-st" />
-
       <GoalsAchieved />
 
-      <div className="mt-16">
-        <Barbell plates={log.exercises.map(() => ({ progress: 1 }))} />
+      {vol > 0 ? (
+        <div className="yk-card yk-big yk-in">
+          <p>
+            <CountUp value={Math.round(vol)} />
+            <span>kg ko‘tardingiz</span>
+          </p>
+          <small>≈ {cmp.text}</small>
+        </div>
+      ) : null}
+      <div className="yk-two">
+        <div className="yk-card yk-in" style={{ animationDelay: '0.2s' }}>
+          <b className="num">{sets}</b>
+          <span>set bajarildi</span>
+        </div>
+        <div className="yk-card yk-in" style={{ animationDelay: '0.28s' }}>
+          <b className="num">{Math.max(1, Math.round(log.durationMin))}</b>
+          <span>daqiqa</span>
+        </div>
       </div>
 
-      <div className="grid-2 mt-16">
-        <Stat label="Vaqt" value={fmtDuration(log.durationMin)} />
-        <Stat label="Setlar" value={String(sets)} />
-        <Stat label="Ko‘tarilgan og‘irlik" value={`${Math.round(vol).toLocaleString('ru-RU')} kg`} sub={vol > 0 ? `≈ ${cmp.text}` : undefined} />
-        <Stat label="Rekordlar" value={String(prs.length)} accent={prs.length > 0} />
-      </div>
+      {isToday && (
+        <section className="yk-card yk-week yk-in" style={{ animationDelay: '0.36s' }} aria-label="Bu hafta">
+          <b>
+            Bu hafta {t.weekLogs.length} / {profile.daysPerWeek}
+            {streak > 1 ? ` · ${streak} hafta ketma-ket` : ''}
+          </b>
+          <div className="yk-dots">
+            {DAYS_SHORT.map((d, i) => {
+              const planned = t.days.find((x) => x.weekday === i);
+              const done = planned ? t.doneDayIds.has(planned.id) : t.doneDays.has(i);
+              const state = done ? 'done' : planned ? (i < t.today ? 'missed' : 'planned') : 'rest';
+              return (
+                <span key={d} className={state} aria-label={`${DAYS[i]}: ${done ? 'bajarildi' : planned ? (state === 'missed' ? 'o‘tkazib yuborilgan' : 'reja') : 'dam olish'}`}>
+                  {d}
+                  <i>{done && <Icon name="check" size={20} />}</i>
+                </span>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {prs.length > 0 && (
-        <section className="section">
-          <div className="section-head">
-            <h2>Yangi rekordlar</h2>
-          </div>
-          <div className="stack gap-8">
-            {prs.map((p, i) => (
-              <motion.div key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.15 }} className="card tight row gap-12">
-                <PlateBadge color="var(--plate-yellow)" size={44}>
-                  <Icon name="trophy" size={16} style={{ color: '#0b0e12' }} />
-                </PlateBadge>
-                <div className="grow">
-                  <div className="strong">{EXERCISE_MAP[p.exerciseId]?.name}</div>
-                  <div className="small muted num">
-                    {fmtKg(p.kg)} kg × {p.reps} · {p.kind === 'weight' ? 'eng og‘ir vazn' : `1 martalik maksimum ≈ ${fmtKg(p.value)} kg`}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+        <section className="yk-card yk-list">
+          <b>{prs.length > 1 ? `${prs.length} ta yangi rekord` : 'Yangi rekord'}</b>
+          {prs.map((p, i) => (
+            <div key={i} className="yk-row">
+              <span className="ellipsis">{EXERCISE_MAP[p.exerciseId]?.name}</span>
+              <span className="num">
+                {fmtKg(p.kg).replace('.', ',')} kg × {p.reps}
+              </span>
+            </div>
+          ))}
         </section>
       )}
 
       {newAch.length > 0 && (
-        <section className="section">
-          <div className="section-head">
-            <h2>Yangi yutuq</h2>
-          </div>
-          <div className="stack gap-8">
-            {newAch.slice(0, 3).map((a) => (
-              <motion.div key={a.id} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', delay: 0.4 }} className="card tight row gap-12">
-                <PlateBadge color={PLATE_VAR[a.plate]} size={48} />
-                <div>
-                  <div className="strong">{a.title}</div>
-                  <div className="small muted">{a.desc}</div>
-                </div>
-              </motion.div>
-            ))}
-            {newAch.length > 3 && (
-              <Link to="/progress" className="small strong" style={{ textAlign: 'center', padding: 6 }}>
-                Yana {newAch.length - 3} ta yutuq — barchasini ko‘rish
-              </Link>
-            )}
-          </div>
+        <section className="yk-card yk-list">
+          <b>Yangi yutuq</b>
+          {newAch.slice(0, 3).map((a) => (
+            <div key={a.id} className="row gap-12">
+              <PlateBadge color={PLATE_VAR[a.plate]} size={44} />
+              <div style={{ minWidth: 0 }}>
+                <div className="strong">{a.title}</div>
+                <div className="small muted">{a.desc}</div>
+              </div>
+            </div>
+          ))}
+          {newAch.length > 3 && (
+            <Link to="/progress" className="small strong yk-more">
+              Yana {newAch.length - 3} ta yutuq — barchasini ko‘rish
+            </Link>
+          )}
         </section>
       )}
 
-      <section className="section">
-        <div className="section-head">
-          <h2>Ishlagan mushaklar</h2>
-        </div>
-        <div className="card">
-          <BodyMap2D primary={prim} secondary={sec} height={200} />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="card stack gap-8">
-          {log.exercises.map((e, i) => {
-            const ex = EXERCISE_MAP[e.exerciseId];
-            return (
-              <div key={i} className="row between gap-12 small">
-                <span className="strong ellipsis">{ex?.name}</span>
-                <span className="muted num" style={{ flex: 'none' }}>
-                  {e.sets.map((s) => (s.kg ? `${fmtKg(s.kg)}×${s.reps}` : `${s.reps}`)).join(' · ')}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <div className="row gap-8 mt-24">
-        <button className="btn btn-secondary grow" onClick={() => setShareOpen(true)}>
-          <Icon name="share" size={18} /> Do‘stlarga
-        </button>
-        <Link to="/" className="btn btn-primary grow">
-          Bosh sahifa
-        </Link>
+      <div className="fold-list">
+        <Fold icon={<Icon name="list" size={18} />} title="Mashg‘ulot tafsiloti" hint={`${log.exercises.length} ta mashq · ishlagan mushaklar`}>
+          <div className="stack gap-12">
+            <BodyMap2D primary={prim} secondary={sec} height={180} />
+            {log.exercises.map((e, i) => {
+              const ex = EXERCISE_MAP[e.exerciseId];
+              return (
+                <div key={i} className="row between gap-12 small">
+                  <span className="strong ellipsis">{ex?.name}</span>
+                  <span className="muted num" style={{ flex: 'none' }}>
+                    {e.sets.map((s) => (s.kg ? `${fmtKg(s.kg).replace('.', ',')}×${s.reps}` : `${s.reps}`)).join(' · ')}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </Fold>
       </div>
-      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} card={card} text={shareText} filename={`gymbos-${log.startedAt.slice(0, 10)}.png`} feedId={log.id} />
+
+      <button className="yk-sec" onClick={() => setShareOpen(true)}>
+        <Icon name="share" size={18} /> Do‘stlarga ulashish
+      </button>
       {/* faqat hozirgina tugatilgan mashg'ulot (eski mashg'ulot ochilganda lentaga chiqib ketmaydi) */}
       {fresh && <AutoPost logId={log.id} card={card} />}
-      <p className="small faint mt-16" style={{ textAlign: 'center' }}>
-        Endi: oqsilli ovqat, suv va 7–9 soat uyqu.
-      </p>
+
+      <div className="qk-go">
+        <button className="qk-start" onClick={() => (up ? setStep(2) : nav('/', { replace: true }))}>
+          Davom etish
+        </button>
+      </div>
+      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} card={card} text={shareText} filename={`gymbos-${log.startedAt.slice(0, 10)}.png`} feedId={log.id} />
     </div>
   );
 }
 
-function Stat({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: boolean }) {
+/** Ko‘tarilgan kg 1 soniyada 0 dan sanab chiqadi (ease-out); reduced-motion da darhol. Ekran o‘quvchiga — yakuniy son */
+function CountUp({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reduced = usePrefersReducedMotion();
+  const fmt = (n: number) => Math.round(n).toLocaleString('ru-RU');
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (reduced) {
+      el.textContent = fmt(value);
+      return;
+    }
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / 1000);
+      el.textContent = fmt(value * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, reduced]);
   return (
-    <div className="card tight stack gap-4" style={accent ? { borderColor: 'var(--yellow)', background: 'var(--yellow-soft)' } : undefined}>
-      <span className="small muted">{label}</span>
-      <span style={{ fontSize: 24, fontWeight: 800 }}>{value}</span>
-      {sub && <span className="tiny faint">{sub}</span>}
-    </div>
+    <>
+      <span ref={ref} className="yk-num num" aria-hidden="true">
+        {reduced ? fmt(value) : '0'}
+      </span>
+      <span className="sr-only">{fmt(value)}</span>
+    </>
   );
 }
 
