@@ -20,7 +20,7 @@ import { DAYS, DAYS_SHORT, MONTHS, fmtDuration, isoDate } from '../lib/date';
 import { usePrefersReducedMotion } from '../lib/hooks';
 import { levelUp } from '../lib/levelUp';
 import { plainTitle } from '../lib/plainTitle';
-import { useToday } from '../lib/useToday';
+import { dotState, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import type { MuscleId } from '../types';
 import { NetState } from '../components/States';
@@ -202,10 +202,10 @@ export default function Summary() {
           <div className="yk-dots">
             {DAYS_SHORT.map((d, i) => {
               const planned = t.days.find((x) => x.weekday === i);
-              const done = planned ? t.doneDayIds.has(planned.id) : t.doneDays.has(i);
-              const state = done ? 'done' : planned ? (i < t.today ? 'missed' : 'planned') : 'rest';
+              const state = dotState(t, i);
+              const done = state === 'done';
               return (
-                <span key={d} className={state} aria-label={`${DAYS[i]}: ${done ? 'bajarildi' : planned ? (state === 'missed' ? 'o‘tkazib yuborilgan' : 'reja') : 'dam olish'}`}>
+                <span key={d} className={state} aria-label={`${DAYS[i]}: ${done ? 'bajarildi' : state === 'missed' ? 'o‘tkazib yuborilgan' : state === 'planned' ? 'reja' : planned && t.doneAt.has(planned.id) ? 'boshqa kuni bajarildi' : 'dam olish'}`}>
                   {d}
                   <i>{done && <Icon name="check" size={20} />}</i>
                 </span>

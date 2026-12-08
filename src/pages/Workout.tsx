@@ -14,7 +14,7 @@ import { GROUPS, MUSCLES } from '../data/catalog';
 import { FB_TEXT, type MuscleFeedback } from '../engine/meso';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
 import { alternatives, hasEquipment } from '../engine/program';
-import { mesoCtx, useMeso, useToday } from '../lib/useToday';
+import { mesoCtx, nextPlanned, useMeso, useToday } from '../lib/useToday';
 import { e1rm, exerciseHistory, fmtKg, platesPerSide, roundLoad, suggest, type Suggestion } from '../engine/progression';
 import { e1rmFromSet, loadFor, RIR_LABEL, rirText } from '../engine/rpe';
 import { detectPRs, PR_MARGIN } from '../engine/stats';
@@ -1415,7 +1415,9 @@ function FinishSheet({
     { k: 'recovery', q: 'O‘tgan safardan keyin', o: FB_TEXT.recovery },
   ];
   const saved = doneSets + (withFilled ? filledSets : 0);
-  const next = t.nextDay;
+  // hozir yakunlanayotgan kun hali tarixda yo'q — uni ham «bajarilgan» deb hisoblaymiz (aks holda keyingisi o'zi bo'lib chiqardi)
+  const activeDayId = useStore((s) => s.active?.log.dayId);
+  const next = useMemo(() => nextPlanned(t.days, t.today, new Set([...t.doneDayIds, ...(activeDayId ? [activeDayId] : [])]), t.baseDays), [t, activeDayId]);
   const save = (
     <button className="btn btn-primary btn-xl btn-block" onClick={() => onFinish({ muscles: complete, pain: painAsk ? pain : [] }, canSaveDay && saveDay, filledSets > 0 && withFilled)}>
       <Icon name="check" size={20} stroke={3} /> Saqlash

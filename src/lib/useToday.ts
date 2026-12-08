@@ -97,9 +97,13 @@ export function useToday() {
     const weekLogs = logs.filter((l) => l.finishedAt && new Date(l.startedAt) >= ws);
     const doneDays = new Set(weekLogs.map((l) => weekdayIdx(new Date(l.startedAt))));
     const doneDayIds = new Set(weekLogs.map((l) => l.dayId).filter(Boolean) as string[]);
+    // reja kuni qaysi hafta kuni bajarilgan (boshqa kunga surib bajarilgan bo'lishi mumkin)
+    const doneAt = new Map<string, number>();
+    for (const l of weekLogs) if (l.dayId && !doneAt.has(l.dayId)) doneAt.set(l.dayId, weekdayIdx(new Date(l.startedAt)));
     const rotKeys = rotationKeys(program, meso, logs, ws, today);
     // «Ko‘chirish»: faqat shu haftaga boshqa kunga o'tkazilgan mashg'ulotlar
-    const days = applyWeekMoves(weekDays(program, meso, rotKeys).sort((a, b) => a.weekday - b.weekday), weekMoves, isoDate(ws));
+    const baseDays = weekDays(program, meso, rotKeys).sort((a, b) => a.weekday - b.weekday);
+    const days = applyWeekMoves(baseDays, weekMoves, isoDate(ws));
     const todayDay = days.find((d) => d.weekday === today) ?? null;
     const todayLogs = logs.filter((l) => l.finishedAt && isoDate(new Date(l.startedAt)) === dateKey);
     // bugun dastur kuni bo'lsa — erkin mashg'ulot uni "bajarilgan" qilmaydi (rejadagi mashq ko'rinib turadi)
@@ -109,13 +113,38 @@ export function useToday() {
     // Faqat ro'yxatdan o'tish / dastur boshlanishidan keyingi kunlar: yangi foydalanuvchiga "o'tkazib yubordingiz" deyilmaydi.
     const start = [program?.startDate, createdAt ? isoDate(new Date(createdAt)) : undefined].filter(Boolean).sort().pop() ?? '';
     const dayDate = (w: number) => isoDate(new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + w));
-    const missed = days.find((d) => d.weekday < today && !doneDayIds.has(d.id) && dayDate(d.weekday) >= start) ?? null;
-    const nextDay = days.find((d) => d.weekday > today) ?? days[0] ?? null;
+    /** ro'yxatdan o'tish / dastur boshlanishidan oldingi kun — «o'tkazib yuborilgan» emas */
+    const beforeStart = (w: number) => dayDate(w) < start;
+    const missed = days.find((d) => d.weekday < today && !doneDayIds.has(d.id) && !beforeStart(d.weekday)) ?? null;
+    const nextDay = nextPlanned(days, today, doneDayIds, baseDays);
     const week = meso ? meso.week + 1 : 1;
     const deload = meso?.deload ?? false;
     const readinessToday = readiness[dateKey];
-    return { today, todayDay, doneToday, trainedToday, doneDays, doneDayIds, days, missed, nextDay, week, deload, readinessToday, weekLogs, meso, dateKey, rotKeys };
+    return { today, todayDay, doneToday, trainedToday, doneDays, doneDayIds, doneAt, beforeStart, days, baseDays, missed, nextDay, week, deload, readinessToday, weekLogs, meso, dateKey, rotKeys };
   }, [program, logs, readiness, meso, createdAt, dateKey, weekMoves]);
+}
+
+/**
+ * Navbatdagi mashg'ulot: bugundan keyingi, shu haftada hali bajarilmagan kun; qolmagan bo'lsa — keyingi haftaning birinchisi.
+ * (Chorshanba mashg'uloti seshanba bajarilgan bo'lsa — keyingisi chorshanba emas, juma.)
+ */
+export function nextPlanned(days: WorkoutDay[], today: number, done: Set<string>, nextWeek: WorkoutDay[] = days): WorkoutDay | null {
+  // keyingi hafta — ko'chirishlarsiz odatdagi jadval (ko'chirish faqat shu haftaga)
+  return days.find((d) => d.weekday > today && !done.has(d.id)) ?? nextWeek[0] ?? null;
+}
+
+export type DotState = 'done' | 'missed' | 'planned' | 'rest';
+/**
+ * Hafta nuqtasi: ✓ — shu kuni mashq qilingan; reja kuni boshqa kunga surib bajarilgan bo'lsa, o'z kuni bo'sh
+ * (bitta mashg'ulot ikki kunda ✓ bo'lib ko'rinmaydi); ro'yxatdan o'tishdan oldingi kun «o'tkazib yuborilgan» emas.
+ */
+export function dotState(t: Pick<ReturnType<typeof useToday>, 'days' | 'doneDays' | 'doneAt' | 'today' | 'beforeStart'>, i: number): DotState {
+  const planned = t.days.find((x) => x.weekday === i);
+  if (!planned) return t.doneDays.has(i) ? 'done' : 'rest';
+  const at = t.doneAt.get(planned.id);
+  if (at !== undefined) return at === i || t.doneDays.has(i) ? 'done' : 'rest';
+  if (i < t.today) return t.beforeStart(i) ? 'rest' : 'missed';
+  return 'planned';
 }
 
 /** Blok holatidan tavsiya konteksti: hafta, blok uzunligi va (chiziqli progressiyadan tashqari) haftalik RIR */

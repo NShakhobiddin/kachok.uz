@@ -21,7 +21,7 @@ import { DAYS, DAYS_SHORT, daysBetween, fmtAbout, fmtDuration, isoDate } from '.
 import { useArmed } from '../lib/hooks';
 import { plainTitle } from '../lib/plainTitle';
 import { useNutrition } from '../lib/useNutrition';
-import { useDayPlan, useToday } from '../lib/useToday';
+import { dotState, useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 
 const REST_IMG = `${import.meta.env.BASE_URL}illustrations/hamstring-stretch.webp`;
@@ -219,14 +219,14 @@ export default function Home() {
       <div className="hx-week" role="tablist" aria-label="Hafta kunlari">
         {DAYS_SHORT.map((d, i) => {
           const planned = t.days.find((x) => x.weekday === i);
-          const done = planned ? t.doneDayIds.has(planned.id) : t.doneDays.has(i);
-          const state = done ? 'done' : planned ? (i < t.today ? 'missed' : 'planned') : 'rest';
+          const state = dotState(t, i);
+          const done = state === 'done';
           return (
             <button
               key={d}
               role="tab"
               aria-selected={sel === i}
-              aria-label={`${DAYS[i]}${i === t.today ? ' (bugun)' : ''}: ${planned ? planned.title : 'dam olish'}${done ? ', bajarildi' : ''}`}
+              aria-label={`${DAYS[i]}${i === t.today ? ' (bugun)' : ''}: ${planned ? planned.title : 'dam olish'}${done ? ', bajarildi' : planned && t.doneAt.has(planned.id) ? ', boshqa kuni bajarildi' : ''}`}
               className={`${state} ${i === t.today ? 'today' : ''} ${sel === i ? 'sel' : ''}`}
               onClick={() => setSel(i)}
             >
@@ -297,6 +297,12 @@ export default function Home() {
           {comeback && mode === 'start' && (
             <button className="hx-back" onClick={onStart}>
               To‘liq mashg‘ulot
+            </button>
+          )}
+          {/* dam kuni (masalan, ilova o'rnatilgan kuni) ham mashq qilmoqchi bo'lsa — navbatdagi mashg'ulot ochiladi */}
+          {isToday && mode === 'rest' && !t.trainedToday && !comeback && t.nextDay && !t.doneDayIds.has(t.nextDay.id) && (
+            <button className="hx-back" onClick={() => setSel(t.nextDay!.weekday)}>
+              <Icon name="dumbbell" size={16} /> Mashq qilaman
             </button>
           )}
           {!isToday && mode !== 'rest' && (

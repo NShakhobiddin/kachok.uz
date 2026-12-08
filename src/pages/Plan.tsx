@@ -196,7 +196,7 @@ function WeekTab({ openDay }: { openDay: number | null }) {
         <b className="num">
           {t.weekLogs.length} / {profile.daysPerWeek}
         </b>
-        mashg‘ulot bu hafta{streak > 1 ? ` · 🔥 ${streak} hafta ketma-ket` : ''}
+        mashg‘ulot bu hafta{streak > 1 ? ` · ${streak} hafta ketma-ket` : ''}
       </p>
       <div className="pl-week">
         {DAYS_SHORT.map((d, i) => {
@@ -204,11 +204,16 @@ function WeekTab({ openDay }: { openDay: number | null }) {
           const log = day ? t.weekLogs.find((l) => l.dayId === day.id) : t.weekLogs.find((l) => weekdayIdx(new Date(l.startedAt)) === i);
           const done = day ? t.doneDayIds.has(day.id) : !!log;
           const isToday = i === t.today;
-          const missed = !!day && !done && i < t.today;
+          // ro'yxatdan o'tishdan oldingi kun — «o'tkazib yuborildi» emas
+          const missed = !!day && !done && i < t.today && !t.beforeStart(i);
           const wasMoved = !!day && weekMoves?.week === week && weekMoves.moves[day.id] !== undefined;
           const n = day?.exercises.length ?? 0;
+          // reja kuni boshqa kuni bajarilgan bo'lsa — qaysi kuni ekani aytiladi (ikki qatorda ham «bajarildi» chalkashtirmasin)
+          const doneOn = day ? t.doneAt.get(day.id) : undefined;
           const sub = done
-            ? `bajarildi${log ? ` · ${Math.round(log.durationMin)} daq` : ''}`
+            ? doneOn !== undefined && doneOn !== i
+              ? `${DAYS[doneOn].toLowerCase()} kuni bajarildi`
+              : `bajarildi${log ? ` · ${Math.round(log.durationMin)} daq` : ''}`
             : day
               ? [isToday ? 'bugun' : '', missed ? 'o‘tkazib yuborildi' : `${n} ta mashq`, wasMoved ? 'ko‘chirildi' : ''].filter(Boolean).join(' · ')
               : isToday
