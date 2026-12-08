@@ -7,7 +7,7 @@ import { fromOtherTab, useStore } from '../store/useStore';
 import { sanitizeActive, sanitizeBody, sanitizeFood, sanitizeLog, sanitizeProfile, sanitizeProgram, sanitizeTargets, sanitizeWeekMoves } from '../store/sanitize';
 import type { ActiveWorkout } from '../store/useStore';
 import type { BodyEntry, FoodEntry, Profile, Program, WorkoutLog } from '../types';
-import { api, apiEnabled, refreshMe } from './client';
+import { ApiError, api, apiEnabled, refreshMe } from './client';
 import { scall, serverless, TGCLOUD, tgUserId } from './serverless';
 
 /** active — davom etayotgan mashg'ulot (id «current»): tugasa yoki bekor qilinsa — bulutda ham o'chiriladi */
@@ -368,7 +368,8 @@ async function run() {
       if (cloudSignedIn()) setTimeout(() => void syncNow(), 1000);
       return;
     }
-    setSync({ status: 'error', error: (e as Error).message });
+    // foydalanuvchiga — o'zbekcha va nuqtasiz (sahifa «. Internet tiklanganda…» deb davom ettiradi); texnik matn (TypeError…) ko'rsatilmaydi
+    setSync({ status: 'error', error: e instanceof ApiError ? e.message.replace(/[.\s]+$/, '') : 'Ma’lumotlarni sinxronlab bo‘lmadi' });
   }
 }
 

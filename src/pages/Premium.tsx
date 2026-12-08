@@ -170,9 +170,13 @@ export default function Premium() {
 /** To'lovdan qaytgach: buyurtma holatini tekshirib turish */
 function OrderStatus({ id }: { id: string }) {
   const [status, setStatus] = useState<string>('created');
+  // 2 daqiqada tasdiq kelmasa — tekshirish to'xtaydi; foydalanuvchi «Qayta tekshirish» bilan yana boshlaydi
+  const [round, setRound] = useState(0);
+  const [gaveUp, setGaveUp] = useState(false);
   useEffect(() => {
     let stop = false;
     let n = 0;
+    setGaveUp(false);
     const tick = async () => {
       try {
         const r = await api<{ order: { status: string } }>(`/billing/orders/${id}`);
@@ -186,13 +190,15 @@ function OrderStatus({ id }: { id: string }) {
       } catch {
         /* keyingi urinish */
       }
-      if (!stop && ++n < 40) setTimeout(tick, 3000);
+      if (stop) return;
+      if (++n < 40) setTimeout(tick, 3000);
+      else setGaveUp(true);
     };
     void tick();
     return () => {
       stop = true;
     };
-  }, [id]);
+  }, [id, round]);
   if (status === 'paid')
     return (
       <div className="notice good mt-16" role="status">
@@ -209,10 +215,19 @@ function OrderStatus({ id }: { id: string }) {
         <span>To‘lov bekor qilindi. Qaytadan urinib ko‘rishingiz mumkin.</span>
       </div>
     );
+  if (gaveUp)
+    return (
+      <div className="notice info mt-16 row between gap-8" role="status">
+        <span className="grow">Tasdiq hali kelmadi. To‘lagan bo‘lsangiz — biroz kutib, qayta tekshiring.</span>
+        <button className="btn btn-secondary btn-xs" onClick={() => setRound((r) => r + 1)}>
+          Qayta tekshirish
+        </button>
+      </div>
+    );
   return (
     <div className="notice info mt-16" role="status">
       <Icon name="clock" />
-      <span>To‘lov tasdiqlanishi kutilmoqda...</span>
+      <span>To‘lov tasdiqlanishi kutilmoqda…</span>
     </div>
   );
 }

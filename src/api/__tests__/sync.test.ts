@@ -365,6 +365,21 @@ describe('sinxronlash', () => {
     }
   });
 
+  it('internet yo‘q — xato matni o‘zbekcha va nuqtasiz (sahifada «..» chiqmasin)', async () => {
+    S().setAccount(acc);
+    const ok = globalThis.fetch;
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    try {
+      await syncNow();
+    } finally {
+      vi.stubGlobal('fetch', ok);
+    }
+    expect(S().sync.status).toBe('error');
+    expect(S().sync.error).toBe('Internet yo‘q. Ulanish tiklangach qayta urinib ko‘ring');
+  });
+
   it('tahrir vaqti: qaysi hujjat o‘zgargani aniqlanadi', () => {
     const prev = S();
     S().addFood(food('x', 0));
