@@ -25,6 +25,7 @@ import { EQUIPMENT, MUSCLES } from '../data/catalog';
 import { STRETCHES, exById } from '../data/exercises';
 import { ROUTINES, routineMinutes } from '../data/routines';
 import { alternatives } from '../engine/program';
+import { fmtKg } from '../engine/progression';
 import { exerciseSeries } from '../engine/stats';
 import { fmtDate } from '../lib/date';
 import { useBack } from '../lib/useBack';
@@ -260,11 +261,11 @@ export default function ExerciseDetail() {
         <section className="section">
           <div className="section-head">
             <h2>Sizning natijangiz</h2>
-            {best && <span className="small muted">Eng og‘ir: {Math.round(best.e1rm)} kg (1 marta)</span>}
+            {best && <span className="small muted">Eng og‘ir: {fmtKg(Math.round(best.e1rm * 10) / 10)} kg (1 marta)</span>}
           </div>
           <div className="card">
             <LineChart label="1 marta ko‘tara oladigan vazn" series={series.map((s) => ({ t: new Date(s.date).getTime(), v: s.e1rm }))} unit="kg" fmtX={(t) => fmtDate(new Date(t))} />
-            <p className="tiny faint mt-8">Taxminan, eng yaxshi setdan (Epley formulasi) — {series.length} ta mashg‘ulot.</p>
+            <p className="tiny faint mt-8">Taxminan — har mashg‘ulotdagi eng yaxshi setingizdan hisoblangan ({series.length} ta mashg‘ulot).</p>
           </div>
         </section>
       )}

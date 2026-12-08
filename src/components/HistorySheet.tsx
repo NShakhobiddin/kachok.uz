@@ -44,12 +44,12 @@ export function HistorySheet({ ex }: { ex: Exercise }) {
       {loaded && series.length >= 2 && (
         <div className="stack gap-6">
           <span className="eyebrow">Eng og‘ir vazningiz (1 marta, taxminan)</span>
-          <LineChart label={`${ex.name}: taxminiy 1RM`} series={series.map((s) => ({ t: new Date(s.date).getTime(), v: s.e1rm }))} unit="kg" height={130} fmtX={(t) => fmtDate(new Date(t))} />
+          <LineChart label={`${ex.name}: 1 martada ko‘tara oladigan vazn (taxminan)`} series={series.map((s) => ({ t: new Date(s.date).getTime(), v: s.e1rm }))} unit="kg" height={130} fmtX={(t) => fmtDate(new Date(t))} />
         </div>
       )}
 
       <div className="grid-2">
-        {loaded && bestE1 > 0 && <Rec label="Eng og‘ir vazn (1 marta, taxminan)" value={`${Math.round(bestE1)} kg`} />}
+        {loaded && bestE1 > 0 && <Rec label="Eng og‘ir vazn (1 marta, taxminan)" value={`${fmtKg(Math.round(bestE1 * 10) / 10)} kg`} />}
         {heaviest && loaded && <Rec label="Eng og‘ir set" value={`${fmtKg(heaviest.kg)}×${heaviest.reps}`} sub={fmtDate(heaviest.date)} />}
         {bestVolume && loaded && <Rec label="Eng katta hajmli set" value={`${fmtKg(bestVolume.kg * bestVolume.reps)} kg`} sub={`${fmtKg(bestVolume.kg)}×${bestVolume.reps}`} />}
         {mostReps && <Rec label="Eng ko‘p takror" value={`${mostReps.reps}`} sub={loaded ? `${fmtKg(mostReps.kg)} kg bilan` : fmtDate(mostReps.date)} />}
