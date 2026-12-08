@@ -136,6 +136,8 @@ export interface SyncState {
   base?: Record<string, unknown>;
   /** zaxiradan tiklangandan keyin: birinchi o'qishda qurilmadagi nusxa ustun */
   forceLocal?: boolean;
+  /** zaxiradan tiklash raqami: tiklashdan oldin boshlangan sinxron natijasi yangi holatga yozilmaydi */
+  epoch?: number;
   lastSyncAt?: number;
   status: 'idle' | 'syncing' | 'error';
   error?: string;
@@ -681,7 +683,7 @@ export const useStore = create<State>()(
           ...data,
           active: null,
           lastPRs: [],
-          sync: { ...sync, cursor: 0, hashes: {}, stamps: {}, base: {}, forceLocal: true, edited: { ...sync.edited, ...Object.fromEntries(keys.map((k) => [k, now])) } },
+          sync: { ...sync, cursor: 0, hashes: {}, stamps: {}, base: {}, forceLocal: true, epoch: (sync.epoch ?? 0) + 1, edited: { ...sync.edited, ...Object.fromEntries(keys.map((k) => [k, now])) } },
         });
         return true;
       },
@@ -778,8 +780,20 @@ export const useStore = create<State>()(
 // ilova ikki oynada ochilgan bo'lsa: boshqa oynada saqlangan holat shu yerga olinadi (eski holat uni bosib ketmasin)
 if (typeof window !== 'undefined' && !memoryOnly)
   window.addEventListener('storage', (e) => {
-    if (e.key === STATE_KEY && e.newValue) void useStore.persist.rehydrate();
+    if (e.key === STATE_KEY && e.newValue) rehydrateFromOtherTab();
   });
+
+/** boshqa oynadagi holat olinmoqda: bu shu oynadagi tahrir emas (sinxron uni «tahrirlangan» deb belgilamaydi) */
+export let fromOtherTab = false;
+export function rehydrateFromOtherTab() {
+  fromOtherTab = true;
+  try {
+    // localStorage sinxron: holat shu chaqiruv ichida yoziladi
+    void useStore.persist.rehydrate();
+  } finally {
+    fromOtherTab = false;
+  }
+}
 
 export function exportData(): string {
   const s = useStore.getState();

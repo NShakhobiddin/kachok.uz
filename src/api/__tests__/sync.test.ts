@@ -23,7 +23,9 @@ let useStore: Store;
 let syncNow: typeof import('../sync').syncNow;
 let touchedDocs: typeof import('../sync').touchedDocs;
 let mergeFood: typeof import('../sync').mergeFood;
+let startAutoSync: typeof import('../sync').startAutoSync;
 let exportData: typeof import('../../store/useStore').exportData;
+let rehydrateFromOtherTab: typeof import('../../store/useStore').rehydrateFromOtherTab;
 
 const acc = { user: { id: 'u1', phone: '998901112233', name: 'A', role: 'athlete' as const }, access: 'tok', refresh: 'ref' };
 const acc2 = { user: { id: 'u2', phone: '998907778899', name: 'B', role: 'athlete' as const }, access: 'tok2', refresh: 'ref2' };
@@ -36,8 +38,8 @@ beforeAll(async () => {
       path === '/sync' ? handle(JSON.parse(init.body!)) : { user: acc.user, entitlements: { pro: { active: false, until: null, trial: false }, coach: { active: false, until: null } }, coach: null };
     return new Response(JSON.stringify(json), { status: 200, headers: { 'content-type': 'application/json' } });
   });
-  ({ useStore, exportData } = await import('../../store/useStore'));
-  ({ syncNow, touchedDocs, mergeFood } = await import('../sync'));
+  ({ useStore, exportData, rehydrateFromOtherTab } = await import('../../store/useStore'));
+  ({ syncNow, touchedDocs, mergeFood, startAutoSync } = await import('../sync'));
   const { apiEnabled } = await import('../client');
   expect(apiEnabled).toBe(true);
 });
@@ -217,6 +219,24 @@ describe('sinxronlash', () => {
     expect((rows.get('profile:me')?.data as Profile).name).toBe('A');
   });
 
+  it('sinxron davom etayotganda zaxiradan tiklansa — bulutdagi boshqa mashg‘ulotlar o‘chirilmaydi', async () => {
+    S().setAccount(acc);
+    const t = new Date(Date.now() - 86400e3).toISOString();
+    const log = (id: string) => ({ id, title: id, startedAt: t, finishedAt: t, durationMin: 40, exercises: [{ exerciseId: 'bench-press', sets: [{ kg: 60, reps: 8, done: true }] }] });
+    useStore.setState({ logs: [log('old')] });
+    const backup = exportData();
+    useStore.setState({ logs: [log('old'), log('new')] });
+    await syncNow();
+    S().updateProfile({ name: 'Yangi ism' });
+    const inFlight = syncNow();
+    expect(S().importData(backup)).toBe(true);
+    await inFlight;
+    await tick();
+    await syncNow();
+    expect(rows.get('log:new')?.deleted).toBe(false);
+    expect(S().logs.map((l) => l.id).sort()).toEqual(['new', 'old']);
+  });
+
   it('davom etayotgan mashg‘ulot: boshqa qurilmada tiklanadi, tugatilsa u yerda ham yopiladi', async () => {
     S().setAccount(acc);
     const day = S().program!.days[0];
@@ -300,6 +320,29 @@ describe('sinxronlash', () => {
     rows.set('meta:state', { ...meta, data: { ...(meta.data as object), targets: { kcal: -5, waterMl: 'x' } }, updated_at: Date.now() + 1000, seq: 2000 });
     await syncNow();
     expect(S().targets).toBeUndefined();
+  });
+
+  it('boshqa oynada saqlangan holat olinganda hujjatlar «tahrirlangan» deb belgilanmaydi (oynalar bir-birini aylantirmaydi)', async () => {
+    const g = globalThis as Record<string, unknown>;
+    const mem = new Map<string, string>();
+    const noop = () => {};
+    g.localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) };
+    g.document = { addEventListener: noop, removeEventListener: noop, visibilityState: 'visible' };
+    g.window = { addEventListener: noop, removeEventListener: noop };
+    const stop = startAutoSync();
+    try {
+      const t = new Date(Date.now() - 86400e3).toISOString();
+      useStore.setState({ logs: [{ id: 'l1', title: 'l1', startedAt: t, finishedAt: t, durationMin: 40, exercises: [] }] });
+      const before = { ...S().sync.edited };
+      // boshqa oyna xuddi shu holatni qayta yozdi (yangi obyektlar)
+      rehydrateFromOtherTab();
+      expect(S().sync.edited).toEqual(before);
+    } finally {
+      stop();
+      delete g.localStorage;
+      delete g.document;
+      delete g.window;
+    }
   });
 
   it('tahrir vaqti: qaysi hujjat o‘zgargani aniqlanadi', () => {

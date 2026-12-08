@@ -3,7 +3,7 @@
 // Server har hujjat uchun "oxirgi yozgan yutadi" (updatedAt) qoidasida ishlaydi. Shuning uchun avval o'qiymiz,
 // ovqat kundaligi va meta hujjatini (bir nechta qurilma bir vaqtda yozadigan) birlashtiramiz, keyin yuboramiz.
 import { clampKcalAdjust } from '../engine/nutrition';
-import { useStore } from '../store/useStore';
+import { fromOtherTab, useStore } from '../store/useStore';
 import { sanitizeActive, sanitizeBody, sanitizeFood, sanitizeLog, sanitizeProfile, sanitizeProgram, sanitizeTargets, sanitizeWeekMoves } from '../store/sanitize';
 import type { ActiveWorkout } from '../store/useStore';
 import type { BodyEntry, FoodEntry, Profile, Program, WorkoutLog } from '../types';
@@ -232,7 +232,9 @@ function applyRemote(docs: RemoteDoc[], c: Ctx, preferServer: boolean) {
 
 /** Kimning ma'lumoti sinxronlanmoqda: akkaunt yoki Telegram akkaunti (qayta ro'yxatdan o'tish — yangi egasi) */
 function ownerKey(s = useStore.getState()): string {
-  return `${s.account?.user.id ?? ''}|${s.cloud ? `${s.cloud.tgId}:${s.cloud.at}` : ''}`;
+  // zaxiradan tiklash ham «yangi holat»: oldin boshlangan sinxron eski xeshlarni qaytarib yozsa, tiklangan nusxada
+  // yo'q bulutdagi mashg'ulotlar «o'chirilgan» deb yuborilardi
+  return `${s.account?.user.id ?? ''}|${s.cloud ? `${s.cloud.tgId}:${s.cloud.at}` : ''}|${s.sync.epoch ?? 0}`;
 }
 class OwnerChanged extends Error {}
 
@@ -357,7 +359,12 @@ async function run() {
     if (Object.values(useStore.getState().sync.edited ?? {}).some((t) => t >= startedAt)) setTimeout(() => void syncNow(), 1500);
   } catch (e) {
     // egasi almashgan — eski sinxron natijasi tashlab yuboriladi (yangi egasining holati o'zgarmaydi)
-    if (e instanceof OwnerChanged) return;
+    // (holat «sinxronlanmoqda» bo'lib qotib qolmasin — yangi holat uchun sinxron keyin alohida boshlanadi)
+    if (e instanceof OwnerChanged) {
+      if (useStore.getState().sync.status === 'syncing') setSync({ status: 'idle' });
+      if (cloudSignedIn()) setTimeout(() => void syncNow(), 1000);
+      return;
+    }
     setSync({ status: 'error', error: (e as Error).message });
   }
 }
@@ -404,7 +411,9 @@ export function startAutoSync() {
   };
   const unsub = useStore.subscribe((s, prev) => {
     // tahrir vaqti akkauntsiz ham yoziladi: keyin kirilganda oflayn yozilgan ma'lumot to'g'ri vaqt bilan yuboriladi
-    const touched = applying ? [] : touchedDocs(s, prev);
+    // boshqa oynada saqlangan holat olinmoqda (persist.rehydrate): bu shu qurilmadagi tahrir emas — aks holda hamma hujjat
+    // «hozir tahrirlangan» bo'lib, ikki oyna bir-biriga cheksiz yozib turardi
+    const touched = applying || fromOtherTab ? [] : touchedDocs(s, prev);
     if (touched.length) {
       const at = Date.now();
       s.setSync({ edited: { ...s.sync.edited, ...Object.fromEntries(touched.map((k) => [k, at])) } });
