@@ -195,6 +195,26 @@ describe('sinxronlash', () => {
     expect(S().setDelta).toEqual({ chest: 1 });
   });
 
+  it('suv: ikkala qurilma bir kunga noldan qo‘shsa — jamlanadi (kattasi emas)', async () => {
+    S().setAccount(acc);
+    S().setSettings({ sound: false });
+    await syncNow();
+    const devA = snap();
+    S().reset();
+    S().setProfile(profile);
+    S().setAccount(acc);
+    await syncNow();
+    S().addWater(750);
+    await tick();
+    await syncNow();
+    device(devA);
+    S().addWater(500);
+    await tick();
+    await syncNow();
+    const d = Object.keys(S().water)[0];
+    expect(S().water[d]).toBe(1250);
+  });
+
   it('zaxiradan tiklash akkauntdan chiqarmaydi; bulutdagi boshqa mashg‘ulotlar o‘chmaydi, tiklangan profil ustun', async () => {
     S().setAccount(acc);
     const t = new Date(Date.now() - 86400e3).toISOString();

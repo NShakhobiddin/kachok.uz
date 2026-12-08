@@ -103,7 +103,8 @@ function merge3(k: string, r: unknown, l: unknown, b: unknown, localWins: boolea
       else if (same(lv, bv)) v = rv;
       else if ((k === 'water' || k === 'stretchLog') && typeof rv === 'number' && typeof lv === 'number')
         // suv va cho'zilish — hisoblagich: ikkala qurilmada qo'shilgani jamlanadi
-        v = typeof bv === 'number' ? Math.max(0, rv + lv - bv) : Math.max(rv, lv);
+        // asos ma'lum, lekin bu kun unda yo'q — ikkala qurilma ham noldan qo'shgan: jamlanadi
+        v = typeof bv === 'number' ? Math.max(0, rv + lv - bv) : isRec(b) ? rv + lv : Math.max(rv, lv);
       else v = localWins ? lv : rv;
       if (v !== undefined) out[s] = v;
     }
@@ -116,7 +117,9 @@ function merge3(k: string, r: unknown, l: unknown, b: unknown, localWins: boolea
 export function mergeMeta(remote: Record<string, unknown>, local: Record<string, unknown>, base: Record<string, unknown> | undefined, localWins: boolean) {
   const out: Record<string, unknown> = {};
   for (const k of META_KEYS) {
-    const v = merge3(k, remote[k], local[k], base?.[k], localWins);
+    // hisoblagichlar: asos bor-u, unda bu kalit hali yo'q bo'lsa — bo'sh asos (ikkala qurilmada qo'shilgani jamlansin)
+    const counter = (k === 'water' || k === 'stretchLog') && !!base && isRec(remote[k]) && isRec(local[k]);
+    const v = merge3(k, remote[k], local[k], base?.[k] ?? (counter ? {} : undefined), localWins);
     if (v !== undefined) out[k] = v;
   }
   return out as Partial<Record<MetaKey, unknown>>;
