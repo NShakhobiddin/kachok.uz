@@ -3,7 +3,7 @@
 // 2) telefon xotirasi to‘lgan — o‘zgarishlar saqlanmayapti, zaxira nusxa olish taklif qilinadi.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { acceptPendingFriend, declinePendingFriend, pendingFriend, socialReady } from '../api/social';
+import { acceptPendingFriend, capturePendingFriend, declinePendingFriend, pendingFriend, socialReady } from '../api/social';
 import { useStore } from '../store/useStore';
 import { Icon } from './ui/Icon';
 import { Sheet } from './ui/Sheet';
@@ -16,11 +16,15 @@ export function FriendInvitePrompt() {
   const [added, setAdded] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
+    // havoladagi kod shu yerda ham olinadi: ichki komponent effekti App effektidan oldin ishlaydi — aks holda birinchi ochilishda
+    // (allaqachon kirgan foydalanuvchida) taklif oynasi chiqmay qolardi
+    capturePendingFriend();
     setCode(socialReady() ? pendingFriend() : null);
   }, [signedIn]);
   const close = () => {
     setCode(null);
     setAdded(null);
+    setErr(null);
   };
   return (
     <Sheet open={!!code || !!added} onClose={() => (added ? close() : (declinePendingFriend(), close()))} label="Do‘stlik taklifi">
@@ -49,12 +53,12 @@ export function FriendInvitePrompt() {
             onClick={async () => {
               setBusy(true);
               setErr(null);
-              const name = await acceptPendingFriend();
+              const r = await acceptPendingFriend();
               setBusy(false);
-              if (name) {
+              if (r && 'name' in r) {
                 setCode(null);
-                setAdded(name);
-              } else if (pendingFriend()) setErr('Hozir qo‘shib bo‘lmadi — internetni tekshirib, qayta urinib ko‘ring.');
+                setAdded(r.name);
+              } else if (r) setErr(r.error);
               else close();
             }}
           >

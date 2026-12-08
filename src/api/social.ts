@@ -149,12 +149,23 @@ export function inviteLink(code: string): string {
 
 /** Ilova taklif havolasi bilan ochilganda kodni eslab qolish (kirgandan keyin do'st qo'shiladi) */
 const PENDING_KEY = 'gymbos-pending-friend';
+const DECLINED_KEY = 'gymbos-declined-friend';
+let captured = false;
 export function capturePendingFriend() {
+  // bir ochilishda bir marta (App va taklif oynasi ikkalasi chaqiradi)
+  if (captured) return;
+  captured = true;
   try {
     const fromUrl = new URLSearchParams(location.search).get('friend');
     const start = (telegram() as unknown as { initDataUnsafe?: { start_param?: string } } | undefined)?.initDataUnsafe?.start_param;
-    const code = fromUrl ?? (start?.startsWith('f_') ? start.slice(2) : null);
-    if (code && /^[A-Za-z0-9]{6,12}$/.test(code)) localStorage.setItem(PENDING_KEY, code.toUpperCase());
+    const code = (fromUrl ?? (start?.startsWith('f_') ? start.slice(2) : null))?.toUpperCase();
+    // rad etilgan taklif sahifa qayta yuklanganda yana so'ralmaydi
+    if (code && /^[A-Z0-9]{6,12}$/.test(code) && localStorage.getItem(DECLINED_KEY) !== code) localStorage.setItem(PENDING_KEY, code);
+    if (fromUrl) {
+      const u = new URL(location.href);
+      u.searchParams.delete('friend');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    }
   } catch {
     /* localStorage yo'q */
   }
@@ -162,6 +173,8 @@ export function capturePendingFriend() {
 /** Taklifni rad etish — kod unutiladi */
 export function declinePendingFriend() {
   try {
+    const code = localStorage.getItem(PENDING_KEY);
+    if (code) localStorage.setItem(DECLINED_KEY, code);
     localStorage.removeItem(PENDING_KEY);
   } catch {
     /* localStorage yo'q */
@@ -187,8 +200,8 @@ export function takeAddedFriend(): string | null {
   }
 }
 
-/** Kutilayotgan taklifni qabul qilish (kirgan bo'lsa); qo'shilgan do'st ismi */
-export async function acceptPendingFriend(): Promise<string | null> {
+/** Kutilayotgan taklifni qabul qilish (kirgan bo'lsa): qo'shilgan do'st ismi yoki tushunarli xato matni */
+export async function acceptPendingFriend(): Promise<{ name: string } | { error: string } | null> {
   const code = pendingFriend();
   if (!code || !socialReady()) return null;
   try {
@@ -198,13 +211,20 @@ export async function acceptPendingFriend(): Promise<string | null> {
     // ilova ochilishida qabul qilinsa — Do'stlar sahifasi keyin xabar ko'rsatadi
     try {
       sessionStorage.setItem(ADDED_KEY, name);
+      // Do'stlar sahifasi ochiq bo'lsa — darhol yangilansin
+      window.dispatchEvent(new Event('kachok:friend-added'));
     } catch {
       /* bo'sh */
     }
-    return name;
+    return { name };
   } catch (e) {
-    // o'z kodi yoki topilmagan — qayta urinish ma'nosiz
-    if ((e as { status?: number }).status && (e as { status: number }).status < 500) localStorage.removeItem(PENDING_KEY);
-    return null;
+    const status = (e as { status?: number }).status ?? 0;
+    // o'z kodi, topilmagan yoki chegara — qayta urinish ma'nosiz: kod unutiladi, sababi aytiladi (oyna jim yopilib qolmasin)
+    if (status === 429) return { error: (e as Error).message || 'Juda ko‘p urinish — birozdan keyin qayta urinib ko‘ring.' };
+    if (status >= 400 && status < 500) {
+      localStorage.removeItem(PENDING_KEY);
+      return { error: (e as Error).message || 'Taklif havolasi eskirgan yoki noto‘g‘ri.' };
+    }
+    return { error: 'Hozir qo‘shib bo‘lmadi — internetni tekshirib, qayta urinib ko‘ring.' };
   }
 }

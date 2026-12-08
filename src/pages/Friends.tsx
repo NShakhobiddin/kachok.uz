@@ -178,6 +178,8 @@ function Feed() {
   const [more, setMore] = useState(false);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [code, setCode] = useState<{ code: string; invite: string } | null>(null);
+  // kod olinmasa taklif oynasi «yuklanmoqda» bo'lib qotib qolmasin — sababi va «Qayta urinish» chiqadi
+  const [codeFailed, setCodeFailed] = useState(false);
   const wipe = useArmed();
   const [wiping, setWiping] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -201,6 +203,7 @@ function Feed() {
       } else setPosts((p) => p ?? []);
       if (fr.status === 'fulfilled') setFriends(fr.value);
       if (c.status === 'fulfilled') setCode(c.value);
+      setCodeFailed(c.status === 'rejected');
       const failed = [f, fr, c].find((x) => x.status === 'rejected') as PromiseRejectedResult | undefined;
       if (failed) {
         setErr(errText(failed.reason));
@@ -214,6 +217,16 @@ function Feed() {
   useEffect(() => {
     void load();
   }, [load]);
+  // taklif ilova oynasida (AppNotices) qabul qilinsa — shu sahifa ochiq turgan bo'lsa ham ro'yxat va lenta yangilansin
+  useEffect(() => {
+    const h = () => void load();
+    window.addEventListener('kachok:friend-added', h);
+    return () => window.removeEventListener('kachok:friend-added', h);
+  }, [load]);
+  const retryCode = () => {
+    setCodeFailed(false);
+    getFriendCode().then(setCode, () => setCodeFailed(true));
+  };
 
   const loadMore = useCallback(async () => {
     if (!posts?.length) return false;
@@ -351,7 +364,16 @@ function Feed() {
                 key={p.id}
                 p={p}
                 onReact={(r) => react(p, r)}
-                onDelete={async () => (await deletePost(p.id).catch(() => null), setPosts((l) => l?.filter((x) => x.id !== p.id) ?? null))}
+                onDelete={async () => {
+                  // faqat serverda o'chgandan keyin ro'yxatdan olinadi — aks holda qayta ochilganda yozuv «qaytib kelardi»
+                  try {
+                    await deletePost(p.id);
+                    setPosts((l) => l?.filter((x) => x.id !== p.id) ?? null);
+                    return true;
+                  } catch {
+                    return false;
+                  }
+                }}
               />
             ))
           )}
@@ -399,6 +421,8 @@ function Feed() {
         open={invite}
         onClose={() => setInvite(false)}
         code={code}
+        codeFailed={codeFailed}
+        onRetryCode={retryCode}
         onShare={shareInvite}
         onAdded={async (name) => {
           setAdded(name);
@@ -412,9 +436,14 @@ function Feed() {
         onClose={() => setSel(null)}
         onReact={react}
         onRemove={async (f) => {
-          await removeFriend(f.id).catch(() => null);
+          try {
+            await removeFriend(f.id);
+          } catch {
+            return false;
+          }
           setSel(null);
           await load();
+          return true;
         }}
       />
     </Shell>
@@ -443,8 +472,9 @@ function Reactions({ p, onReact }: { p: FeedPost; onReact: (r: Reaction) => void
   );
 }
 
-function PostHead({ p, sub, onDelete }: { p: FeedPost; sub: string; onDelete: () => void }) {
+function PostHead({ p, sub, onDelete }: { p: FeedPost; sub: string; onDelete: () => Promise<boolean> }) {
   const del = useArmed();
+  const [state, setState] = useState<'idle' | 'busy' | 'fail'>('idle');
   return (
     <div className="row gap-10">
       <Avatar id={p.own ? 'me' : p.author_id} name={p.own ? 'Siz' : p.author} size="s" />
@@ -455,23 +485,25 @@ function PostHead({ p, sub, onDelete }: { p: FeedPost; sub: string; onDelete: ()
       {p.own && (
         <button
           className="tiny"
-          style={{ color: del.armed ? 'var(--red)' : 'var(--text-3)', flex: 'none' }}
-          onClick={() => {
+          style={{ color: del.armed || state === 'fail' ? 'var(--red)' : 'var(--text-3)', flex: 'none', minHeight: 44, padding: '0 4px' }}
+          disabled={state === 'busy'}
+          onClick={async () => {
             if (!del.armed) return del.arm();
             if (!del.ready()) return;
             del.disarm();
-            onDelete();
+            setState('busy');
+            setState((await onDelete()) ? 'idle' : 'fail');
           }}
           aria-label="Yozuvni o‘chirish"
         >
-          {del.armed ? 'Rostdanmi?' : 'O‘chirish'}
+          {state === 'busy' ? 'O‘chirilmoqda…' : del.armed ? 'Rostdanmi?' : state === 'fail' ? 'O‘chmadi — qayta bosing' : 'O‘chirish'}
         </button>
       )}
     </div>
   );
 }
 
-function PostCard({ p, onReact, onDelete }: { p: FeedPost; onReact: (r: Reaction) => void; onDelete: () => void }) {
+function PostCard({ p, onReact, onDelete }: { p: FeedPost; onReact: (r: Reaction) => void; onDelete: () => Promise<boolean> }) {
   const d = p.data;
   const m = momentOf(p);
   const title = 'label' in d ? `Hafta · ${d.label}` : d.title;
@@ -583,8 +615,9 @@ function Board({ posts, friends, me, loading }: { posts: FeedPost[]; friends: Fr
 }
 
 /** Do'st oynasi: faolligi, so'nggi 7 kun, rekordlari; qo'llab-quvvatlash, turtki, do'stlikdan chiqarish */
-function FriendSheet({ friend, posts, onClose, onReact, onRemove }: { friend: Friend | null; posts: FeedPost[]; onClose: () => void; onReact: (p: FeedPost, r: Reaction) => void; onRemove: (f: Friend) => void }) {
+function FriendSheet({ friend, posts, onClose, onReact, onRemove }: { friend: Friend | null; posts: FeedPost[]; onClose: () => void; onReact: (p: FeedPost, r: Reaction) => void; onRemove: (f: Friend) => Promise<boolean> }) {
   const del = useArmed();
+  const [removing, setRemoving] = useState<'idle' | 'busy' | 'fail'>('idle');
   const mine = friend ? posts.filter((p) => p.author_id === friend.id) : [];
   const week = mine.filter((p) => p.kind === 'workout' && Date.parse(p.created_at) >= Date.now() - 7 * DAY);
   const prs = mine.map((p) => ({ p, m: momentOf(p) })).filter((x) => x.m?.kind === 'pr').slice(0, 3);
@@ -596,6 +629,7 @@ function FriendSheet({ friend, posts, onClose, onReact, onRemove }: { friend: Fr
       open={!!friend}
       onClose={() => {
         del.disarm();
+        setRemoving('idle');
         onClose();
       }}
       label={friend?.name || 'Do‘st'}
@@ -649,16 +683,23 @@ function FriendSheet({ friend, posts, onClose, onReact, onRemove }: { friend: Fr
           <p className="tiny faint">«Turtki» — Telegram’da tayyor xabar ochiladi, {friend.name || 'do‘stingiz'}ni tanlab yuborasiz.</p>
           <button
             className="small"
-            style={{ color: del.armed ? 'var(--red)' : 'var(--text-3)', alignSelf: 'center', minHeight: 40 }}
-            onClick={() => {
+            style={{ color: del.armed ? 'var(--red)' : 'var(--text-3)', alignSelf: 'center', minHeight: 44 }}
+            disabled={removing === 'busy'}
+            onClick={async () => {
               if (!del.armed) return del.arm();
               if (!del.ready()) return;
               del.disarm();
-              onRemove(friend);
+              setRemoving('busy');
+              setRemoving((await onRemove(friend)) ? 'idle' : 'fail');
             }}
           >
-            {del.armed ? 'Rostdanmi? — bosing' : 'Do‘stlikdan chiqarish'}
+            {removing === 'busy' ? 'Chiqarilmoqda…' : del.armed ? 'Rostdanmi? — bosing' : 'Do‘stlikdan chiqarish'}
           </button>
+          {removing === 'fail' && (
+            <p className="small" role="alert" style={{ color: 'var(--red)', textAlign: 'center' }}>
+              Hozir chiqarib bo‘lmadi — internetni tekshirib, qayta urinib ko‘ring.
+            </p>
+          )}
         </div>
       )}
     </Sheet>
@@ -679,8 +720,26 @@ function Qr({ text }: { text: string }) {
   );
 }
 
-function InviteSheet({ open, onClose, code, onShare, onAdded }: { open: boolean; onClose: () => void; code: { code: string; invite: string } | null; onShare: () => void; onAdded: (name: string) => void }) {
+function InviteSheet({
+  open,
+  onClose,
+  code,
+  codeFailed,
+  onRetryCode,
+  onShare,
+  onAdded,
+}: {
+  open: boolean;
+  onClose: () => void;
+  code: { code: string; invite: string } | null;
+  codeFailed: boolean;
+  onRetryCode: () => void;
+  onShare: () => void;
+  onAdded: (name: string) => void;
+}) {
   const [copied, setCopied] = useState(false);
+  // nusxa olib bo'lmasa (ba'zi Telegram oynalarida) — havola ko'rsatiladi, qo'lda belgilab olinadi
+  const [copyFail, setCopyFail] = useState(false);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -690,9 +749,10 @@ function InviteSheet({ open, onClose, code, onShare, onAdded }: { open: boolean;
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
+      setCopyFail(false);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* nusxa olib bo'lmadi */
+      setCopyFail(true);
     }
   };
   const add = async () => {
@@ -724,6 +784,13 @@ function InviteSheet({ open, onClose, code, onShare, onAdded }: { open: boolean;
               Zalda telefoni bilan skanerlasin — darhol do‘st bo‘lasiz
             </p>
           </>
+        ) : codeFailed ? (
+          <div className="notice warn small row between gap-8" role="alert">
+            <span className="grow">Kodingizni olib bo‘lmadi — internetni tekshiring.</span>
+            <button className="btn btn-secondary btn-xs" onClick={onRetryCode}>
+              Qayta urinish
+            </button>
+          </div>
         ) : (
           <p className="small muted">Kod yuklanmoqda…</p>
         )}
@@ -733,6 +800,11 @@ function InviteSheet({ open, onClose, code, onShare, onAdded }: { open: boolean;
         <button className="btn btn-secondary btn-block" onClick={copy} disabled={!code}>
           <Icon name={copied ? 'check' : 'download'} size={18} /> {copied ? 'Nusxalandi' : 'Havolani nusxalash'}
         </button>
+        {copyFail && link && (
+          <p className="tiny muted" style={{ userSelect: 'all', wordBreak: 'break-all', textAlign: 'center' }}>
+            Nusxa olinmadi — havolani bosib turib belgilang: {link}
+          </p>
+        )}
         <div className="fr-steps">
           <div>
             <b>1</b>Havola yoki QR yuborasiz
