@@ -127,6 +127,8 @@ describe('hisobotlar', () => {
     const s = 'Mashg‘ulot 💪 "A";B';
     expect(Array.from(utf8(s))).toEqual(Array.from(new TextEncoder().encode(s)));
     expect(toCsv(['a', 'b'], [['x;y', true], [1, null]])).toBe('﻿a;b\r\n"x;y";ha\r\n1;\r\n');
+    // formula in'ektsiyasi: ism «=...», «@...», «-...» — matnga aylanadi; telefon va manfiy son o'zgarmaydi
+    expect(toCsv(['n'], [['=HYPERLINK("x")'], ['@SUM(A1)'], ['-2+3'], ['+998901112233'], [-5], ['-5']])).toBe('﻿n\r\n"\'=HYPERLINK(""x"")"\r\n\'@SUM(A1)\r\n\'-2+3\r\n+998901112233\r\n-5\r\n-5\r\n');
   });
 
   it('foydalanuvchilar fayli bot orqali adminning o‘ziga ketadi', async () => {

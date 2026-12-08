@@ -33,7 +33,9 @@ export function utf8(str) {
 export function toCsv(header, rows) {
   const cell = (v) => {
     if (v == null) return '';
-    const s = typeof v === 'boolean' ? (v ? 'ha' : 'yo‘q') : String(v);
+    let s = typeof v === 'boolean' ? (v ? 'ha' : 'yo‘q') : String(v);
+    // Excel formula in'ektsiyasi: foydalanuvchi ismi «=HYPERLINK(...)» bo'lsa — matn bo'lib qolsin (oddiy son/telefon tegilmaydi)
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^[+-]?\d[\d\s.,:]*$/.test(s)) s = "'" + s;
     return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return '﻿' + [header, ...rows].map((r) => r.map(cell).join(';')).join('\r\n') + '\r\n';
@@ -58,7 +60,7 @@ export async function usersCsv(now = Date.now()) {
     'Jins', 'Yosh', 'Bo‘y (sm)', 'Vazn boshida (kg)', 'Vazn hozir (kg)', 'Qurilma', 'Til', 'Ilova versiyasi', 'Botni bloklagan',
   ];
   const rows = ppl.map((p) => [
-    p.tgId, p.name, p.username ? '@' + p.username : '', p.phone ? '+' + String(p.phone).replace(/^\+/, '') : '', STAGE_LABELS[stageOf(p)],
+    p.tgId, p.name, p.username || '', p.phone ? '+' + String(p.phone).replace(/^\+/, '') : '', STAGE_LABELS[stageOf(p)],
     p.registered ? localTime(p.registeredAt) : 'yo‘q', SOURCE_LABELS[p.source] ?? p.source, localTime(p.firstSeen), localTime(p.lastSeen),
     p.activeDays30, p.workouts, dateOnly(p.firstWorkout), localTime(p.lastWorkout), p.daysSinceWorkout ?? '',
     p.minutes, p.sets, p.volume, p.prs, p.foods, p.foodDays, p.kcalAvg ?? '',
@@ -80,7 +82,7 @@ export async function logCsv(days, now = Date.now()) {
     } catch {
       props = '';
     }
-    return [localTime(Number(r.ts)), r.tg_id, r.uname || '', r.username ? '@' + r.username : '', r.name, r.channel === 'bot' ? 'bot' : 'ilova', props];
+    return [localTime(Number(r.ts)), r.tg_id, r.uname || '', r.username || '', r.name, r.channel === 'bot' ? 'bot' : 'ilova', props];
   });
   return { csv: toCsv(header, out), rows: out.length };
 }
