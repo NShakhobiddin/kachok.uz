@@ -58,9 +58,28 @@ export function lastWeeks(logs: WorkoutLog[], n: number, now = new Date()): Week
   return Array.from({ length: n }, (_, i) => weekSummary(logs, addDays(cur, -7 * (n - 1 - i))));
 }
 
+/** seriya hisoblanadigan hafta: kamida (rejadagi kunlar − 1) mashg‘ulot */
+export const streakNeed = (daysPerWeek: number) => Math.max(1, daysPerWeek - 1);
+
+/**
+ * Eng uzun haftalik seriya (haftalar eskidan yangiga; oxirgisi — joriy hafta). weekStreak bilan bir xil qoida:
+ * joriy hafta hali to'lmagan bo'lsa seriyani uzmaydi, to'lgan bo'lsa qo'shiladi.
+ */
+export function bestWeekRun(weekCounts: number[], daysPerWeek: number): number {
+  const need = streakNeed(daysPerWeek);
+  let best = 0;
+  let run = 0;
+  weekCounts.forEach((n, i) => {
+    if (n >= need) run += 1;
+    else if (i < weekCounts.length - 1) run = 0;
+    best = Math.max(best, run);
+  });
+  return best;
+}
+
 /** Haftalik seriya: kamida (rejadagi kunlar − 1) mashg‘ulot bo‘lgan ketma-ket haftalar */
 export function weekStreak(logs: WorkoutLog[], daysPerWeek: number, now = new Date()): number {
-  const need = Math.max(1, daysPerWeek - 1);
+  const need = streakNeed(daysPerWeek);
   let streak = 0;
   let w = startOfWeek(now);
   const cur = weekSummary(logs, w);

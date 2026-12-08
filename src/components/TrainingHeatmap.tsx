@@ -1,7 +1,7 @@
 // Mashg'ulot kalendari: so'nggi 20 hafta, har kun — bajarilgan ishchi setlar soniga qarab rang.
 // Ostida: rejaga rioya (boshlangandan beri, ko'pi bilan so'nggi 12 to'liq hafta), eng uzun haftalik seriya va faol kunlar.
 import { useMemo, useState } from 'react';
-import { logSets } from '../engine/stats';
+import { bestWeekRun, logSets } from '../engine/stats';
 import { DAYS_SHORT, fmtDate, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import type { WorkoutLog } from '../types';
 
@@ -43,12 +43,8 @@ export function TrainingHeatmap({ logs, perWeek, since }: { logs: WorkoutLog[]; 
     const span = Math.min(12, Math.max(0, weeksSince));
     const full = span > 0 ? weekCounts.slice(-1 - span, -1) : weekCounts.slice(-1);
     const done = full.reduce((a, n) => a + Math.min(n, perWeek), 0);
-    let best = 0;
-    let run = 0;
-    for (const n of weekCounts.slice(0, -1)) {
-      run = n >= Math.min(perWeek, 2) ? run + 1 : 0;
-      best = Math.max(best, run);
-    }
+    // «Ketma-ket N hafta» (weekStreak) bilan bir xil qoida — eng uzun seriya joriydan kichik chiqmaydi
+    const best = bestWeekRun(weekCounts, perWeek);
     const active = weekCounts.reduce((a, n) => a + n, 0);
     return { cols, byDay, adherence: full.length ? done / (full.length * perWeek) : 0, adherenceLabel: span === 0 ? 'shu hafta' : span === 1 ? 'o‘tgan hafta' : `so‘nggi ${span} hafta`, best, active };
   }, [logs, perWeek, since]);

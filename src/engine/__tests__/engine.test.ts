@@ -7,7 +7,7 @@ import type { Goal, Injury, Level, Profile, WorkoutLog } from '../../types';
 import { bmr, mealPlan, nutritionPlan, weeklyCheck } from '../nutrition';
 import { DEFAULT_DAYS, estimateMinutes, generateProgram, hasEquipment, isSafe, weeklyVolume } from '../program';
 import { e1rm, platesPerSide, suggest, warmupSets } from '../progression';
-import { detectPRs, volumeComparison, weekStreak } from '../stats';
+import { bestWeekRun, detectPRs, volumeComparison, weekStreak } from '../stats';
 
 const base: Profile = {
   name: 'Test',
@@ -212,6 +212,13 @@ describe('statistika', () => {
     const now = new Date('2026-03-18T12:00:00');
     const logs = ['2026-03-16', '2026-03-17', '2026-03-09', '2026-03-11', '2026-03-13', '2026-03-02', '2026-03-04'].map((d, i) => log(String(i), `${d}T10:00:00`, [[50, 10]]));
     expect(weekStreak(logs, 3, now)).toBe(3);
+  });
+  it('eng uzun seriya — joriy seriya bilan bir xil qoida (kalendar ostidagi raqam undan kichik chiqmaydi)', () => {
+    // 4 kunlik reja: seriya uchun haftasiga kamida 3 ta. Oxirgi qiymat — joriy hafta.
+    expect(bestWeekRun([3, 3, 2, 3, 4, 3], 4)).toBe(3); // joriy hafta to'lgan — qo'shiladi
+    expect(bestWeekRun([3, 3, 3, 1], 4)).toBe(3); // joriy hafta hali to'lmagan — seriya uzilmaydi
+    expect(bestWeekRun([2, 2, 2, 2], 4)).toBe(0); // 2 ta mashg'ulot 4 kunlik rejada seriya emas (avval 3 deb chiqardi)
+    expect(bestWeekRun([1, 1, 0], 1)).toBe(2);
   });
   it('hajmni solishtirish', () => {
     expect(volumeComparison(1000).text).toContain('Damas');
