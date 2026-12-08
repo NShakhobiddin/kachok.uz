@@ -39,6 +39,14 @@ export function fmtDuration(min: number): string {
   return r ? `${h} soat ${r} daq` : `${h} soat`;
 }
 
+/** taxminiy davomiylik oddiy so'z bilan: «45 daqiqa», «1 soat», «1,5 soat» (5 daqiqaga, soat — yarimga yaxlitlanadi) */
+export function fmtAbout(min: number): string {
+  const m = Math.max(5, Math.round(min / 5) * 5);
+  if (m < 60) return `${m} daqiqa`;
+  const h = Math.round(min / 30) / 2;
+  return `${String(h).replace('.', ',')} soat`;
+}
+
 export function fmtClock(sec: number): string {
   const s = Math.max(0, Math.round(sec));
   const m = Math.floor(s / 60);

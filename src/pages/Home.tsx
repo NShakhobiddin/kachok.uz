@@ -1,7 +1,7 @@
-// Bugun (1 + 4): bitta skelet — tepada qayerdasiz (hafta nuqtalari), o'rtada katta rasm,
-// pastda nom, bitta katta tugma va «︿ Hammasi». Qolgan hamma imkoniyat (ro'yxat, ko'chirish, kayfiyat,
-// rekord imkoniyati, suv, ovqat, cho'zilish, maqsad, do'stlar, hisobot, darslar, reja...) — «Hammasi» ichida:
-// kun paneli (4 halqa), mashg'ulot chiplari, kataklar va qidiruv. Hech bir imkoniyat olib tashlanmagan.
+// Bugun (GYMbos, A — katta rasm): tepada salom va hafta nuqtalari, o'rtada katta rasm,
+// pastda «Bugun, dushanba», mashg'ulot nomi, «5 ta mashq, taxminan 1 soat», bitta lime «Boshlash» va «︿ Yana».
+// Qolgan hamma imkoniyat (ro'yxat, ko'chirish, kayfiyat, rekord imkoniyati, suv, ovqat, cho'zilish, maqsad,
+// do'stlar, hisobot, darslar, reja...) — «Yana» ichida. Hech bir imkoniyat olib tashlanmagan.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CoachBanner } from '../components/CoachBanner';
@@ -27,7 +27,7 @@ import { EASY_READINESS, fmtKg } from '../engine/progression';
 import { weekStreak, weekSummary } from '../engine/stats';
 import { coachTip, type CoachTip } from '../engine/today';
 import { activity } from '../lib/friends';
-import { DAYS, DAYS_SHORT, addDays, daysBetween, fmtDuration, isoDate, startOfWeek } from '../lib/date';
+import { DAYS, DAYS_SHORT, addDays, daysBetween, fmtAbout, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
 import { plainTitle } from '../lib/plainTitle';
 import { useNutrition } from '../lib/useNutrition';
@@ -154,7 +154,7 @@ export default function Home() {
   const img = restLike ? REST_IMG : exImg;
   const nextText = t.nextDay && untilNext ? `${DAYS[t.nextDay.weekday].toLowerCase()}` : '';
 
-  // murabbiy gapi (rekord imkoniyati yoki yengil kun) — «Hammasi» ichida
+  // murabbiy gapi (rekord imkoniyati yoki yengil kun) — «Yana» ichida
   const tired = t.readinessToday !== undefined && t.readinessToday < EASY_READINESS;
   const tip = useMemo(() => (mode === 'start' ? coachTip(plan, logs, { deload: t.deload, tired, barKg }) : null), [mode, plan, logs, t.deload, tired, barKg]);
 
@@ -165,7 +165,7 @@ export default function Home() {
     : mode === 'active'
       ? `Mashg‘ulot davom etyapti. ${activeDone} ta set bajarildi, ${Math.max(0, activeTotal - activeDone)} ta qoldi. Davom ettirish uchun yashil tugmani bosing.`
       : mode === 'start'
-        ? `Salom${profile.name ? ', ' + profile.name : ''}! ${isToday ? 'Bugun' : DAYS[sel]} ${title.toLowerCase()} mashqi: ${day!.exercises.length} ta mashq, taxminan ${estMin} daqiqa.${first ? ` Birinchisi — ${first.name}.` : ''} Boshlash uchun katta yashil tugmani bosing.`
+        ? `Salom${profile.name ? ', ' + profile.name : ''}! ${isToday ? 'Bugun' : DAYS[sel]} ${title.toLowerCase()} mashqi: ${day!.exercises.length} ta mashq, taxminan ${fmtAbout(estMin)}.${first ? ` Birinchisi — ${first.name}.` : ''} Boshlash uchun katta yashil tugmani bosing.`
         : mode === 'done' || mode === 'trained'
           ? 'Barakalla! Bugungi mashq bajarildi. Endi suv iching, oqsilli ovqat yeng va kechqurun cho‘ziling.'
           : !isToday
@@ -180,64 +180,66 @@ export default function Home() {
   const [moveOpen, setMoveOpen] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
   const [tipOpen, setTipOpen] = useState(false);
-  // «︿ Hammasi»: bosish yoki pastki qismni tepaga tortish
+  // «︿ Yana»: bosish yoki pastki qismni tepaga tortish
   const touchY = useRef<number | null>(null);
 
   // eyebrow, nom, qisqa ma'lumot va asosiy tugma — holatga qarab
   const eyebrow =
     mode === 'active'
-      ? 'FAOL MASHG‘ULOT'
+      ? 'Faol mashg‘ulot'
       : mode === 'done'
-        ? '✓ BAJARILDI'
+        ? `${DAYS[sel]}, bajarildi`
         : mode === 'trained'
-          ? '✓ BUGUN MASHQ QILDINGIZ'
-          : `${isToday ? 'BUGUN · ' : ''}${DAYS[sel].toUpperCase()}${past && mode === 'start' ? ' · O‘TKAZIB YUBORILGAN' : ''}`;
+          ? 'Bugun mashq qildingiz'
+          : isToday
+            ? `Bugun, ${DAYS[sel].toLowerCase()}`
+            : `${DAYS[sel]}${past && mode === 'start' ? ', o‘tkazib yuborilgan' : ''}`;
   const heading = comeback ? `${daysSince} kun bo‘ldi` : restLike ? (mode === 'trained' || (isToday && t.trainedToday) ? 'Barakalla! Endi tiklanish' : 'Dam olish kuni') : mode === 'empty' ? 'Bu kun hali bo‘sh' : title;
   const meta = comeback
     ? '15 daqiqadan boshlaymizmi?'
     : mode === 'active'
       ? `${activeDone} / ${activeTotal} set bajarildi`
       : mode === 'start'
-        ? `${day!.exercises.length} ta mashq · ${fmtDuration(estMin)}${t.deload ? ' · yengil hafta' : ''}`
+        ? `${day!.exercises.length} ta mashq, taxminan ${fmtAbout(estMin)}${t.deload ? ', yengil hafta' : ''}`
         : mode === 'empty'
           ? 'Bitta bosishda dastur mos mashqni o‘zi tanlaydi'
           : mode === 'done'
             ? dayLog
-              ? `${fmtDuration(dayLog.durationMin)} · ${dayLog.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done && !s.warmup).length, 0)} set`
+              ? `${dayLog.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done && !s.warmup).length, 0)} ta set, ${fmtDuration(dayLog.durationMin)}`
               : ''
             : '';
-  const restMeta = restLike && !comeback ? `Yengil cho‘zilish · ${stretchMin} daqiqa${nextText ? ` · keyingi mashq — ${nextText}` : ''}` : '';
+  const restMeta = restLike && !comeback ? `Yengil cho‘zilish, ${stretchMin} daqiqa${nextText ? `. Keyingi mashq — ${nextText}` : ''}` : '';
 
   const cta = comeback ? (
     <button className="hx-go" onClick={lightStart}>
-      <Icon name="play" size={24} /> YENGIL BOSHLASH
+      <Icon name="play" size={24} /> Yengil boshlash
     </button>
   ) : mode === 'active' ? (
       <button className="hx-go" onClick={() => nav('/workout')}>
-        <Icon name="play" size={24} /> DAVOM ETTIRISH
+        <Icon name="play" size={24} /> Davom ettirish
       </button>
     ) : mode === 'start' ? (
-      <button className={`hx-go ${isToday ? '' : 'long'}`} onClick={onStart}>
-        <Icon name="play" size={24} /> {isToday ? 'BOSHLASH' : 'BUGUN SHUNI BAJARISH'}
+      <button className="hx-go" onClick={onStart}>
+        <Icon name="play" size={24} /> {isToday ? 'Boshlash' : 'Bugun shuni bajarish'}
       </button>
     ) : mode === 'empty' ? (
       <button className="hx-go" onClick={plus}>
-        <Icon name="plus" size={24} /> MASHQ QO‘SHISH
+        <Icon name="plus" size={24} /> Mashq qo‘shish
       </button>
     ) : mode === 'done' ? (
       <Link to={dayLog ? `/summary/${dayLog.id}` : '/progress'} className="hx-go ghost">
-        NATIJANI KO‘RISH
+        Natijani ko‘rish
       </Link>
     ) : isToday ? (
       <Link to={`/stretch/${stretchId}`} className="hx-go">
-        <Icon name="play" size={24} /> CHO‘ZILISH
+        <Icon name="play" size={24} /> Cho‘zilish
       </Link>
     ) : (
       <button className="hx-go ghost" onClick={() => setSel(t.today)}>
         Bugungi kunga qaytish
       </button>
     );
-  // yangi narsa bor (hisobot, do'stlar bugun mashq qildi) — «Hammasi» yonida nuqta
+  // yangi narsa bor (hisobot, do'stlar bugun mashq qildi) — «Yana» yonida nuqta
   const friendsToday = useFriendsToday();
   const fresh = showReport || friendsToday.length > 0;
 
@@ -250,8 +252,8 @@ export default function Home() {
         <div style={{ minWidth: 0 }}>
           <h1>Salom{profile.name ? `, ${profile.name}` : ''}!</h1>
           <p className="num">
-            bu hafta {t.weekLogs.length} / {profile.daysPerWeek}
-            {streak > 1 ? ` · 🔥 ${streak} hafta` : ''}
+            Bu hafta {t.weekLogs.length} / {profile.daysPerWeek} mashg‘ulot
+            {streak > 1 ? ` · ${streak} hafta ketma-ket` : ''}
           </p>
         </div>
         <Link to="/profile" className="hx-av" aria-label="Profil va sozlamalar">
@@ -275,7 +277,7 @@ export default function Home() {
               onClick={() => setSel(i)}
             >
               <span>{d}</span>
-              <i aria-hidden="true">{done ? <Icon name="check" size={10} stroke={3.6} /> : null}</i>
+              <i aria-hidden="true" />
             </button>
           );
         })}
@@ -348,8 +350,8 @@ export default function Home() {
               <Icon name="left" size={16} /> Bugun
             </button>
           )}
-          <button className="hx-all" onClick={() => setAllOpen(true)} aria-haspopup="dialog" aria-label={`Hammasi: reja, suv, ovqat, cho‘zilish va boshqalar${fresh ? '. Yangi narsa bor' : ''}`}>
-            <Icon name="up" size={18} /> Hammasi
+          <button className="hx-all" onClick={() => setAllOpen(true)} aria-haspopup="dialog" aria-label={`Yana: suv, reja, cho‘zilish va boshqalar${fresh ? '. Yangi narsa bor' : ''}`}>
+            <Icon name="up" size={20} /> Yana
             {fresh && <i className="hx-dot" aria-hidden="true" />}
           </button>
         </div>
@@ -370,7 +372,7 @@ export default function Home() {
         </div>
       )}
 
-      <Sheet open={allOpen} onClose={() => setAllOpen(false)} label="Hammasi">
+      <Sheet open={allOpen} onClose={() => setAllOpen(false)} label="Yana">
         {allOpen && (
           <HomeAll
             mode={mode}
@@ -392,7 +394,7 @@ export default function Home() {
         )}
       </Sheet>
 
-      {/* kayfiyat — boshlashdan oldin (javob = boshlash) yoki «Hammasi»dan (faqat moslash) */}
+      {/* kayfiyat — boshlashdan oldin (javob = boshlash) yoki «Yana»dan (faqat moslash) */}
       {readyStep}
       <ReadyStep
         open={moodOpen}
@@ -505,7 +507,7 @@ function HkRing({ icon, label, big, sub, frac, on, onClick, aria, expanded }: { 
   );
 }
 
-/** «Hammasi» — kun paneli: tepada 4 halqa (suv, ovqat, cho'zilish, reja), mashg'ulot chiplari va qolgan kataklar.
+/** «Yana» — kun paneli: tepada 4 halqa (suv, ovqat, cho'zilish, reja), mashg'ulot chiplari va qolgan kataklar.
  * Har imkoniyat bitta joyda (takrorsiz); qidiruv — sarlavhadagi tugmada. */
 function HomeAll({
   mode,
@@ -644,7 +646,7 @@ function HomeAll({
   return (
     <div ref={boxRef} className="stack gap-12 hk" style={minH ? { minHeight: minH } : undefined}>
       <div className="hk-head">
-        <h3 className="title">Hammasi</h3>
+        <h3 className="title">Yana</h3>
         <button className={`hk-sbtn ${searching ? 'on' : ''}`} onClick={toggleSearch} aria-label={searching ? 'Qidiruvni yopish' : 'Qidirish'} aria-expanded={searching}>
           <Icon name="search" size={18} />
         </button>
