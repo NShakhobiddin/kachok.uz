@@ -1,6 +1,5 @@
-import { motion } from 'framer-motion';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, MemoryRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { BrowserRouter, Link, MemoryRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { bootCloud } from './api/cloud';
 import { serverless, tgUserId } from './api/serverless';
 import { capturePendingFriend } from './api/social';
@@ -43,32 +42,29 @@ const StretchPlayer = lazy(() => import('./pages/StretchPlayer'));
 const Report = lazy(() => import('./pages/Report'));
 const Friends = lazy(() => import('./pages/Friends'));
 
-const TABS = [
-  { to: '/', icon: 'home', label: 'Bugun' },
-  { to: '/nutrition', icon: 'food', label: 'Ovqat' },
-  { to: '/progress', icon: 'chart', label: 'Natija' },
-  // mashqlar ro'yxati — ma'lumotnoma: Bugun sarlavhasidagi 🔍 va mashq nomlaridan
-  { to: '/friends', icon: 'users', label: 'Do‘stlar' },
+// Pastki panel (GYMbos): Bugun · Mashqlar · Ovqat · Natija. Do‘stlar va hisobot — Natija ichida, reja va profil — Bugun ichida
+const TABS: { to: string; icon: string; label: string; also: string[] }[] = [
+  { to: '/', icon: 'home', label: 'Bugun', also: ['/plan', '/program', '/profile'] },
+  { to: '/library', icon: 'dumbbell', label: 'Mashqlar', also: ['/muscle', '/routine', '/safety'] },
+  { to: '/nutrition', icon: 'food', label: 'Ovqat', also: [] },
+  { to: '/progress', icon: 'chart', label: 'Natija', also: ['/friends', '/report'] },
 ];
 
 function TabBar() {
   const active = useStore((s) => s.active);
+  const { pathname } = useLocation();
   return (
     <nav className="tabbar" aria-label="Asosiy menyu">
-      {TABS.map((t) => (
-        <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-          {({ isActive }) => (
-            <>
-              <span className="tab-ico">
-                {isActive && <motion.span layoutId="tab-pill" className="tab-pill" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
-                <Icon name={t.icon} size={20} />
-              </span>
-              {t.label}
-              {t.to === '/' && active && <span className="tab-live" aria-label="Faol mashg‘ulot" />}
-            </>
-          )}
-        </NavLink>
-      ))}
+      {TABS.map((t) => {
+        const on = (t.to === '/' ? pathname === '/' : pathname.startsWith(t.to)) || t.also.some((p) => pathname.startsWith(p));
+        return (
+          <Link key={t.to} to={t.to} className={on ? 'active' : ''} aria-current={on ? 'page' : undefined}>
+            <Icon name={t.icon} size={22} />
+            <span>{t.label}</span>
+            {t.to === '/' && active && <span className="tab-live" aria-label="Faol mashg‘ulot" />}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

@@ -86,11 +86,11 @@ export default function Friends() {
   );
 }
 
-/** Do'stlar — pastki menyudagi bo'lim */
+/** Do'stlar — Natija ichidagi bo'lim (pastki panelda Natija yonadi) */
 function Shell({ children, action, intro }: { children: React.ReactNode; action?: React.ReactNode; intro?: boolean }) {
   return (
     <div className="page">
-      <PageBack />
+      <PageBack label="Natija" fallback="/progress" />
       <div className="page-head row between">
         <h1 className="display">Do‘stlar</h1>
         {action}

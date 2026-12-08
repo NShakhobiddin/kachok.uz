@@ -279,6 +279,13 @@ export default function Progress() {
             </span>
           </button>
         )}
+        {/* Do'stlar — pastki panelda alohida bo'lim emas, Natija ichida */}
+        <Link to="/friends" className="nb-t w">
+          <span className="nb-k">Do‘stlar</span>
+          <span className="nb-s nb-1">Lenta va reyting</span>
+          <span className="nb-s">kim bugun mashq qildi, kim oldinda</span>
+          <Icon name="right" size={18} className="nb-go" />
+        </Link>
       </div>
 
       {any && (

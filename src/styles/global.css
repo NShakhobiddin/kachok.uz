@@ -674,64 +674,40 @@ p {
 .tabbar {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--safe-b) + 10px);
+  bottom: calc(var(--safe-b) + 16px);
   transform: translateX(-50%);
   width: calc(100% - 24px);
   max-width: 536px;
-  height: 64px;
-  padding: 6px;
-  background: rgba(21, 21, 23, 0.9);
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  border: 1px solid var(--line-2);
-  border-radius: 26px;
-  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.9);
+  height: 68px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.9);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
   z-index: 40;
 }
 .tabbar a {
+  position: relative;
+  height: 66px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  color: var(--text-3);
-  font-size: 10.5px;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 12px;
   font-weight: 700;
-  border-radius: 20px;
   transition: color 0.15s;
-  position: relative;
 }
 .tabbar a.active {
-  color: var(--text);
-}
-.tabbar a > svg {
-  position: relative;
-}
-.tab-ico {
-  position: relative;
-  width: 44px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-}
-.tab-ico > svg {
-  position: relative;
-}
-.tab-pill {
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-  background: var(--accent);
-}
-.tabbar a.active svg {
-  color: var(--accent-ink);
+  color: var(--accent);
 }
 .tabbar .tab-live {
   position: absolute;
-  top: 4px;
-  right: calc(50% - 22px);
+  top: 10px;
+  right: calc(50% - 18px);
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -6819,6 +6795,13 @@ ol.steps li::before {
   position: absolute;
   right: 10px;
   bottom: 10px;
+}
+.nb-t .nb-go {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
 }
 .nb-mus {
   flex-direction: row;

@@ -131,7 +131,7 @@
   --r-xl: 32px;
 
   --pad: 16px;
-  --tabbar-h: 76px;
+  --tabbar-h: 84px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 
