@@ -136,7 +136,7 @@ export async function exportProgramPdf(program: Program, profile: Profile, kcalA
                 : `${pe.sets} x ${pe.repMin === pe.repMax ? pe.repMin : `${pe.repMin}-${pe.repMax}`}${ex?.timed ? ' s' : ''}`,
           ),
           pe.scheme === 'block' ? '—' : String(pe.rir),
-          `${Math.round((pe.restSec / 60) * 10) / 10}'`,
+          `${String(Math.round((pe.restSec / 60) * 10) / 10).replace('.', ',')}'`,
           ...setCols.map((_, k) => (k < setsOf(pe) ? '' : '—')),
         ];
       }),

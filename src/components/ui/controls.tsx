@@ -46,7 +46,7 @@ export function Stepper({
       </button>
       <input
         inputMode={whole ? 'numeric' : 'decimal'}
-        value={draft ?? (Number.isFinite(value) ? String(value) : '')}
+        value={draft ?? (Number.isFinite(value) ? String(value).replace('.', ',') : '')}
         aria-label={label}
         onFocus={(e) => {
           setDraft(e.target.value);

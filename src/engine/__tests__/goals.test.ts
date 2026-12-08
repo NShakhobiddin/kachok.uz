@@ -96,7 +96,7 @@ describe('Vazn maqsadi', () => {
 
   it('juda tez ozishda xavfsiz oraliq kg’da aytiladi; me’yordagi vazn olish ogohlantirilmaydi', () => {
     const fast = goalStatus(goal({ kind: 'weight', start: 90, target: 78 }), ctx({ body: body([[21, 90], [14, 88.5], [7, 87], [0, 85.5]]) }));
-    expect(fast.tip).toMatch(/0\.4–0\.9 kg/);
+    expect(fast.tip).toMatch(/0,4–0,9 kg/);
     // 63 kg da haftasiga ~0.32 kg (0.5%) — chegarada, ogohlantirish yo'q
     const gain = goalStatus(goal({ kind: 'weight', start: 62.4, target: 66 }), ctx({ body: body([[13, 62.4], [6, 62.6], [0, 63]]) }));
     expect(gain.tip).toBeUndefined();

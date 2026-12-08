@@ -475,7 +475,7 @@ function HistoryBody() {
         <>
           <div className="grid-2">
             <Tile label="Mashg‘ulotlar" value={String(t.workouts)} />
-            <Tile label="Ko‘tarilgan" value={`${(t.volume / 1000).toFixed(1)} t`} sub={cmp.text} />
+            <Tile label="Ko‘tarilgan" value={`${(t.volume / 1000).toFixed(1).replace('.', ',')} t`} sub={cmp.text} />
           </div>
           {cmp.next && <p className="tiny faint mt-8">Keyingi bosqich: {cmp.next}</p>}
 

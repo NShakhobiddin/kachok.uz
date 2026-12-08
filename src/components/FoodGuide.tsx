@@ -283,7 +283,7 @@ export function ProductList() {
             <span className="grow stack" style={{ gap: 4, minWidth: 0, textAlign: 'left' }}>
               <span className="small strong ellipsis">{f.name}</span>
               <span className="tiny muted num">
-                100 g: <b style={{ color: 'var(--text)' }}>{f.kcal} kkal</b> · <span style={{ color: MACRO_COLORS.p }}>oqsil {Math.round(f.p * 10) / 10} g</span> · uglevod {Math.round(f.c * 10) / 10} g · yog‘ {Math.round(f.f * 10) / 10} g
+                100 g: <b style={{ color: 'var(--text)' }}>{f.kcal} kkal</b> · <span style={{ color: MACRO_COLORS.p }}>oqsil {String(Math.round(f.p * 10) / 10).replace('.', ',')} g</span> · uglevod {String(Math.round(f.c * 10) / 10).replace('.', ',')} g · yog‘ {String(Math.round(f.f * 10) / 10).replace('.', ',')} g
               </span>
               <SplitBar f={f} />
             </span>

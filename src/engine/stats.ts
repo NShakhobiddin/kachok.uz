@@ -231,7 +231,7 @@ export function weeklyInsights(logs: WorkoutLog[], profile: Profile, now = new D
 
   const avg4 = weeks.slice(0, 4).reduce((a, w) => a + w.workouts, 0) / 4;
   if (avg4 >= planned * 0.75 && weeks.slice(0, 4).every((w) => w.workouts > 0))
-    out.push({ tone: 'good', title: 'Ajoyib barqarorlik', text: `So‘nggi 4 haftada o‘rtacha ${avg4.toFixed(1)} mashg‘ulot/hafta.` });
+    out.push({ tone: 'good', title: 'Ajoyib barqarorlik', text: `So‘nggi 4 haftada o‘rtacha ${avg4.toFixed(1).replace('.', ',')} mashg‘ulot/hafta.` });
   return out;
 }
 

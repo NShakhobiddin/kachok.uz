@@ -9,6 +9,7 @@ import { GROUPS, GROUP_ORDER, INJURIES } from '../data/catalog';
 import { METHOD_INFO, resolveMethod } from '../engine/methods';
 import { ACTIVITY } from '../engine/nutrition';
 import { DEFAULT_DAYS } from '../engine/program';
+import { fmtKg } from '../engine/progression';
 import { customSplitOf, resizeSplit } from '../engine/split';
 import { DAYS_SHORT } from '../lib/date';
 import { apiEnabled } from '../api/client';
@@ -87,7 +88,7 @@ export default function Profile() {
             {profile.name || 'Sportchi'}
           </h1>
           <p className="small muted">
-            {profile.age} yosh · {profile.heightCm} sm · {profile.weightKg} kg
+            {profile.age} yosh · {profile.heightCm} sm · {fmtKg(profile.weightKg)} kg
           </p>
         </div>
       </div>
@@ -120,7 +121,7 @@ export default function Profile() {
           Profil
         </div>
         <div className="card flush">
-          <Item icon="scale" label="Tana ko‘rsatkichlari" value={`${profile.weightKg} kg`} onClick={() => open('body')} />
+          <Item icon="scale" label="Tana ko‘rsatkichlari" value={`${fmtKg(profile.weightKg)} kg`} onClick={() => open('body')} />
           <Item icon="target" label="Maqsad va daraja" value={GOALS.find((g) => g.id === profile.goal)?.title.split(' (')[0] ?? ''} onClick={() => open('goal')} />
           <Item icon="calendar" label="Jadval" value={`${profile.daysPerWeek} kun · ${profile.sessionMin} daq`} onClick={() => open('schedule')} />
           <Item icon="list" label="Reja sozlamalari" value={program?.split ?? ''} onClick={() => nav('/program')} />

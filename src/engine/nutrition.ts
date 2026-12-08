@@ -269,7 +269,7 @@ export function weeklyCheck(entries: BodyEntry[], plan: NutritionPlan, weightKg:
 
 function fmtSigned(n: number) {
   const r = Math.round(n * 100) / 100;
-  return (r > 0 ? '+' : '') + r.toFixed(2);
+  return (r > 0 ? '+' : '') + r.toFixed(2).replace('.', ',');
 }
 
 /* ---------------- Ovqatlanish rejasi (mahalliy mahsulotlar) ---------------- */

@@ -201,7 +201,7 @@ export function TargetBars({ rows, label }: { rows: { label: string; value: numb
                 {r.label}
               </span>
               <span role="cell" className="num muted">
-                {Math.round(r.value * 10) / 10} set{' '}
+                {String(Math.round(r.value * 10) / 10).replace('.', ',')} set{' '}
                 <span className="tag" style={{ marginLeft: 6, color: STATUS[st].c }}>
                   {STATUS[st].t}
                 </span>

@@ -13,6 +13,7 @@ import { WeightLogSheet } from '../components/BodyBasics';
 import { CATEGORIES, type Category } from '../data/foodCatalog';
 import { sourceById } from '../data/sources';
 import { ACTIVITY, SUPPLEMENTS, clampKcalAdjust, mealPlan, weeklyCheck, weightTrend } from '../engine/nutrition';
+import { fmtKg } from '../engine/progression';
 import { fmtDate, isoDate } from '../lib/date';
 import { useNutrition } from '../lib/useNutrition';
 import { useBack } from '../lib/useBack';
@@ -265,7 +266,7 @@ export default function Nutrition() {
                   Kutilayotgan o‘zgarish:{' '}
                   <b>
                     haftasiga {np.weeklyChangeKg > 0 ? '+' : ''}
-                    {np.weeklyChangeKg} kg
+                    {fmtKg(np.weeklyChangeKg)} kg
                   </b>
                   . {np.notes[0]}
                 </span>
@@ -411,7 +412,7 @@ export default function Nutrition() {
           <Line k={useAdaptive ? '2. Haqiqiy sarf (kundalik + vazn trendi)' : `2. Faollik: ${ACTIVITY[profile.activity].name} + ${profile.daysPerWeek} ta mashg‘ulot`} v={`${np.tdee} kkal`} />
           <Line k={`3. Maqsad: ${GOAL_TEXT[profile.goal]}`} v={`${np.kcal} kkal`} />
           <div className="divider" />
-          <Line k={`Oqsil: ${(np.protein / np.refWeight).toFixed(1)} g/kg${np.refWeight < profile.weightKg ? ` (sog‘lom vazn ${np.refWeight} kg)` : ''}`} v={`${np.protein} g`} />
+          <Line k={`Oqsil: ${(np.protein / np.refWeight).toFixed(1).replace('.', ',')} g/kg${np.refWeight < profile.weightKg ? ` (sog‘lom vazn ${fmtKg(np.refWeight)} kg)` : ''}`} v={`${np.protein} g`} />
           <Line k="Yog‘: ~0.8 g/kg (kaloriyaning 20–35%)" v={`${np.fat} g`} />
           <Line k="Uglevod: qolgan kaloriya" v={`${np.carbs} g`} />
           <div className="divider" />

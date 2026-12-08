@@ -544,8 +544,9 @@ function dedupe(list: SetTarget[]): SetTarget[] {
   return list.filter((s) => (s.kg === null || seen.has(s.kg) ? false : (seen.add(s.kg), true)));
 }
 
+/** kg matni: o'nlik — vergul bilan (42,5), dizayn qoidasi */
 export function fmtKg(n: number): string {
-  return String(Math.round(n * 100) / 100);
+  return String(Math.round(n * 100) / 100).replace('.', ',');
 }
 
 export const PLATE_SET = [25, 20, 15, 10, 5, 2.5, 1.25] as const;

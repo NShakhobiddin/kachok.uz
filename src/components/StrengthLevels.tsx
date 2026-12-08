@@ -10,7 +10,7 @@ import { Note } from './ui/Fold';
 /** 5 bo'lakli daraja chizig'i: har bo'lak — bir daraja, marker — siz */
 export function LevelBar({ score }: { score: number }) {
   return (
-    <div className="level-bar" role="img" aria-label={`Daraja: ${score.toFixed(1)} / 5`}>
+    <div className="level-bar" role="img" aria-label={`Daraja: ${score.toFixed(1).replace('.', ',')} / 5`}>
       {LEVELS.map((l, i) => {
         const fill = Math.max(0, Math.min(1, score - i));
         return (
@@ -54,7 +54,7 @@ export function StrengthLevels() {
             <div className="row between small">
               <span className="strong">{r.name}</span>
               <span className="num">
-                {r.id === 'pullup' ? `${d.value} takror` : `1RM ≈ ${fmtKg(Math.round(d.value))} kg · ${(d.value / profile.weightKg).toFixed(2)}×`}
+                {r.id === 'pullup' ? `${d.value} takror` : `1RM ≈ ${fmtKg(Math.round(d.value))} kg · ${(d.value / profile.weightKg).toFixed(2).replace('.', ',')}×`}
               </span>
             </div>
             <LevelBar score={d.score} />
@@ -90,7 +90,7 @@ export function StandardsTable({ lift, exName }: { lift: LiftId; exName: string 
       <div className="row between">
         <span className="strong">Kuch me’yorlari</span>
         <span className="tiny muted">
-          {profile.sex === 'male' ? 'erkak' : 'ayol'}, {profile.weightKg} kg
+          {profile.sex === 'male' ? 'erkak' : 'ayol'}, {fmtKg(profile.weightKg)} kg
         </span>
       </div>
       <div className="stack gap-6">

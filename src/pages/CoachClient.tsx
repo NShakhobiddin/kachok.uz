@@ -10,6 +10,7 @@ import { EXERCISE_MAP } from '../data/exercises';
 import { INJURIES } from '../data/catalog';
 import { weightTrend } from '../engine/nutrition';
 import { generateProgram, swapPlanned } from '../engine/program';
+import { fmtKg } from '../engine/progression';
 import { allPRs, lastWeeks, logSets, logVolume, totals, weeklyInsights } from '../engine/stats';
 import { DAYS_SHORT, fmtDate, fmtDuration } from '../lib/date';
 import type { BodyEntry, PlannedExercise, Profile, Program, WorkoutDay, WorkoutLog } from '../types';
@@ -87,7 +88,7 @@ function Header({ data }: { data: ClientData }) {
         <span style={{ width: 56, height: 56, borderRadius: 18, background: 'var(--surface-3)', display: 'grid', placeItems: 'center', fontSize: 24, fontWeight: 800 }}>{name[0]?.toUpperCase()}</span>
         <div style={{ minWidth: 0 }}>
           <h1 className="display display-m ellipsis">{name}</h1>
-          <p className="small muted num">{p ? `${p.sex === 'female' ? 'Ayol' : 'Erkak'} · ${p.age} yosh · ${p.heightCm} sm · ${p.weightKg} kg` : data.client.phone}</p>
+          <p className="small muted num">{p ? `${p.sex === 'female' ? 'Ayol' : 'Erkak'} · ${p.age} yosh · ${p.heightCm} sm · ${fmtKg(p.weightKg)} kg` : data.client.phone}</p>
         </div>
       </div>
       {p && (
@@ -163,7 +164,7 @@ function Stats({ data }: { data: ClientData }) {
             <div key={i} className="row between small">
               <span>{EXERCISE_MAP[pr.exerciseId]?.name ?? pr.exerciseId}</span>
               <span className="strong num" style={{ color: 'var(--yellow)' }}>
-                {pr.kg} kg × {pr.reps}
+                {fmtKg(pr.kg)} kg × {pr.reps}
               </span>
             </div>
           ))}
@@ -209,7 +210,7 @@ function LogCard({ log }: { log: WorkoutLog }) {
           {log.exercises.map((e, i) => (
             <div key={i} className="small" style={{ padding: '7px 0', borderTop: '1px solid var(--line)' }}>
               <div className="strong">{EXERCISE_MAP[e.exerciseId]?.name ?? e.exerciseId}</div>
-              <div className="muted num">{e.sets.map((s) => `${s.kg}×${s.reps}`).join(' · ')}</div>
+              <div className="muted num">{e.sets.map((s) => `${fmtKg(s.kg)}×${s.reps}`).join(' · ')}</div>
             </div>
           ))}
         </div>

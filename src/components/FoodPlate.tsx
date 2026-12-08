@@ -133,7 +133,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
             +1
           </button>
         ) : (
-          <span className="small muted num">{(waterMl / 1000).toFixed(1)} L</span>
+          <span className="small muted num">{(waterMl / 1000).toFixed(1).replace('.', ',')} L</span>
         )}
       </div>
 

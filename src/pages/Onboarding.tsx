@@ -536,7 +536,7 @@ function Slider({ label, unit, value, min, max, step, onChange }: { label: strin
             <Icon name="minus" size={16} />
           </button>
           <b className="num">
-            {value} {unit}
+            {String(value).replace('.', ',')} {unit}
           </b>
           <button onClick={() => set(value + step)} aria-label={`${label}: oshirish`} disabled={value >= max}>
             <Icon name="plus" size={16} />

@@ -408,7 +408,7 @@ export function TdeeCard({ est, on, setOn }: { est: TdeeEstimate; on: boolean; s
         <Stat k="To‘liq yozilgan kunlar" v={`${est.loggedDays} / 21`} />
         <Stat k="Tortilish" v={`${est.weighIns} marta`} />
         <Stat k="O‘rtacha iste’mol" v={est.avgIntake ? `${est.avgIntake} kkal` : '—'} />
-        <Stat k="Vazn trendi" v={est.trendPerWeek !== null ? `${est.trendPerWeek > 0 ? '+' : ''}${est.trendPerWeek} kg/hafta` : '—'} />
+        <Stat k="Vazn trendi" v={est.trendPerWeek !== null ? `${est.trendPerWeek > 0 ? '+' : ''}${String(est.trendPerWeek).replace('.', ',')} kg/hafta` : '—'} />
       </div>
       <Note label="Qanday hisoblanadi">
         Energiya balansi: sarf = iste’mol − 7700 × vazn o‘zgarishi (Hall 2008). Baho har hafta silliq yangilanadi (±150 kkal dan oshmaydi), kun bo‘yi chala yozilgan kunlar hisobga olinmaydi.{' '}

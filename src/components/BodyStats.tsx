@@ -56,7 +56,7 @@ export function BodyStats() {
                 <span className="tiny muted">Bel / bo‘y</span>
                 <span className="num" style={{ fontSize: 26, fontWeight: 800 }}>
                   {/* chegaraga juda yaqin bo'lsa — 3 xona, aks holda "0.50 · Sog'lom" chalg'itadi */}
-                  {[0.4, 0.5, 0.6].some((b) => Math.abs(ratio - b) < 0.005) ? ratio.toFixed(3) : ratio.toFixed(2)}
+                  {([0.4, 0.5, 0.6].some((b) => Math.abs(ratio - b) < 0.005) ? ratio.toFixed(3) : ratio.toFixed(2)).replace('.', ',')}
                 </span>
                 <span className="tiny strong" style={{ color: TONE[zone.tone] }}>
                   {zone.name}
@@ -66,17 +66,17 @@ export function BodyStats() {
             <div className="stack gap-4">
               <span className="tiny muted">Yog‘ foizi (US Navy)</span>
               <span className="num" style={{ fontSize: 26, fontWeight: 800 }}>
-                {bf !== null ? `${bf}%` : '—'}
+                {bf !== null ? `${String(bf).replace('.', ',')}%` : '—'}
               </span>
               <span className="tiny faint">
-                {bf === null ? (profile.sex === 'female' ? 'bel, bo‘yin va son kerak' : 'bel va bo‘yin kerak') : bfPrev !== null ? `4 haftada ${bf - bfPrev > 0 ? '+' : ''}${Math.round((bf - bfPrev) * 10) / 10}%` : '±3–4% aniqlik'}
+                {bf === null ? (profile.sex === 'female' ? 'bel, bo‘yin va son kerak' : 'bel va bo‘yin kerak') : bfPrev !== null ? `4 haftada ${bf - bfPrev > 0 ? '+' : ''}${String(Math.round((bf - bfPrev) * 10) / 10).replace('.', ',')}%` : '±3–4% aniqlik'}
               </span>
             </div>
           </div>
 
           {ratio && (
             <div className="stack gap-6">
-              <div className="whtr-scale" role="img" aria-label={`Bel/bo‘y nisbati ${ratio.toFixed(2)}: ${zone?.name}`}>
+              <div className="whtr-scale" role="img" aria-label={`Bel/bo‘y nisbati ${ratio.toFixed(2).replace('.', ',')}: ${zone?.name}`}>
                 {WHTR_ZONES.map((z, i) => {
                   const lo = i === 0 ? SCALE[0] : WHTR_ZONES[i - 1].max;
                   const hi = Math.min(SCALE[1], z.max);
@@ -87,7 +87,7 @@ export function BodyStats() {
               <div className="whtr-ticks tiny faint num" aria-hidden="true">
                 {[0.35, 0.4, 0.5, 0.6, 0.7].map((t) => (
                   <span key={t} style={{ left: `${pos(t)}%` }}>
-                    {t.toFixed(2)}
+                    {t.toFixed(2).replace('.', ',')}
                   </span>
                 ))}
               </div>
