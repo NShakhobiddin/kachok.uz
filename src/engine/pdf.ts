@@ -224,7 +224,7 @@ export async function exportProgramPdf(program: Program, profile: Profile, kcalA
     'Progressiya: barcha setlarda yuqori takrorga yetsangiz — keyingi safar vaznni 2.5–5% oshiring.',
     'RIR 2 — setni yana 2 marta qila oladigan holatda tugatish. Har setni "muvaffaqiyatsizlik"gacha olib borish shart emas.',
     program.method === 'strength'
-      ? `Har ${program.mesoWeeks}-haftada yengillashtirish (deload): asosiy mashqlar 3×5 @65% 1RM, qolganlarida setlar ~2 baravar kam, vazn ~15% yengil, 4+ takror zaxira bilan.`
+      ? `Har ${program.mesoWeeks}-haftada yengillashtirish (deload): asosiy mashqlar 3×5, eng og‘ir vazningizning (1 marta) 65%i, qolganlarida setlar ~2 baravar kam, vazn ~15% yengil, 4+ takror zaxira bilan.`
       : `Har ${program.mesoWeeks}-haftada yengillashtirish (deload): setlar ~2 baravar kam, vazn ~15% yengil, 4+ takror zaxira bilan.`,
     'O‘tkir og‘riq — darhol to‘xtang. Mushak charchog‘i normal, bo‘g‘imdagi og‘riq normal emas.',
     'Uyqu 7–9 soat, oqsil har mahalda ~0.4 g/kg — mushak dam olishda o‘sadi.',

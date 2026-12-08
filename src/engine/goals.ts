@@ -129,10 +129,10 @@ export function goalStatus(g: UserGoal, ctx: GoalCtx): GoalStatus {
     const title = `${name} — ${fmtKg(g.target)} kg`;
     const current = liftCurrent(g.exerciseId!, ctx.logs, now);
     if (current === null) return { title, current: null, progress: 0, state: 'nodata', text: 'Bu mashqni bajarganingizdan keyin hisoblanadi', unit: 'kg' };
-    if (current >= g.target) return { title, current, progress: 1, state: 'done', text: `Taxminiy 1RM ${fmtKg(Math.round(current * 2) / 2)} kg — maqsadga yetdingiz!`, unit: 'kg' };
+    if (current >= g.target) return { title, current, progress: 1, state: 'done', text: `1 marta ~${fmtKg(Math.round(current * 2) / 2)} kg ko‘tara olasiz — maqsadga yetdingiz!`, unit: 'kg' };
     const slope = liftSlope(g.exerciseId!, ctx.logs, current, now);
     const f = forecast(current, g.target, slope, now, g.deadline);
-    const base = `Taxminiy 1RM: ${fmtKg(Math.round(current * 2) / 2)} / ${fmtKg(g.target)} kg`;
+    const base = `1 marta ko‘tara olasiz: ~${fmtKg(Math.round(current * 2) / 2)} / ${fmtKg(g.target)} kg`;
     return {
       title,
       current,

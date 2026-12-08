@@ -49,7 +49,7 @@ function LiftForecastBody({ goal, status, onEdit }: { goal: UserGoal; status: Go
           Qachon {EXERCISE_MAP[exId]?.name.toLowerCase() ?? 'maqsad'} {num(goal.target)} kg?
         </h3>
         <p className="small muted mt-4 num">
-          Hozir: taxminiy 1RM {cur !== null ? num(Math.round(cur * 2) / 2) : '—'} kg · maqsad {num(goal.target)} kg
+          Hozir: 1 marta ko‘tara olasiz ~{cur !== null ? num(Math.round(cur * 2) / 2) : '—'} kg · maqsad {num(goal.target)} kg
         </p>
       </div>
       {done ? (
@@ -65,7 +65,7 @@ function LiftForecastBody({ goal, status, onEdit }: { goal: UserGoal; status: Go
           </div>
           {past.length >= 2 && (
             <ProjectionChart
-              label="Taxminiy 1RM va maqsadgacha bashorat"
+              label="Eng og‘ir vazn (1 marta) va maqsadgacha bashorat"
               past={past}
               target={goal.target}
               targetLabel={`${num(goal.target)} kg — maqsad`}

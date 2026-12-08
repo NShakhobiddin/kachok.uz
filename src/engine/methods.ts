@@ -28,7 +28,7 @@ export const METHOD_INFO: Record<ConcreteMethod, { name: string; short: string; 
     source: 'Israetel va boshq. (Renaissance Periodization); Schoenfeld 2017; Pelland 2026',
   },
   strength: {
-    name: 'Kuch bloki (%1RM)',
+    name: 'Kuch bloki',
     short: 'Asosiy mashqlarda maksimal kuch',
     who: 'O‘tirib-turish, yotib jim, o‘lik tortishda kuchni oshirmoqchi bo‘lgan o‘rta va tajribali sportchilar uchun.',
     how: 'Asosiy mashqlar har hafta og‘irlashadi: 4×6 @75% → 4×5 @80% → 4×4 @85% → 3×3 @88%, keyin yengillashtirish. Yordamchi mashqlar — hajm uchun.',

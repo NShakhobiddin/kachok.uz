@@ -261,7 +261,7 @@ export function ExerciseMenu({ day, srcId, index, onClose }: { day: WorkoutDay; 
         <label>Setlar</label>
         <Stepper value={pe.sets} min={1} max={8} onChange={(n) => set({ sets: n })} label="Setlar" />
       </div>
-      <Fold title="Takror va dam olish" hint={`${pe.repMin}–${pe.repMax}${ex.timed ? ' s' : ' takror'} · dam ${Math.round(pe.restSec / 15) / 4} daq`}>
+      <Fold title="Takror va dam olish" hint={`${pe.repMin}–${pe.repMax}${ex.timed ? ' s' : ' marta'} · dam ${String(Math.round(pe.restSec / 15) / 4).replace('.', ',')} daq`}>
         <div className="grid-2">
           <div className="field">
             <label>{ex.timed ? 'Min soniya' : 'Min takror'}</label>

@@ -45,7 +45,7 @@ export default function Report() {
       ['Rekordlar', String(r.prs.length)],
     ] as [string, string][],
     rows: r.lifts.map((l) => ({ name: l.name, value: `+${fmtKg(Math.round((l.now - l.before) * 2) / 2)} kg`, hot: true })),
-    rowsTitle: 'Kuchda o‘sish (taxminiy 1RM)',
+    rowsTitle: 'Kuchda o‘sish (eng og‘ir vazn, 1 marta — taxminan)',
   };
   const shareText = `GYMbos haftalik hisobot (${r.label}): ${r.workouts}/${r.planned} mashg‘ulot, ${r.sets} set, ${Math.round(r.volume).toLocaleString('ru-RU')} kg${r.prs.length ? `, ${r.prs.length} ta rekord` : ''}${r.streak > 1 ? `, ${r.streak} hafta ketma-ket` : ''}. Men bilan mashq qil!`;
 

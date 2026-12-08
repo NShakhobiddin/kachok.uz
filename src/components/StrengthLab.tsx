@@ -108,12 +108,12 @@ export function StrengthLab({ exIds }: { exIds: string[] }) {
           )}
         </div>
       ) : (
-        <div className="card small muted">Yukli mashqlar (shtanga, gantel, trenajyor) bajarilgach, bu yerda taxminiy 1RM grafigi, kuch darajangiz va keyingi rekord chiqadi.</div>
+        <div className="card small muted">Yukli mashqlar (shtanga, gantel, trenajyor) bajarilgach, bu yerda eng og‘ir vazningiz (1 marta) grafigi, kuch darajangiz va keyingi rekord chiqadi.</div>
       )}
 
       <div className="row gap-8">
         <button className="btn btn-secondary grow" onClick={() => setTool('rm')}>
-          <Icon name="bolt" size={18} /> 1RM hisoblash
+          <Icon name="bolt" size={18} /> 1 martalik vazn
         </button>
         <button className="btn btn-secondary grow" onClick={() => setTool('plates')}>
           <Icon name="plate" size={18} /> Disklar
@@ -135,7 +135,7 @@ const REP_ROWS = [
 /** 1RM hisoblagich: yuk × takror → taxminiy 1RM (Epley), takror → yuk jadvali va shtangaga taqish */
 export function OneRmSheet({ open, onClose, kg, reps }: { open: boolean; onClose: () => void; kg: number; reps: number }) {
   return (
-    <Sheet open={open} onClose={onClose} label="1RM hisoblagich">
+    <Sheet open={open} onClose={onClose} label="1 martalik vazn hisoblagichi">
       {open && <OneRmForm kg0={kg} reps0={reps} />}
     </Sheet>
   );
@@ -150,7 +150,7 @@ function OneRmForm({ kg0, reps0 }: { kg0: number; reps0: number }) {
   return (
     <div className="stack gap-12">
       <div>
-        <h3 className="title">1RM hisoblagich</h3>
+        <h3 className="title">1 martada qancha ko‘tarasiz?</h3>
         <p className="small muted mt-4">Ko‘targan yuk va takrorni kiriting — bir martalik maksimumni topamiz.</p>
       </div>
       <div className="stack gap-10">
@@ -164,7 +164,7 @@ function OneRmForm({ kg0, reps0 }: { kg0: number; reps0: number }) {
         </div>
       </div>
       <div className="nt-result">
-        <span className="eyebrow accent">Taxminiy 1RM</span>
+        <span className="eyebrow accent">1 marta — taxminan</span>
         <b className="num">{num(Math.round(rm * 2) / 2)} kg</b>
         {reps > 10 && <span className="tiny muted">10 dan ko‘p takrorda aniqlik pasayadi</span>}
       </div>
@@ -188,7 +188,7 @@ function OneRmForm({ kg0, reps0 }: { kg0: number; reps0: number }) {
           <span className="small strong num">{pp.plates.length ? pp.plates.map(num).join(' + ') + ' kg' : 'faqat grif'}</span>
         </div>
       )}
-      <p className="tiny faint">Epley formulasi: 1RM = yuk × (1 + takror ÷ 30). Haqiqiy maksimumni sinash — faqat sug‘urtachi bilan.</p>
+      <p className="tiny faint">Epley formulasi: 1 martalik vazn = yuk × (1 + marta ÷ 30). Haqiqiy maksimumni sinash — faqat sug‘urtachi bilan.</p>
     </div>
   );
 }

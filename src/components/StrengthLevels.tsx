@@ -54,7 +54,7 @@ export function StrengthLevels() {
             <div className="row between small">
               <span className="strong">{r.name}</span>
               <span className="num">
-                {r.id === 'pullup' ? `${d.value} takror` : `1RM ≈ ${fmtKg(Math.round(d.value))} kg · ${(d.value / profile.weightKg).toFixed(2).replace('.', ',')}×`}
+                {r.id === 'pullup' ? `${d.value} takror` : `1 marta ≈ ${fmtKg(Math.round(d.value))} kg · ${(d.value / profile.weightKg).toFixed(2).replace('.', ',')}×`}
               </span>
             </div>
             <LevelBar score={d.score} />
@@ -71,7 +71,7 @@ export function StrengthLevels() {
           </Link>
         );
       })}
-      <Note label="Me’yorlar qayerdan">Strength Level foydalanuvchilari natijalari (5/20/50/80/95-persentil), vazningiz va jinsingizga moslangan. Taxminiy 1RM — so‘nggi 4 oydagi eng yaxshi set (RIR bo‘lsa RPE jadvali bo‘yicha).</Note>
+      <Note label="Me’yorlar qayerdan">Strength Level foydalanuvchilari natijalari (5/20/50/80/95-persentil), vazningiz va jinsingizga moslangan. «1 marta» — so‘nggi 4 oydagi eng yaxshi setdan hisoblangan eng og‘ir vazn (taxminan).</Note>
     </div>
   );
 }
@@ -108,7 +108,7 @@ export function StandardsTable({ lift, exName }: { lift: LiftId; exName: string 
       </div>
       {mine ? (
         <p className="small">
-          Sizning {exName.toLowerCase()} natijangiz: <b className="num">{lift === 'pullup' ? `${mine.value} takror` : `1RM ≈ ${Math.round(mine.value)} kg`}</b> — foydalanuvchilarning ~{mine.percentile}% idan kuchliroq.
+          Sizning {exName.toLowerCase()} natijangiz: <b className="num">{lift === 'pullup' ? `${mine.value} takror` : `1 marta ≈ ${Math.round(mine.value)} kg`}</b> — foydalanuvchilarning ~{mine.percentile}% idan kuchliroq.
         </p>
       ) : (
         <p className="small muted">Bu mashqni bajarib, natijangizni yozsangiz — darajangiz shu yerda belgilanadi.</p>

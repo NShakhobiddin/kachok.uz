@@ -176,7 +176,7 @@ export default function Progress() {
               </>
             ) : (
               <>
-                <b>1RM, daraja</b>
+                <b>Kuch va daraja</b>
                 <span className="nb-s">Yukli mashq 2 marta bajarilgach — o‘sish grafigi</span>
               </>
             )}

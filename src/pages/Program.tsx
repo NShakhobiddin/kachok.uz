@@ -310,7 +310,7 @@ function MethodCard({ program, profile, meso, onChange }: { program: Program; pr
         ) : bw ? (
           <>
             <b>
-              Bu hafta asosiy mashqlar: {bw.sets}×{bw.reps} @ {Math.round(bw.pct * 100)}% 1RM.
+              Bu hafta asosiy mashqlar: {bw.sets}×{bw.reps}, eng og‘ir vazningizning (1 marta) {Math.round(bw.pct * 100)}%i.
             </b>{' '}
             Yordamchi mashqlar — {cur.rir} zaxira takror bilan.
           </>
@@ -325,7 +325,7 @@ function MethodCard({ program, profile, meso, onChange }: { program: Program; pr
 
       <Note label="Bu jadval qanday ishlaydi">
         {method !== 'linear' && !cur.deload && !bw ? 'Har hafta zaxira kamayadi va mushak fikringizga qarab setlar qo‘shiladi; oxirgi hafta — yengillashtirish. ' : ''}
-        {method === 'linear' ? '' : method === 'strength' ? 'Raqam — asosiy mashqlar uchun %1RM.' : 'Raqam — maqsadli RIR (zaxiradagi takror).'} Hafta kalendar bo‘yicha emas, bajarilgan mashg‘ulotlar
+        {method === 'linear' ? '' : method === 'strength' ? 'Raqam — eng og‘ir vazningizning (1 marta) necha foizi.' : 'Raqam — maqsadli RIR (zaxiradagi takror).'} Hafta kalendar bo‘yicha emas, bajarilgan mashg‘ulotlar
         bo‘yicha o‘tadi. {program.splitWhy.replace(`${info.name}. `, '')}
       </Note>
     </div>
@@ -362,7 +362,7 @@ function KeyLifts({ program, profile, meso }: { program: Program; profile: Profi
             <b>{r.text}</b>
             {r.e1rm ? (
               <span className="tiny muted" style={{ display: 'block' }}>
-                1RM ≈ {Math.round(r.e1rm)} kg
+                1 marta ≈ {Math.round(r.e1rm)} kg
               </span>
             ) : null}
           </span>

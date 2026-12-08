@@ -270,7 +270,7 @@ function suggestBlock(ex: Exercise, pe: PlannedExercise, hist: History, ctx: Sug
     ? `Kuch bloki — yengillashtirish: ${w.sets}×${w.reps} @ ${Math.round(w.pct * 100)}%. Charchoq ketadi, kuch keyingi blokda namoyon bo‘ladi.`
     : barOnly
       ? `Kuch bloki, ${(ctx.week ?? 0) + 1}-hafta: taxminiy hisob grifdan yengil chiqdi — bo‘sh grif (${fmtKg(out.kg ?? 0)} kg) bilan ${w.sets}×${w.reps}. Texnikani o‘rnating; keyingi vazn natijangizdan hisoblanadi.`
-      : `Kuch bloki, ${(ctx.week ?? 0) + 1}-hafta: ${w.sets}×${w.reps} @ ${Math.round(w.pct * 100)}% 1RM${e1 ? ` (1RM ≈ ${Math.round(e1)} kg${estimated ? ', taxminiy' : ''})` : ''}. Har set ~${out.rir} takror zaxira bilan tugashi kerak.`;
+      : `Kuch bloki, ${(ctx.week ?? 0) + 1}-hafta: ${w.sets}×${w.reps} — eng og‘ir vazningizning (1 marta) ${Math.round(w.pct * 100)}%i${e1 ? ` (u ≈ ${Math.round(e1)} kg${estimated ? ', taxminan' : ''})` : ''}. Har set oxirida yana ~${fmtKg(out.rir)} marta qila oladigan kuch qolsin.`;
   if (!w.deload && ctx.readiness !== undefined && ctx.readiness < EASY_READINESS) {
     out.sets = Math.max(1, out.sets - 1);
     if (out.kg) out.kg = roundLoad(ex, out.kg * 0.95, bar);
@@ -291,7 +291,7 @@ function capLone(ex: Exercise, last: History[number], repMin: number, rir: numbe
   if (kg >= out.kg) return;
   out.kg = kg;
   out.kind = 'down';
-  out.reason = `O‘tgan safar ${fmtKg(w)} kg bilan ko‘pi bilan ${Math.max(...last.sets.filter((s) => s.kg === w).map((s) => s.reps))} takror. ${repMin} takror uchun taxminiy 1RM bo‘yicha — ${fmtKg(kg)} kg.`;
+  out.reason = `O‘tgan safar ${fmtKg(w)} kg bilan ko‘pi bilan ${Math.max(...last.sets.filter((s) => s.kg === w).map((s) => s.reps))} marta. ${repMin} marta uchun eng og‘ir vazningizdan (1 marta, taxminan) hisoblandi — ${fmtKg(kg)} kg.`;
 }
 
 /** Chiziqli progressiya: barcha takrorlar bajarilsa — har mashg'ulot +vazn (Rippetoe) */
@@ -477,7 +477,7 @@ export function suggest(ex: Exercise, pe: PlannedExercise, logs: WorkoutLog[], c
     out.e1rm = Math.round(lastE1 * 10) / 10;
     out.auto = true;
     out.kind = kg > prevTop ? 'up' : kg < prevTop ? 'down' : out.reps > Math.min(...topSets.map((x) => x.reps)) ? 'reps' : 'same';
-    out.reason = `O‘tgan safar: ${fmtKg(best.kg)}×${best.reps}, zaxira ${best.rir} → taxminiy 1RM ${Math.round(lastE1)} kg. Bugun ${out.reps} takror ${rir} zaxira bilan — ${fmtKg(kg)} kg.`;
+    out.reason = `O‘tgan safar: ${fmtKg(best.kg)}×${best.reps}, yana ${fmtKg(best.rir ?? 0)} marta qila olardingiz → eng og‘ir vazningiz (1 marta) ≈ ${Math.round(lastE1)} kg. Bugun ${out.reps} marta, oxirida yana ${fmtKg(rir)} marta qoladigan qilib — ${fmtKg(kg)} kg.`;
   }
 
   // Yengillashtirish (deload) haftasi

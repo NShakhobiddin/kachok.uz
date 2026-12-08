@@ -95,7 +95,7 @@ describe('Avtoregulyatsiya', () => {
   it('og‘ir bo‘lsa (RIR 0) vazn kamayadi', () => {
     const s = suggest(ex, pe, [log([[100, 6, 0], [100, 6, 0], [100, 5, 0]])], { ...ctx, rir: 3 });
     expect(s.kg!).toBeLessThan(100);
-    expect(s.reason).toContain('1RM');
+    expect(s.reason).toContain('eng og‘ir vazningiz');
   });
   it('RIR yozilmagan bo‘lsa — ikki bosqichli progressiya', () => {
     const s = suggest(ex, pe, [log([[100, 8], [100, 8], [100, 8]])], ctx);
