@@ -5857,6 +5857,28 @@ ol.steps li::before {
   font-weight: 700;
   color: #c9a7ff;
 }
+.pl-tip {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.pl-tip b {
+  color: var(--text);
+}
+/* Natija: o'tgan hafta hisoboti yangi — «Hisobot» yonida lime nuqta (avval Bugun → «Hammasi» ichida edi) */
+.pr-rep {
+  position: relative;
+}
+.pr-new {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
+}
 .pl-done {
   margin-top: 8px;
   display: flex;
@@ -6746,118 +6768,6 @@ ol.steps li::before {
   border: 1px solid var(--line-2);
   color: var(--text-2);
 }
-.hx-dot {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px var(--bg);
-}
-.hx-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 48px;
-  padding: 0 14px;
-  border-radius: 16px;
-  background: var(--surface-2);
-  border: 1px solid var(--line-2);
-  color: var(--text-3);
-}
-.hx-search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-}
-.hx-gt {
-  margin-bottom: 8px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-.hx-fav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.hx-tiles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-.hx-tile {
-  min-width: 0;
-  min-height: 78px;
-  padding: 8px 4px;
-  border-radius: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 800;
-  line-height: 1.15;
-  color: var(--text);
-}
-.hx-tile > svg {
-  flex: none;
-  color: var(--accent);
-}
-.hx-tile em {
-  display: block;
-  margin-top: 2px;
-  font-style: normal;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-3);
-  overflow-wrap: anywhere;
-}
-.hx-tile.wide {
-  min-height: 60px;
-  flex-direction: row;
-  justify-content: flex-start;
-  gap: 10px;
-  padding: 8px 12px;
-  text-align: left;
-  font-size: 14.5px;
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-}
-.hx-tile.wide span {
-  flex: 1;
-  min-width: 0;
-}
-.hx-tile.wide em {
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 360px) {
-  .hx-tiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.hx-tip-big {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 22px;
-}
 /* Natija — bir qarashda: plitkalar */
 .nb {
   display: grid;
@@ -7034,267 +6944,130 @@ ol.steps li::before {
     display: none;
   }
 }
-/* «Hammasi» — kun paneli */
-.hk {
-  position: relative;
+
+/* «Yana» (GYMbos 04): sarlavha, suv qatori, 2×2 kataklar, bugungi dars */
+.yn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
-.hk-head {
+.yn-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  margin-top: -12px;
-  padding-right: 44px;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: -8px;
+  padding-right: 56px;
 }
-.hk-head .title {
+.yn-title {
   flex: 1;
   min-width: 0;
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
-.hk-sbtn {
-  width: 40px;
-  height: 40px;
+.yn-speak {
+  flex: none;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  flex: none;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  color: var(--text-2);
-}
-.hk-cancel {
-  flex: none;
-  min-height: 40px;
-  padding: 0 4px 0 8px;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--accent);
-}
-.hk-sbtn.on {
-  border-color: var(--accent-line);
-  color: var(--accent);
-}
-.hk-rings {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.hk-ring {
-  min-width: 0;
-  min-height: 84px;
-  padding: 12px;
-  border-radius: 22px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  color: var(--text);
-}
-.hk-ring.on {
-  border-color: var(--accent-line);
-  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
-}
-.hk-ri {
-  position: relative;
-  flex: none;
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-}
-.hk-ri svg.arc {
-  position: absolute;
-  inset: 0;
-  width: 54px;
-  height: 54px;
-  transform: rotate(-90deg);
-}
-.hk-ri .arc circle {
-  fill: none;
-  stroke-width: 6;
-}
-.hk-ri .arc circle.bg {
-  stroke: var(--surface-3);
-}
-.hk-ri .arc circle.fg {
-  stroke: var(--accent);
-  stroke-linecap: round;
-  transition: stroke-dasharray 0.35s ease;
-}
-.hk-rt {
-  min-width: 0;
-  font-size: 14.5px;
-  font-weight: 800;
-  line-height: 1.2;
-}
-.hk-rt b {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 19px;
-  white-space: nowrap;
-}
-.hk-rt em {
-  display: block;
-  margin-top: 1px;
-  font-style: normal;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hk-food {
-  padding: 14px;
-  border-radius: 22px;
-  background: var(--surface);
-  border: 1.5px solid var(--accent-line);
-}
-.hk-food-k {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-}
-.hk-food h4 {
-  margin-top: 4px;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 20px;
-  line-height: 1.2;
-}
-.hk-food p {
-  margin-top: 4px;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text-2);
-}
-.hk-food .hk-food-s {
-  font-size: 13px;
-  color: var(--text-3);
-}
-.hk-bar {
-  margin-top: 10px;
-  height: 8px;
-  border-radius: 8px;
-  background: var(--surface-3);
-  overflow: hidden;
-}
-.hk-bar i {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-.hk-food-row {
-  margin-top: 12px;
-  display: flex;
-  gap: 8px;
-}
-.hk-food-row button {
-  flex: 1;
-  height: 46px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 15px;
   background: var(--surface-2);
   border: 1px solid var(--line-2);
-  color: var(--text);
-}
-.hk-food-row button.p {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: transparent;
-}
-.hk-link {
-  margin-top: 8px;
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  font-weight: 800;
   color: var(--text-2);
 }
-.hk-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.hk-chip {
-  height: 44px;
-  max-width: 100%;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1.5px solid var(--line-2);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 800;
+/* yopish tugmasi prototipdagidek 48 px (bosish maydoni ≥ 44) — faqat shu oynada */
+.sheet:has(.yn) .sheet-close {
+  top: -4px;
+  right: 0;
+  width: 48px;
+  height: 48px;
+  border-color: var(--line-2);
   color: var(--text);
-  white-space: nowrap;
 }
-.hk-chip svg {
+.yn-water,
+.yn-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  text-align: left;
+}
+.yn-water > svg,
+.yn-row > svg {
   flex: none;
-  color: var(--accent);
+  color: var(--text-2);
 }
-.hk-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.hk-cell {
-  position: relative;
+.yn-txt {
+  flex: 1;
   min-width: 0;
-  min-height: 78px;
-  padding: 8px 4px;
-  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.yn-txt b,
+.yn-cell b {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.yn-txt span,
+.yn-cell span {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.yn-add {
+  flex: none;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.yn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+.yn-cell {
+  min-height: 112px;
+  padding: 16px;
+  border-radius: 24px;
   background: var(--surface);
   border: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.15;
+  align-items: flex-start;
+  gap: 4px;
   color: var(--text);
+  text-align: left;
 }
-.hk-cell > svg {
+.yn-cell > svg {
   flex: none;
-  color: var(--accent);
+  margin-bottom: 12px;
+  color: var(--text-2);
 }
-.hk-cell em {
-  margin-top: -2px;
-  font-style: normal;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-3);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.yn-add,
+.yn-cell,
+.yn-row {
+  transition: transform 0.12s var(--ease-out);
 }
-.hk-cell.hot {
-  border-color: var(--accent-line);
-  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
-}
-.hk-cell.hot em {
-  color: var(--accent);
-}
-.hk-dot {
-  position: absolute;
-  top: 9px;
-  right: 10px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
+.yn-add:active,
+.yn-cell:active,
+.yn-row:active {
+  transform: scale(0.98);
 }
 .hk-toast {
   position: sticky;
@@ -7302,15 +7075,15 @@ ol.steps li::before {
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 52px;
-  padding: 0 6px 0 14px;
+  padding: 0 4px 0 16px;
   border-radius: 16px;
-  background: #26262a;
+  background: var(--surface-3);
   border: 1px solid var(--line-2);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-  font-size: 15px;
-  font-weight: 800;
+  box-shadow: var(--shadow-1);
+  font-size: 14px;
+  font-weight: 700;
 }
 .hk-toast > svg {
   flex: none;
@@ -7322,26 +7095,9 @@ ol.steps li::before {
 }
 .hk-toast button {
   min-height: 44px;
-  padding: 0 10px;
-  font-weight: 800;
+  padding: 0 12px;
+  font-weight: 700;
   color: var(--accent);
-}
-@media (max-width: 340px) {
-  .hk-ri,
-  .hk-ri svg.arc {
-    width: 42px;
-    height: 42px;
-  }
-  .hk-ring {
-    padding: 10px 8px;
-    gap: 8px;
-  }
-  .hk-rt b {
-    font-size: 17px;
-  }
-  .hk-rt em {
-    white-space: normal;
-  }
 }
 /* kayfiyat — butun ekran */
 .hx-ready {

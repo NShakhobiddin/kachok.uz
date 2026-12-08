@@ -29,8 +29,8 @@ import { latestBodyFat } from '../engine/bodycomp';
 import { fmtDay, weightCurrent } from '../engine/goals';
 import { groupFrequency } from '../engine/program';
 import { fmtKg } from '../engine/progression';
-import { allPRs, finished, lastWeeks, logSets, logVolume, totals, volumeComparison, weekStreak, weeklyInsights } from '../engine/stats';
-import { fmtDate, fmtDuration, startOfWeek } from '../lib/date';
+import { allPRs, finished, lastWeeks, logSets, logVolume, totals, volumeComparison, weekStreak, weekSummary, weeklyInsights } from '../engine/stats';
+import { addDays, fmtDate, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
 import { useStore } from '../store/useStore';
 import type { WorkoutLog } from '../types';
@@ -62,6 +62,12 @@ const isPanel = (t: string | null): t is Panel => !!t && t in TITLES;
 
 export default function Progress() {
   const logs = useStore((s) => s.logs);
+  // yangi hafta boshida (du–cho) o'tgan hafta hisoboti hali ko'rilmagan bo'lsa — «Hisobot» yonida nuqta
+  const reportSeen = useStore((s) => s.reportSeen);
+  const freshReport = useMemo(() => {
+    const prev = addDays(startOfWeek(new Date()), -7);
+    return (new Date().getDay() + 6) % 7 <= 2 && weekSummary(logs, prev).workouts > 0 && reportSeen !== isoDate(prev);
+  }, [logs, reportSeen]);
   const profile = useStore((s) => s.profile)!;
   const body = useStore((s) => s.body);
   const barKg = useStore((s) => s.settings.barKg);
@@ -136,8 +142,9 @@ export default function Progress() {
       <div className="page-head row between">
         <h1 className="display">Natija</h1>
         {any && (
-          <Link to="/report" className="btn btn-secondary btn-sm">
+          <Link to="/report" className="btn btn-secondary btn-sm pr-rep" aria-label={freshReport ? 'Hisobot: o‘tgan hafta hisoboti tayyor' : undefined}>
             <Icon name="calendar" size={16} /> Hisobot
+            {freshReport && <i className="pr-new" aria-hidden="true" />}
           </Link>
         )}
       </div>

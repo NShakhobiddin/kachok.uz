@@ -8,9 +8,9 @@ import { PageBack } from '../components/PageBack';
 import { Icon } from '../components/ui/Icon';
 import { deloadLogIds } from '../engine/meso';
 import { lightWeekAhead, liftForecastTo, monthGrid } from '../engine/plan';
-import { fmtKg } from '../engine/progression';
+import { EASY_READINESS, fmtKg } from '../engine/progression';
 import { weekStreak } from '../engine/stats';
-import { planTotals } from '../engine/today';
+import { coachTip, planTotals } from '../engine/today';
 import { DAYS, DAYS_SHORT, MONTHS, addDays, fmtDuration, isoDate, startOfWeek, weekdayIdx } from '../lib/date';
 import { useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
@@ -87,6 +87,12 @@ function TodayTab({ onWeek }: { onWeek: () => void }) {
   const totals = planTotals(plan);
   const done = !!day && t.doneDayIds.has(day.id);
   const log = day ? t.weekLogs.find((l) => l.dayId === day.id) : undefined;
+  // murabbiy gapi (avval Bugun → «Hammasi» ichida edi): rekord imkoniyati yoki charchagan kunda yengilroq
+  const logs = useStore((s) => s.logs);
+  const barKg = useStore((s) => s.settings.barKg);
+  const tired = t.readinessToday !== undefined && t.readinessToday < EASY_READINESS;
+  // yengil haftada rekord taklif qilinmaydi — u haqda yuqoridagi «Yengil hafta» qatori aytadi
+  const tip = useMemo(() => (day && !done && !t.deload ? coachTip(plan, logs, { tired, barKg }) : null), [day, done, t.deload, plan, logs, tired, barKg]);
 
   if (active) {
     const d = active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0);
@@ -129,6 +135,16 @@ function TodayTab({ onWeek }: { onWeek: () => void }) {
         {plan.length} ta mashq · taxminan {fmtDuration(totals.minutes)}
       </p>
       {t.deload && <p className="pl-sub">Yengil hafta — yuk kamroq, texnikaga e’tibor.</p>}
+      {tip?.kind === 'pr' && (
+        <p className="pl-tip num">
+          Rekord imkoniyati:{' '}
+          <b>
+            {tip.name} — {kg(tip.target.kg)} kg × {tip.target.reps}
+          </b>
+          . Eng yaxshi natijangiz: {kg(tip.best.kg)} kg × {tip.best.reps}. Texnika buzilsa, to‘xtang.
+        </p>
+      )}
+      {tip?.kind === 'easy' && <p className="pl-tip">Bugun charchagansiz: rekord shart emas. Setlar va vazn biroz kamaytirildi.</p>}
       {done && (
         <p className="pl-done">
           <Icon name="check" size={16} stroke={3} /> Bugun bajarildi
