@@ -6945,6 +6945,182 @@ ol.steps li::before {
   }
 }
 
+/* Tez mashg'ulot (GYMbos 09): fokus / vaqt / jihoz, ro'yxat va pastda bitta lime «Boshlash» */
+.page.qk {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: calc(var(--safe-b) + 120px);
+}
+.qk-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.qk-head h1 {
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.qk-back {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.qk-row {
+  display: grid;
+  gap: 8px;
+}
+.qk-row.c2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.qk-row.c3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.qk-row.c4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+/* tanlangani — oq (lime emas: ekranda lime faqat «Boshlash») */
+.qk-opt {
+  min-height: 48px;
+  padding: 0 4px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.qk-opt.on {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--accent-ink);
+}
+.qk-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.qk-sum > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.qk-sum b {
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.qk-sum span,
+.qk-none {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.qk-mix {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.qk-mix:disabled {
+  opacity: 0.5;
+}
+.qk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qk-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  text-align: left;
+}
+.qk-item > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.qk-item b {
+  font-size: 16px;
+  font-weight: 700;
+}
+.qk-item span span {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.qk-own {
+  align-self: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.qk-go {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 560px;
+  padding: 32px 16px calc(var(--safe-b) + 24px);
+  background: linear-gradient(rgba(11, 11, 12, 0), var(--bg) 36%);
+  z-index: 20;
+}
+.qk-start {
+  width: 100%;
+  min-height: 60px;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  transition: transform 0.12s var(--ease-out);
+}
+.qk-start:active {
+  transform: scale(0.98);
+}
+.qk-start:disabled {
+  opacity: 0.4;
+}
 /* «Yana» (GYMbos 04): sarlavha, suv qatori, 2×2 kataklar, bugungi dars */
 .yn {
   display: flex;

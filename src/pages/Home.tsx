@@ -5,18 +5,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CoachBanner } from '../components/CoachBanner';
-import { ExercisePicker } from '../components/DayEditor';
-import { READY, ReadyStep, srcIdFor, useStartDay } from '../components/DayPlan';
+import { ReadyStep, srcIdFor, useStartDay } from '../components/DayPlan';
 import { NetState } from '../components/States';
 import { speakText, useUzVoice } from '../components/SpeakButton';
 import { Icon } from '../components/ui/Icon';
 import { afterSheetClosed, Sheet } from '../components/ui/Sheet';
-import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
+import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { LESSONS } from '../data/lessons';
 import { dailyPick } from '../data/motivation';
 import { ROUTINE_MAP, routineMinutes } from '../data/routines';
-import { estimateMinutes, manualPlanned } from '../engine/program';
+import { estimateMinutes } from '../engine/program';
 import { weekStreak } from '../engine/stats';
 import { DAYS, DAYS_SHORT, daysBetween, fmtAbout, fmtDuration, isoDate } from '../lib/date';
 import { useArmed } from '../lib/hooks';
@@ -24,13 +23,9 @@ import { plainTitle } from '../lib/plainTitle';
 import { useNutrition } from '../lib/useNutrition';
 import { useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
-import type { PlannedExercise } from '../types';
 
 const REST_IMG = `${import.meta.env.BASE_URL}illustrations/hamstring-stretch.webp`;
 type Mode = 'active' | 'start' | 'done' | 'empty' | 'trained' | 'rest';
-/** uzoq tanaffusdan keyingi birinchi mashg'ulot: «charchagan» tayyorlik (set va vazn kamayadi), ~15 daqiqa */
-const LIGHT_READINESS = READY[0].v;
-const LIGHT_MIN = 15;
 
 export default function Home() {
   const nav = useNavigate();
@@ -39,7 +34,6 @@ export default function Home() {
   const program = useStore((s) => s.program);
   const logs = useStore((s) => s.logs);
   const active = useStore((s) => s.active);
-  const startWorkout = useStore((s) => s.startWorkout);
   const finishWorkout = useStore((s) => s.finishWorkout);
   const discardWorkout = useStore((s) => s.discardWorkout);
   const setReadiness = useStore((s) => s.setReadiness);
@@ -63,9 +57,6 @@ export default function Home() {
   }
   const day = t.days.find((d) => d.weekday === sel) ?? null;
   const plan = useDayPlan(day);
-  // uzoq tanaffusdan keyin yengil boshlash: bugungi (bo'lmasa keyingi) kun rejasidan, «charchagan» tayyorlik bilan
-  const lightDay = (day && day.exercises.length ? day : t.nextDay) ?? null;
-  const lightPlan = useDayPlan(lightDay, LIGHT_READINESS);
   const srcId = day ? srcIdFor(program, t.meso, t.rotKeys, day) : null;
 
   const now = new Date();
@@ -83,16 +74,6 @@ export default function Home() {
 
   // boshlash: tayyorlik bugun so'ralmagan bo'lsa — avval butun ekranda bitta savol (3 ta yuz)
   const { start: onStart, sheet: readyStep } = useStartDay(day, plan, { full: true, img: exImg });
-  const [freeOpen, setFreeOpen] = useState(false);
-  const startFree = (ids: string[]) => {
-    startWorkout(
-      null,
-      ids.flatMap((id) => (EXERCISE_MAP[id] ? [manualPlanned(EXERCISE_MAP[id], profile)] : [])),
-      t.readinessToday,
-    );
-    nav('/workout');
-  };
-
   // bo'sh kunga mashq qo'shish va uni bekor qilish
   const addAutoPlanned = useStore((s) => s.addAutoPlanned);
   const setProgram = useStore((s) => s.setProgram);
@@ -118,13 +99,9 @@ export default function Home() {
   const lastLog = finished.reduce<(typeof finished)[number] | undefined>((a, l) => (!a || l.startedAt > a.startedAt ? l : a), undefined);
   const daysSince = lastLog ? daysBetween(new Date(lastLog.startedAt), now) : null;
   // 5+ kun tanaffus: «N kun bo'ldi — 15 daqiqadan boshlaymizmi?» (to'liq mashg'ulot ham qoladi)
-  const longBreak = daysSince !== null && daysSince >= 5 && !active && lightPlan.length > 0;
-  const lightStart = () => {
-    // har mashqqa ~7,5 daqiqa (tez mashg'ulot qoidasi): 15 daqiqa — 2 ta mashq, har biridan ko'pi bilan 2 set
-    const items: PlannedExercise[] = lightPlan.slice(0, Math.max(1, Math.round(LIGHT_MIN / 7.5))).map(({ pe, sug }) => ({ ...pe, sets: Math.min(2, sug.sets) }));
-    startWorkout(null, items, LIGHT_READINESS, undefined, 'Yengil boshlash');
-    nav('/workout');
-  };
+  const longBreak = daysSince !== null && daysSince >= 5 && !active;
+  // yengil boshlash — Tez mashg'ulot ekrani 15 daqiqa bilan: har mashqdan 2 set, «charchagan» tayyorlik (vazn kamayadi)
+  const lightStart = () => nav('/quick?min=15&light=1');
   const untilNext = t.nextDay ? (t.nextDay.weekday - t.today + 7) % 7 || 7 : null;
 
   const canStart = !active && !!day && day.exercises.length > 0 && !doneThisWeek && !(isToday && t.doneToday);
@@ -360,7 +337,7 @@ export default function Home() {
             speech={speech}
             reja={reja}
             onClose={() => setAllOpen(false)}
-            act={{ free: () => setFreeOpen(true), mood: () => setMoodOpen(true) }}
+            act={{ mood: () => setMoodOpen(true) }}
           />
         )}
       </Sheet>
@@ -377,22 +354,6 @@ export default function Home() {
           setMoodOpen(false);
         }}
       />
-
-      <Sheet open={freeOpen} onClose={() => setFreeOpen(false)} label="Erkin mashg‘ulot">
-        {freeOpen && (
-          <ExercisePicker
-            title="Bugun qaysi mashqlar?"
-            search
-            equipment={profile.equipment}
-            list={[...EXERCISES].sort((a, b) => b.score - a.score)}
-            cta="Boshlash"
-            onPickMany={(ids) => {
-              setFreeOpen(false);
-              startFree(ids);
-            }}
-          />
-        )}
-      </Sheet>
     </div>
   );
 }
@@ -421,7 +382,7 @@ function HomeAll({
   speech: string;
   reja: { to: string; sub: string };
   onClose: () => void;
-  act: { free: () => void; mood: () => void };
+  act: { mood: () => void };
 }) {
   const nav = useNavigate();
   const [toast, setToast] = useState<{ text: string; revert: () => void } | null>(null);
@@ -453,7 +414,7 @@ function HomeAll({
   const cells: { id: string; icon: string; label: string; sub: string; onClick: () => void }[] = [
     mode === 'active'
       ? { id: 'quick', icon: 'bolt', label: 'Tez mashg‘ulot', sub: 'Mashg‘ulot davom etyapti', onClick: () => go('/workout') }
-      : { id: 'quick', icon: 'bolt', label: 'Tez mashg‘ulot', sub: 'O‘zingiz tanlaysiz', onClick: () => run(act.free) },
+      : { id: 'quick', icon: 'bolt', label: 'Tez mashg‘ulot', sub: '15–60 daqiqa', onClick: () => go('/quick') },
     { id: 'plan', icon: 'calendar', label: 'Reja', sub: reja.sub, onClick: () => go(reja.to) },
     { id: 'stretch', icon: 'updown', label: 'Cho‘zilish', sub: stretchDone ? `${stretchDone} / ${stretchMin} daqiqa` : `${stretchMin} daqiqa`, onClick: () => go(`/stretch/${stretchId}`) },
     { id: 'mood', icon: 'smile', label: 'Kayfiyat', sub: mood, onClick: () => run(act.mood) },

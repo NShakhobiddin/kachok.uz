@@ -10,12 +10,12 @@ export const ExerciseThumb = memo(function ExerciseThumb({ ex, size = 64, playin
   const [failed, setFailed] = useState(false);
   if (!playing && ILLUSTRATIONS[ex.id] && !failed)
     return (
-      <div className="stage thumb-img" style={{ width: size, height: size, flex: 'none', borderRadius: 14 }}>
+      <div className="stage thumb-img" style={{ width: size, height: size, flex: 'none', borderRadius: 12 }}>
         <img src={thumbSrc(ex.id)} alt="" loading="lazy" decoding="async" width={size} height={size} onError={() => setFailed(true)} />
       </div>
     );
   return (
-    <div className="stage" style={{ width: size, height: size, flex: 'none', borderRadius: 14 }}>
+    <div className="stage" style={{ width: size, height: size, flex: 'none', borderRadius: 12 }}>
       <Figure spec={ex.anim} primary={ex.primary} secondary={ex.secondary} at={playing ? undefined : poseTimes(ex.anim)[1]} playing={playing} title={ex.name} fit />
     </div>
   );

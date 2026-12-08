@@ -62,6 +62,7 @@ const P: Record<string, string> = {
   ruler: 'M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',
   smile: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14c1.8 2.2 5.2 2.2 7 0M9 9.5v.1M15 9.5v.1',
   updown: 'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4',
+  shuffle: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
 };
 
 export type IconName = keyof typeof P;

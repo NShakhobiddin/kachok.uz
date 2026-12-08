@@ -21,6 +21,7 @@ const PlanPage = lazy(() => import('./pages/Plan'));
 const Library = lazy(() => import('./pages/Library'));
 const ExerciseDetail = lazy(() => import('./pages/ExerciseDetail'));
 const Workout = lazy(() => import('./pages/Workout'));
+const Quick = lazy(() => import('./pages/Quick'));
 const Summary = lazy(() => import('./pages/Summary'));
 const Nutrition = lazy(() => import('./pages/Nutrition'));
 const Progress = lazy(() => import('./pages/Progress'));
@@ -72,7 +73,7 @@ function TabBar() {
   );
 }
 
-const NO_TAB = ['/onboarding', '/workout', '/summary', '/lesson', '/lab', '/account', '/premium', '/stretch', '/report', '/admin'];
+const NO_TAB = ['/onboarding', '/workout', '/quick', '/summary', '/lesson', '/lab', '/account', '/premium', '/stretch', '/report', '/admin'];
 // profil to'ldirilmasdan ham ochiladigan sahifalar
 const NO_PROFILE_OK = ['/onboarding', '/lab', '/exercise', '/library', '/lesson', '/sources', '/account', '/premium', '/coach', '/muscle', '/routine', '/stretch', '/admin'];
 
@@ -198,6 +199,7 @@ function Shell() {
           <Route path="/library" element={<Library />} />
           <Route path="/exercise/:id" element={<ExerciseDetail />} />
           <Route path="/workout" element={<Workout />} />
+          <Route path="/quick" element={<Quick />} />
           <Route path="/summary/:id" element={<Summary />} />
           <Route path="/nutrition" element={<Nutrition />} />
           <Route path="/progress" element={<Progress />} />
