@@ -389,7 +389,7 @@ function ProteinDay() {
         </g>
       ))}
       <text x={20} y={40} fontSize={14} {...T}>
-        Har mahalda ~0.4 g/kg oqsil
+        Har mahalda ~0,4 g/kg oqsil
       </text>
     </Svg>
   );
@@ -557,7 +557,7 @@ function Bone() {
         />
       ))}
       <text x={160} y={170} textAnchor="middle" fontSize={26} fontFamily="var(--font-display)" fontWeight={800} fill="var(--text)">
-        +2.9%
+        +2,9%
       </text>
       <text x={160} y={190} textAnchor="middle" {...M}>
         BEL UMURTQALARI ZICHLIGI · 8 OY
@@ -641,7 +641,7 @@ function Water() {
       </clipPath>
       <motion.rect x={110} width={100} fill="var(--blue)" opacity={0.75} clipPath="url(#glass)" initial={{ y: 170, height: 20 }} animate={{ y: [170, 70], height: [20, 120] }} transition={loop(2.6)} />
       <text x={160} y={212} textAnchor="middle" {...M}>
-        2.0–2.5 L / KUN + MASHQ
+        2,0–2,5 L / KUN + MASHQ
       </text>
     </Svg>
   );

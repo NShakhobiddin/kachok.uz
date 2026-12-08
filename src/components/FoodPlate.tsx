@@ -14,7 +14,7 @@ import { afterSheetClosed, Sheet } from './ui/Sheet';
 
 type Meal = FoodEntry['meal'];
 // ovqat mahali ikonkasi (emoji emas): nonushta, tushlik, kechki, gazak
-const MEAL_ICON: IconName[] = ['spark', 'plate', 'moon', 'food'];
+const MEAL_ICON: IconName[] = ['sun', 'plate', 'moon', 'food'];
 /** halqa: r=42 (viewBox 100) → aylana uzunligi */
 const RING = 2 * Math.PI * 42;
 
@@ -22,7 +22,9 @@ function Dot({ label, w }: { label: string; w: MacroWord }) {
   return (
     <span className="ix-dot">
       <i className={w.tone} />
+      {/* rang bilan birga so'z ham: «Oqsil kam», «Uglevod ko‘p» (faqat rangga tayanmaymiz) */}
       {label}
+      {w.tone === 'low' ? ' kam' : w.tone === 'high' ? ' ko‘p' : ''}
     </span>
   );
 }

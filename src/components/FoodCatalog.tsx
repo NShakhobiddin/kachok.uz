@@ -8,7 +8,7 @@ import { foodImg } from '../data/foodImages';
 import { FOOD_MAP, portion } from '../data/foods';
 import { RECIPE_MAP, type RecipeInfo } from '../data/recipes';
 import type { NutritionPlan } from '../engine/nutrition';
-import { nextMealIndex } from '../engine/plate';
+import { fmtG, nextMealIndex } from '../engine/plate';
 import { isoDate } from '../lib/date';
 import { useDateKey } from '../lib/useToday';
 import { useStore } from '../store/useStore';
@@ -16,8 +16,11 @@ import type { FoodEntry } from '../types';
 import { MEALS_TO } from './FoodDiary';
 import { DishSheet } from './FoodGuide';
 import { RecipeSheet, useMealIdeas } from './Recipes';
-import { Icon } from './ui/Icon';
+import { Icon, type IconName } from './ui/Icon';
 import { Note } from './ui/Fold';
+
+/** bo'lim belgilari — emoji o'rniga ilovaning bir xil ikonkalari */
+const CAT_ICON: Record<Category, IconName> = { dish: 'plate', quick: 'clock', protein: 'dumbbell', light: 'moon' };
 
 type Meal = FoodEntry['meal'];
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -38,7 +41,7 @@ function Badge({ it }: { it: CatalogItem }) {
 
 function FoodCard({ it, meal, onOpen, onAdd }: { it: CatalogItem; meal: Meal; onOpen: () => void; onAdd: () => void }) {
   const img = foodImg(it.foodId, 'card');
-  const sub = it.kind === 'dish' ? `${it.serving} · ${it.kcal} kkal` : `${it.kcal} kkal · oqsil ${it.p} g`;
+  const sub = it.kind === 'dish' ? `${it.serving} · ${it.kcal} kkal` : `${it.kcal} kkal · oqsil ${fmtG(it.p)} g`;
   return (
     <div className="fc-card">
       <button className="fc-open" onClick={onOpen} aria-label={`${it.name}: ${sub}`}>
@@ -148,7 +151,7 @@ export function FoodCatalog({
           <div className="fc-cats" role="radiogroup" aria-label="Bo‘limlar">
             {CATEGORIES.map((c) => (
               <button key={c.id} role="radio" aria-checked={category === c.id} className={`fc-cat ${category === c.id ? 'on' : ''}`} onClick={() => pickCategory(category === c.id ? null : c.id)}>
-                <span aria-hidden="true">{c.emoji}</span>
+                <Icon name={CAT_ICON[c.id]} size={26} />
                 {c.name}
               </button>
             ))}

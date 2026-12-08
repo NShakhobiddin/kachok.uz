@@ -50,7 +50,10 @@ export default function Nutrition() {
   const [picked, setPicked] = useState<string | null>(null);
   const date = picked && picked < today ? picked : today;
   const setDate = (d: string) => setPicked(d >= today ? null : d);
-  const waterGoalMl = Math.round((np.waterL + (t.todayDay ? np.waterTrainingL : 0)) * 1000);
+  const logs = useStore((s) => s.logs);
+  // suv me'yori: mashg'ulot kuni +; o'tgan kun uchun — o'sha kuni mashg'ulot yozilganmi (bugungi reja emas)
+  const trainedOn = date === today ? !!t.todayDay || t.trainedToday : logs.some((l) => l.finishedAt && isoDate(new Date(l.startedAt)) === date);
+  const waterGoalMl = Math.round((np.waterL + (trainedOn ? np.waterTrainingL : 0)) * 1000);
   // ?r=<retsept> — to‘g‘ridan-to‘g‘ri retseptni ochish (bot xabari, ulashilgan havola)
   const [params, setParams] = useSearchParams();
   const deepRecipe = params.get('r');
@@ -255,7 +258,7 @@ export default function Nutrition() {
             <div className="row wrap gap-8 small">
               <span className="tag">Tola {np.fiber}+ g</span>
               <span className="tag">
-                Suv {np.waterL} L <span className="faint">+{np.waterTrainingL} L mashq kuni</span>
+                Suv {fmtKg(np.waterL)} L <span className="faint">+{fmtKg(np.waterTrainingL)} L mashq kuni</span>
               </span>
               <span className="tag">Oqsil har mahalda ~{np.proteinPerMeal} g</span>
             </div>
@@ -413,7 +416,7 @@ export default function Nutrition() {
           <Line k={`3. Maqsad: ${GOAL_TEXT[profile.goal]}`} v={`${np.kcal} kkal`} />
           <div className="divider" />
           <Line k={`Oqsil: ${(np.protein / np.refWeight).toFixed(1).replace('.', ',')} g/kg${np.refWeight < profile.weightKg ? ` (sog‘lom vazn ${fmtKg(np.refWeight)} kg)` : ''}`} v={`${np.protein} g`} />
-          <Line k="Yog‘: ~0.8 g/kg (kaloriyaning 20–35%)" v={`${np.fat} g`} />
+          <Line k="Yog‘: ~0,8 g/kg (kaloriyaning 20–35%)" v={`${np.fat} g`} />
           <Line k="Uglevod: qolgan kaloriya" v={`${np.carbs} g`} />
           <div className="divider" />
           {np.notes.map((n) => (

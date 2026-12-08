@@ -117,11 +117,11 @@ export function portionOptions(f: Pick<FoodItem, 'units'>): PortionOption[] {
   const u = f.units?.[0];
   if (!u) return [50, 100, 150, 200].map((g) => ({ chip: `${g} g`, label: `${g} g`, g }));
   // «5 dona», «0.5 L» — sonli o'lchov: sonning o'zi ko'paytiriladi («2,5 dona», «10 dona»)
-  const m = /^(\d+(?:\.\d+)?)\s+(.+)$/.exec(u.name);
+  const m = /^(\d+(?:[.,]\d+)?)\s+(.+)$/.exec(u.name);
   return [0.5, 1, 1.5, 2].map((k) => {
     const g = Math.round(u.g * k);
     if (m) {
-      const t = `${fmt(Number(m[1]) * k)} ${m[2]}`;
+      const t = `${fmt(Number(m[1].replace(',', '.')) * k)} ${m[2]}`;
       return { chip: t, label: t, g };
     }
     return { chip: k === 0.5 ? 'Yarim' : k === 1 ? `1 ${u.name}` : fmt(k), label: k === 0.5 ? `yarim ${u.name}` : `${fmt(k)} ${u.name}`, g };

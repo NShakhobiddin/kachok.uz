@@ -10,6 +10,7 @@ import { FOOD_CATS, FOOD_DB, normalize, portion, type FoodCat, type FoodItem } f
 import { GI_COLOR, GI_LABEL, energySplit, giFor, giLevel, glycemicLoad } from '../data/glycemic';
 import { RECIPE_MAP, RECIPE_PREFIX, fmtQty, type MealSlot } from '../data/recipes';
 import type { NutritionPlan } from '../engine/nutrition';
+import { fmtG } from '../engine/plate';
 import { isoDate } from '../lib/date';
 import { useStore } from '../store/useStore';
 import { MACRO_COLORS } from './charts';
@@ -283,7 +284,7 @@ export function ProductList() {
             <span className="grow stack" style={{ gap: 4, minWidth: 0, textAlign: 'left' }}>
               <span className="small strong ellipsis">{f.name}</span>
               <span className="tiny muted num">
-                100 g: <b style={{ color: 'var(--text)' }}>{f.kcal} kkal</b> · <span style={{ color: MACRO_COLORS.p }}>oqsil {String(Math.round(f.p * 10) / 10).replace('.', ',')} g</span> · uglevod {String(Math.round(f.c * 10) / 10).replace('.', ',')} g · yog‘ {String(Math.round(f.f * 10) / 10).replace('.', ',')} g
+                100 g: <b style={{ color: 'var(--text)' }}>{f.kcal} kkal</b> · <span style={{ color: MACRO_COLORS.p }}>oqsil {fmtG(f.p)} g</span> · uglevod {fmtG(f.c)} g · yog‘ {fmtG(f.f)} g
               </span>
               <SplitBar f={f} />
             </span>
@@ -356,7 +357,7 @@ function ProductBody({ f }: { f: FoodItem }) {
         </span>
         {pv && unit && (
           <span className="tiny muted num">
-            {qtyLabel(1, unit.name)} ({unit.g} g): {pv.kcal} kkal · oqsil {pv.p} g · uglevod {pv.c} g · yog‘ {pv.f} g
+            {qtyLabel(1, unit.name)} ({unit.g} g): {pv.kcal} kkal · oqsil {fmtG(pv.p)} g · uglevod {fmtG(pv.c)} g · yog‘ {fmtG(pv.f)} g
           </span>
         )}
       </div>

@@ -63,6 +63,7 @@ const P: Record<string, string> = {
   smile: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14c1.8 2.2 5.2 2.2 7 0M9 9.5v.1M15 9.5v.1',
   updown: 'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4',
   shuffle: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
 };
 
 export type IconName = keyof typeof P;

@@ -62,7 +62,7 @@ const LIST: Recipe[] = [
     min: 10,
     ing: [
       { id: 'oats', g: 60, name: 'Suli yormasi' },
-      { id: 'milk', g: 200, name: 'Sut 2.5%', unit: ML },
+      { id: 'milk', g: 200, name: 'Sut 2,5%', unit: ML },
       { id: 'tvorog-0', g: 100, name: 'Tvorog 0–2%' },
       { id: 'banana', g: 60, name: 'Banan', unit: DONA(120) },
       { text: 'Doljin (ixtiyoriy)' },
@@ -158,7 +158,7 @@ const LIST: Recipe[] = [
     meals: [0, 3],
     min: 3,
     ing: [
-      { id: 'milk', g: 300, name: 'Sut 2.5%', unit: ML },
+      { id: 'milk', g: 300, name: 'Sut 2,5%', unit: ML },
       { id: 'banana', g: 120, name: 'Banan', unit: DONA(120) },
       { id: 'whey', g: 30, name: 'Protein kukuni', unit: ['o‘lchov', 30] },
       { id: 'oats', g: 20, name: 'Suli yormasi' },
@@ -254,7 +254,7 @@ const LIST: Recipe[] = [
     ],
     steps: [
       'Go‘sht va piyozni yog‘da qovuring, sabzi va pomidor qo‘shib, 5 daqiqa dimlang.',
-      'Suv quying (4 kishiga ~1.2 L), qaynagach kartoshka va yuvilgan guruchni soling.',
+      'Suv quying (4 kishiga ~1,2 L), qaynagach kartoshka va yuvilgan guruchni soling.',
       'Past olovda 20 daqiqa pishiring. Qatiq va ko‘kat bilan torting.',
     ],
   },
@@ -589,7 +589,7 @@ const LIST: Recipe[] = [
     ],
     steps: [
       'Piyoz va sabzini yog‘da 5 daqiqa qovuring, pomidor qo‘shing.',
-      'Yuvilgan qizil yasmiq, kubik qilingan kartoshka va suv (4 kishiga ~1.2 L) qo‘shing.',
+      'Yuvilgan qizil yasmiq, kubik qilingan kartoshka va suv (4 kishiga ~1,2 L) qo‘shing.',
       '20–25 daqiqa past olovda pishiring — yasmiq erib, sho‘rva quyuqlashadi. Limon sharbati va zira bilan torting.',
     ],
   },

@@ -301,7 +301,7 @@ function MethodCard({ program, profile, meso, onChange }: { program: Program; pr
       <p className="small">
         {method === 'linear' ? (
           <>
-            <b>Har mashg‘ulotda og‘irroq.</b> Asosiy mashqlarda barcha takrorlar bajarilsa — oyoq +5 kg, yuqori tana +2.5 kg. Ikki marta yetmasa, vazn 10% tushadi va yana ko‘tariladi.
+            <b>Har mashg‘ulotda og‘irroq.</b> Asosiy mashqlarda barcha takrorlar bajarilsa — oyoq +5 kg, yuqori tana +2,5 kg. Ikki marta yetmasa, vazn 10% tushadi va yana ko‘tariladi.
           </>
         ) : cur.deload ? (
           <>

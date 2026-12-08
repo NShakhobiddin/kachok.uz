@@ -90,7 +90,7 @@ export async function exportProgramPdf(program: Program, profile: Profile, kcalA
     T(
       'Har bir setdan keyin vazn va takrorni katakka yozing (masalan 60x10). RIR — setdan keyin yana necha marta qila olishingiz. Barcha setlarda yuqori takrorga yetsangiz, keyingi safar vaznni oshiring.' +
         (program.method === 'strength' ? ' @% — bir martalik maksimumingiz (1RM) dan foiz; har hafta oshadi.' : '') +
-        (program.method === 'linear' ? ' "+kg" — barcha takrorlar bajarilsa, keyingi safar: oyoq +5 kg, yuqori tana +2.5 kg.' : ''),
+        (program.method === 'linear' ? ' "+kg" — barcha takrorlar bajarilsa, keyingi safar: oyoq +5 kg, yuqori tana +2,5 kg.' : ''),
     ),
     W - 2 * M,
   );
@@ -221,13 +221,13 @@ export async function exportProgramPdf(program: Program, profile: Profile, kcalA
   doc.setFontSize(9.5);
   const rules = [
     'Razminka: 5 daqiqa yengil kardio + birinchi mashqda 2–3 ta yengil isinish seti (40%, 60%, 80%).',
-    'Progressiya: barcha setlarda yuqori takrorga yetsangiz — keyingi safar vaznni 2.5–5% oshiring.',
+    'Progressiya: barcha setlarda yuqori takrorga yetsangiz — keyingi safar vaznni 2,5–5% oshiring.',
     'RIR 2 — setni yana 2 marta qila oladigan holatda tugatish. Har setni "muvaffaqiyatsizlik"gacha olib borish shart emas.',
     program.method === 'strength'
       ? `Har ${program.mesoWeeks}-haftada yengillashtirish (deload): asosiy mashqlar 3×5, eng og‘ir vazningizning (1 marta) 65%i, qolganlarida setlar ~2 baravar kam, vazn ~15% yengil, 4+ takror zaxira bilan.`
       : `Har ${program.mesoWeeks}-haftada yengillashtirish (deload): setlar ~2 baravar kam, vazn ~15% yengil, 4+ takror zaxira bilan.`,
     'O‘tkir og‘riq — darhol to‘xtang. Mushak charchog‘i normal, bo‘g‘imdagi og‘riq normal emas.',
-    'Uyqu 7–9 soat, oqsil har mahalda ~0.4 g/kg — mushak dam olishda o‘sadi.',
+    'Uyqu 7–9 soat, oqsil har mahalda ~0,4 g/kg — mushak dam olishda o‘sadi.',
   ];
   for (const r of rules) {
     const lines = doc.splitTextToSize(T('• ' + r), W - 2 * M);

@@ -128,7 +128,8 @@ export default function Home() {
             ? `${DAYS[sel]} — dam olish kuni. Bugungi kunga qaytish uchun tugmani bosing.`
             : `Bugun dam olish kuni. Mushaklar dam olganda o‘sadi. Xohlasangiz, ${stretchMin} daqiqalik yengil cho‘zilish qiling.${nextText ? ` Keyingi mashq — ${nextText}.` : ''}`;
 
-  const waterGoal = Math.round((np.waterL + (t.todayDay ? np.waterTrainingL : 0)) * 1000);
+  // ovqat sahifasi bilan bir xil: reja kuni yoki bugun erkin mashg'ulot qilingan bo'lsa — mashq kuni me'yori
+  const waterGoal = Math.round((np.waterL + (t.todayDay || t.trainedToday ? np.waterTrainingL : 0)) * 1000);
   const glasses = Math.round(waterMl / 250);
   const glassesGoal = Math.max(1, Math.round(waterGoal / 250));
 

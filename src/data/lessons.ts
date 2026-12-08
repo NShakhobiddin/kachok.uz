@@ -77,8 +77,8 @@ export const LESSONS: Lesson[] = [
         source: 'mifflin1990',
       },
       {
-        title: 'Shoshilmang: haftasiga 0.5–0.7%',
-        text: "Sekin ozganlar (haftasiga ~0.7%) mushakni saqlab, hatto oshirgan; tez ozganlar (1.4%) mushak yo‘qotgan. 80 kg odam uchun bu haftasiga ~0.5 kg.",
+        title: 'Shoshilmang: haftasiga 0,5–0,7%',
+        text: "Sekin ozganlar (haftasiga ~0,7%) mushakni saqlab, hatto oshirgan; tez ozganlar (1,4%) mushak yo‘qotgan. 80 kg odam uchun bu haftasiga ~0,5 kg.",
         scene: 'fat-cells',
         source: 'garthe2011',
       },
@@ -102,7 +102,7 @@ export const LESSONS: Lesson[] = [
     ],
     quiz: [
       { q: 'Yog‘ yo‘qotishning asosiy sharti nima?', options: ["Ko‘p ter to‘kish", 'Kaloriya taqchilligi', 'Kechqurun ovqat yemaslik'], correct: 1, explain: "Faqat energiya taqchilligi yog‘ni kamaytiradi; ter — bu suv." },
-      { q: '80 kg odam uchun optimal ozish tezligi?', options: ['Haftasiga 2 kg', 'Haftasiga ~0.5 kg', 'Oyiga 10 kg'], correct: 1, explain: "Haftasiga vaznning 0.5–0.7% i mushakni saqlaydi." },
+      { q: '80 kg odam uchun optimal ozish tezligi?', options: ['Haftasiga 2 kg', 'Haftasiga ~0,5 kg', 'Oyiga 10 kg'], correct: 1, explain: "Haftasiga vaznning 0,5–0,7% i mushakni saqlaydi." },
       { q: "Press mashqi qorin yog‘ini ketkazadimi?", options: ['Ha, aynan o‘sha joydan', "Yo‘q, yog‘ butun tanadan ketadi"], correct: 1, explain: "Nuqtali ozish tadqiqotlarda tasdiqlanmagan." },
     ],
   },
@@ -129,7 +129,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Progressiv yuklama',
-        text: "Tana faqat yangi talabga moslashadi. Har hafta ozgina ko‘proq: +1 takror yoki +2.5 kg. GYMbos har bir set uchun buni o‘zi hisoblab beradi.",
+        text: "Tana faqat yangi talabga moslashadi. Har hafta ozgina ko‘proq: +1 takror yoki +2,5 kg. GYMbos har bir set uchun buni o‘zi hisoblab beradi.",
         scene: 'stairs',
         source: 'acsm2026',
       },
@@ -141,7 +141,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: "Massa: ozgina ortiqcha, «iflos massa» emas",
-        text: "Me’yordan 5–12% ko‘p kaloriya (boshlovchiga ko‘proq, tajribaliga kamroq) va haftasiga vaznning 0.25–0.5% ortishi — mushak uchun yetarli. Ko‘prog‘i asosan yog‘ bo‘ladi.",
+        text: "Me’yordan 5–12% ko‘p kaloriya (boshlovchiga ko‘proq, tajribaliga kamroq) va haftasiga vaznning 0,25–0,5% ortishi — mushak uchun yetarli. Ko‘prog‘i asosan yog‘ bo‘ladi.",
         scene: 'balance-surplus',
         source: 'iraki2019',
       },
@@ -169,7 +169,7 @@ export const LESSONS: Lesson[] = [
     slides: [
       {
         title: 'Ikki bosqichli progressiya',
-        text: "Masalan 3×8–12. Avval vaznni o‘zgartirmay takrorlarni oshirasiz: 8, 9, 10... Barcha setlarda 12 bo‘lsa — vazn +2.5 kg va yana 8 dan boshlanadi.",
+        text: "Masalan 3×8–12. Avval vaznni o‘zgartirmay takrorlarni oshirasiz: 8, 9, 10... Barcha setlarda 12 bo‘lsa — vazn +2,5 kg va yana 8 dan boshlanadi.",
         scene: 'stairs',
         source: 'acsm2026',
       },
@@ -270,7 +270,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Chiziqli progressiya',
-        text: "Yangi boshlovchi tanasi 2–3 kunda tiklanadi — shuning uchun har mashg‘ulotda vazn oshadi: oyoq +5 kg, yuqori tana +2.5 kg. Ikki marta yetmasa — vazn 10% tushadi va yana chiqiladi. Bir necha oy davom etadi.",
+        text: "Yangi boshlovchi tanasi 2–3 kunda tiklanadi — shuning uchun har mashg‘ulotda vazn oshadi: oyoq +5 kg, yuqori tana +2,5 kg. Ikki marta yetmasa — vazn 10% tushadi va yana chiqiladi. Bir necha oy davom etadi.",
         scene: 'stairs',
         source: 'rippetoe2014',
       },
@@ -299,17 +299,17 @@ export const LESSONS: Lesson[] = [
     minutes: 3,
     icon: 'food',
     plate: 'green',
-    summary: "1.6–2.2 g/kg, 4 mahalga bo‘lib, mahalliy mahsulotlardan.",
+    summary: "1,6–2,2 g/kg, 4 mahalga bo‘lib, mahalliy mahsulotlardan.",
     slides: [
       {
         title: 'Qancha?',
-        text: "Kuniga ~1.6 g/kg dan keyin mushak o‘sishiga qo‘shimcha foyda deyarli yo‘q; xavfsizlik uchun 2.2 g/kg gacha. 75 kg odam uchun — 120–165 g.",
+        text: "Kuniga ~1,6 g/kg dan keyin mushak o‘sishiga qo‘shimcha foyda deyarli yo‘q; xavfsizlik uchun 2,2 g/kg gacha. 75 kg odam uchun — 120–165 g.",
         scene: 'plate',
         source: 'morton2018',
       },
       {
         title: 'Qachon?',
-        text: "Bir mahalda hammasini emas: kamida 4 mahalga ~0.4 g/kg dan (75 kg uchun ~30 g). Mashqdan keyingi «30 daqiqalik oyna» — mif emas, lekin kunlik jami muhimroq.",
+        text: "Bir mahalda hammasini emas: kamida 4 mahalga ~0,4 g/kg dan (75 kg uchun ~30 g). Mashqdan keyingi «30 daqiqalik oyna» — mif emas, lekin kunlik jami muhimroq.",
         scene: 'protein-day',
         source: 'schoenfeld2018meal',
       },
@@ -327,8 +327,8 @@ export const LESSONS: Lesson[] = [
       },
     ],
     quiz: [
-      { q: '80 kg odam uchun kunlik oqsil?', options: ['40 g', '130–175 g', '400 g'], correct: 1, explain: '1.6–2.2 g/kg × 80 ≈ 130–175 g.' },
-      { q: "Oqsilni qanday taqsimlash yaxshi?", options: ['Bir mahalda', '4 mahalga bo‘lib'], correct: 1, explain: 'Har mahalda ~0.4 g/kg.' },
+      { q: '80 kg odam uchun kunlik oqsil?', options: ['40 g', '130–175 g', '400 g'], correct: 1, explain: '1,6–2,2 g/kg × 80 ≈ 130–175 g.' },
+      { q: "Oqsilni qanday taqsimlash yaxshi?", options: ['Bir mahalda', '4 mahalga bo‘lib'], correct: 1, explain: 'Har mahalda ~0,4 g/kg.' },
     ],
   },
   {
@@ -385,7 +385,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Energiya balansi',
-        text: "Sarf = o‘rtacha iste’mol − 7 700 × (vazn o‘zgarishi / kun). Masalan, 3 haftada kuniga 2 000 kkal yedingiz va 0.6 kg yo‘qotdingiz: 2 000 + 7 700 × 0.6 / 21 ≈ 2 220 kkal — bu sizning haqiqiy sarfingiz.",
+        text: "Sarf = o‘rtacha iste’mol − 7 700 × (vazn o‘zgarishi / kun). Masalan, 3 haftada kuniga 2 000 kkal yedingiz va 0,6 kg yo‘qotdingiz: 2 000 + 7 700 × 0.6 / 21 ≈ 2 220 kkal — bu sizning haqiqiy sarfingiz.",
         scene: 'balance-deficit',
         source: 'hall2008',
       },
@@ -416,7 +416,7 @@ export const LESSONS: Lesson[] = [
     quiz: [
       { q: 'Kuniga 2 500 kkal yeysiz, vazn 3 hafta o‘zgarmadi. Sarfingiz?', options: ['~2 000', '~2 500', '~3 000'], correct: 1, explain: 'Vazn o‘zgarmasa — iste’mol sarfga teng.' },
       { q: 'Bel/bo‘y nisbatining oddiy chegarasi?', options: ['0.3', '0.5', '0.8'], correct: 1, explain: 'Bel bo‘yingizning yarmidan kam bo‘lsin (Ashwell 2012).' },
-      { q: 'Nega kunlik tortilishdagi sakrashlarga e’tibor bermaslik kerak?', options: ['Tarozi buzuq', 'Suv va tuz vaznni kunda 0.5–1 kg o‘zgartiradi', 'Vazn muhim emas'], correct: 1, explain: 'Trend (silliqlangan chiziq) haqiqiy o‘zgarishni ko‘rsatadi.' },
+      { q: 'Nega kunlik tortilishdagi sakrashlarga e’tibor bermaslik kerak?', options: ['Tarozi buzuq', 'Suv va tuz vaznni kunda 0,5–1 kg o‘zgartiradi', 'Vazn muhim emas'], correct: 1, explain: 'Trend (silliqlangan chiziq) haqiqiy o‘zgarishni ko‘rsatadi.' },
     ],
   },
   {
@@ -498,13 +498,13 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Suyaklar',
-        text: "Og‘ir kuch mashqlari suyakka bosim berib, zichlikni oshiradi: osteopeniyali ayollarda 8 oyda bel umurtqalari +2.9%.",
+        text: "Og‘ir kuch mashqlari suyakka bosim berib, zichlikni oshiradi: osteopeniyali ayollarda 8 oyda bel umurtqalari +2,9%.",
         scene: 'bone',
         source: 'watson2018',
       },
       {
         title: 'Yurak va qon bosimi',
-        text: "Dinamik kuch mashqlari qon bosimini pasaytiradi. 2-tur diabetda HbA1c ~0.6% ga kamayadi — bu ba’zi dorilar ta’siriga yaqin.",
+        text: "Dinamik kuch mashqlari qon bosimini pasaytiradi. 2-tur diabetda HbA1c ~0,6% ga kamayadi — bu ba’zi dorilar ta’siriga yaqin.",
         scene: 'heart',
         source: 'cornelissen2013',
       },
@@ -516,7 +516,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Yosh — to‘siq emas',
-        text: "50 yoshdan oshganlar ham 20 haftada o‘rtacha 1.1 kg mushak qo‘shgan. Mushak — keksalikda mustaqil hayotning kafolati.",
+        text: "50 yoshdan oshganlar ham 20 haftada o‘rtacha 1,1 kg mushak qo‘shgan. Mushak — keksalikda mustaqil hayotning kafolati.",
         scene: 'fig:goblet-squat',
         source: 'peterson2011',
       },
@@ -585,7 +585,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Suv',
-        text: "Kunlik umumiy suv: ayollar ~2.0 L, erkaklar ~2.5 L (ovqatdagi suv bilan birga) + mashq kunlari qo‘shimcha. Siydik rangi och sariq bo‘lsa — yetarli.",
+        text: "Kunlik umumiy suv: ayollar ~2,0 L, erkaklar ~2,5 L (ovqatdagi suv bilan birga) + mashq kunlari qo‘shimcha. Siydik rangi och sariq bo‘lsa — yetarli.",
         scene: 'water',
         source: 'efsa2010',
       },

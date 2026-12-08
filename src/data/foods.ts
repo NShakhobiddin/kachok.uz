@@ -104,8 +104,8 @@ export const FOOD_DB: FoodItem[] = [
   F('hotdog-sausage', 'Sosiska', 'meat', 266, 11, 24, 2, [{ name: 'dona', g: 50 }]),
 
   // Sut mahsulotlari
-  F('milk', 'Sut 2.5%', 'dairy', 52, 2.9, 2.5, 4.7, [{ name: 'stakan', g: 250 }]),
-  F('qatiq', 'Qatiq / kefir 2.5%', 'dairy', 53, 3, 2.5, 4, [{ name: 'stakan', g: 250 }], 'kefir'),
+  F('milk', 'Sut 2,5%', 'dairy', 52, 2.9, 2.5, 4.7, [{ name: 'stakan', g: 250 }]),
+  F('qatiq', 'Qatiq / kefir 2,5%', 'dairy', 53, 3, 2.5, 4, [{ name: 'stakan', g: 250 }], 'kefir'),
   F('suzma', 'Suzma', 'dairy', 140, 12, 8, 4, [{ name: 'osh qoshiq', g: 30 }, { name: 'porsiya', g: 150 }]),
   F('tvorog', 'Tvorog 5%', 'dairy', 121, 17, 5, 3, [{ name: 'porsiya', g: 180 }], 'tvorog'),
   F('tvorog-0', 'Tvorog 0–2%', 'dairy', 90, 18, 1.5, 3.3, [{ name: 'porsiya', g: 180 }], 'tvorog'),
@@ -184,7 +184,7 @@ export const FOOD_DB: FoodItem[] = [
   // Ichimliklar (100 ml)
   F('tea', 'Choy (shakarsiz)', 'drink', 1, 0, 0, 0.2, [{ name: 'piyola', g: 150 }], 'kok choy qora choy'),
   F('coffee-milk', 'Qahva sut bilan', 'drink', 40, 2, 2, 3.5, [{ name: 'chashka', g: 200 }], 'kofe latte'),
-  F('cola', 'Gazli ichimlik (shakarli)', 'drink', 42, 0, 0, 10.6, [{ name: 'stakan', g: 250 }, { name: '0.5 L', g: 500 }], 'kola'),
+  F('cola', 'Gazli ichimlik (shakarli)', 'drink', 42, 0, 0, 10.6, [{ name: 'stakan', g: 250 }, { name: '0,5 L', g: 500 }], 'kola'),
   F('juice', 'Sharbat', 'drink', 45, 0.5, 0.1, 11, [{ name: 'stakan', g: 250 }], 'sok'),
   F('kompot', 'Kompot', 'drink', 60, 0.2, 0, 15, [{ name: 'stakan', g: 250 }]),
   F('ayran', 'Ayron', 'drink', 27, 1.5, 1.2, 2, [{ name: 'stakan', g: 250 }], 'ayran'),

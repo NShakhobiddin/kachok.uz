@@ -8,6 +8,7 @@ import { giShort } from '../data/glycemic';
 import { foodImg } from '../data/foodImages';
 import { foodEmoji, portionOptions, qtyLabel, quickFoods, shortName } from '../data/quickFoods';
 import type { TdeeEstimate } from '../engine/nutrition';
+import { fmtG } from '../engine/plate';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
 import { MACRO_COLORS } from './charts';
@@ -22,12 +23,11 @@ export const MEALS_TO = ['Nonushtaga', 'Tushlikka', 'Kechki ovqatga', 'Tamaddiga
 type Meal = FoodEntry['meal'];
 
 const uid = () => Math.random().toString(36).slice(2, 10);
-const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /** "1 kosa · oqsil 12 g · uglevod 40 g · yog‘ 9 g" — bo'sh qismlarsiz (qo'lda kiritilganda faqat kaloriya bo'lishi mumkin) */
 export function entryMeta(e: FoodEntry): string {
   const parts = [e.label ?? (e.g ? `${e.g} g` : '')];
-  if (e.p || e.c || e.f) parts.push(`oqsil ${r1(e.p)} g`, `uglevod ${r1(e.c)} g`, `yog‘ ${r1(e.f)} g`);
+  if (e.p || e.c || e.f) parts.push(`oqsil ${fmtG(e.p)} g`, `uglevod ${fmtG(e.c)} g`, `yog‘ ${fmtG(e.f)} g`);
   return parts.filter(Boolean).join(' · ');
 }
 
@@ -188,7 +188,9 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
                       {img ? <img src={img} alt="" loading="lazy" /> : <span className="qf-emo">{foodEmoji(f)}</span>}
                       <b>{shortName(f.name)}</b>
                       <span className="num">
-                        {u ? qtyLabel(1, u.name) : '100 g'} · {portion(f, u?.g ?? 100).kcal}
+                        {u ? qtyLabel(1, u.name) : '100 g'}
+                        <br />
+                        {portion(f, u?.g ?? 100).kcal} kkal
                       </span>
                     </button>
                   );
@@ -246,7 +248,7 @@ function FoodList({ items, onPick }: { items: FoodItem[]; onPick: (f: FoodItem) 
             <span className="stack grow" style={{ gap: 2, minWidth: 0, textAlign: 'left' }}>
               <span className="small strong">{f.name}</span>
               <span className="tiny faint num">
-                {u ? (f.noGram ? qtyLabel(1, u.name) : `${qtyLabel(1, u.name)} (${u.g} g)`) : '100 g'} · oqsil {v.p} g
+                {u ? (f.noGram ? qtyLabel(1, u.name) : `${qtyLabel(1, u.name)} (${u.g} g)`) : '100 g'} · oqsil {fmtG(v.p)} g
               </span>
             </span>
             <span className="small num" style={{ flex: 'none' }}>
@@ -300,7 +302,7 @@ function PortionStep({
       <div>
         <h3 className="title">{food.name}</h3>
         <p className="tiny faint num mt-4">
-          {food.noGram ? '1 porsiya' : '100 g'}: {food.kcal} kkal · oqsil {food.p} g · uglevod {food.c} g · yog‘ {food.f} g
+          {food.noGram ? '1 porsiya' : '100 g'}: {food.kcal} kkal · oqsil {fmtG(food.p)} g · uglevod {fmtG(food.c)} g · yog‘ {fmtG(food.f)} g
           {giShort(food)}
         </p>
       </div>
@@ -332,9 +334,9 @@ function PortionStep({
           </span>
         </span>
         <span className="small num" style={{ textAlign: 'right' }}>
-          <span style={{ color: MACRO_COLORS.p }}>Oqsil {v.p} g</span>
+          <span style={{ color: MACRO_COLORS.p }}>Oqsil {fmtG(v.p)} g</span>
           <br />
-          <span style={{ color: MACRO_COLORS.c }}>Uglevod {v.c} g</span> · <span style={{ color: MACRO_COLORS.f }}>Yog‘ {v.f} g</span>
+          <span style={{ color: MACRO_COLORS.c }}>Uglevod {fmtG(v.c)} g</span> · <span style={{ color: MACRO_COLORS.f }}>Yog‘ {fmtG(v.f)} g</span>
         </span>
       </div>
       <MealChips meal={meal} setMeal={setMeal} />

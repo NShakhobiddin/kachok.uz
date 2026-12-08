@@ -164,7 +164,7 @@ export const BENEFITS: Record<BenefitId, { name: string; icon: string; x: number
     icon: 'bone',
     x: 40,
     y: 116,
-    text: "Og‘irlik suyakka bosim beradi va suyak hujayralari zichlikni oshiradi. 8 oylik og‘ir kuch mashqi bel umurtqalari zichligini +2.9% oshirgan.",
+    text: "Og‘irlik suyakka bosim beradi va suyak hujayralari zichlikni oshiradi. 8 oylik og‘ir kuch mashqi bel umurtqalari zichligini +2,9% oshirgan.",
     source: 'watson2018',
   },
   heart: {
@@ -252,7 +252,7 @@ export const BENEFITS: Record<BenefitId, { name: string; icon: string; x: number
     icon: 'flame',
     x: 38,
     y: 88,
-    text: "Mushak massasi oshsa, tinch holatdagi energiya sarfi ortadi; 10 haftalik kuch mashqi ~1.8 kg yog‘ni kamaytirgan.",
+    text: "Mushak massasi oshsa, tinch holatdagi energiya sarfi ortadi; 10 haftalik kuch mashqi ~1,8 kg yog‘ni kamaytirgan.",
     source: 'westcott2012',
   },
 };

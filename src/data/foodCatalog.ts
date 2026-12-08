@@ -58,11 +58,11 @@ export function lighterTips(d: DishView): LighterTip[] {
 }
 
 export type Category = 'dish' | 'quick' | 'protein' | 'light';
-export const CATEGORIES: { id: Category; name: string; emoji: string }[] = [
-  { id: 'dish', name: 'Milliy taomlar', emoji: '🍚' },
-  { id: 'quick', name: 'Tez — 15 daq', emoji: '⚡' },
-  { id: 'protein', name: 'Oqsilga boy', emoji: '💪' },
-  { id: 'light', name: 'Yengil kechki', emoji: '🌙' },
+export const CATEGORIES: { id: Category; name: string }[] = [
+  { id: 'dish', name: 'Milliy taomlar' },
+  { id: 'quick', name: 'Tez — 15 daq' },
+  { id: 'protein', name: 'Oqsilga boy' },
+  { id: 'light', name: 'Yengil kechki' },
 ];
 
 export interface CatalogItem {

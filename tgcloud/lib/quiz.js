@@ -15,11 +15,11 @@ export const QUIZ = [
   "80 kg odam uchun optimal ozish tezligi?",
   [
    "Haftasiga 2 kg",
-   "Haftasiga ~0.5 kg",
+   "Haftasiga ~0,5 kg",
    "Oyiga 10 kg"
   ],
   1,
-  "Haftasiga vaznning 0.5–0.7% i mushakni saqlaydi.",
+  "Haftasiga vaznning 0,5–0,7% i mushakni saqlaydi.",
   "Ozishning yagona qonuni"
  ],
  [
@@ -161,7 +161,7 @@ export const QUIZ = [
    "130–175 g"
   ],
   2,
-  "1.6–2.2 g/kg × 80 ≈ 130–175 g.",
+  "1,6–2,2 g/kg × 80 ≈ 130–175 g.",
   "Oqsil: qancha, qachon, qayerdan"
  ],
  [
@@ -171,7 +171,7 @@ export const QUIZ = [
    "4 mahalga bo‘lib"
   ],
   1,
-  "Har mahalda ~0.4 g/kg.",
+  "Har mahalda ~0,4 g/kg.",
   "Oqsil: qancha, qachon, qayerdan"
  ],
  [
@@ -222,7 +222,7 @@ export const QUIZ = [
   [
    "Vazn muhim emas",
    "Tarozi buzuq",
-   "Suv va tuz vaznni kunda 0.5–1 kg o‘zgartiradi"
+   "Suv va tuz vaznni kunda 0,5–1 kg o‘zgartiradi"
   ],
   2,
   "Trend (silliqlangan chiziq) haqiqiy o‘zgarishni ko‘rsatadi.",

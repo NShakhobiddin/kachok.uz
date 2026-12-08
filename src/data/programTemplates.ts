@@ -30,7 +30,7 @@ export const PROGRAM_TEMPLATES: ProgramTemplate[] = [
     name: 'Kuch 3×5 — chiziqli',
     author: 'Mark Rippetoe («Starting Strength») va StrongLifts 5×5 g‘oyasida',
     who: 'Zalga endi kelganlar: kuch har mashg‘ulotda o‘sadigan eng tez davr.',
-    how: 'Har mashg‘ulotda o‘tirib-turish va navbat bilan ikki xil kun (A/B). Barcha takrorlar bajarilsa — keyingi safar oyoqqa +5 kg, yuqori tanaga +2.5 kg.',
+    how: 'Har mashg‘ulotda o‘tirib-turish va navbat bilan ikki xil kun (A/B). Barcha takrorlar bajarilsa — keyingi safar oyoqqa +5 kg, yuqori tanaga +2,5 kg.',
     days: 3,
     level: 'Boshlovchi',
     method: 'linear',

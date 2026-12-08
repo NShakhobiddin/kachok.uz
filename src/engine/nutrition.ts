@@ -153,8 +153,8 @@ export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number)
   const meals = 4;
   const weeklyChangeKg = Math.round((ratePct / 100) * p.weightKg * 100) / 100;
 
-  if (p.goal === 'muscle') notes.push('Haftasiga vaznning ~0.25–0.5% qo‘shilishi — asosan mushak, kam yog‘.');
-  if (p.goal === 'fatLoss') notes.push('Haftasiga vaznning ~0.5–0.7% kamayishi — mushakni saqlagan holda yog‘ yo‘qotish uchun optimal.');
+  if (p.goal === 'muscle') notes.push('Haftasiga vaznning ~0,25–0,5% qo‘shilishi — asosan mushak, kam yog‘.');
+  if (p.goal === 'fatLoss') notes.push('Haftasiga vaznning ~0,5–0,7% kamayishi — mushakni saqlagan holda yog‘ yo‘qotish uchun optimal.');
   if (refW < p.weightKg) notes.push(`Oqsil miqdori umumiy vazn emas, mo‘ljal vazn (~${Math.round(refW)} kg) bo‘yicha hisoblandi.`);
 
   return {
@@ -292,8 +292,8 @@ export const FOODS: Record<string, Food> = {
   fish: { id: 'fish', name: 'Oq baliq (pishirilgan)', kcal: 105, p: 22, f: 1.5, c: 0, tags: ['fish'] },
   egg: { id: 'egg', name: 'Tuxum', unit: { name: 'dona', g: 55 }, kcal: 143, p: 12.6, f: 9.5, c: 0.7, tags: ['egg'] },
   tvorog: { id: 'tvorog', name: 'Tvorog 5%', kcal: 121, p: 17, f: 5, c: 3, tags: ['dairy'] },
-  qatiq: { id: 'qatiq', name: 'Qatiq / kefir 2.5%', kcal: 53, p: 3, f: 2.5, c: 4, tags: ['dairy'] },
-  milk: { id: 'milk', name: 'Sut 2.5%', kcal: 52, p: 2.9, f: 2.5, c: 4.7, tags: ['dairy'] },
+  qatiq: { id: 'qatiq', name: 'Qatiq / kefir 2,5%', kcal: 53, p: 3, f: 2.5, c: 4, tags: ['dairy'] },
+  milk: { id: 'milk', name: 'Sut 2,5%', kcal: 52, p: 2.9, f: 2.5, c: 4.7, tags: ['dairy'] },
   chickpea: { id: 'chickpea', name: 'No‘xat (pishgan)', kcal: 164, p: 8.9, f: 2.6, c: 27, tags: ['veg'] },
   mung: { id: 'mung', name: 'Mosh (pishgan)', kcal: 105, p: 7, f: 0.4, c: 19, tags: ['veg'] },
   rice: { id: 'rice', name: 'Guruch (pishgan)', kcal: 130, p: 2.7, f: 0.3, c: 28, tags: ['veg'] },

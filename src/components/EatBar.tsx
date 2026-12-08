@@ -53,7 +53,13 @@ export function EatBar({
         </div>
         <button className={`btn grow eat-btn ${added ? 'btn-secondary' : 'btn-primary'}`} disabled={added} onClick={onAdd}>
           <Icon name={added ? 'check' : 'plus'} size={20} stroke={2.5} />
-          {added ? 'Qo‘shildi' : `Yedim · ${kcal}`}
+          {added ? (
+            'Qo‘shildi'
+          ) : (
+            <span>
+              Yedim · {kcal} <small style={{ fontSize: '0.75em', opacity: 0.75 }}>kkal</small>
+            </span>
+          )}
         </button>
       </div>
       <button className="eat-meal" onClick={() => setPick((v) => !v)} disabled={added} aria-expanded={pick}>

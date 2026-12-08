@@ -41,6 +41,8 @@ describe('Ovqat qo‘shish: tez tanlov', () => {
   it('sonli o‘lchov («5 dona», «0.5 L») va o‘lchovsiz taom', () => {
     expect(portionOptions({ units: [{ name: '5 dona', g: 250 }] }).map((x) => x.chip)).toEqual(['2,5 dona', '5 dona', '7,5 dona', '10 dona']);
     expect(portionOptions({ units: [{ name: '0.5 L', g: 500 }] })[3].label).toBe('1 L');
+    // o'lchov nomi vergul bilan yozilgan bo'lsa ham («0,5 L») son ko'paytiriladi
+    expect(portionOptions({ units: [{ name: '0,5 L', g: 500 }] }).map((o) => o.chip)).toEqual(['0,25 L', '0,5 L', '0,75 L', '1 L']);
     expect(portionOptions({}).map((x) => x.g)).toEqual([50, 100, 150, 200]);
   });
 });

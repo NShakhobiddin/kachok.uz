@@ -23,6 +23,8 @@ export interface PlateTargets {
 
 /** 2810 → "2 810" (bo'linmas bo'shliq bilan — satr ko'chganda raqam bo'linmaydi) */
 export const fmtKcal = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+/** grammlar: 24.25 → "24,3" (o'nlik — vergul bilan) */
+export const fmtG = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
 
 /**
  * Oqsil, uglevod, yog' — so'z bilan. Kun davomida baholanadi: yeyilgan kaloriya ulushiga nisbatan
