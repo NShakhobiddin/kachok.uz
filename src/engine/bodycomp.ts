@@ -11,7 +11,7 @@ export const WHTR_ZONES = [
   { max: 0.4, name: 'Juda ozg‘in', tone: 'warn' },
   { max: 0.5, name: 'Sog‘lom', tone: 'good' },
   { max: 0.6, name: 'Xavf oshgan', tone: 'warn' },
-  { max: 9, name: 'Yuqori xavf', tone: 'bad' },
+  { max: 9, name: 'E’tibor bering', tone: 'bad' },
 ] as const;
 
 export function whtrZone(r: number) {

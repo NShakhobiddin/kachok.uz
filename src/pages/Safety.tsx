@@ -196,7 +196,7 @@ export default function Safety() {
       {/* Xavfli mashqlar */}
       <section className="section">
         <div className="section-head">
-          <h2>Yuqori xavfli mashqlar</h2>
+          <h2>Texnika muhim bo‘lgan mashqlar</h2>
           <span className="small muted">{high.length} ta</span>
         </div>
         <Note label="Nega ular dasturda bor">
@@ -240,8 +240,8 @@ export default function Safety() {
           </div>
         )}
         <Note className="mt-8" label="Xavf darajalari">
-          Xavf darajasi: <b style={{ color: RISK_INFO[1].color }}>past</b> — {RISK_INFO[1].text.toLowerCase()} <b style={{ color: RISK_INFO[2].color }}>O‘rta</b> — {RISK_INFO[2].text.toLowerCase()}{' '}
-          <b style={{ color: RISK_INFO[3].color }}>Yuqori</b> — {RISK_INFO[3].text.toLowerCase()}
+          Xavf darajasi: <b style={{ color: RISK_INFO[1].color }}>Past</b> — {RISK_INFO[1].text.toLowerCase()} <b style={{ color: RISK_INFO[2].color }}>O‘rta</b> — {RISK_INFO[2].text.toLowerCase()}{' '}
+          <b style={{ color: RISK_INFO[3].color }}>Texnika muhim</b> — {RISK_INFO[3].text.toLowerCase()}
         </Note>
       </section>
 

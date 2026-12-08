@@ -52,7 +52,7 @@ export const RISK_INFO: Record<Risk, { name: string; tag: string; color: string;
     text: 'Holat yoki texnika xatosi bo‘g‘imni sezilarli zo‘riqtiradi, muvozanat yoki ushlash yo‘qolishi mumkin.',
   },
   3: {
-    name: 'Yuqori',
+    name: 'Texnika muhim',
     tag: 'Texnika muhim',
     color: 'var(--red)',
     soft: 'var(--red-soft)',
