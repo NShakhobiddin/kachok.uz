@@ -82,9 +82,17 @@ export function liftForecastTo(exIds: string[], logs: WorkoutLog[], end: Date, n
 
 export type Effort = 'easy' | 'good' | 'hard';
 
+/**
+ * Savoldagi maqsad zaxira: butun son 0..4. Tavsiyada 2,5 (kuch bloki) yoki 6 (yengillashtirish) bo'lishi mumkin —
+ * javob («Yaxshi») bilan solishtirish va keyingi set vazni shu bitta qiymat bo'yicha (aks holda «Yaxshi» → «Qiyin»)
+ */
+export function effortTarget(rir: number): number {
+  return Math.max(0, Math.min(4, Math.round(rir)));
+}
+
 /** Javob → zaxira (RIR): «Yaxshi» — reja bo'yicha, «Oson» — 2 takror ko'p, «Qiyin» — 2 takror kam (0..4) */
 export function effortRir(e: Effort, target: number): number {
-  const t = Math.max(0, Math.min(4, Math.round(target)));
+  const t = effortTarget(target);
   return e === 'good' ? t : e === 'easy' ? Math.min(4, t + 2) : Math.max(0, t - 2);
 }
 

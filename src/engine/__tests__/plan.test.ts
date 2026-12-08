@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISE_MAP } from '../../data/exercises';
 import type { SetLog, WorkoutLog } from '../../types';
-import { effortOf, effortRir, lastWorkKg, lightWeekAhead, liftForecastTo, minutesLeft, monthGrid, nextSetKg } from '../plan';
+import { effortOf, effortRir, effortTarget, lastWorkKg, lightWeekAhead, liftForecastTo, minutesLeft, monthGrid, nextSetKg } from '../plan';
 
 const DAY = 86_400_000;
 const NOW = new Date('2026-11-30T12:00:00');
@@ -114,5 +114,19 @@ describe('Qolgan vaqt', () => {
     // 2 × (40+120) + 2 × (40+90) − 90 = 320 + 260 − 90 = 490 s ≈ 8 daq
     expect(minutesLeft(ex, [120, 90])).toBe(8);
     expect(minutesLeft([{ sets: [{ done: true }] }], [90])).toBe(0);
+  });
+});
+
+describe('«Yaxshi» javobi har qanday tavsiya zaxirasida «Yaxshi» bo‘lib qoladi', () => {
+  it('yengillashtirish (6), kuch bloki (2,5) — javob o‘zgarmaydi, vazn o‘zgarmaydi', () => {
+    const ex = EXERCISE_MAP['bench-press'];
+    for (const sugRir of [0, 1, 2, 2.5, 3, 4, 5, 6]) {
+      const t = effortTarget(sugRir);
+      const rir = effortRir('good', t);
+      expect(effortOf(rir, t)).toBe('good');
+      expect(nextSetKg(ex, { kg: 60, reps: 8 }, rir, 60, 8, t)).toBe(60);
+      expect(effortOf(effortRir('easy', t), t)).toBe(t === 4 ? 'good' : 'easy');
+      expect(effortOf(effortRir('hard', t), t)).toBe(t === 0 ? 'good' : 'hard');
+    }
   });
 });

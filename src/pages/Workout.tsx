@@ -18,10 +18,10 @@ import { mesoCtx, nextPlanned, useMeso, useToday } from '../lib/useToday';
 import { e1rm, exerciseHistory, fmtKg, platesPerSide, roundLoad, suggest, type Suggestion } from '../engine/progression';
 import { e1rmFromSet, loadFor, RIR_LABEL, rirText } from '../engine/rpe';
 import { detectPRs, PR_MARGIN } from '../engine/stats';
-import { effortOf, effortRir, minutesLeft, nextSetKg, type Effort } from '../engine/plan';
+import { effortOf, effortRir, effortTarget, minutesLeft, nextSetKg, type Effort } from '../engine/plan';
 import { DAYS, fmtClock } from '../lib/date';
 import { useNow } from '../lib/hooks';
-import { useStore, workoutEdits, type FinishFeedback } from '../store/useStore';
+import { setFilled, useStore, workoutEdits, type FinishFeedback } from '../store/useStore';
 import type { Exercise, MuscleGroup } from '../types';
 import { ExercisePicker } from '../components/DayEditor';
 import { Choice, parseNum, Toggle } from '../components/ui/controls';
@@ -233,7 +233,7 @@ export default function Workout() {
   const elapsed = (now - new Date(active.log.startedAt).getTime()) / 1000;
   const doneSets = active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0);
   const totalSets = active.log.exercises.reduce((a, e) => a + e.sets.length, 0);
-  const filledSets = active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => !s.done && s.reps > 0 && (s.kg > 0 || s.kgSet)).length, 0);
+  const filledSets = active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => !s.done && setFilled(s, EXERCISE_MAP[e.exerciseId])).length, 0);
   const allDoneHere = exLog?.sets.length > 0 && exLog.sets.every((s) => s.done);
   // og'riq tufayli to'xtatilgan (seti bajarilmagan) mashq ham hisobga olinadi
   const lastWithEx = ex
@@ -260,11 +260,16 @@ export default function Workout() {
   // birinchi marta (taxminiy vazn) taqqoslash ma'nosiz — faqat tarix asosidagi tavsiyada
   const jump = ex && safety && safety.risk >= 2 && sug?.kind !== 'first' ? Math.max(0, ...exLog.sets.filter((s) => !s.warmup).map((s) => loadJump(s.kg, sug?.kg, ex.increment) ?? 0)) : 0;
   const failureSet = !!safety?.failure && exLog?.sets.some((s) => s.kind === 'failure');
+  // og'riq: qolgan ishchi setlar 20% yengillashadi — haqiqatda ko'tarilgan vazndan (tavsiyadan emas), isinish setlari tegilmaydi;
+  // yordamchi trenajyorda esa yordam ko'payadi
   const reduceRemaining = () => {
+    const lastWork = [...exLog.sets].reverse().find((x) => x.done && !x.warmup && x.kg > 0);
     exLog.sets.forEach((s, j) => {
-      if (s.done) return;
-      const kg = s.kg || sug?.kg || 0;
-      if (kg > 0) st.updateSet(idx, j, { kg: reducedLoad(kg, ex.increment) });
+      if (s.done || s.warmup) return;
+      const kg = s.kgSet ? s.kg : s.kg || lastWork?.kg || sug?.kg || 0;
+      if (!(kg > 0)) return;
+      const step = ex.increment > 0 ? ex.increment : 1;
+      st.updateSet(idx, j, { kg: ex.assisted ? Math.max(kg + step, Math.round((kg * 1.25) / step) * step) : reducedLoad(kg, ex.increment), kgSet: true });
     });
     setPainOpen(false);
   };
@@ -548,7 +553,7 @@ export default function Workout() {
 
           {noteBox}
 
-          {sug && <TargetCard ex={ex} sug={sug} repMax={pe?.repMax ?? sug.reps} barKg={settings.barKg} />}
+          {sug && <TargetCard ex={ex} sug={sug} repMax={pe?.scheme === 'block' ? sug.reps : (pe?.repMax ?? sug.reps)} barKg={settings.barKg} />}
 
           {/* Setlar jadvali */}
           <div className="card flush" style={{ position: 'relative' }}>
@@ -614,7 +619,7 @@ export default function Workout() {
           <p className="wo2-was" role="status">
             <Icon name="check" size={16} stroke={3} /> {ex.name} bajarildi{prSets.some((k) => k.startsWith(`${idx}-`)) ? ' · 🏆 rekord' : ''}
           </p>
-          <NextCard ex={nextEx} sug={sugs[idx + 1]} sets={active.log.exercises[idx + 1].sets.length} pe={active.plan[idx + 1]} />
+          <NextCard ex={nextEx} sug={sugs[idx + 1]} sets={active.log.exercises[idx + 1].sets.filter((x) => !x.warmup).length} pe={active.plan[idx + 1]} />
           <button className="btn btn-primary btn-xl btn-block wo2-ready" onClick={() => st.setActiveIndex(idx + 1)}>
             Tayyorman
           </button>
@@ -636,7 +641,7 @@ export default function Workout() {
             </button>
             <div className="wo2-ex-t">
               <h2 className="display">{ex.name}</h2>
-              <span className="num">{curSet ? (curSet.warmup ? 'Isinish seti' : `${workNo}-set · ${workTotal} tadan`) : `${workTotal} ta set bajarildi`}</span>
+              <span className="num">{curSet ? (curSet.warmup ? 'Isinish seti' : `${workNo}-set (jami ${workTotal} ta)`) : `${workTotal} ta set bajarildi`}</span>
             </div>
           </div>
 
@@ -671,7 +676,8 @@ export default function Workout() {
                     value={kgUnknown ? null : effKg}
                     placeholder="?"
                     start={ex.loadType === 'barbell' ? settings.barKg : 5}
-                    unit={ex.assisted ? 'yordam kg' : kgless ? 'qo‘shimcha kg' : 'kg'}
+                    unit="kg"
+                    note={ex.assisted ? 'yordam' : kgless ? 'qo‘shimcha' : ex.loadType === 'dumbbell' ? 'bitta gantel' : undefined}
                     label={ex.assisted ? 'Yordam vazni, kg' : 'Vazn, kg'}
                     onValue={(kg) => st.updateSet(idx, cur, { kg, kgSet: true })}
                   />
@@ -1010,7 +1016,7 @@ export default function Workout() {
         {targetOpen && ex && sug && (
           <div className="stack gap-12">
             <h3 className="title">{ex.name}</h3>
-            <TargetCard ex={ex} sug={sug} repMax={pe?.repMax ?? sug.reps} barKg={settings.barKg} />
+            <TargetCard ex={ex} sug={sug} repMax={pe?.scheme === 'block' ? sug.reps : (pe?.repMax ?? sug.reps)} barKg={settings.barKg} />
             {lastWithEx && (
               <button
                 className="btn btn-secondary btn-block"
@@ -1159,6 +1165,7 @@ function BigStepper({
   onValue,
   step,
   unit,
+  note,
   label,
   decimal,
   placeholder,
@@ -1170,6 +1177,8 @@ function BigStepper({
   onValue: (v: number) => void;
   step: number;
   unit: string;
+  /** birlik ostidagi izoh: «bitta gantel», «yordam» */
+  note?: string;
   label: string;
   decimal?: boolean;
   placeholder?: string;
@@ -1181,7 +1190,8 @@ function BigStepper({
   const [draft, setDraft] = useState<string | null>(null);
   /** bosib fokuslanganda: keyingi mouseup/touchend kursorni qo'yib, belgilashni bekor qilmasin */
   const justFocused = useRef(false);
-  const fmt = (v: number) => (decimal ? fmtKg(v) : String(v));
+  // kasr vergul bilan (42,5) — yozishda nuqta ham qabul qilinadi
+  const fmt = (v: number) => (decimal ? fmtKg(v).replace('.', ',') : String(v));
   const shown = draft ?? (value === null ? '' : fmt(value));
   const cur = value ?? 0;
   const parse = (raw: string) => {
@@ -1231,6 +1241,7 @@ function BigStepper({
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
         <span>{unit}</span>
+        {note && <small>{note}</small>}
       </label>
       <button className="wo-stepper-btn" onClick={() => (value === null ? onValue(start ?? step) : bump(step))} disabled={cur + step > max} aria-label={`${label}: ${fmt(step)} qo‘shish`}>
         <Icon name="plus" size={22} stroke={2.5} />
@@ -1249,7 +1260,7 @@ function TargetCard({ ex, sug, repMax, barKg }: { ex: Exercise; sug: Suggestion;
       <div className="row between">
         <span className="eyebrow accent">Bugungi maqsad</span>
         <span className="tag num" title="Zaxira — set oxirida yana nechta takror qila olishingiz kerak (RIR)">
-          {sug.sets} set · zaxira {sug.rir}
+          {sug.sets} set · zaxira {String(sug.rir).replace('.', ',')}
         </span>
       </div>
       <div className="row gap-8" style={{ alignItems: 'baseline' }}>
@@ -1611,9 +1622,10 @@ function WoHead({ pos, what, pct, onMin, onList, inert }: { pos: string; what: s
 }
 
 /** Keyingi mashq kartasi: rasm, nomi, shtangaga qancha, isinish soni */
-function NextCard({ ex, sug, sets, pe }: { ex: Exercise; sug?: Suggestion; sets: number; pe?: { repMin: number; repMax: number } }) {
+function NextCard({ ex, sug, sets, pe }: { ex: Exercise; sug?: Suggestion; sets: number; pe?: { repMin: number; repMax: number; scheme?: 'block' | 'linear' } }) {
   const ill = ILLUSTRATIONS[ex.id];
-  const reps = pe ? (pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`) : String(sug?.reps ?? '');
+  // kuch blokida takror haftaga qarab belgilangan (masalan, 5) — dasturdagi oraliq emas
+  const reps = pe && !(pe.scheme === 'block' && sug) ? (pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`) : String(sug?.reps ?? '');
   const k = (x: number) => fmtKg(x).replace('.', ',');
   return (
     <div className="wo2-next">
@@ -1625,14 +1637,12 @@ function NextCard({ ex, sug, sets, pe }: { ex: Exercise; sug?: Suggestion; sets:
           {sug?.kg ? (
             <>
               {ex.loadType === 'barbell' ? 'Shtangaga: ' : 'Vazn: '}
-              <b>{k(sug.kg)} kg</b> · {sets} × {reps}
-              {ex.timed ? ' s' : ''}
+              <b>{k(sug.kg)} kg</b> · {sets} set, {reps} {ex.timed ? 'soniya' : 'marta'}
             </>
           ) : (
             <>
               <b>
-                {sets} × {reps}
-                {ex.timed ? ' soniya' : ' marta'}
+                {sets} set, {reps} {ex.timed ? 'soniya' : 'marta'}
               </b>
               {ex.loadType !== 'bodyweight' && ex.loadType !== 'band' ? ' · vaznni o‘zingiz tanlaysiz' : ''}
             </>
@@ -1660,10 +1670,12 @@ function RestScreen({ remaining, total, at, sugs, head }: { remaining: number; t
   const ex = exLog ? EXERCISE_MAP[exLog.exerciseId] : undefined;
   const sug = at ? sugs[at.ex] : undefined;
   const pe = at ? active.plan[at.ex] : undefined;
-  const target = sug?.rir ?? pe?.rir ?? 2;
+  const target = effortTarget(sug?.rir ?? pe?.rir ?? 2);
   const rest = exLog && at ? exLog.sets.map((x, k) => ({ x, k })).filter(({ x, k }) => k !== at.set && !x.done) : [];
   const nxt = rest.find((r) => r.k > (at?.set ?? 0)) ?? rest[0];
   const kgless = !!ex && (ex.loadType === 'bodyweight' || ex.loadType === 'band') && !ex.assisted;
+  // yordamchi trenajyor (kg — yordam: ko'p = yengil) va vaqtli mashq (takror — soniya) uchun vazn formulasi teskari/ma'nosiz
+  const fixedKg = kgless || !!ex?.assisted || !!ex?.timed;
   // javob berilgunga qadar qolgan setlar vazni (javob almashtirilsa — shu asosdan qayta hisoblanadi)
   const [orig] = useState(() => new Map(rest.map(({ x, k }) => [k, x.kg])));
   const [base] = useState(() => (nxt ? nxt.x.kg || done?.kg || sug?.kg || 0 : 0));
@@ -1675,7 +1687,7 @@ function RestScreen({ remaining, total, at, sugs, head }: { remaining: number; t
     if (!at || !done || !ex) return;
     const rir = effortRir(e, target);
     updateSet(at.ex, at.set, { rir });
-    if (kgless || !nxt || !(base > 0)) return;
+    if (fixedKg || !nxt || !(base > 0)) return;
     const kg = nextSetKg(ex, done, rir, base, nextReps, target, barKg);
     rest.forEach(({ k }) => updateSet(at.ex, k, { kg: kg === base ? (orig.get(k) ?? 0) || base : kg }));
   };
@@ -1683,7 +1695,7 @@ function RestScreen({ remaining, total, at, sugs, head }: { remaining: number; t
   const diff = nextKg - base;
   const upd = !choice
     ? null
-    : kgless || !nxt
+    : fixedKg || !nxt
       ? choice === 'easy'
         ? 'Yozib qo‘yildi — keyingi safar yuk oshadi'
         : 'Yozib qo‘yildi'
@@ -1760,7 +1772,7 @@ function EffortAsk({ at, sugs }: { at: { ex: number; set: number }; sugs: Sugges
   const ex = exLog ? EXERCISE_MAP[exLog.exerciseId] : undefined;
   const sug = sugs[at.ex];
   if (!set || !set.done || !ex || !sug || ex.loadType === 'bodyweight' || ex.loadType === 'band') return null;
-  const target = sug.rir;
+  const target = effortTarget(sug.rir);
   if (set.rir === undefined)
     return (
       <div className="effort">
@@ -1779,7 +1791,7 @@ function EffortAsk({ at, sugs }: { at: { ex: number; set: number }; sugs: Sugges
   // keyingi bajarilmagan setlar uchun vazn
   const rest = exLog.sets.map((x, k) => ({ x, k })).filter(({ x, k }) => k > at.set && !x.done);
   let advice: { kg: number; from: number } | null = null;
-  if (rest.length && set.kg > 0 && set.reps > 0) {
+  if (rest.length && set.kg > 0 && set.reps > 0 && !ex.assisted && !ex.timed) {
     const reps = rest[0].x.reps || sug.reps;
     const from = rest[0].x.kg || sug.kg || set.kg;
     const e1 = e1rmFromSet(set.kg, set.reps, set.rir);

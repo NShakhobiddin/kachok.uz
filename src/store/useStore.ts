@@ -295,6 +295,12 @@ const initial = {
   goals: {} as Record<string, UserGoal>,
 };
 
+/** jadvalda yozilgan, lekin ✓ bosilmagan set: takror bor va vazn yozilgan — o'z vazni/rezina mashqida vazn shart emas */
+export function setFilled(s: SetLog, ex?: { loadType: string; assisted?: boolean }): boolean {
+  if (!(s.reps > 0)) return false;
+  return s.kg > 0 || !!s.kgSet || (!!ex && (ex.loadType === 'bodyweight' || ex.loadType === 'band') && !ex.assisted);
+}
+
 export const INITIAL_SYNC: SyncState = { cursor: 0, hashes: {}, stamps: {}, status: 'idle' };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -505,7 +511,7 @@ export const useStore = create<State>()(
         const exercises = a.log.exercises.map((e) => ({
           ...e,
           sets: e.sets.map((s) => {
-            if (s.done || !(s.reps > 0) || !(s.kg > 0 || s.kgSet)) return s;
+            if (s.done || !setFilled(s, exById(e.exerciseId))) return s;
             n++;
             return { ...s, done: true };
           }),
@@ -571,7 +577,8 @@ export const useStore = create<State>()(
       finishWorkout: (fb) => {
         const a = get().active;
         if (!a) return null;
-        const exercises = a.log.exercises.map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) })).filter((e) => e.sets.length > 0);
+        // 0 takrorli «bajarilgan» set ma'lumot bermaydi (statistikani buzadi) — saqlanmaydi
+        const exercises = a.log.exercises.map((e) => ({ ...e, sets: e.sets.filter((s) => s.done && s.reps > 0) })).filter((e) => e.sets.length > 0);
         if (!exercises.length) {
           set({ active: null });
           return null;

@@ -300,6 +300,26 @@ describe('2026-11-28 to‘liq audit (store)', () => {
     expect(sets[sets.length - 1]).toMatchObject({ kg: 0, reps: 0, done: false });
   });
 
+  it('jadvalda: o‘z vazni mashqida faqat takror yozilgan set ham «to‘ldirilgan»; 0 takrorli set saqlanmaydi', () => {
+    S().startWorkout({ id: 'q', title: 'Q', focus: '', weekday: 0, exercises: [], estMin: 30 }, [
+      { exerciseId: 'push-up', sets: 2, repMin: 8, repMax: 12, rir: 2, restSec: 60 },
+      { exerciseId: 'bench-press', sets: 2, repMin: 8, repMax: 12, rir: 2, restSec: 60 },
+    ]);
+    const a = S().active!;
+    const pu = a.log.exercises.findIndex((e) => e.exerciseId === 'push-up');
+    const bp = a.log.exercises.findIndex((e) => e.exerciseId === 'bench-press');
+    const w = (i: number) => S().active!.log.exercises[i].sets.findIndex((x) => !x.warmup);
+    S().updateSet(pu, w(pu), { reps: 12 });
+    S().updateSet(bp, w(bp), { reps: 8 }); // vazn yozilmagan — to'ldirilmagan
+    expect(S().markFilledDone()).toBe(1);
+    S().updateSet(bp, w(bp), { done: true }); // 0 kg, takror bor — saqlanadi
+    S().updateSet(bp, w(bp) + 1, { done: true, reps: 0 });
+    const log = S().finishWorkout()!;
+    const sets = log.exercises.flatMap((e) => e.sets);
+    expect(sets.every((x) => x.reps > 0)).toBe(true);
+    expect(sets.length).toBe(2);
+  });
+
   it('katalogda yo‘q mashq mashg‘ulotga kirmaydi (sahifa yiqilmasin)', () => {
     const day = S().program!.days[0];
     S().startWorkout(day, [...day.exercises, { exerciseId: 'olib-tashlangan-mashq', sets: 3, repMin: 8, repMax: 12, rir: 2, restSec: 90 }]);
