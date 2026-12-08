@@ -57,6 +57,10 @@ describe('Cho‘zilishlar', () => {
 });
 
 describe('Tayyor mashg‘ulotlar', () => {
+  it('bitta to‘plamda bir mashq ikki marta uchramaydi', () => {
+    for (const r of ROUTINES) expect(new Set(r.items.map((i) => i.id)).size, r.id).toBe(r.items.length);
+  });
+
   it('har bir mashq mavjud va bo‘limiga mos', () => {
     const ids = new Set<string>();
     for (const r of ROUTINES) {

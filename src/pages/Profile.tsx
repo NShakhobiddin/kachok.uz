@@ -392,9 +392,17 @@ export default function Profile() {
                   Kunlar soni o‘zgargani uchun dastur yangi jadvalga qayta tuziladi{customSplitOf(profile) ? '; o‘zingiz tanlagan mushaklar taqsimoti ham moslanadi («Reja sozlamalari» → «Kunlar taqsimoti»)' : ''}.
                 </p>
               ) : (
-                <button className="btn btn-ghost btn-block" disabled={panel === 'schedule' && draft.trainingDays.length !== draft.daysPerWeek} onClick={() => save(false)}>
-                  Faqat saqlash
-                </button>
+                <>
+                  <button className="btn btn-ghost btn-block" disabled={panel === 'schedule' && draft.trainingDays.length !== draft.daysPerWeek} onClick={() => save(false)}>
+                    Faqat saqlash
+                  </button>
+                  {/* yangi cheklov: eski dasturda unga mos kelmaydigan mashqlar qolishi mumkin — ogohlantiramiz */}
+                  {panel === 'limits' && profile && draft.injuries.some((i) => !profile.injuries.includes(i)) && (
+                    <p className="tiny faint" style={{ textAlign: 'center' }}>
+                      «Faqat saqlash»da hozirgi mashqlar o‘zgarmaydi — yangi cheklovga to‘g‘ri kelmaydiganlari qolishi mumkin. Xavfsizi — dasturni yangilash.
+                    </p>
+                  )}
+                </>
               )}
             </div>
           ) : (

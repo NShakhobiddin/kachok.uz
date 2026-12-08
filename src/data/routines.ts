@@ -176,7 +176,6 @@ export const ROUTINES: Routine[] = [
       { id: 'glute-bridge', sets: 2, reps: [10, 12] },
       { id: 'side-leg-raise', sets: 2, reps: [12, 15] },
       { id: 'calf-raise', sets: 2, reps: [12, 15] },
-      { id: 'wall-sit', sets: 2, reps: [20, 30] },
     ],
     health: {
       condition: 'Tizza osteoartrozi (artroz) va tizza og‘rig‘i',

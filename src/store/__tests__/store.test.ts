@@ -290,6 +290,29 @@ describe('dastur', () => {
   });
 });
 
+describe('dastur tahriri (audit #4)', () => {
+  it('kunga bir mashq ikki marta qo‘shilmaydi va boshqa mashq uning o‘rniga almashtirilmaydi', () => {
+    const day = S().program!.days[0];
+    const n = day.exercises.length;
+    S().addPlanned(day.id, 'face-pull');
+    S().addPlanned(day.id, 'face-pull');
+    let d = S().program!.days.find((x) => x.id === day.id)!;
+    expect(d.exercises.length).toBe(n + 1);
+    const first = d.exercises[0].exerciseId;
+    S().swapExercise(day.id, 0, 'face-pull');
+    d = S().program!.days.find((x) => x.id === day.id)!;
+    expect(d.exercises[0].exerciseId).toBe(first);
+  });
+
+  it('kun o‘chirilganda/qo‘shilganda profildagi kunlar soni dasturdagi kunlar bilan bir xil', () => {
+    const days = S().program!.days;
+    for (const d of days.slice(1)) S().removeDay(d.id);
+    expect(S().program!.days.length).toBe(1);
+    expect(S().profile!.daysPerWeek).toBe(1);
+    expect(S().profile!.trainingDays.length).toBe(1);
+  });
+});
+
 describe('2026-11-28 to‘liq audit (store)', () => {
   it('«Set qo‘shish» bo‘sh set yaratadi — bajarilmagan set to‘ldirilgan deb saqlanmaydi', () => {
     const day = S().program!.days[0];

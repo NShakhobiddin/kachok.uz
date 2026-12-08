@@ -364,7 +364,9 @@ export const useStore = create<State>()(
         const p = get().profile;
         if (!p || program.coach) return;
         const trainingDays = [...new Set(days.map((d) => d.weekday))].sort((a, b) => a - b);
-        set({ profile: { ...p, daysPerWeek: Math.min(6, Math.max(2, days.length)), trainingDays } });
+        // kunlar soni dasturdagi haqiqiy kunlar bilan bir xil (1–7): 2–6 ga qisilsa «Rejada 2 ta» deyilardi, dasturda esa 1 kun
+        // bo'lardi; jadval oynasida kunlar soni va tanlangan kunlar mos kelmay, saqlash bloklanardi. Dastur tuzuvchi o'zi 2–6 ga qisadi
+        set({ profile: { ...p, daysPerWeek: Math.min(7, Math.max(1, days.length)), trainingDays } });
       };
       return {
       ...initial,
@@ -398,9 +400,15 @@ export const useStore = create<State>()(
         if (p) set({ program: generateProgram(p), setDelta: {} });
       },
       setProgram: (program) => set({ program }),
+      // shu kunda allaqachon bor mashqqa almashtirilmaydi (bir kunda ikki marta bir xil mashq)
       swapExercise: (dayId, index, newId) => {
         const ex = exById(newId);
-        if (ex) set({ program: mapDay(get().program, dayId, (d) => ({ ...d, exercises: d.exercises.map((e, i) => (i === index ? swapPlanned(e, ex, get().profile) : e)) })) });
+        if (ex)
+          set({
+            program: mapDay(get().program, dayId, (d) =>
+              d.exercises.some((e, i) => i !== index && e.exerciseId === newId) ? d : { ...d, exercises: d.exercises.map((e, i) => (i === index ? swapPlanned(e, ex, get().profile) : e)) },
+            ),
+          });
       },
       updatePlanned: (dayId, index, patch) => set({ program: mapDay(get().program, dayId, (d) => ({ ...d, exercises: d.exercises.map((e, i) => (i === index ? { ...e, ...patch } : e)) })) }),
       removePlanned: (dayId, index) => set({ program: mapDay(get().program, dayId, (d) => ({ ...d, exercises: d.exercises.filter((_, i) => i !== index) })) }),
@@ -408,7 +416,8 @@ export const useStore = create<State>()(
         const ex = exById(exId);
         if (!ex) return;
         const pe = manualPlanned(ex, get().profile);
-        set({ program: mapDay(get().program, dayId, (d) => ({ ...d, exercises: [...d.exercises, pe] })) });
+        // takror qo'shilmaydi; kunda ko'pi bilan 12 ta mashq
+        set({ program: mapDay(get().program, dayId, (d) => (d.exercises.some((e) => e.exerciseId === exId) || d.exercises.length >= 12 ? d : { ...d, exercises: [...d.exercises, pe] })) });
       },
       addAutoPlanned: (dayId) => {
         const { program, profile } = get();

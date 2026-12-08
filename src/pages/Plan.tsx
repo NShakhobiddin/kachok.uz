@@ -6,7 +6,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { DayList, MoveSheet, srcIdFor, useStartDay } from '../components/DayPlan';
 import { PageBack } from '../components/PageBack';
 import { Icon } from '../components/ui/Icon';
-import { deloadLogIds } from '../engine/meso';
+import { deloadLogIds, programLogs } from '../engine/meso';
 import { lightWeekAhead, liftForecastTo, monthGrid } from '../engine/plan';
 import { EASY_READINESS, fmtKg } from '../engine/progression';
 import { weekStreak } from '../engine/stats';
@@ -326,6 +326,8 @@ function MonthTab() {
   }, [logs, program, t.meso?.perWeek]);
   const baseDays = new Set(program.days.map((d) => d.weekday));
   const thisDays = new Set(t.days.map((d) => d.weekday));
+  // blok haftasi faqat dastur mashg'ulotlari bilan sanaladi — tez/erkin mashg'ulot yengil haftani surib yubormasin
+  const progThisWeek = programLogs(program, t.weekLogs).length;
 
   const cell = (date: Date) => {
     const iso = isoDate(date);
@@ -334,7 +336,7 @@ function MonthTab() {
     const isDone = data.done.has(iso);
     const future = iso >= t.dateKey && iso >= program.startDate;
     const planned = future && !isDone && (offW === 0 ? thisDays : baseDays).has(weekdayIdx(date));
-    const light = (isDone || planned) && (offW < 0 ? data.lightPast.has(isoDate(wk)) : !!t.meso && lightWeekAhead(offW, t.meso, program.mesoWeeks, t.weekLogs.length));
+    const light = (isDone || planned) && (offW < 0 ? data.lightPast.has(isoDate(wk)) : !!t.meso && lightWeekAhead(offW, t.meso, program.mesoWeeks, progThisWeek));
     return { iso, isDone, planned, light, today: iso === t.dateKey };
   };
   const cells = grid.flat().filter((c): c is Date => !!c).map(cell);
@@ -347,10 +349,10 @@ function MonthTab() {
       const ds = w.filter((c): c is Date => !!c);
       if (!ds.length || isoDate(ds[ds.length - 1]) < t.dateKey) continue;
       const offW = Math.round((startOfWeek(ds[0]).getTime() - ws.getTime()) / (7 * DAY_MS));
-      if (t.meso && lightWeekAhead(offW, t.meso, program.mesoWeeks, t.weekLogs.length)) return { from: ds[0], to: ds[ds.length - 1] };
+      if (t.meso && lightWeekAhead(offW, t.meso, program.mesoWeeks, progThisWeek)) return { from: ds[0], to: ds[ds.length - 1] };
     }
     return null;
-  }, [grid, t.dateKey, t.meso, t.weekLogs.length, program.mesoWeeks, ws.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [grid, t.dateKey, t.meso, progThisWeek, program.mesoWeeks, ws.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
   // oy oxirigacha bir haftadan kam qolgan bo'lsa — «4 haftada»
   const monthEnd = new Date(y, m + 1, 0, 20, 0, 0);
   const soon = off === 0 && monthEnd.getTime() - Date.now() < 7 * DAY_MS;

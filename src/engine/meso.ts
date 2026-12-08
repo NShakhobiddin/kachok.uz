@@ -35,7 +35,7 @@ export function mesoPlan(mesoWeeks: number, level: Level) {
 type MesoProgram = Pick<Program, 'days' | 'startDate' | 'mesoWeeks'>;
 
 /** Shu dastur bo'yicha bajarilgan mashg'ulotlar, vaqt tartibida (eng eskisi birinchi) */
-function programLogs(program: MesoProgram, logs: WorkoutLog[]): WorkoutLog[] {
+export function programLogs(program: MesoProgram, logs: WorkoutLog[]): WorkoutLog[] {
   const ids = new Set(program.days.map((d) => d.id));
   const start = program.startDate;
   // mahalliy sana bilan (startedAt — UTC): Toshkentda ertalab 5 gacha boshlangan mashg'ulot oldingi kunga tushib qolmasin

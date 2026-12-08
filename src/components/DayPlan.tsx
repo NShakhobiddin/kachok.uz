@@ -209,7 +209,9 @@ export function DayList({ day, plan, srcId, editable = true }: { day: WorkoutDay
           <ExercisePicker
             title="Mashqlarni tanlang"
             equipment={profile.equipment}
-            list={[...EXERCISES].sort((a, b) => Number(hasEquipment(b, profile.equipment)) - Number(hasEquipment(a, profile.equipment)) || b.score - a.score)}
+            list={[...EXERCISES]
+              .filter((e) => !day.exercises.some((x) => x.exerciseId === e.id))
+              .sort((a, b) => Number(hasEquipment(b, profile.equipment)) - Number(hasEquipment(a, profile.equipment)) || b.score - a.score)}
             search
             onPickMany={(ids) => {
               const add = useStore.getState().addPlanned;
@@ -238,7 +240,7 @@ export function ExerciseMenu({ day, srcId, index, onClose }: { day: WorkoutDay; 
       <ExercisePicker
         title={`«${ex.name}» o‘rniga`}
         equipment={profile.equipment}
-        list={alternatives(ex.id, profile)}
+        list={alternatives(ex.id, profile).filter((a) => !day.exercises.some((x, i) => i !== index && x.exerciseId === a.id))}
         onPick={(id) => {
           swapExercise(srcId, index, id);
           onClose();
