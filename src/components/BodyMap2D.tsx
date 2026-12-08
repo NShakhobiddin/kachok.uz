@@ -60,6 +60,8 @@ export function pickerGroup(m: M3) {
 }
 
 const GROUP = Object.fromEntries(Object.entries(M3_INFO).map(([k, v]) => [k, v.group])) as Record<M3, MuscleId | null>;
+/** Tiklanish xaritasida guruhsiz mushaklar qo'shnisiga qarab bo'yaladi (aks holda doim «charchagan» kulrang ko'rinardi) */
+const NEAR: Partial<Record<M3, MuscleId>> = { serratus: 'chest', iliopsoas: 'abs', tibialisAnterior: 'calves' };
 
 /** EMG faolligidan (% MVIC) qaysi mushak to'liq, qaysi xira yonishini ajratadi */
 export function litFromActivation(muscles: Partial<Record<M3, { mvic: number }>>, strong = 60, weak = 30) {
@@ -107,10 +109,10 @@ export function BodyMap2D({
     };
     for (const k of Object.keys(GROUP) as M3[]) {
       const g = GROUP[k];
-      if (!g) continue;
-      if (primary.includes(g) || selected.includes(g)) up(k, LIT);
-      else if (secondary.includes(g)) up(k, DIM);
-      const r = recovery?.[g];
+      if (g && (primary.includes(g) || selected.includes(g))) up(k, LIT);
+      else if (g && secondary.includes(g)) up(k, DIM);
+      const rg = g ?? NEAR[k];
+      const r = rg ? recovery?.[rg] : undefined;
       if (r !== undefined) up(k, r >= 0.8 ? LIT : r >= 0.45 ? DIM : 0);
     }
     lit.forEach((k) => up(k, LIT));

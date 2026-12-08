@@ -5,6 +5,7 @@ import { ColumnChart, TargetBars } from '../components/charts';
 import { BodyHero } from '../components/BodyHero';
 import { BodyMap2D, litFromLoad } from '../components/BodyMap2D';
 import { BodyStats } from '../components/BodyStats';
+import { RecoveryCard } from '../components/RecoveryCard';
 import { BodyTab, TONE_COLOR, WeightPlanSheet } from '../components/BodyBasics';
 import { LiftForecastSheet } from '../components/GoalForecast';
 import { StrengthLab } from '../components/StrengthLab';
@@ -180,6 +181,7 @@ export default function Progress() {
             )}
           </button>
         )}
+        {any && <RecoveryCard logs={logs} />}
         <button className="nb-t" onClick={() => setPanel('vazn')}>
           <span className="nb-k">Vazn</span>
           <b className="num">

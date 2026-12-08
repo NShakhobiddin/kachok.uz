@@ -7467,3 +7467,67 @@ ol.steps li::before {
   width: 48px;
   height: 48px;
 }
+
+/* Natija: tiklanish xaritasi (RecoveryCard) */
+.rc {
+  gap: 12px;
+}
+.rc-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+.rc-map {
+  flex: none;
+  display: block;
+}
+.rc-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rc-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.rc-text {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.rc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.rc-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rc-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 12px;
+  background: var(--text-3);
+}
+.rc-dot.on {
+  background: var(--accent);
+}
+.rc-dot.mid {
+  background: var(--accent);
+  opacity: 0.36;
+}
