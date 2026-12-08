@@ -246,6 +246,8 @@ interface State {
   importData: (json: string) => boolean;
   reset: () => void;
   setAccount: (a: Account | null) => void;
+  /** akkaunt serverdan o'chirildi: qurilmadagi nusxa qoladi, sinxron holati boshidan */
+  accountDeleted: () => void;
   setCloud: (c: CloudAccount | null) => void;
   patchAccount: (patch: Partial<Account>) => void;
   setSync: (patch: Partial<SyncState>) => void;
@@ -695,6 +697,9 @@ export const useStore = create<State>()(
         // yangi egasining ma'lumoti bulutdan keladi (oldingisiniki uning bulutida saqlangan)
         set({ ...initial, account: a, sync: { ...INITIAL_SYNC, uid: a.user.id } });
       },
+      // akkaunt o'chirildi — bulut bo'sh, eski id endi yo'q. Qayta ro'yxatdan o'tilganda (yangi id) telefondagi
+      // ma'lumot o'chirilmasin — «boshqa akkaunt» deb qaralmaydi, hammasi yangi akkauntga qaytadan yuboriladi
+      accountDeleted: () => set({ account: null, sync: { ...INITIAL_SYNC, edited: get().sync.edited } }),
       // Telegram akkaunti: boshqa Telegram foydalanuvchisi — sinxron holati boshidan
       setCloud: (c) => {
         const { sync, cloud } = get();

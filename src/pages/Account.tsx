@@ -279,6 +279,7 @@ function Signed({ account }: { account: Acc }) {
   const sync = useStore((s) => s.sync);
   const patchAccount = useStore((s) => s.patchAccount);
   const setAccount = useStore((s) => s.setAccount);
+  const accountDeleted = useStore((s) => s.accountDeleted);
   const reset = useStore((s) => s.reset);
   const [name, setName] = useState(account.user.name);
   const [code, setCode] = useState('');
@@ -510,7 +511,7 @@ function Signed({ account }: { account: Acc }) {
             onClick={() =>
               run(async () => {
                 await api('/me', { method: 'DELETE' });
-                setAccount(null);
+                accountDeleted();
                 setSheet(null);
               })
             }

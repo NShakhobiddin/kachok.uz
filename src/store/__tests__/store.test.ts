@@ -316,6 +316,21 @@ describe('2026-11-28 to‘liq audit (store)', () => {
     expect(S().logs).toEqual([]);
     expect(S().sync.uid).toBe('boshqa');
   });
+
+  it('akkaunt o‘chirilib, qayta ro‘yxatdan o‘tilsa (yangi id) — telefondagi ma’lumot qoladi va qaytadan yuboriladi', () => {
+    S().setAccount(acc);
+    S().setSync({ cursor: 7, hashes: { 'profile:me': 'h' } });
+    const logs = S().logs.length;
+    S().accountDeleted();
+    expect(S().account).toBeNull();
+    expect(S().sync.uid).toBeUndefined();
+    S().setAccount({ ...acc, user: { ...acc.user, id: 'yangi' } });
+    expect(S().profile).not.toBeNull();
+    expect(S().logs.length).toBe(logs);
+    expect(S().sync.cursor).toBe(0);
+    expect(S().sync.hashes).toEqual({});
+    expect(S().sync.uid).toBe('yangi');
+  });
 });
 
 describe('mashg‘ulot oynasi ko‘rinishi (2026-11-29)', () => {
