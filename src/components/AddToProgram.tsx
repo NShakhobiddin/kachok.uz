@@ -19,9 +19,12 @@ export function AddToProgram({ ex }: { ex: Exercise }) {
   const days = [...program.days].sort((a, b) => a.weekday - b.weekday);
   return (
     <>
-      <button className="btn btn-secondary btn-block mt-12" onClick={() => setOpen(true)}>
-        <Icon name="plus" size={18} /> Dasturga qo‘shish
-      </button>
+      {/* mashq sahifasining yagona lime tugmasi — pastda qotgan */}
+      <div className="qk-go">
+        <button className="qk-start" onClick={() => setOpen(true)}>
+          Dasturga qo‘shish
+        </button>
+      </div>
       <Sheet
         open={open}
         onClose={() => {

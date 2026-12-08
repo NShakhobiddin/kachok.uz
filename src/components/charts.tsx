@@ -26,8 +26,9 @@ function niceMax(v: number) {
 }
 
 function compact(n: number) {
-  if (n >= 1000) return `${Math.round(n / 100) / 10}K`;
-  return String(Math.round(n * 10) / 10);
+  // o'nli kasr vergul bilan (42,5 kg) — dizayn qoidasi
+  if (n >= 1000) return `${Math.round(n / 100) / 10}K`.replace('.', ',');
+  return String(Math.round(n * 10) / 10).replace('.', ',');
 }
 
 /* ---------- Ustunli grafika (bitta seriya) ---------- */

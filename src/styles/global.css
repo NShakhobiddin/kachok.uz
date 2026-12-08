@@ -1063,49 +1063,6 @@ ol.steps li::before {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
-.stage-chip {
-  background: rgba(11, 11, 12, 0.72);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-.tempo {
-  margin-top: 12px;
-}
-.tempo-track {
-  position: relative;
-  display: flex;
-  gap: 3px;
-  height: 6px;
-}
-.tempo-track > i {
-  display: block;
-  border-radius: 3px;
-}
-.tempo-head {
-  position: absolute;
-  top: -5px;
-  left: 0;
-  width: 3px;
-  height: 16px;
-  margin-left: -1.5px;
-  border-radius: 2px;
-  background: var(--text);
-  box-shadow: 0 0 0 3px var(--bg);
-}
-.tempo-labels {
-  display: flex;
-  gap: 3px;
-  margin-top: 7px;
-  font-size: 11.5px;
-  color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-}
-.tempo-labels b {
-  color: var(--text-2);
-  font-weight: 700;
-}
-
 /* Tablo raqamlari: vazn va takror — musobaqa tablosidagidek */
 .score {
   font-family: var(--font-display);
@@ -7574,4 +7531,243 @@ ol.steps li::before {
 }
 .wo-st {
   margin-top: 12px;
+}
+/* Mashq sahifasi (GYMbos 08): katta harakat, nom, uch bo'lim; tab bar yo'q, pastda bitta lime tugma */
+.page.mx {
+  padding-top: 0;
+  padding-bottom: calc(var(--safe-b) + 120px);
+}
+.mx-hero {
+  position: relative;
+  height: calc(var(--safe-t) + 340px);
+  margin: 0 calc(-1 * var(--pad));
+  overflow: hidden;
+  background: var(--bg);
+}
+.mx-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  background: linear-gradient(rgba(11, 11, 12, 0), var(--bg));
+  pointer-events: none;
+}
+.mx-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  display: block;
+}
+.mx-top {
+  transition-property: opacity;
+  transition-timing-function: ease-in-out;
+}
+.mx-fig {
+  display: grid;
+  place-items: center;
+}
+.mx-back {
+  position: absolute;
+  left: 16px;
+  top: calc(var(--safe-t) + 12px);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.mx-ctl {
+  position: absolute;
+  z-index: 1;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+.mx-ctl button {
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.mx-head {
+  padding-top: 16px;
+}
+.mx-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.mx-head p {
+  margin: 4px 0 0;
+  font-size: 16px;
+  color: var(--text-2);
+}
+.mx-head + * {
+  margin-top: 16px;
+}
+.mx-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-top: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.mx-tabs button {
+  height: 48px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.mx-tabs button.on {
+  background: var(--text);
+  color: var(--accent-ink);
+}
+.mx-panel {
+  margin-top: 16px;
+}
+.mx-meta {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.mx-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mx-steps li {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+}
+.mx-steps b {
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  flex: none;
+}
+.mx-steps span {
+  padding-top: 4px;
+}
+.mx-tip {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 0 0 6px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.mx-tip svg {
+  flex: none;
+  margin-top: 1px;
+}
+.mx-tip b {
+  color: var(--text);
+}
+.mx-pairs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mx-pairs li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mx-pairs li:last-child {
+  border-bottom: 0;
+}
+.mx-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--accent-ink);
+}
+.mx-pairs .ok .mx-mark {
+  background: var(--accent);
+}
+.mx-pairs .no .mx-mark {
+  background: var(--red);
+}
+.mx-pairs li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+  min-width: 0;
+}
+.mx-pairs small {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.mx-mus {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.mx-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mx-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mx-bar-h {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mx-bar-h span {
+  color: var(--text-2);
+  flex: none;
+}
+.mx-track {
+  height: 10px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.mx-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.mx-note {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--text-2);
 }

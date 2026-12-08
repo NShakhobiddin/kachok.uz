@@ -205,3 +205,80 @@ function FrameMotion({ ex, ill, compact }: { ex: Exercise; ill: Illustration; co
     </div>
   );
 }
+
+/**
+ * Mashq sahifasining tepasi (GYMbos 08): katta harakat — 3D video yoki ikki kadr, ustida faqat «Sekin» va «To‘xtatish».
+ * Kadrlar almashishi — opacity; reduced-motion da avtomatik o‘ynamaydi.
+ */
+export function ExerciseHero({ ex, ill }: { ex: Exercise; ill: Illustration }) {
+  const reduced = usePrefersReducedMotion();
+  const [playing, setPlaying] = useState(!reduced);
+  const [slow, setSlow] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const video = ill.video && !videoFailed ? videoSrc(ill.video, savedStyle()) : null;
+  const frames = useMemo(() => motionFrames(ex, ill), [ex, ill]);
+  const t = useMemo(() => tempo(ex), [ex]);
+  const two = frames.length === 2;
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
+  const ref = useRef<HTMLVideoElement>(null);
+  const k = slow ? 2 : 1;
+  const FADE = 380;
+
+  useEffect(() => {
+    if (video || !playing || !two) return;
+    const wait = step === 0 ? t.go.ms * k : step === 2 ? t.back.ms * k : FADE * k;
+    const id = window.setTimeout(() => setStep((s) => ((s + 1) % 4) as 0 | 1 | 2 | 3), wait);
+    return () => window.clearTimeout(id);
+  }, [video, playing, step, two, k, t]);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.playbackRate = slow ? 0.5 : 1;
+    if (playing) v.play().catch(() => setPlaying(false));
+    else v.pause();
+  }, [playing, slow, video?.mp4]);
+
+  const at = two && (step === 1 || step === 2) ? 1 : 0;
+  return (
+    <>
+      {video ? (
+        <video
+          ref={ref}
+          className="mx-media"
+          poster={video.poster}
+          muted
+          loop
+          playsInline
+          autoPlay={!reduced}
+          preload="auto"
+          aria-label={ill.alt}
+          onPlaying={(e) => warmCache(e.currentTarget.currentSrc)}
+        >
+          <source src={video.mp4} type="video/mp4" />
+          <source src={video.webm} type="video/webm" onError={() => setVideoFailed(true)} />
+        </video>
+      ) : (
+        <>
+          <img className="mx-media" src={frames[0].src} alt={ill.alt} decoding="async" />
+          {two && <img className="mx-media mx-top" src={frames[1].src} alt="" aria-hidden="true" decoding="async" style={{ opacity: at, transitionDuration: `${FADE * k}ms` }} />}
+        </>
+      )}
+      {(video || two) && (
+        <div className="mx-ctl">
+          <button onClick={() => setSlow((s) => !s)} aria-pressed={slow}>
+            {slow ? 'Oddiy tezlik' : 'Sekin'}
+          </button>
+          <button
+            onClick={() => {
+              if (!playing) setStep(0);
+              setPlaying((p) => !p);
+            }}
+          >
+            {playing ? 'To‘xtatish' : 'Ko‘rsatish'}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

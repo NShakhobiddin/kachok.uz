@@ -38,7 +38,7 @@ export function RiskTag({ risk, label = true }: { risk: Risk; label?: boolean })
       }}
     >
       <RiskMeter risk={risk} size="s" />
-      {label && `${info.name} xavf`}
+      {label && info.tag}
     </span>
   );
 }
@@ -100,7 +100,7 @@ export function SafetySection({ ex, injuries }: { ex: Exercise; injuries: Injury
         title="Xavfsizlik"
         hint={
           <span className="row gap-6">
-            <RiskMeter risk={s.risk} size="s" /> {info.name} xavf · setdan oldin {s.check.length} ta tekshiruv
+            <RiskMeter risk={s.risk} size="s" /> {info.tag} · setdan oldin {s.check.length} ta tekshiruv
           </span>
         }
       >
@@ -109,7 +109,7 @@ export function SafetySection({ ex, injuries }: { ex: Exercise; injuries: Injury
             <RiskMeter risk={s.risk} />
             <div className="grow" style={{ minWidth: 0 }}>
               <div className="strong" style={{ color: info.color }}>
-                {info.name} xavf
+                {info.tag}
               </div>
               <p className="small mt-4">{s.why}</p>
             </div>

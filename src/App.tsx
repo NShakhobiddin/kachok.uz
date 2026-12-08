@@ -73,7 +73,7 @@ function TabBar() {
   );
 }
 
-const NO_TAB = ['/onboarding', '/workout', '/quick', '/summary', '/lesson', '/lab', '/account', '/premium', '/stretch', '/report', '/admin'];
+const NO_TAB = ['/onboarding', '/workout', '/quick', '/exercise', '/summary', '/lesson', '/lab', '/account', '/premium', '/stretch', '/report', '/admin'];
 // profil to'ldirilmasdan ham ochiladigan sahifalar
 const NO_PROFILE_OK = ['/onboarding', '/lab', '/exercise', '/library', '/lesson', '/sources', '/account', '/premium', '/coach', '/muscle', '/routine', '/stretch', '/admin'];
 
