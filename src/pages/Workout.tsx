@@ -389,7 +389,9 @@ export default function Workout() {
     const diff = d > 0 ? `bugun +${fmtKg(d)}\u00a0kg` : d < 0 ? `bugun ${fmtKg(-d)}\u00a0kg yengilroq` : effReps > prevSet.reps ? `bugun ${effReps}\u00a0${unit}` : 'bugun ham shunday';
     return `O‘tgan safar ${was} edi — ${diff}.`;
   })();
-  const tipSub = curSet && !curSet.warmup && sug?.warmups.length && !exLog.sets.some((x) => x.done) ? `Avval ${sug.warmups.length} ta yengil isinish — «Batafsil»da` : ex?.cues[0];
+  // isinish — ekranda «Batafsil» tugmasi yo'q: vaznning o'zini shu yerda aytamiz («Avval yengil isinish: 6 kg × 8»)
+  const warmText = sug?.warmups.map((w) => (w.kg ? `${fmtKg(w.kg)}\u00a0kg\u00a0×\u00a0${w.reps}` : `${w.reps}\u00a0marta`)).join(' → ');
+  const tipSub = curSet && !curSet.warmup && sug?.warmups.length && !exLog.sets.some((x) => x.done) ? `Avval yengil isinish: ${warmText}` : ex?.cues[0];
 
   const painBox = painLast && (
     <div className="notice warn">
