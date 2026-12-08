@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { type DishView } from '../data/dishes';
 import { dishWeight, lighterTips, WEIGHT_TEXT } from '../data/foodCatalog';
 import { foodImg } from '../data/foodImages';
+import { qtyLabel } from '../data/quickFoods';
 import { FOOD_CATS, FOOD_DB, normalize, portion, type FoodCat, type FoodItem } from '../data/foods';
 import { GI_COLOR, GI_LABEL, energySplit, giFor, giLevel, glycemicLoad } from '../data/glycemic';
 import { RECIPE_MAP, RECIPE_PREFIX, fmtQty, type MealSlot } from '../data/recipes';
@@ -93,7 +94,8 @@ function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: Me
   const share = v.kcal / np.kcal;
   const weight = dishWeight(d);
   const tips = lighterTips(d);
-  const serving = /^\d/.test(d.unit.name) ? d.unit.name : `1 ${d.unit.name}`;
+  // «½ kosa»; sonli o'lchovda («5 dona») son ko'paytiriladi — «7,5 dona»
+  const qty = (p: number) => (/^\d/.test(d.unit.name) ? qtyLabel(p, d.unit.name) : `${fmtQty(p)} ${d.unit.name}`);
   return (
     <div className="stack gap-16">
       {foodImg(d.id, 'big') && <img className="food-hero" src={foodImg(d.id, 'big')!} alt={d.food.name} decoding="async" />}
@@ -106,7 +108,7 @@ function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: Me
           </span>
           <h3 className="title">{d.food.name}</h3>
           <span className="tiny muted">
-            {fmtQty(k)} {d.unit.name} · {g} g
+            {qty(k)} · {g} g
           </span>
         </div>
       </div>
@@ -178,7 +180,7 @@ function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: Me
       )}
 
       <EatBar
-        options={PORTIONS.map((p) => (p === 1 ? serving : /^\d/.test(d.unit.name) ? `${fmtQty(p)}×${d.unit.name}` : `${fmtQty(p)} ${d.unit.name}`))}
+        options={PORTIONS.map((p) => qty(p))}
         index={PORTIONS.indexOf(k)}
         setIndex={(i) => setK(PORTIONS[i])}
         kcal={v.kcal}
@@ -186,7 +188,7 @@ function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: Me
         setMeal={setMeal}
         added={added}
         onAdd={() => {
-          addFood({ id: uid(), date: isoDate(), meal, foodId: d.id, name: d.food.name, g, label: `${fmtQty(k)} ${d.unit.name}`, ...v });
+          addFood({ id: uid(), date: isoDate(), meal, foodId: d.id, name: d.food.name, g, label: qty(k), ...v });
           setAdded(true);
         }}
       />
@@ -354,7 +356,7 @@ function ProductBody({ f }: { f: FoodItem }) {
         </span>
         {pv && unit && (
           <span className="tiny muted num">
-            1 {unit.name} ({unit.g} g): {pv.kcal} kkal · oqsil {pv.p} g · uglevod {pv.c} g · yog‘ {pv.f} g
+            {qtyLabel(1, unit.name)} ({unit.g} g): {pv.kcal} kkal · oqsil {pv.p} g · uglevod {pv.c} g · yog‘ {pv.f} g
           </span>
         )}
       </div>
@@ -376,7 +378,7 @@ function ProductBody({ f }: { f: FoodItem }) {
                   const gl = glycemicLoad(g.info.gi, pv.c);
                   return (
                     <>
-                      Glikemik yuk (1 {unit.name}): <b style={{ color: GI_COLOR[gl.level] }}>{gl.gl}</b> — {GI_LABEL[gl.level]}. GY porsiya hajmini ham hisobga oladi.
+                      Glikemik yuk ({qtyLabel(1, unit.name)}): <b style={{ color: GI_COLOR[gl.level] }}>{gl.gl}</b> — {GI_LABEL[gl.level]}. GY porsiya hajmini ham hisobga oladi.
                     </>
                   );
                 })()}

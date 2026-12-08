@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FOOD_MAP } from '../foods';
-import { foodEmoji, portionOptions, quickFoods, shortName } from '../quickFoods';
+import { foodEmoji, portionOptions, qtyLabel, quickFoods, shortName } from '../quickFoods';
 
 describe('Ovqat qo‘shish: tez tanlov', () => {
   it('tarix bo‘lmasa — ommabop milliy taomlar', () => {
@@ -42,5 +42,16 @@ describe('Ovqat qo‘shish: tez tanlov', () => {
     expect(portionOptions({ units: [{ name: '5 dona', g: 250 }] }).map((x) => x.chip)).toEqual(['2,5 dona', '5 dona', '7,5 dona', '10 dona']);
     expect(portionOptions({ units: [{ name: '0.5 L', g: 500 }] })[3].label).toBe('1 L');
     expect(portionOptions({}).map((x) => x.g)).toEqual([50, 100, 150, 200]);
+  });
+});
+
+describe('Miqdor yozuvi', () => {
+  it('raqamli birlik ko‘paytiriladi, kasr vergul bilan', () => {
+    expect(qtyLabel(1, '5 dona')).toBe('5 dona');
+    expect(qtyLabel(1.5, '5 dona')).toBe('7,5 dona');
+    expect(qtyLabel(2, '5 dona')).toBe('10 dona');
+    expect(qtyLabel(1, '0.5 L')).toBe('0,5 L');
+    expect(qtyLabel(1.5, 'kosa')).toBe('1,5 kosa');
+    expect(qtyLabel(1, '10 dona (250 g)')).toBe('10 dona (250 g)');
   });
 });

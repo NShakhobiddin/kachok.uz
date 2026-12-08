@@ -6,7 +6,7 @@ import { FOOD_CATS, FOOD_DB, FOOD_MAP, portion, searchFoods, type FoodCat, type 
 import { RECIPE_FOODS } from '../data/recipes';
 import { giShort } from '../data/glycemic';
 import { foodImg } from '../data/foodImages';
-import { foodEmoji, portionOptions, quickFoods, shortName } from '../data/quickFoods';
+import { foodEmoji, portionOptions, qtyLabel, quickFoods, shortName } from '../data/quickFoods';
 import type { TdeeEstimate } from '../engine/nutrition';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
@@ -179,7 +179,7 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
                       key={f.id}
                       className={`qf-tile ${on ? 'on' : ''}`}
                       aria-pressed={on}
-                      aria-label={`${f.name}: ${u ? `1 ${u.name}` : '100 g'}, ${portion(f, u?.g ?? 100).kcal} kkal`}
+                      aria-label={`${f.name}: ${u ? qtyLabel(1, u.name) : '100 g'}, ${portion(f, u?.g ?? 100).kcal} kkal`}
                       onClick={() => {
                         setSel(on ? null : f);
                         setPi(1);
@@ -188,7 +188,7 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
                       {img ? <img src={img} alt="" loading="lazy" /> : <span className="qf-emo">{foodEmoji(f)}</span>}
                       <b>{shortName(f.name)}</b>
                       <span className="num">
-                        {u ? `1 ${u.name}` : '100 g'} · {portion(f, u?.g ?? 100).kcal}
+                        {u ? qtyLabel(1, u.name) : '100 g'} · {portion(f, u?.g ?? 100).kcal}
                       </span>
                     </button>
                   );
@@ -246,7 +246,7 @@ function FoodList({ items, onPick }: { items: FoodItem[]; onPick: (f: FoodItem) 
             <span className="stack grow" style={{ gap: 2, minWidth: 0, textAlign: 'left' }}>
               <span className="small strong">{f.name}</span>
               <span className="tiny faint num">
-                {u ? (f.noGram ? `1 ${u.name}` : `1 ${u.name} (${u.g} g)`) : '100 g'} · oqsil {v.p} g
+                {u ? (f.noGram ? qtyLabel(1, u.name) : `${qtyLabel(1, u.name)} (${u.g} g)`) : '100 g'} · oqsil {v.p} g
               </span>
             </span>
             <span className="small num" style={{ flex: 'none' }}>
@@ -291,7 +291,7 @@ function PortionStep({
   const [qty, setQty] = useState(isGram ? 100 : 1);
   const g = Math.round(qty * unit.g);
   const v = portion(food, g);
-  const label = isGram ? `${g} g` : `${qty} ${unit.name}`;
+  const label = isGram ? `${g} g` : qtyLabel(qty, unit.name);
   return (
     <div className="stack gap-16">
       <button className="row gap-6 small muted" style={{ alignSelf: 'flex-start', minHeight: 36 }} onClick={onBack}>
@@ -318,12 +318,12 @@ function PortionStep({
                 setQty(u.g === 1 ? Math.round((qty * unit.g) / 10) * 10 || 100 : 1);
               }}
             >
-              {u.g === 1 ? 'gramm' : food.noGram ? u.name : `${u.name} · ${u.g} g`}
+              {u.g === 1 ? 'gramm' : food.noGram ? qtyLabel(1, u.name) : `${qtyLabel(1, u.name)} · ${u.g} g`}
             </button>
           ))}
         </div>
       )}
-      <Stepper value={qty} onChange={setQty} step={isGram ? 10 : 0.5} min={isGram ? 5 : 0.5} max={isGram ? 3000 : 20} unit={isGram ? 'g' : unit.name} label="Miqdor" />
+      <Stepper value={qty} onChange={setQty} step={isGram ? 10 : 0.5} min={isGram ? 5 : 0.5} max={isGram ? 3000 : 20} unit={isGram ? 'g' : /^\d/.test(unit.name) ? `× ${unit.name.replace('.', ',')}` : unit.name} label="Miqdor" />
       <div className="card tight row between">
         <span className="stack" style={{ gap: 2 }}>
           <span className="tiny muted">{label}</span>

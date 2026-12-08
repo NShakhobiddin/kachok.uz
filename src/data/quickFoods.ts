@@ -103,6 +103,15 @@ export interface PortionOption {
 
 const fmt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
 
+/**
+ * Miqdor va o'lchov: «1,5 kosa». O'lchov o'zi sonli bo'lsa («5 dona», «0.5 L») — son ko'paytiriladi
+ * («7,5 dona»), aks holda «1 5 dona» kabi buzuq yozuv chiqardi.
+ */
+export function qtyLabel(k: number, unitName: string): string {
+  const m = /^(\d+(?:[.,]\d+)?)\s+(.+)$/.exec(unitName);
+  return m ? `${fmt(Number(m[1].replace(',', '.')) * k)} ${m[2]}` : `${fmt(k)} ${unitName}`;
+}
+
 /** grammsiz porsiya tanlovi: yarim, 1, 1,5, 2 (odatiy idishda); idish bo'lmasa — 50–200 g */
 export function portionOptions(f: Pick<FoodItem, 'units'>): PortionOption[] {
   const u = f.units?.[0];
