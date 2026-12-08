@@ -4,7 +4,8 @@ import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-route
 import { apiEnabled } from '../api/client';
 import { BodyHero } from '../components/BodyHero';
 import { Logo } from '../components/Logo';
-import { Icon } from '../components/ui/Icon';
+import { Icon, type IconName } from '../components/ui/Icon';
+import { METHOD_INFO, whyWithoutMethod } from '../engine/methods';
 import { EQUIPMENT_PRESETS, INJURIES } from '../data/catalog';
 import { nutritionPlan } from '../engine/nutrition';
 import { planLoad } from '../engine/bodyLoad';
@@ -43,18 +44,19 @@ type Step = (typeof STEPS)[number];
 const Q_FIRST = STEPS.indexOf('name');
 const Q_COUNT = STEPS.indexOf('health') - Q_FIRST + 1;
 
-const GOAL_EMOJI: Record<Goal, string> = { muscle: '💪', fatLoss: '🔥', recomp: '✨', strength: '🏋️', health: '❤️' };
-const LEVEL_EMOJI: Record<Level, string> = { beginner: '🌱', intermediate: '📈', advanced: '🏆' };
-const GYM_EMOJI = ['🏟️', '🏋️', '🏠', '🤸'];
+// emoji emas — ilovaning o'z ikonkalari (dizayn qoidasi)
+const GOAL_ICON: Record<Goal, IconName> = { muscle: 'dumbbell', fatLoss: 'flame', recomp: 'target', strength: 'bolt', health: 'heart' };
+const LEVEL_ICON: Record<Level, IconName> = { beginner: 'spark', intermediate: 'chart', advanced: 'trophy' };
+const GYM_ICON: IconName[] = ['grid', 'dumbbell', 'home', 'user'];
 const DURATIONS = [30, 45, 60, 75, 90];
 const DURATION_TEXT: Record<number, string> = { 30: 'Qisqa — 3–4 ta mashq', 45: 'Ixcham — 4–5 ta mashq', 60: 'O‘rtacha — 5–6 ta mashq', 75: 'To‘liq — 6–7 ta mashq', 90: 'Uzun — 7–8 ta mashq' };
 /** PAR-Q+ ning 7 ta savoli — 5 ta qisqa bandda (bo'g'im muammosi ham alohida); javob — savollar raqamlari */
-const HEALTH: { ids: string[]; icon: string; title: string }[] = [
-  { ids: ['0'], icon: '🫀', title: 'Yurak kasalligi yoki yuqori qon bosimi' },
-  { ids: ['1', '2'], icon: '😵', title: 'Ko‘krak og‘rig‘i, bosh aylanishi yoki hushdan ketish' },
-  { ids: ['3', '4'], icon: '💊', title: 'Surunkali kasallik (diabet, astma) yoki doimiy dori' },
-  { ids: ['5'], icon: '🦴', title: 'Suyak yoki bo‘g‘im muammosi (so‘nggi 12 oyda)' },
-  { ids: ['6'], icon: '🩺', title: 'Shifokor faqat nazorat ostida shug‘ullanishni aytgan' },
+const HEALTH: { ids: string[]; icon: IconName; title: string }[] = [
+  { ids: ['0'], icon: 'heart', title: 'Yurak kasalligi yoki yuqori qon bosimi' },
+  { ids: ['1', '2'], icon: 'alert', title: 'Ko‘krak og‘rig‘i, bosh aylanishi yoki hushdan ketish' },
+  { ids: ['3', '4'], icon: 'pulse', title: 'Surunkali kasallik (diabet, astma) yoki doimiy dori' },
+  { ids: ['5'], icon: 'bone', title: 'Suyak yoki bo‘g‘im muammosi (so‘nggi 12 oyda)' },
+  { ids: ['6'], icon: 'shield', title: 'Shifokor faqat nazorat ostida shug‘ullanishni aytgan' },
 ];
 
 export default function Onboarding() {
@@ -283,7 +285,9 @@ export default function Onboarding() {
               <div className="onb-sexes">
                 {(['male', 'female'] as Sex[]).map((s) => (
                   <button key={s} className={`onb-sex ${p.sex === s ? 'on' : ''}`} aria-pressed={p.sex === s} onClick={() => choose({ sex: s })}>
-                    <span aria-hidden="true">{s === 'male' ? '🧔' : '👩'}</span>
+                    <span aria-hidden="true">
+                      <Icon name="user" size={44} />
+                    </span>
                     {s === 'male' ? 'Erkak' : 'Ayol'}
                   </button>
                 ))}
@@ -296,7 +300,7 @@ export default function Onboarding() {
               <Q title={<>Asosiy <em>maqsadingiz?</em></>} sub="Dastur va ovqat shunga moslanadi. Keyin o‘zgartirish mumkin." />
               <div className="onb-col">
                 {GOALS.map((g) => (
-                  <Opt key={g.id} icon={GOAL_EMOJI[g.id]} title={g.title} desc={g.desc} on={p.goal === g.id} onClick={() => choose({ goal: g.id })} />
+                  <Opt key={g.id} icon={GOAL_ICON[g.id]} title={g.title} desc={g.desc} on={p.goal === g.id} onClick={() => choose({ goal: g.id })} />
                 ))}
               </div>
             </>
@@ -307,7 +311,7 @@ export default function Onboarding() {
               <Q title={<>Zalda qancha <em>tajribangiz bor?</em></>} sub="Boshlang‘ich vaznlar va mashqlar soni shunga qarab." />
               <div className="onb-col">
                 {LEVELS.map((l) => (
-                  <Opt key={l.id} icon={LEVEL_EMOJI[l.id]} title={l.title} desc={l.desc} on={p.level === l.id} onClick={() => choose({ level: l.id })} />
+                  <Opt key={l.id} icon={LEVEL_ICON[l.id]} title={l.title} desc={l.desc} on={p.level === l.id} onClick={() => choose({ level: l.id })} />
                 ))}
               </div>
             </>
@@ -363,7 +367,7 @@ export default function Onboarding() {
               <Q title={<>Qayerda <em>shug‘ullanasiz?</em></>} sub="Mashqlar shu jihozlarga moslab tanlanadi." />
               <div className="onb-col">
                 {EQUIPMENT_PRESETS.map((pr, k) => (
-                  <Opt key={pr.id} icon={GYM_EMOJI[k] ?? '🏋️'} title={pr.name} desc={pr.desc} on={gymIdx === k} onClick={() => choose({ equipment: pr.items })} />
+                  <Opt key={pr.id} icon={GYM_ICON[k] ?? 'dumbbell'} title={pr.name} desc={pr.desc} on={gymIdx === k} onClick={() => choose({ equipment: pr.items })} />
                 ))}
               </div>
             </>
@@ -390,10 +394,10 @@ export default function Onboarding() {
             <>
               <Q title={<>Nimani <em>hisobga olaylik?</em></>} sub="Ixtiyoriy · og‘riydigan joylarni belgilang — xavfli mashqlar almashtiriladi." />
               <div className="onb-col">
-                <Opt icon="🛡️" title="Cheklov yo‘q" check on={p.injuries.length === 0} onClick={() => up({ injuries: [] })} />
+                <Opt icon="shield" title="Cheklov yo‘q" check on={p.injuries.length === 0} onClick={() => up({ injuries: [] })} />
                 {INJURIES.map((inj) => {
                   const on = p.injuries.includes(inj.id);
-                  return <Opt key={inj.id} icon="🩹" title={`${inj.name} og‘riydi`} desc={inj.note} check on={on} onClick={() => up({ injuries: on ? p.injuries.filter((x) => x !== inj.id) : [...p.injuries, inj.id as Injury] })} />;
+                  return <Opt key={inj.id} icon="joint" title={`${inj.name} og‘riydi`} desc={inj.note} check on={on} onClick={() => up({ injuries: on ? p.injuries.filter((x) => x !== inj.id) : [...p.injuries, inj.id as Injury] })} />;
                 })}
               </div>
             </>
@@ -461,13 +465,14 @@ export default function Onboarding() {
                 <h1 className="display display-xl">{(saved?.name ?? p.name) ? `${saved?.name ?? p.name}, boshladik` : 'Boshladik'}</h1>
               </motion.div>
               <div className="card stack gap-12">
+                <Row k="Uslub" v={METHOD_INFO[program.method ?? 'hypertrophy'].name} />
                 <Row k="Tizim" v={program.split} />
                 <Row k="Haftasiga" v={`${program.days.length} kun · ~${Math.round(program.days.reduce((a, d) => a + d.estMin, 0) / program.days.length)} daqiqa`} />
                 <Row k="Kunlar" v={program.days.map((d) => DAYS_SHORT[d.weekday]).join(' · ')} />
                 <Row k="Kunlik kaloriya" v={`${np.kcal} kkal`} />
                 <Row k="Oqsil" v={`${np.protein} g / kun`} />
               </div>
-              <p className="muted small">{program.splitWhy}</p>
+              <p className="muted small">{whyWithoutMethod(program.splitWhy)}</p>
               <p className="small muted">Kunlar, mashg‘ulot davomiyligi, kundalik faollik va ustuvor mushaklarni istalgan vaqtda Profil’da aniqlashtirasiz — dastur shunga moslanadi.</p>
               <div style={{ flex: 1 }} />
               <button className="btn btn-primary btn-block" onClick={() => nav('/', { replace: true })}>
@@ -508,11 +513,11 @@ function Q({ title, sub }: { title: React.ReactNode; sub?: string }) {
 }
 
 /** javob qatori: belgi, nom, izoh; check — ko'p tanlovli (katakcha), aks holda bitta tanlovli */
-function Opt({ icon, title, desc, on, onClick, check }: { icon: string; title: string; desc?: string; on: boolean; onClick: () => void; check?: boolean }) {
+function Opt({ icon, title, desc, on, onClick, check }: { icon: IconName; title: string; desc?: string; on: boolean; onClick: () => void; check?: boolean }) {
   return (
     <button className={`onb-opt ${on ? 'on' : ''}`} onClick={onClick} aria-pressed={on}>
       <span className="onb-ic" aria-hidden="true">
-        {icon}
+        <Icon name={icon} size={22} />
       </span>
       <span className="grow stack" style={{ gap: 2, minWidth: 0 }}>
         <b>{title}</b>

@@ -8,7 +8,7 @@ import { Fold, Note } from '../components/ui/Fold';
 import { Sheet } from '../components/ui/Sheet';
 import { GROUPS, GROUP_ORDER, VOLUME_LANDMARKS, mrvAt } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
-import { blockWeek, METHOD_INFO, resolveMethod, type ConcreteMethod } from '../engine/methods';
+import { blockWeek, METHOD_INFO, resolveMethod, whyWithoutMethod, type ConcreteMethod } from '../engine/methods';
 import { exportProgramPdf } from '../engine/pdf';
 import { DEFAULT_DAYS, estimateMinutes, groupFrequency, weeklyVolume } from '../engine/program';
 import { customSplitOf, resizeSplit, type DaySplit } from '../engine/split';
@@ -326,7 +326,7 @@ function MethodCard({ program, profile, meso, onChange }: { program: Program; pr
       <Note label="Bu jadval qanday ishlaydi">
         {method !== 'linear' && !cur.deload && !bw ? 'Har hafta zaxira kamayadi va mushak fikringizga qarab setlar qo‘shiladi; oxirgi hafta — yengillashtirish. ' : ''}
         {method === 'linear' ? '' : method === 'strength' ? 'Raqam — eng og‘ir vazningizning (1 marta) necha foizi.' : 'Raqam — maqsadli RIR (zaxiradagi takror).'} Hafta kalendar bo‘yicha emas, bajarilgan mashg‘ulotlar
-        bo‘yicha o‘tadi. {program.splitWhy.replace(`${info.name}. `, '')}
+        bo‘yicha o‘tadi. {whyWithoutMethod(program.splitWhy)}
       </Note>
     </div>
   );

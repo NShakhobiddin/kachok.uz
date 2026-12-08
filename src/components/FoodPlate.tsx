@@ -9,11 +9,12 @@ import type { FoodEntry } from '../types';
 import { MACRO_COLORS } from './charts';
 import { AddFoodSheet, entryMeta, MacroLine, MEALS, MEALS_TO, sumEntries } from './FoodDiary';
 import { MealIdeasCard, RecipeSheet, useMealIdeas } from './Recipes';
-import { Icon } from './ui/Icon';
+import { Icon, type IconName } from './ui/Icon';
 import { afterSheetClosed, Sheet } from './ui/Sheet';
 
 type Meal = FoodEntry['meal'];
-const MEAL_EMOJI = ['🍳', '🍲', '🥘', '🍎'] as const;
+// ovqat mahali ikonkasi (emoji emas): nonushta, tushlik, kechki, gazak
+const MEAL_ICON: IconName[] = ['spark', 'plate', 'moon', 'food'];
 /** halqa: r=42 (viewBox 100) → aylana uzunligi */
 const RING = 2 * Math.PI * 42;
 
@@ -114,7 +115,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
       {/* Suv — bitta qator */}
       <div className="ix-water">
         <b className="num" aria-label={`Suv: ${glasses} / ${goalGlasses} stakan`}>
-          💧 {glasses}/{goalGlasses}
+          <Icon name="drop" size={16} /> {glasses}/{goalGlasses}
         </b>
         <div className="ix-glasses" role="group" aria-label="Suv stakanlari" style={{ gridTemplateColumns: `repeat(${glassCount}, 1fr)` }}>
           {Array.from({ length: glassCount }, (_, i) => (
@@ -156,7 +157,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
                   aria-label={items.length ? `${name}: ${names}, ${Math.round(s.kcal)} kkal` : sug ? `${name}: taklif — ${sug.recipe.name}` : `${name}: bo‘sh, bosib qo‘shing`}
                 >
                   <span className="ix-emo" aria-hidden="true">
-                    {MEAL_EMOJI[m]}
+                    <Icon name={MEAL_ICON[m]} size={20} />
                   </span>
                   <span className="grow stack" style={{ gap: 1, minWidth: 0 }}>
                     <b>{name}</b>

@@ -3867,8 +3867,14 @@ ol.steps li::before {
   border: 1px solid var(--line);
 }
 .ix-water > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 15px;
   white-space: nowrap;
+}
+.ix-water > b svg {
+  color: var(--blue, #5ab0ff);
 }
 .ix-glasses {
   flex: 1;
@@ -4875,6 +4881,7 @@ ol.steps li::before {
   background: var(--surface-2);
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   font-size: 13px;
   font-weight: 800;
 }
@@ -5318,8 +5325,8 @@ ol.steps li::before {
 .fr-m-emo {
   position: absolute;
   right: 14px;
-  top: 10px;
-  font-size: 34px;
+  top: 12px;
+  color: var(--accent);
 }
 .fr-moment .row {
   margin-top: 4px;
@@ -6264,6 +6271,30 @@ ol.steps li::before {
   font-size: 22px;
   line-height: 1.1;
 }
+/* qiyinlik ustunlari: Oson — 1, Yaxshi — 2, Qiyin — 3 */
+.wo2-3 .wo2-eff {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 20px;
+}
+.wo2-eff i {
+  width: 6px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.wo2-eff i:nth-child(1) {
+  height: 8px;
+}
+.wo2-eff i:nth-child(2) {
+  height: 14px;
+}
+.wo2-eff i:nth-child(3) {
+  height: 20px;
+}
+.wo2-eff i.on {
+  background: var(--accent);
+}
 .wo2-3 button.on {
   border-color: var(--accent);
   background: var(--accent-soft);
@@ -6389,8 +6420,13 @@ ol.steps li::before {
   text-align: center;
 }
 .wo2-fin > span {
-  font-size: 48px;
-  line-height: 1;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .wo2-fin h3 {
   margin-top: 6px;
@@ -6411,6 +6447,9 @@ ol.steps li::before {
   border: 1.5px solid rgba(255, 211, 77, 0.4);
 }
 .wo2-pr-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
   font-weight: 800;
   color: #ffd34d;

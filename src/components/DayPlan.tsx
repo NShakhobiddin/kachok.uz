@@ -16,7 +16,7 @@ import type { PlannedExercise, Program, WorkoutDay } from '../types';
 import { ExercisePicker } from './DayEditor';
 import { ExerciseThumb } from './ExerciseThumb';
 import { Fold } from './ui/Fold';
-import { Icon } from './ui/Icon';
+import { Icon, type IconName } from './ui/Icon';
 import { afterSheetClosed, Sheet } from './ui/Sheet';
 import { Segmented, Stepper } from './ui/controls';
 
@@ -65,9 +65,9 @@ export function ReadySheet({ open, onClose, onPick }: { open: boolean; onClose: 
 }
 
 const FACES = [
-  { v: 1.8, emoji: '😴', label: 'Charchagan' },
-  { v: 3.2, emoji: '🙂', label: 'Odatdagidek' },
-  { v: 4.6, emoji: '💪', label: 'Zo‘r' },
+  { v: 1.8, icon: 'moon', label: 'Charchagan' },
+  { v: 3.2, icon: 'balance', label: 'Odatdagidek' },
+  { v: 4.6, icon: 'bolt', label: 'Zo‘r' },
 ];
 
 /** Kayfiyat — butun ekran: rasm ustida bitta savol va 3 ta yuz (bosish = javob) */
@@ -92,7 +92,9 @@ export function ReadyStep({ open, img, starting, current, onClose, onPick }: { o
         <div className="hx-faces" role="radiogroup" aria-label="Kayfiyat">
           {FACES.map((o) => (
             <button key={o.v} role="radio" aria-checked={chosen?.v === o.v} className={chosen?.v === o.v ? 'on' : ''} onClick={() => onPick(o.v)} autoFocus={o.v === 3.2}>
-              <span aria-hidden="true">{o.emoji}</span>
+              <span aria-hidden="true">
+                <Icon name={o.icon as IconName} size={30} />
+              </span>
               {o.label}
             </button>
           ))}

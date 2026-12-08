@@ -19,9 +19,17 @@ export function resolveMethod(p: Pick<Profile, 'method' | 'goal' | 'level' | 'da
   return 'hypertrophy';
 }
 
+/** eski nomlar: avval saqlangan dastur izohi (splitWhy) shular bilan boshlanadi */
+export const LEGACY_METHOD_NAMES = ['Gipertrofiya (RP uslubi)', 'Chiziqli progressiya (3×5)', 'Powerbuilding', 'Kuch bloki (%1RM)'];
+/** dastur izohidan uslub nomini olib tashlash (nom alohida ko'rsatiladi) */
+export function whyWithoutMethod(why: string): string {
+  for (const n of [...Object.values(METHOD_INFO).map((m) => m.name), ...LEGACY_METHOD_NAMES]) if (why.startsWith(`${n}. `)) return why.slice(n.length + 2);
+  return why;
+}
+
 export const METHOD_INFO: Record<ConcreteMethod, { name: string; short: string; who: string; how: string; source: string }> = {
   hypertrophy: {
-    name: 'Gipertrofiya (RP uslubi)',
+    name: 'Mushak va shakl',
     short: 'Mushak massasi va shakl',
     who: 'Mushak o‘stirish, shakl va ozish paytida mushakni saqlash uchun — ko‘pchilik uchun eng yaxshi tanlov.',
     how: 'Har hafta zaxira takror kamayadi (3 → 2 → 1), har mushakka setlar sizning fikringizga qarab qo‘shiladi, blok oxirida yengillashtirish.',
@@ -35,14 +43,14 @@ export const METHOD_INFO: Record<ConcreteMethod, { name: string; short: string; 
     source: 'Issurin 2010 (blok periodizatsiya); Williams 2017; Helms 2018 (RPE)',
   },
   linear: {
-    name: 'Chiziqli progressiya (3×5)',
+    name: 'Har safar og‘irroq (3×5)',
     short: 'Yangi boshlovchining tez o‘sishi',
     who: 'Zalga endi kelganlar uchun: kuch har mashg‘ulotda o‘sadigan eng tez davr.',
-    how: 'Asosiy mashqlar 3×5. Har safar barcha takrorlar bajarilsa: oyoq mashqlari +5 kg, yuqori tana +2.5 kg. Ikki marta yetmasa — vazn 10% kamayadi va yana ko‘tariladi.',
+    how: 'Asosiy mashqlar 3×5. Har safar barcha takrorlar bajarilsa: oyoq mashqlari +5 kg, yuqori tana +2,5 kg. Ikki marta yetmasa — vazn 10% kamayadi va yana ko‘tariladi.',
     source: 'Rippetoe & Baker, Practical Programming for Strength Training (3-nashr, 2014)',
   },
   powerbuilding: {
-    name: 'Powerbuilding',
+    name: 'Kuch va massa',
     short: 'Ham kuch, ham massa',
     who: 'Haftasiga 4+ kun shug‘ullanadigan, kuch va tashqi ko‘rinishni birga xohlaganlar uchun.',
     how: 'Og‘ir kunlar: asosiy mashqlar 4–6 takror. Hajm kunlari: 8–15 takror, ko‘proq izolyatsiya. Har mushak haftasiga 2 marta.',

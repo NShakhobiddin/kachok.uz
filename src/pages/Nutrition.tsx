@@ -355,7 +355,7 @@ export default function Nutrition() {
 
           <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => setCategory('dish')}>
             <span className="lesson-ico" aria-hidden="true">
-              🍚
+              <Icon name="plate" size={22} />
             </span>
             <span className="grow stack" style={{ gap: 2 }}>
               <span className="strong">Milliy taomlar va mahsulotlar</span>

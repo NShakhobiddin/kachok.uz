@@ -617,7 +617,13 @@ export default function Workout() {
       {ex && !table && nextCard && nextEx && (
         <motion.div inert={restFull} key={`next-${idx}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-12 stack gap-12">
           <p className="wo2-was" role="status">
-            <Icon name="check" size={16} stroke={3} /> {ex.name} bajarildi{prSets.some((k) => k.startsWith(`${idx}-`)) ? ' · 🏆 rekord' : ''}
+            <Icon name="check" size={16} stroke={3} /> {ex.name} bajarildi
+            {prSets.some((k) => k.startsWith(`${idx}-`)) && (
+              <>
+                {' · '}
+                <Icon name="trophy" size={14} /> rekord
+              </>
+            )}
           </p>
           <NextCard ex={nextEx} sug={sugs[idx + 1]} sets={active.log.exercises[idx + 1].sets.filter((x) => !x.warmup).length} pe={active.plan[idx + 1]} />
           <button className="btn btn-primary btn-xl btn-block wo2-ready" onClick={() => st.setActiveIndex(idx + 1)}>
@@ -1437,7 +1443,9 @@ function FinishSheet({
   return (
     <div className="stack gap-12">
       <div className="wo2-fin">
-        <span aria-hidden="true">🎉</span>
+        <span aria-hidden="true">
+          <Icon name="trophy" size={30} />
+        </span>
         <h3>Barakalla!</h3>
         <p className="num">
           {title} · {minutes} daqiqa · {saved} set
@@ -1446,7 +1454,9 @@ function FinishSheet({
       </div>
       {prs.length > 0 && (
         <div className="wo2-pr">
-          <span className="wo2-pr-k">🏆 {prs.length} ta yangi rekord</span>
+          <span className="wo2-pr-k">
+            <Icon name="trophy" size={14} /> {prs.length} ta yangi rekord
+          </span>
           {prs.map((r) => (
             <div key={r.name}>
               {r.name}
@@ -1724,13 +1734,18 @@ function RestScreen({ remaining, total, at, sugs, head }: { remaining: number; t
           <div className="wo2-3" role="radiogroup" aria-label="Oxirgi set qanday bo‘ldi?">
             {(
               [
-                ['easy', '😌', 'Oson'],
-                ['good', '🙂', 'Yaxshi'],
-                ['hard', '😤', 'Qiyin'],
+                ['easy', 1, 'Oson'],
+                ['good', 2, 'Yaxshi'],
+                ['hard', 3, 'Qiyin'],
               ] as const
-            ).map(([id, emoji, label]) => (
+            ).map(([id, level, label]) => (
               <button key={id} role="radio" aria-checked={choice === id} className={choice === id ? 'on' : ''} onClick={() => pick(id)}>
-                <span aria-hidden="true">{emoji}</span>
+                {/* qiyinlik — 1/2/3 ustun (emoji o'rniga) */}
+                <span className="wo2-eff" aria-hidden="true">
+                  {[1, 2, 3].map((b) => (
+                    <i key={b} className={b <= level ? 'on' : ''} />
+                  ))}
+                </span>
                 {label}
               </button>
             ))}

@@ -59,7 +59,7 @@ export function GoalCard({ goal, status, onEdit, onOpen }: { goal: UserGoal; sta
         <div className="stack" style={{ gap: 2, minWidth: 0 }}>
           <b className="small">{status.title}</b>
           <span className="tiny" style={{ color: STATE_COLOR[done ? 'done' : status.state] }}>
-            {done ? (goal.doneAt ? `🎯 Bajarildi · ${fmtDay(goal.doneAt)}` : '🎯 Bajarildi') : STATE_LABEL[status.state]}
+            {done ? (goal.doneAt ? `Bajarildi · ${fmtDay(goal.doneAt)}` : 'Bajarildi') : STATE_LABEL[status.state]}
             {!done && goal.deadline ? ` · muddat ${fmtDay(goal.deadline)}` : ''}
           </span>
         </div>

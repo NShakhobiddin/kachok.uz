@@ -189,9 +189,15 @@ export function FoodCatalog({
                     <span className="eyebrow accent">{ideas.mode === 'over' ? 'Kaloriya tugadi — yengil variant' : `${MEALS_TO[ideas.slot]} nima pishiramiz?`}</span>
                     <h3>{pick.recipe.name}</h3>
                     <div className="cook-facts num">
-                      <span>⏱ {pick.recipe.min} daq</span>
-                      <span>🔥 {pick.kcal} kkal</span>
-                      <span className="a">💪 {Math.round(pick.p)} g oqsil</span>
+                      <span>
+                        <Icon name="clock" size={14} /> {pick.recipe.min} daq
+                      </span>
+                      <span>
+                        <Icon name="flame" size={14} /> {pick.kcal} kkal
+                      </span>
+                      <span className="a">
+                        <Icon name="dumbbell" size={14} /> {Math.round(pick.p)} g oqsil
+                      </span>
                     </div>
                     {pick.why && (
                       <span className="cook-why">
@@ -216,7 +222,7 @@ export function FoodCatalog({
       )}
 
       <button className="fc-link" onClick={onProducts}>
-        <span aria-hidden="true">📊</span>
+        <Icon name="chart" size={20} />
         <span className="grow">Mahsulotlar tarkibi va glikemik indeks</span>
         <Icon name="right" size={18} />
       </button>

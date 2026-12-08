@@ -346,7 +346,7 @@ function Feed() {
                 ))}
               </span>
               <span className="small">
-                Bu hafta sizni <b>{support.count} marta</b> qo‘llab-quvvatlashdi 💪
+                Bu hafta sizni <b>{support.count} marta</b> qo‘llab-quvvatlashdi
               </span>
             </div>
           )}
@@ -513,7 +513,7 @@ function PostCard({ p, onReact, onDelete }: { p: FeedPost; onReact: (r: Reaction
     return (
       <article className={`fr-moment ${m.kind}`}>
         <span className="fr-m-emo" aria-hidden="true">
-          {m.kind === 'pr' ? '🏆' : m.kind === 'streak' ? '🔥' : '✅'}
+          <Icon name={m.kind === 'pr' ? 'trophy' : m.kind === 'streak' ? 'flame' : 'check'} size={30} />
         </span>
         <span className="eyebrow">{m.kind === 'pr' ? 'Yangi rekord' : m.kind === 'streak' ? 'Ketma-ketlik' : 'Hafta rejasi'}</span>
         <PostHead p={p} sub={sub} onDelete={onDelete} />
@@ -581,7 +581,7 @@ function Board({ posts, friends, me, loading }: { posts: FeedPost[]; friends: Fr
               </div>
               {!r.me && r.workouts === 0 ? (
                 <button className="chip sm" onClick={() => telegramShare(nudgeText(r.name))}>
-                  👋 Turtki
+                  <Icon name="hand" size={14} /> Turtki
                 </button>
               ) : (
                 <b className="fr-v num">{by === 'workouts' ? v : fmtDuration(v)}</b>
@@ -674,7 +674,7 @@ function FriendSheet({ friend, posts, onClose, onReact, onRemove }: { friend: Fr
           )}
           <div className="row gap-8">
             <button className="btn btn-secondary grow" onClick={() => telegramShare(nudgeText(friend.name || 'Do‘stim'))}>
-              👋 Turtki
+              <Icon name="hand" size={18} /> Turtki
             </button>
             <button className="btn btn-primary grow" disabled={!latest || reactionsOf(latest).mine === 'muscle'} onClick={() => latest && onReact(latest, 'muscle')}>
               💪 {latest && reactionsOf(latest).mine === 'muscle' ? 'Qo‘llandi' : 'Barakalla!'}

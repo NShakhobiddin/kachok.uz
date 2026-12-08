@@ -119,3 +119,13 @@ describe('Kunlar taqsimoti (o‘z tanlovi)', () => {
     expect(sanitizeProfile({ ...base, split: 'bad' })?.split).toBeUndefined();
   });
 });
+
+describe('Dastur izohi (oddiy foydalanuvchi)', () => {
+  it('izohdan uslub nomi olinadi — yangi va eski nomlar bilan; jargon yo‘q', async () => {
+    const { METHOD_INFO, whyWithoutMethod } = await import('../methods');
+    expect(whyWithoutMethod('Gipertrofiya (RP uslubi). Har mushak haftasiga 3 marta.')).toBe('Har mushak haftasiga 3 marta.');
+    expect(whyWithoutMethod(`${METHOD_INFO.hypertrophy.name}. Har mushak haftasiga 3 marta.`)).toBe('Har mushak haftasiga 3 marta.');
+    expect(whyWithoutMethod('Oddiy matn.')).toBe('Oddiy matn.');
+    for (const m of Object.values(METHOD_INFO)) expect(m.name).not.toMatch(/RP|1RM|Gipertrofiya|Powerbuilding/);
+  });
+});
