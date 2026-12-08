@@ -7430,3 +7430,40 @@ ol.steps li::before {
   font-size: 14.5px;
   color: var(--text-3);
 }
+
+/* Jadval ko'rinishi: faol set foni (ActiveSetBg), mashq tugadi ✓ (rasm ustida), «Bekor qilish» */
+.set-active-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface-3);
+  pointer-events: none;
+}
+.wo-fig-done {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--fig-shadow);
+  color: var(--accent);
+}
+.undo-pill {
+  position: fixed;
+  left: 50%;
+  z-index: 60;
+  translate: -50% 0;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-1);
+}
+.wo-fig-done svg {
+  width: 48px;
+  height: 48px;
+}

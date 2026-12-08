@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { PlateStack } from '../components/Barbell';
@@ -34,6 +34,7 @@ import { loadJump, needsPreSetCheck, reducedLoad } from '../engine/safety';
 import { playTones } from '../lib/sound';
 import { confirmDialog, haptic } from '../lib/telegram';
 import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
+import { ActiveSetBg } from '../components/ActiveSetBg';
 
 /** Dam tugadi: uch qisqa signal (umumiy ovoz konteksti — iOS'da ham eshitiladi) */
 const beep = () =>
@@ -59,6 +60,10 @@ export default function Workout() {
   const [swapOpen, setSwapOpen] = useState(false);
   /** dam olish paytida "qanchalik og'ir edi?" deb so'raladigan set */
   const [lastDone, setLastDone] = useState<{ ex: number; set: number } | null>(null);
+  /** jadval: hozirgina bajarilgan set (5 s «Bekor qilish») va shu bilan tugagan mashq (rasm ustida ✓, keyin keyingisi) */
+  const [undo, setUndo] = useState<{ ex: number; set: number } | null>(null);
+  const [exDone, setExDone] = useState<number | null>(null);
+  const autoNext = useRef(false);
   const [typeFor, setTypeFor] = useState<number | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [noteEdit, setNoteEdit] = useState(false);
@@ -107,6 +112,9 @@ export default function Workout() {
   useEffect(() => {
     setSel(null);
     setAddKg(false);
+    setUndo(null);
+    setExDone(null);
+    autoNext.current = false;
   }, [activeIndex]);
 
   // Ekran o‘chmasligi uchun. Brauzer fon rejimida qulfni bo'shatadi — ilovaga qaytilganda qayta olinadi.
@@ -200,6 +208,21 @@ export default function Workout() {
   const swipe = useSwipeSets((j) => swipeAct.current(j));
   const swipeHint = useSwipeHint();
 
+  // jadval ko'rinishi: set bajarilgach 5 soniya «Bekor qilish»; mashq tugasa — rasm ustida ✓ va shu 5 soniyadan keyin keyingi mashq
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), 5000);
+    return () => clearTimeout(t);
+  }, [undo]);
+  useEffect(() => {
+    if (undo || exDone === null || !active || exDone !== active.index || exDone >= active.log.exercises.length - 1) return;
+    autoNext.current = true;
+    setExDone(null);
+    st.setActiveIndex(exDone + 1);
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }, [undo, exDone, active, st, reduceMotion]);
+
   if (!active || !profile) return leaving.current ? null : <Navigate to="/" replace />;
   const idx = Math.min(active.index, active.log.exercises.length - 1);
   const exLog = active.log.exercises[idx];
@@ -269,6 +292,10 @@ export default function Workout() {
       if (kg > limit && !(await confirmDialog(`${fmtKg(kg)} kg — avvalgi natijalaringizdan ancha og‘ir. To‘g‘ri yozilganmi?`))) return;
     }
     st.updateSet(idx, j, { kg, reps, done: true });
+    if (settings.woTable) {
+      setUndo({ ex: idx, set: j });
+      setExDone(exLog.sets.every((x, k) => x.done || k === j) ? idx : null);
+    }
     setLastDone({ ex: idx, set: j });
     setSel(null);
     if (settings.vibrate) haptic('tick');
@@ -298,6 +325,18 @@ export default function Workout() {
 
   // ---- «Bitta yondashuv» ko'rinishi (oddiy): ekranda faqat hozirgi set ----
   const table = !!settings.woTable;
+  /** «Bekor qilish»: hozirgina bajarilgan set qaytadi, dam to'xtaydi, keyingi mashqqa o'tilmaydi */
+  const undoSet = () => {
+    const u = undo;
+    setUndo(null);
+    setExDone(null);
+    if (!u || u.ex !== idx || !exLog.sets[u.set]?.done) return;
+    void completeSet(u.set);
+    st.stopRest();
+    setLastDone(null);
+    setPr(null);
+    setScrollTarget({ key: `${idx}-${u.set}` });
+  };
   swipeAct.current = (j) => {
     swipeHint.seen();
     if (!exLog.sets[j]?.done) void completeSet(j);
@@ -466,7 +505,14 @@ export default function Workout() {
       )}
 
       {ex && table && (
-        <motion.div key={idx} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-16 stack gap-12">
+        <motion.div
+          key={idx}
+          // o'zi o'tganda (mashq tugadi) — pastdan tepaga 420 ms; qo'lda ‹ › — yondan
+          initial={autoNext.current ? { opacity: 0, y: 32 } : { opacity: 0, x: 16 }}
+          animate={{ opacity: 1, x: 0, y: 0 }}
+          transition={reduceMotion ? { duration: 0 } : autoNext.current ? { duration: 0.42, ease: [0.22, 1, 0.36, 1] } : { duration: 0.22 }}
+          className="mt-16 stack gap-12"
+        >
           <div className="wo-head">
             <div className="grow stack gap-6" style={{ minWidth: 0 }}>
               <div className="row between gap-8">
@@ -479,11 +525,16 @@ export default function Workout() {
               </div>
               <h2 className="display wo-title">{ex.name}</h2>
             </div>
-            <button className="stage wo-fig thumb-img" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: texnika`}>
+            <button className="stage wo-fig thumb-img" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: texnika${allDoneHere ? ' (bajarildi)' : ''}`}>
               {ILLUSTRATIONS[ex.id] ? (
                 <img src={ILLUSTRATIONS[ex.id]!.src} alt="" decoding="async" />
               ) : (
                 <Figure spec={ex.anim} primary={ex.primary} secondary={ex.secondary} title={ex.name} hero={1} />
+              )}
+              {allDoneHere && (
+                <motion.span className="wo-fig-done" aria-hidden="true" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}>
+                  <Icon name="check" size={48} stroke={3} />
+                </motion.span>
               )}
             </button>
           </div>
@@ -496,7 +547,8 @@ export default function Workout() {
           {sug && <TargetCard ex={ex} sug={sug} repMax={pe?.repMax ?? sug.reps} barKg={settings.barKg} />}
 
           {/* Setlar jadvali */}
-          <div className="card flush">
+          <div className="card flush" style={{ position: 'relative' }}>
+            <ActiveSetBg target={firstOpen >= 0 ? `${idx}-${firstOpen}` : null} />
             <div className="set-grid set-head">
               <span>SET</span>
               <span>OLDINGI</span>
@@ -733,6 +785,24 @@ export default function Workout() {
               head={<WoHead pos={`${idx + 1} / ${active.log.exercises.length}`} what="dam olish" pct={totalSets ? doneSets / totalSets : 0} onMin={() => nav('/')} onList={() => setListOpen(true)} />}
             />
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Hozirgina bajarilgan set: 5 soniya «Bekor qilish» (dam paneli ustida) */}
+      <AnimatePresence>
+        {table && undo && (
+          <motion.button
+            key="undo"
+            className="undo-pill"
+            style={{ bottom: `calc(var(--safe-b) + ${remaining !== null && restH ? restH + 24 : 24}px)` }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: reduceMotion ? 0 : 0.16 }}
+            onClick={undoSet}
+          >
+            Bekor qilish
+          </motion.button>
         )}
       </AnimatePresence>
 
