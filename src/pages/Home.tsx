@@ -240,6 +240,8 @@ export default function Home() {
   const listTitle = restLike && !comeback ? (stretchId === 'stretch-evening' ? 'Kechki cho‘zilish' : 'Ertalabki cho‘zilish') : mode === 'done' ? 'Bajarilgan mashqlar' : 'Mashqlar';
   const listCount = restLike && !comeback ? `${rows.length} ta · ${stretchMin} daq` : `${rows.length} ta`;
   const shown = more ? rows : rows.slice(0, 4);
+  // karta bosilsa: mashg'ulot kuni — to'liq mashg'ulot sahifasi, faol — mashg'ulot, bajarilgan — natija
+  const cardTo = mode === 'active' ? '/workout' : mode === 'start' ? `/day/${sel}` : mode === 'done' && dayLog ? `/summary/${dayLog.id}` : null;
   const map =
     mode === 'empty' ? null : restLike && !comeback ? (
       <BodyMap2D recovery={rec} views={['front', 'back']} height={132} />
@@ -316,11 +318,22 @@ export default function Home() {
           if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) setSel((v) => Math.min(6, Math.max(0, v + (dx < 0 ? 1 : -1))));
         }}
       >
-        <section className={`kp-sum ${isToday && (mode === 'start' || mode === 'active') ? 'hot' : ''}`}>
+        <section className={`kp-sum ${isToday && (mode === 'start' || mode === 'active') ? 'hot' : ''} ${cardTo ? 'link' : ''}`}>
           <div className="kp-sum-t">
             {daysSince !== null && daysSince >= 5 && !active && !comeback && <p className="hx-note">{daysSince} kundan beri zalda emassiz — qisqa mashq ham hisobga kiradi</p>}
-            <div className="kp-ey">{eyebrow}</div>
-            <h2 className="kp-ttl">{heading}</h2>
+            <div className="kp-ey">
+              {eyebrow}
+              {cardTo && <Icon name="right" size={14} />}
+            </div>
+            <h2 className="kp-ttl">
+              {cardTo ? (
+                <Link to={cardTo} className="kp-open">
+                  {heading}
+                </Link>
+              ) : (
+                heading
+              )}
+            </h2>
             {cardMeta && <p className="kp-meta num">{cardMeta}</p>}
             {chips.length > 0 && (
               <div className="kp-chips">
