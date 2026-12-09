@@ -95,7 +95,7 @@ export default function Premium() {
             .filter((f) => f !== 'coachPlus' || account?.user.role === 'coach')
             .map((f) => (
               <div key={f} className="row gap-12" style={{ color: highlight === f ? 'var(--yellow)' : undefined }}>
-                <Icon name="spark" size={18} style={{ color: 'var(--yellow)' }} />
+                <Icon name="star" size={18} style={{ color: 'var(--yellow)' }} />
                 <span className={highlight === f ? 'strong' : ''}>{PRO_FEATURES[f]}</span>
               </div>
             ))}

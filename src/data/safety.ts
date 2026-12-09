@@ -35,7 +35,7 @@ export interface ExerciseSafety {
   stop: string[];
 }
 
-/** tag — foydalanuvchiga ko‘rinadigan yorliq: yuqori daraja qo‘rqitmasin, «Texnika muhim» (dizayn qoidalari) */
+/** tag — foydalanuvchiga ko‘rinadigan yorliq: boshlovchini qo‘rqitmasin — «Ehtiyot bo‘ling», «Texnika muhim» (dizayn qoidalari) */
 export const RISK_INFO: Record<Risk, { name: string; tag: string; color: string; soft: string; text: string }> = {
   1: {
     name: 'Past',
@@ -45,8 +45,8 @@ export const RISK_INFO: Record<Risk, { name: string; tag: string; color: string;
     text: 'Yo‘nalish qotirilgan yoki yuklama kichik — xato qilinsa ham oqibati odatda yengil.',
   },
   2: {
-    name: 'O‘rta',
-    tag: 'O‘rta xavf',
+    name: 'Ehtiyot bo‘ling',
+    tag: 'Ehtiyot bo‘ling',
     color: 'var(--yellow)',
     soft: 'var(--yellow-soft)',
     text: 'Holat yoki texnika xatosi bo‘g‘imni sezilarli zo‘riqtiradi, muvozanat yoki ushlash yo‘qolishi mumkin.',

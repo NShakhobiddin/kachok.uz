@@ -377,7 +377,7 @@ function Signed({ account }: { account: Acc }) {
       {/* Pro */}
       {BILLING && (
         <Link to="/premium" className="card row gap-12" style={{ color: 'inherit', borderColor: ent?.pro.active ? 'rgba(255, 200, 61, 0.35)' : undefined }}>
-          <Icon name="spark" size={22} style={{ color: 'var(--yellow)' }} />
+          <Icon name="star" size={22} style={{ color: 'var(--yellow)' }} />
           <div className="grow">
             <div className="strong">{ent?.pro.active ? (ent.pro.trial ? 'Pro — sinov muddati' : 'Pro faol') : 'Pro tarif'}</div>
             <div className="small muted">{ent?.pro.active && ent.pro.until ? `${fmtDate(ent.pro.until, true)} gacha` : 'PDF, ovqat rejasi va boshqalar'}</div>

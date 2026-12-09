@@ -224,7 +224,7 @@ export default function Safety() {
           })}
         </div>
         <button className="btn btn-ghost btn-block mt-12" onClick={() => setShowMid((v) => !v)} aria-expanded={showMid}>
-          <RiskMeter risk={2} size="s" /> O‘rta xavfli mashqlar ({mid.length}) <Icon name={showMid ? 'up' : 'down'} size={16} />
+          <RiskMeter risk={2} size="s" /> Ehtiyot bo‘lish kerak bo‘lgan mashqlar ({mid.length}) <Icon name={showMid ? 'up' : 'down'} size={16} />
         </button>
         {showMid && (
           <div className="stack gap-6 mt-8">
@@ -240,7 +240,7 @@ export default function Safety() {
           </div>
         )}
         <Note className="mt-8" label="Xavf darajalari">
-          Xavf darajasi: <b style={{ color: RISK_INFO[1].color }}>Past</b> — {RISK_INFO[1].text.toLowerCase()} <b style={{ color: RISK_INFO[2].color }}>O‘rta</b> — {RISK_INFO[2].text.toLowerCase()}{' '}
+          Xavf darajasi: <b style={{ color: RISK_INFO[1].color }}>Past</b> — {RISK_INFO[1].text.toLowerCase()} <b style={{ color: RISK_INFO[2].color }}>Ehtiyot bo‘ling</b> — {RISK_INFO[2].text.toLowerCase()}{' '}
           <b style={{ color: RISK_INFO[3].color }}>Texnika muhim</b> — {RISK_INFO[3].text.toLowerCase()}
         </Note>
       </section>
