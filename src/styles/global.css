@@ -6523,53 +6523,14 @@ ol.steps li::before {
   border-color: var(--red);
 }
 
-/* ---------- Bugun (GYMbos A): katta rasm, bitta lime tugma, «︿ Yana» ---------- */
-.page.hx {
-  position: relative;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-/* rasm salom va hafta qatoridan pastda boshlanadi (390 kenglikda 520×520, chetlari kesiladi) */
-.hx-bg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--safe-t) + 96px);
-  width: 100%;
-  height: min(520px, 62dvh);
-  object-fit: cover;
-  object-position: center 28%;
-  /* rasm qanday tugashidan qat'i nazar, pastki cheti chiziq bo'lib ko'rinmaydi */
-  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 86%);
-  mask-image: linear-gradient(180deg, #000 55%, transparent 86%);
-  pointer-events: none;
-}
-.hx-bg.blank {
-  background: radial-gradient(120% 80% at 70% 30%, var(--accent-soft), transparent 60%), var(--bg-2);
-}
-.hx-shade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: max(100dvh, calc(var(--safe-t) + 640px));
-  background: linear-gradient(180deg, var(--bg) 8%, rgba(11, 11, 12, 0) 30%, rgba(11, 11, 12, 0) 48%, var(--bg) 70%);
-  pointer-events: none;
-}
-.hx-head,
-.hx-week,
-.hx-rel,
-.hx-grow,
-.hx-dock {
-  position: relative;
-}
+/* ---------- Bugun (3.1 «Kun plitkalari»): 7 kun plitkasi, kun kartasi, mashqlar, bitta lime tugma ---------- */
 .hx-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+}
+.hx-head > div {
+  flex: 1;
 }
 .hx-head h1 {
   font-family: var(--font-display);
@@ -6578,7 +6539,6 @@ ol.steps li::before {
   font-size: 28px;
   letter-spacing: -0.01em;
   line-height: 1.15;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 .hx-head p {
   margin-top: 4px;
@@ -6586,7 +6546,7 @@ ol.steps li::before {
   font-weight: 600;
   color: var(--text-2);
 }
-/* profil: lime emas — ekranda lime faqat «Boshlash» */
+/* profil va «Yana»: lime emas — ekranda lime faqat asosiy tugma */
 .hx-av {
   flex: none;
   width: 48px;
@@ -6602,91 +6562,263 @@ ol.steps li::before {
   font-weight: 800;
   font-size: 20px;
 }
-.hx-week {
+.kp-tiles {
   margin-top: 16px;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 6px;
 }
-.hx-week button {
-  min-height: 48px;
-  padding: 8px 0;
+.kp-tiles button {
+  min-height: 76px;
+  padding: 6px 0;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  border-radius: 12px;
-  color: var(--text-2);
-  font-size: 14px;
+  gap: 3px;
+  color: var(--text-3);
+}
+.kp-tiles small {
+  font-size: 12px;
   font-weight: 700;
 }
-.hx-week button i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.hx-week .rest i {
-  background: var(--line-2);
-  transform: scale(0.6);
-}
-.hx-week .planned i {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-.hx-week .missed i {
-  box-shadow: inset 0 0 0 2px var(--text-3);
-}
-.hx-week .done i {
-  background: var(--accent);
-}
-.hx-week .today span {
-  color: var(--text);
-}
-.hx-week .sel {
-  background: var(--accent-soft);
-}
-.hx-week .sel span {
-  color: var(--accent);
-}
-.hx-grow {
-  flex: 1;
-  min-height: 140px;
-}
-.hx-dock {
-  padding-bottom: 2px;
-}
-.hx-note {
-  display: inline-block;
-  margin-bottom: 12px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  /* rasm ustida ham o'qiladi: shaffof sariq + to'q asos */
-  background: linear-gradient(var(--yellow-soft), var(--yellow-soft)), var(--bg-2);
-  border: 1px solid rgba(255, 181, 71, 0.3);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--yellow);
-}
-.hx-ey {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--accent);
-}
-.hx-ttl {
-  margin-top: 4px;
+.kp-tiles b {
   font-family: var(--font-display);
   font-stretch: 115%;
   font-weight: 800;
-  font-size: 40px;
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--text-2);
+}
+.kp-tiles i {
+  width: 8px;
+  height: 8px;
+  margin: 3px 0;
+  border-radius: 50%;
+}
+.kp-tiles .rest i {
+  background: var(--line-2);
+  transform: scale(0.75);
+}
+.kp-tiles .planned i {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.kp-tiles .missed i {
+  box-shadow: inset 0 0 0 2px var(--text-3);
+}
+.kp-tiles .done svg {
+  color: var(--accent);
+}
+.kp-tiles .today b {
+  color: var(--accent);
+}
+.kp-tiles .sel {
+  background: var(--surface-2);
+  border-color: var(--line-2);
+}
+.kp-tiles .sel b {
+  color: var(--text);
+}
+.kp-tiles .sel.today {
+  border-color: var(--accent-line);
+}
+.kp-tiles .sel.today b {
+  color: var(--accent);
+}
+.kp-st {
+  margin-top: 12px;
+}
+.kp-day {
+  touch-action: pan-y;
+}
+.kp-sum {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  gap: 8px;
+}
+.kp-sum.hot {
+  border-color: var(--accent-line);
+}
+.kp-sum-t {
+  flex: 1;
+  min-width: 0;
+}
+.kp-sum .hx-note {
+  margin-bottom: 10px;
+}
+.kp-ey {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.kp-ttl {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 28px;
   line-height: 1.05;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.hx-meta {
-  margin-top: 4px;
-  font-size: 16px;
+.kp-meta {
+  margin-top: 6px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--text-2);
+}
+.kp-chips {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kp-chips span {
+  min-height: 28px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.kp-map {
+  flex: none;
+  width: 118px;
+  display: grid;
+  place-items: center;
+}
+/* tor ekran (360 va undan kichik): xarita kichrayadi, nom sig'adi */
+@media (max-width: 370px) {
+  .kp-map {
+    width: 96px;
+  }
+  .kp-ttl {
+    font-size: 24px;
+  }
+}
+.kp-sec {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kp-sec b {
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-size: 18px;
+}
+.kp-sec span {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.kp-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kp-row {
+  min-height: 62px;
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+.kp-row-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kp-row-t b {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.kp-row-t span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.kp-row > svg {
+  flex: none;
+  color: var(--accent);
+}
+.kp-moreln {
+  min-height: 44px;
+  padding: 0 0 0 60px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+/* asosiy tugma: ro'yxat uzun bo'lsa ham pastki panel ustida doim ko'rinadi */
+.kp-dock {
+  position: sticky;
+  bottom: calc(var(--tabbar-h) + var(--safe-b) + 8px);
+  z-index: 5;
+  margin-top: 8px;
+  padding-top: 8px;
+  background: linear-gradient(180deg, rgba(11, 11, 12, 0), var(--bg) 24px);
+}
+.kp-dock {
+  display: flex;
+  gap: 8px;
+}
+.kp-dock .hx-go {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+  min-height: 64px;
+}
+.kp-yana {
+  flex: none;
+  width: 64px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.kp-under {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kp-under .hx-back {
+  min-height: 44px;
+  font-size: 15px;
+}
+.hx-note {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--yellow-soft);
+  border: 1px solid rgba(255, 181, 71, 0.3);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--yellow);
 }
 .hx-prog {
   margin-top: 12px;
@@ -6739,14 +6871,7 @@ ol.steps li::before {
   color: var(--text);
   border: 1px solid var(--line-2);
 }
-.hx-under {
-  margin-top: 16px;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-/* «︿ Yana» — matnli tugma; «To‘liq mashg‘ulot», «‹ Bugun» — ikkinchi darajali */
-.hx-all,
+/* «To‘liq mashg‘ulot», «Mashq qilaman», «‹ Bugun» — ikkinchi darajali */
 .hx-back {
   position: relative;
   min-height: 48px;
@@ -7573,9 +7698,6 @@ ol.steps li::before {
   .sk {
     animation: none !important;
   }
-}
-.hx-st {
-  margin-bottom: 12px;
 }
 .wo-st {
   margin-top: 12px;

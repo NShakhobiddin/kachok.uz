@@ -1,11 +1,12 @@
-// Bugun (GYMbos, A — katta rasm): tepada salom va hafta nuqtalari, o'rtada katta rasm,
-// pastda «Bugun, dushanba», mashg'ulot nomi, «5 ta mashq, taxminan 1 soat», bitta lime «Boshlash» va «︿ Yana».
-// Qolgan hamma imkoniyat (ro'yxat, ko'chirish, kayfiyat, rekord imkoniyati, suv, ovqat, cho'zilish, maqsad,
-// do'stlar, hisobot, darslar, reja...) — «Yana» ichida. Hech bir imkoniyat olib tashlanmagan.
+// Bugun (3.1 «Kun plitkalari»): tepada salom va haftaning 7 kuni plitkada (kun, sana, holat). Kun bosilsa yoki
+// pastki qism chapga-o'ngga surilsa — o'sha kun kartasi (nom, qisqa ma'lumot, tana xaritasi) va mashqlari ochiladi.
+// Pastda bitta katta tugma va yonida «Yana»: suv, tez mashg'ulot, reja, cho'zilish, kayfiyat, dars.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { BodyMap2D } from '../components/BodyMap2D';
 import { CoachBanner } from '../components/CoachBanner';
-import { ReadyStep, srcIdFor, useStartDay } from '../components/DayPlan';
+import { ReadyStep, rx, srcIdFor, useStartDay } from '../components/DayPlan';
+import { ExerciseThumb } from '../components/ExerciseThumb';
 import { NetState } from '../components/States';
 import { speakText, useUzVoice } from '../components/SpeakButton';
 import { Icon } from '../components/ui/Icon';
@@ -14,15 +15,18 @@ import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { LESSONS } from '../data/lessons';
 import { dailyPick } from '../data/motivation';
-import { ROUTINE_MAP, routineMinutes } from '../data/routines';
+import { holdSec, ROUTINE_MAP, routineExercises, routineMinutes } from '../data/routines';
 import { estimateMinutes } from '../engine/program';
-import { weekStreak } from '../engine/stats';
-import { DAYS, DAYS_SHORT, daysBetween, fmtAbout, fmtDuration, isoDate } from '../lib/date';
+import { fmtKg } from '../engine/progression';
+import { muscleRecovery, weekStreak } from '../engine/stats';
+import { addDays, DAYS, DAYS_SHORT, daysBetween, fmtAbout, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
-import { plainTitle } from '../lib/plainTitle';
+import { bodyRegions, plainTitle } from '../lib/plainTitle';
+import { recoverySummary } from '../lib/recovery';
 import { useNutrition } from '../lib/useNutrition';
 import { dotState, useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
+import type { Exercise, MuscleId } from '../types';
 
 const REST_IMG = `${import.meta.env.BASE_URL}illustrations/hamstring-stretch.webp`;
 type Mode = 'active' | 'start' | 'done' | 'empty' | 'trained' | 'rest';
@@ -125,7 +129,7 @@ export default function Home() {
         : mode === 'done' || mode === 'trained'
           ? 'Barakalla! Bugungi mashq bajarildi. Endi suv iching, oqsilli ovqat yeng va kechqurun cho‘ziling.'
           : !isToday
-            ? `${DAYS[sel]} — dam olish kuni. Bugungi kunga qaytish uchun tugmani bosing.`
+            ? `${DAYS[sel]} — dam olish kuni. Bugunga qaytish uchun pastdagi tugmani bosing.`
             : `Bugun dam olish kuni. Mushaklar dam olganda o‘sadi. Xohlasangiz, ${stretchMin} daqiqalik yengil cho‘zilish qiling.${nextText ? ` Keyingi mashq — ${nextText}.` : ''}`;
 
   // ovqat sahifasi bilan bir xil: reja kuni yoki bugun erkin mashg'ulot qilingan bo'lsa — mashq kuni me'yori
@@ -135,8 +139,6 @@ export default function Home() {
 
   const [allOpen, setAllOpen] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
-  // «︿ Yana»: bosish yoki pastki qismni tepaga tortish
-  const touchY = useRef<number | null>(null);
 
   // eyebrow, nom, qisqa ma'lumot va asosiy tugma — holatga qarab
   const eyebrow =
@@ -163,7 +165,6 @@ export default function Home() {
               ? `${dayLog.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done && !s.warmup).length, 0)} ta set, ${fmtDuration(dayLog.durationMin)}`
               : ''
             : '';
-  const restMeta = restLike && !comeback ? `Yengil cho‘zilish, ${stretchMin} daqiqa${nextText ? `. Keyingi mashq — ${nextText}` : ''}` : '';
 
   const cta = comeback ? (
     <button className="hx-go" onClick={lightStart}>
@@ -191,18 +192,78 @@ export default function Home() {
       </Link>
     ) : (
       <button className="hx-go ghost" onClick={() => setSel(t.today)}>
-        Bugungi kunga qaytish
+        <Icon name="left" size={20} /> Bugunga qaytish
       </button>
     );
   // «Reja»: bugun mashg'ulot kuni bo'lsa — hafta ochiladi, bugungi kun yoyilgan (u yerda ko'chirish), aks holda hafta va oy
   const canMoveToday = !!t.todayDay && !t.doneToday && !t.doneDayIds.has(t.todayDay.id) && !active;
   const reja = { to: t.todayDay ? `/plan?tab=hafta&day=${t.today}` : '/plan?tab=hafta', sub: canMoveToday ? 'Kunni ko‘chirish' : 'Hafta va oy' };
 
-  return (
-    <div className="page hx">
-      {img ? <img className="hx-bg" src={img} alt="" decoding="async" /> : <div className="hx-bg blank" />}
-      <div className="hx-shade" aria-hidden="true" />
+  // 3.1 «Kun plitkalari»: tanlangan kun kartasi (o'ng tomonda tana xaritasi) va o'sha kunning mashqlari
+  const rec = useMemo(() => muscleRecovery(logs), [logs]);
+  const recSum = useMemo(() => recoverySummary(rec), [rec]);
+  const ws = useMemo(() => startOfWeek(new Date(t.dateKey + 'T12:00:00')), [t.dateKey]);
+  const [more, setMore] = useState(false);
+  const [moreFor, setMoreFor] = useState(sel);
+  if (moreFor !== sel) {
+    setMoreFor(sel);
+    setMore(false);
+  }
+  const doneIds = dayLog ? dayLog.exercises.filter((e) => e.sets.some((x) => x.done && !x.warmup)).map((e) => e.exerciseId) : [];
+  const mapIds = mode === 'done' && doneIds.length ? doneIds : exIds;
+  const chips = mode === 'start' || mode === 'active' ? bodyRegions(mapIds).slice(0, 3).map((r) => r[0].toUpperCase() + r.slice(1)) : [];
+  const cardMeta = restLike && !comeback ? `${recSum.title}${nextText ? ` · keyingi mashq — ${nextText}` : ''}` : meta;
+  const stretch = ROUTINE_MAP[stretchId];
+  type Row = { key: string; ex: Exercise; sub: string; done?: boolean; to: string };
+  const rows: Row[] =
+    mode === 'active'
+      ? active!.log.exercises.flatMap((e, i) => {
+          const ex = EXERCISE_MAP[e.exerciseId];
+          if (!ex) return [];
+          const n = e.sets.filter((x) => x.done).length;
+          return [{ key: e.exerciseId + i, ex, sub: `${n} / ${e.sets.length} set`, done: n > 0 && n === e.sets.length, to: '/workout' }];
+        })
+      : mode === 'done' && dayLog
+        ? dayLog.exercises.flatMap((e, i) => {
+            const ex = EXERCISE_MAP[e.exerciseId];
+            const work = e.sets.filter((x) => x.done && !x.warmup);
+            if (!ex || !work.length) return [];
+            const top = Math.max(...work.map((x) => x.kg));
+            return [{ key: e.exerciseId + i, ex, sub: `${work.length} set${top > 0 ? ` · ${fmtKg(top)} kg` : ''}`, done: true, to: `/exercise/${ex.id}` }];
+          })
+        : restLike && !comeback
+          ? routineExercises(stretch).map(({ item, ex }, i) => ({ key: ex.id + i, ex, sub: `${holdSec(item, ex)} soniya${ex.perSide ? ', har tomonga' : ''}`, to: `/exercise/${ex.id}` }))
+          : plan.map(({ pe, sug }, i) => {
+              const ex = EXERCISE_MAP[pe.exerciseId];
+              return { key: pe.exerciseId + i, ex, sub: rx(pe, sug, ex.timed), to: `/exercise/${ex.id}` };
+            });
+  const listTitle = restLike && !comeback ? (stretchId === 'stretch-evening' ? 'Kechki cho‘zilish' : 'Ertalabki cho‘zilish') : mode === 'done' ? 'Bajarilgan mashqlar' : 'Mashqlar';
+  const listCount = restLike && !comeback ? `${rows.length} ta · ${stretchMin} daq` : `${rows.length} ta`;
+  const shown = more ? rows : rows.slice(0, 4);
+  const map =
+    mode === 'empty' ? null : restLike && !comeback ? (
+      <BodyMap2D recovery={rec} views={['front', 'back']} height={132} />
+    ) : (
+      <BodyMap2D primary={muscles(mapIds, 'primary')} secondary={muscles(mapIds, 'secondary')} views={['front', 'back']} height={132} />
+    );
+  // chapga-o'ngga surish: kun almashadi (pastki qism)
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const under = [
+    comeback && mode === 'start' && (
+      <button key="full" className="hx-back" onClick={onStart}>
+        To‘liq mashg‘ulot
+      </button>
+    ),
+    // dam kuni (masalan, ilova o'rnatilgan kuni) ham mashq qilmoqchi bo'lsa — navbatdagi mashg'ulot ochiladi
+    isToday && mode === 'rest' && !t.trainedToday && !comeback && t.nextDay && !t.doneDayIds.has(t.nextDay.id) && (
+      <button key="train" className="hx-back" onClick={() => setSel(t.nextDay!.weekday)}>
+        <Icon name="dumbbell" size={16} /> Mashq qilaman
+      </button>
+    ),
+  ].filter(Boolean);
 
+  return (
+    <div className="page kp">
       <header className="hx-head">
         <div style={{ minWidth: 0 }}>
           <h1>Salom{profile.name ? `, ${profile.name}` : ''}!</h1>
@@ -216,8 +277,8 @@ export default function Home() {
         </Link>
       </header>
 
-      {/* Hafta: 7 nuqta — bosilsa o'sha kun ochiladi */}
-      <div className="hx-week" role="tablist" aria-label="Hafta kunlari">
+      {/* Hafta: 7 plitka (kun, sana, holat) — bosilsa o'sha kun ochiladi */}
+      <div className="kp-tiles" role="tablist" aria-label="Hafta kunlari">
         {DAYS_SHORT.map((d, i) => {
           const planned = t.days.find((x) => x.weekday === i);
           const state = dotState(t, i);
@@ -231,39 +292,57 @@ export default function Home() {
               className={`${state} ${i === t.today ? 'today' : ''} ${sel === i ? 'sel' : ''}`}
               onClick={() => setSel(i)}
             >
-              <span>{d}</span>
-              <i aria-hidden="true" />
+              <small>{d}</small>
+              <b className="num">{addDays(ws, i).getDate()}</b>
+              {done ? <Icon name="check" size={14} /> : <i aria-hidden="true" />}
             </button>
           );
         })}
       </div>
 
-      <div className="hx-rel">
-        <CoachBanner />
-      </div>
+      <CoachBanner />
+      <NetState className="kp-st" />
 
-      <div className="hx-grow" />
-
-      <section
-        className="hx-dock"
+      <div
+        className="kp-day"
         aria-live="polite"
-        onTouchStart={(e) => (touchY.current = e.touches[0].clientY)}
+        onTouchStart={(e) => (swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
-          const y0 = touchY.current;
-          touchY.current = null;
-          if (y0 !== null && y0 - e.changedTouches[0].clientY > 50) setAllOpen(true);
+          const s0 = swipe.current;
+          swipe.current = null;
+          if (!s0) return;
+          const dx = e.changedTouches[0].clientX - s0.x;
+          const dy = e.changedTouches[0].clientY - s0.y;
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) setSel((v) => Math.min(6, Math.max(0, v + (dx < 0 ? 1 : -1))));
         }}
       >
-        <NetState className="hx-st" />
-        {daysSince !== null && daysSince >= 5 && !active && !comeback && <p className="hx-note">{daysSince} kundan beri zalda emassiz — qisqa mashq ham hisobga kiradi</p>}
-        <div className="hx-ey">{eyebrow}</div>
-        <h2 className="hx-ttl">{heading}</h2>
-        {(meta || restMeta) && <p className="hx-meta num">{meta || restMeta}</p>}
-        {mode === 'active' && (
-          <div className="hx-prog" aria-hidden="true">
-            <i style={{ width: `${activeTotal ? (activeDone / activeTotal) * 100 : 0}%` }} />
+        <section className={`kp-sum ${isToday && (mode === 'start' || mode === 'active') ? 'hot' : ''}`}>
+          <div className="kp-sum-t">
+            {daysSince !== null && daysSince >= 5 && !active && !comeback && <p className="hx-note">{daysSince} kundan beri zalda emassiz — qisqa mashq ham hisobga kiradi</p>}
+            <div className="kp-ey">{eyebrow}</div>
+            <h2 className="kp-ttl">{heading}</h2>
+            {cardMeta && <p className="kp-meta num">{cardMeta}</p>}
+            {chips.length > 0 && (
+              <div className="kp-chips">
+                {chips.map((c) => (
+                  <span key={c}>{c}</span>
+                ))}
+              </div>
+            )}
+            {mode === 'active' && (
+              <div className="hx-prog" aria-hidden="true">
+                <i style={{ width: `${activeTotal ? (activeDone / activeTotal) * 100 : 0}%` }} />
+              </div>
+            )}
+            {under.length > 0 && <div className="kp-under">{under}</div>}
           </div>
-        )}
+          {map && (
+            <div className="kp-map" aria-hidden="true">
+              {map}
+            </div>
+          )}
+        </section>
+
         {mode === 'active' && staleHours >= 6 && (
           <div className="hx-stale">
             <span className="small">
@@ -293,29 +372,44 @@ export default function Home() {
             </div>
           </div>
         )}
+
+        {rows.length > 0 && (
+          <>
+            <div className="kp-sec">
+              <b>{listTitle}</b>
+              <span className="num">{listCount}</span>
+            </div>
+            <ul className="kp-list">
+              {shown.map((r) => (
+                <li key={r.key}>
+                  <Link to={r.to} className="kp-row">
+                    <ExerciseThumb ex={r.ex} size={46} />
+                    <span className="kp-row-t">
+                      <b>{r.ex.name}</b>
+                      <span className="num">{r.sub}</span>
+                    </span>
+                    {r.done && <Icon name="check" size={18} />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {rows.length > shown.length && (
+              <button className="kp-moreln num" onClick={() => setMore(true)}>
+                + yana {rows.length - shown.length} ta {restLike && !comeback ? 'cho‘zilish' : 'mashq'}
+              </button>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* bitta asosiy tugma va yonida «Yana» (suv, tez mashg'ulot, reja, cho'zilish, kayfiyat, dars) */}
+      <div className="kp-dock">
         {cta}
-        <div className="hx-under">
-          {comeback && mode === 'start' && (
-            <button className="hx-back" onClick={onStart}>
-              To‘liq mashg‘ulot
-            </button>
-          )}
-          {/* dam kuni (masalan, ilova o'rnatilgan kuni) ham mashq qilmoqchi bo'lsa — navbatdagi mashg'ulot ochiladi */}
-          {isToday && mode === 'rest' && !t.trainedToday && !comeback && t.nextDay && !t.doneDayIds.has(t.nextDay.id) && (
-            <button className="hx-back" onClick={() => setSel(t.nextDay!.weekday)}>
-              <Icon name="dumbbell" size={16} /> Mashq qilaman
-            </button>
-          )}
-          {!isToday && mode !== 'rest' && (
-            <button className="hx-back" onClick={() => setSel(t.today)}>
-              <Icon name="left" size={16} /> Bugun
-            </button>
-          )}
-          <button className="hx-all" onClick={() => setAllOpen(true)} aria-haspopup="dialog" aria-label="Yana: suv, tez mashg‘ulot, reja, cho‘zilish, kayfiyat, bugungi dars">
-            <Icon name="up" size={20} /> Yana
-          </button>
-        </div>
-      </section>
+        <button className="kp-yana" onClick={() => setAllOpen(true)} aria-haspopup="dialog" aria-label="Yana: suv, tez mashg‘ulot, reja, cho‘zilish, kayfiyat, bugungi dars">
+          <Icon name="grid" size={22} />
+          <span>Yana</span>
+        </button>
+      </div>
 
       {undo && (
         <div className="undo-bar" role="status">
@@ -363,6 +457,11 @@ export default function Home() {
       />
     </div>
   );
+}
+
+/** mashqlar ishlatadigan mushaklar (takrorsiz) — tana xaritasi uchun */
+function muscles(ids: string[], k: 'primary' | 'secondary'): MuscleId[] {
+  return [...new Set(ids.flatMap((id) => EXERCISE_MAP[id]?.[k] ?? []))];
 }
 
 /** «Yana» — 6 ta narsa: suv (+1 stakan), tez mashg'ulot, reja, cho'zilish, kayfiyat, bugungi dars.
