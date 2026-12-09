@@ -1,6 +1,6 @@
 // Reja: Bugun (to'liq mashqlar ro'yxati + Boshlash) · Hafta (7 kun, bosilsa — mashqlari va ko'chirish) ·
 // Oy (kalendar: mashg'ulot kunlari, bajarilganlari, yengil hafta + bitta gap: oy oxirida nima bo'ladi).
-// Murakkab sozlamalar (usul, blok, hajm) — ⚙ «Reja sozlamalari» (/program).
+// Murakkab sozlamalar (usul, blok, hajm) — «Reja sozlamalari» tugmasi (/program).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { DayList, MoveSheet, srcIdFor, useStartDay } from '../components/DayPlan';

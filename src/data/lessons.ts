@@ -282,7 +282,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Eng yaxshi uslub — bajariladigani',
-        text: "Farqlar o‘rtacha kichik; muntazamlik esa hamma narsani hal qiladi. Maqsad «mushak» bo‘lsa — gipertrofiya, «kuch» va tajriba bo‘lsa — kuch bloki, endi boshlagan bo‘lsangiz — chiziqli. «Reja» sahifasidagi ⚙ «Reja sozlamalari»da istalgan payt almashtirasiz.",
+        text: "Farqlar o‘rtacha kichik; muntazamlik esa hamma narsani hal qiladi. Maqsad «mushak» bo‘lsa — gipertrofiya, «kuch» va tajriba bo‘lsa — kuch bloki, endi boshlagan bo‘lsangiz — chiziqli. «Reja» sahifasidagi «Sozlamalar» tugmasida (tishli g‘ildirak belgisi) istalgan payt almashtirasiz.",
         scene: 'grades',
       },
     ],

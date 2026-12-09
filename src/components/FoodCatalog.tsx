@@ -16,6 +16,7 @@ import type { FoodEntry } from '../types';
 import { MEALS_TO } from './FoodDiary';
 import { DishSheet } from './FoodGuide';
 import { RecipeSheet, useMealIdeas } from './Recipes';
+import { FoodIcon } from './ui/FoodIcon';
 import { Icon, type IconName } from './ui/Icon';
 import { Note } from './ui/Fold';
 
@@ -36,7 +37,12 @@ function Badge({ it }: { it: CatalogItem }) {
         {WEIGHT_TEXT[it.weight].name}
       </span>
     );
-  return <span className="fc-badge">⏱ {it.min} daq</span>;
+  return (
+    <span className="fc-badge">
+      <Icon name="clock" size={13} stroke={2.4} />
+      {it.min} daq
+    </span>
+  );
 }
 
 function FoodCard({ it, meal, onOpen, onAdd }: { it: CatalogItem; meal: Meal; onOpen: () => void; onAdd: () => void }) {
@@ -46,7 +52,9 @@ function FoodCard({ it, meal, onOpen, onAdd }: { it: CatalogItem; meal: Meal; on
     <div className="fc-card">
       <button className="fc-open" onClick={onOpen} aria-label={`${it.name}: ${sub}`}>
         <span className="fc-ph">
-          {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : <span className="fc-emo">{it.emoji}</span>}
+          {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : <span className="fc-emo">
+              <FoodIcon name={it.icon} size={52} />
+            </span>}
           <Badge it={it} />
         </span>
         <span className="fc-tx">
@@ -185,7 +193,9 @@ export function FoodCatalog({
                     {foodImg(BY_ID[`recipe:${pick.recipe.id}`]?.foodId ?? '', 'big') ? (
                       <img src={foodImg(BY_ID[`recipe:${pick.recipe.id}`]!.foodId, 'big')!} alt="" decoding="async" />
                     ) : (
-                      <span className="fc-emo">{pick.recipe.icon}</span>
+                      <span className="fc-emo">
+                        <FoodIcon name={pick.recipe.icon} size={56} />
+                      </span>
                     )}
                   </button>
                   <div className="cook-tx">

@@ -1,4 +1,4 @@
-// Do'stlar va lenta: taklif kodi, do'st qo'shish, lenta va "💪".
+// Do'stlar va lenta: taklif kodi, do'st qo'shish, lenta va reaksiyalar («Barakalla», «Zo‘r», «Qoyil»).
 // Ikki xil server: Telegram Serverless (tgcloud/ — ilova app<id>.tgcloud.ai da, Telegram ichida; kirish shart emas)
 // yoki o'z API serverimiz (server/ — VITE_API_URL, akkaunt bilan).
 import type { CardData } from '../lib/shareCard';
@@ -23,7 +23,7 @@ export interface FeedPost {
   own: boolean;
   kudos: number;
   kudoed: boolean;
-  /** 💪 / 🔥 / 👏 soni (Telegram serveri); eski serverda yo'q — hammasi 💪 */
+  /** «Barakalla» / «Zo‘r» / «Qoyil» soni (Telegram serveri); eski serverda yo'q — hammasi «Barakalla» */
   reactions?: { muscle: number; fire: number; clap: number };
   /** sizning reaksiyangiz */
   mine?: 'muscle' | 'fire' | 'clap' | null;

@@ -400,7 +400,7 @@ export function MoveSheet({
           {chosen ? `${DAYS[chosen.weekday]}ga ko‘chirish` : 'Kunni tanlang'}
         </button>
         <p className="tiny faint">
-          {scope === 'week' ? 'Keyingi haftadan odatdagi jadval. Bot eslatmasi odatdagi kunga keladi.' : 'Jadval o‘zgaradi: har hafta shu kuni. Boshqa sozlamalar — «Reja» → ⚙.'}
+          {scope === 'week' ? 'Keyingi haftadan odatdagi jadval. Bot eslatmasi odatdagi kunga keladi.' : 'Jadval o‘zgaradi: har hafta shu kuni. Boshqa sozlamalar — «Reja» sahifasidagi «Sozlamalar» tugmasida.'}
         </p>
       </div>
     </Sheet>

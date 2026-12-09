@@ -2,7 +2,7 @@
 // Ishlatish: npx vite-node scripts/images/food-pack.ts -- <chiqish> [--products]
 //   --products — faqat mahsulotlar (foods.ts: rasmi hali yo‘q, taom va retsept emas), muhimlik tartibida
 // Natija: har papkaga natija.png → python3 scripts/images/place_food.py <papka> (public/food/<id>.webp va ro‘yxat)
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { DISHES } from '../../src/data/dishes';
 import { FOOD_DB, FOOD_MAP } from '../../src/data/foods';
 import { foodImg } from '../../src/data/foodImages';
@@ -14,36 +14,57 @@ const products = args.includes('--products');
 const [out] = args.filter((a) => !a.startsWith('--'));
 if (!out) throw new Error('chiqish papkasi kerak');
 
+// Uslub — ilovadagi mavjud taom rasmlari bilan bir xil (qora fon, to‘q tosh stol, chapdan iliq yorug‘lik, ko‘k Rishton idishlar).
+const STYLE =
+  'Style (must match the rest of the set): dark, moody Uzbek home-food photography — near-black charcoal background (#0B0B0C), dark slate stone tabletop, one soft warm light from the upper left with gentle shadow falloff, true-to-life colors, sharp focus on the food and a slightly soft background, light natural steam only if the food is hot.';
+const AVOID =
+  'Do not include: any text, letters, numbers, labels, logos or printed packaging, watermarks, hands, people, extra cutlery or props, white or bright backgrounds, neon colors, cartoon or 3D-render look, deformed or duplicated food.';
+
 const prompt = (s: FoodShot, product = false) =>
   [
-    `Photorealistic professional food photograph of ${s.dish}.`,
+    product ? 'Photorealistic low-key food photograph for a fitness app’s food catalog.' : 'Photorealistic professional food photograph for a fitness app’s food catalog.',
+    `Subject: ${s.dish}.`,
     `Serving: ${s.serve}.`,
     product
-      ? 'Camera: 45° angle from above, 50mm lens, shallow depth of field; the food centered and filling about 65% of the square frame, fully visible; a simple everyday portion as eaten at home in Uzbekistan.'
-      : 'Camera: 45° angle from above, 50mm lens, shallow depth of field; the dish centered and filling about 70% of the square frame, the whole plate or bowl visible.',
-    'Styling: authentic, appetizing, home-style Uzbek presentation; realistic textures and portion size; light natural steam only if the dish is hot.',
-    'Scene (matches the app design): deep charcoal-black background (#0B0B0C) and a dark slate table surface, soft warm key light from the top left, a very subtle neon lime-green (#D4FA50) rim light on the edge of the plate, gentle shadows, no clutter.',
-    'Square 1:1, high detail. Absolutely no text, letters, numbers, logos, watermarks, hands, people or cutlery other than mentioned.',
+      ? 'Composition: a single clear hero subject, centered, filling about 65% of the square 1:1 frame with even dark margins on all sides; camera about 40° from above, 50mm lens; the whole item visible, nothing cropped; instantly recognizable even as a tiny 48-pixel thumbnail.'
+      : 'Composition: the dish centered and filling about 70% of the square 1:1 frame, the whole plate or bowl visible; camera about 45° from above, 50mm lens, shallow depth of field.',
+    STYLE,
+    'Realism: a normal single portion as eaten at home in Uzbekistan; appetizing, natural textures, not over-styled.',
+    AVOID,
   ].join('\n');
+
+/** uslub namunasi: ilovadagi tayyor rasmlar (Flow’da «reference / ingredient» sifatida qo‘shish uchun) */
+const STYLE_REFS = ['osh', 'manti', 'rcp-qatiq-almond', 'rcp-protein-shake'];
 
 if (products) {
   // taom va retsept emas, rasmi hali yo'q mahsulotlar; birinchi — eng ko'p yoziladiganlar
   const todo = FOOD_DB.filter((f) => f.cat !== 'dish' && !foodImg(f.id));
-  const missing = todo.filter((f) => !PRODUCT_SHOTS[f.id]).map((f) => f.id);
+  const missing = todo.filter((f) => !PRODUCT_SHOTS[f.id]?.check).map((f) => f.id);
   if (missing.length) throw new Error(`foodSpecs: mahsulot tavsifi yo‘q: ${missing.join(', ')}`);
   const rank = (id: string) => (PRODUCT_FIRST.includes(id) ? PRODUCT_FIRST.indexOf(id) : 1000);
   const list = [...todo].sort((a, b) => rank(a.id) - rank(b.id));
+  mkdirSync(`${out}/0_uslub`, { recursive: true });
+  for (const id of STYLE_REFS) copyFileSync(`public/food/${id}.webp`, `${out}/0_uslub/${id}.webp`);
   const pm = [
     '# GYMbos — mahsulot rasmlari (Flow)',
     '',
-    'Har papkadagi **prompt.txt** ni labs.google/flow’ga qo‘ying (Nano Banana Pro yoki Imagen), 2–4 variant yarating.',
-    'Eng chiroylisi va haqiqatga yaqinini shu papkaga `natija.png` deb saqlang. Hammasini zip qilib yuboring — ilovaga joylayman.',
+    `${list.length} ta mahsulotning rasmi yo‘q — ilovada hozir ular o‘rnida chiziqli belgi turibdi. Rasm kelsa, belgi o‘rniga rasm chiqadi.`,
     '',
-    'Uslub taom rasmlari bilan bir xil: qora fon, to‘q tosh stol, chetida ozgina lime rangli yorug‘lik. Tekshirish: mahsulot o‘ziga o‘xshasin,',
-    'yozuv, yorliq (etiketka), logotip va qo‘l bo‘lmasin.',
+    '## Qanday qilinadi',
+    '',
+    '1. labs.google/flow → yangi loyiha → rasm yaratish (model: **Nano Banana Pro**, bo‘lmasa Imagen), o‘lcham **1:1 (kvadrat)**.',
+    '2. Uslub bir xil chiqishi uchun `0_uslub/` papkasidagi 1–2 rasmni namuna (reference / ingredient) sifatida qo‘shing — bular ilovadagi tayyor rasmlar.',
+    '3. Papkadagi **prompt.txt** matnini to‘liq qo‘ying va 4 ta variant yarating (hammasi bitta faylda: `HAMMA-PROMPTLAR.txt`).',
+    '4. Jadvaldagi «Nimaga qarang» ustuni bo‘yicha eng to‘g‘risini tanlang va shu papkaga **`natija.png`** deb saqlang.',
+    '5. Bir nechta papka tayyor bo‘lsa ham yuboravering — hammasini zip qilib yuborsangiz, ilovaga joylayman.',
+    '',
+    '**Har bir rasmda tekshiring:** fon qora (oq yoki yorqin emas) · mahsulot markazda, chetlari kesilmagan · kichik qilib ko‘rganda ham taniladi ·',
+    'yozuv, yorliq (etiketka), logotip, qo‘l yo‘q · porsiya odatdagidek (bir kishilik).',
     '',
     `**1-navbat** — 1–${PRODUCT_FIRST.length}-papkalar: kundalikka eng ko‘p yoziladiganlar. Avval shularni qilsangiz, ilovada darhol ko‘rinadi.`,
     '',
+    '| № | Papka | Mahsulot | Nimaga qarang |',
+    '|---|---|---|---|',
   ];
   // hamma promptlar bitta faylda — Flow’ga ketma-ket nusxalash uchun
   const all: string[] = [];
@@ -53,9 +74,9 @@ if (products) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(`${dir}/prompt.txt`, prompt(PRODUCT_SHOTS[f.id], true));
     writeFileSync(`${dir}/job.json`, JSON.stringify({ id: f.id }, null, 1));
-    if (k === PRODUCT_FIRST.length + 1) pm.push('', '**2-navbat**', '');
-    pm.push(`${k}. \`${f.id}\` — ${f.name}`);
-    all.push(`===== ${String(k).padStart(2, '0')}_${f.id} — ${f.name} =====`, prompt(PRODUCT_SHOTS[f.id], true), '');
+    if (k === PRODUCT_FIRST.length + 1) pm.push('', '**2-navbat**', '', '| № | Papka | Mahsulot | Nimaga qarang |', '|---|---|---|---|');
+    pm.push(`| ${k} | \`${String(k).padStart(2, '0')}_${f.id}\` | ${f.name} | ${PRODUCT_SHOTS[f.id].check ?? ''} |`);
+    all.push(`===== ${String(k).padStart(2, '0')}_${f.id} — ${f.name} (tekshiring: ${PRODUCT_SHOTS[f.id].check}) =====`, prompt(PRODUCT_SHOTS[f.id], true), '');
   }
   writeFileSync(`${out}/HAMMA-PROMPTLAR.txt`, all.join('\n'));
   writeFileSync(`${out}/ROYXAT.md`, pm.join('\n') + '\n');

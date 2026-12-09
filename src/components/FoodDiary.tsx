@@ -6,12 +6,13 @@ import { FOOD_CATS, FOOD_DB, FOOD_MAP, portion, searchFoods, type FoodCat, type 
 import { RECIPE_FOODS } from '../data/recipes';
 import { giShort } from '../data/glycemic';
 import { foodImg } from '../data/foodImages';
-import { foodEmoji, portionOptions, qtyLabel, quickFoods, shortName } from '../data/quickFoods';
+import { foodIcon, portionOptions, qtyLabel, quickFoods, shortName } from '../data/quickFoods';
 import type { TdeeEstimate } from '../engine/nutrition';
 import { fmtG } from '../engine/plate';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
 import { MACRO_COLORS } from './charts';
+import { FoodIcon } from './ui/FoodIcon';
 import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
 import { Sheet } from './ui/Sheet';
@@ -185,7 +186,9 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
                         setPi(1);
                       }}
                     >
-                      {img ? <img src={img} alt="" loading="lazy" /> : <span className="qf-emo">{foodEmoji(f)}</span>}
+                      {img ? <img src={img} alt="" loading="lazy" /> : <span className="qf-emo">
+                          <FoodIcon name={foodIcon(f)} size={34} />
+                        </span>}
                       <b>{shortName(f.name)}</b>
                       <span className="num">
                         {u ? qtyLabel(1, u.name) : '100 g'}
@@ -233,7 +236,9 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
 /** ro'yxatdagi kichik rasm (bo'lsa) yoki belgi */
 export function FoodThumb({ f }: { f: Pick<FoodItem, 'id' | 'cat'> }) {
   const src = foodImg(f.id);
-  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" /> : <span className="recipe-ico" aria-hidden="true">{foodEmoji(f)}</span>;
+  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" /> : <span className="recipe-ico" aria-hidden="true">
+      <FoodIcon name={foodIcon(f)} size={22} />
+    </span>;
 }
 
 function FoodList({ items, onPick }: { items: FoodItem[]; onPick: (f: FoodItem) => void }) {

@@ -5,6 +5,7 @@ import type { Illustration } from '../data/illustrations';
 import { M3_INFO, type M3 } from '../data/muscles3d';
 import { activationFor, heatColor } from '../engine/activation';
 import type { Exercise } from '../types';
+import { Icon } from './ui/Icon';
 
 export type IlluLayer = 'muscles' | 'form';
 
@@ -117,7 +118,9 @@ function LabeledIllustration({ ill, layer, act }: { ill: Illustration; layer: Il
           })
         : (ill.checks ?? []).map((k) => (
             <span key={k.text} className={`illu-chk ${k.side}`} data-id={k.text} data-side={k.side} data-ly={k.ly} style={{ top: `${adj[k.text] ?? k.ly}%` }}>
-              <i aria-hidden="true">✓</i>
+              <i aria-hidden="true">
+                <Icon name="check" size={12} stroke={3.2} />
+              </i>
               {k.text}
             </span>
           ))}
@@ -163,7 +166,9 @@ function CuesIllustration({ ill, cues }: { ill: Illustration; cues: string[] }) 
       <ul className="illu-cues">
         {cues.slice(0, 4).map((c) => (
           <li key={c}>
-            <i aria-hidden="true">✓</i>
+            <i aria-hidden="true">
+              <Icon name="check" size={15} stroke={3} />
+            </i>
             {c}
           </li>
         ))}

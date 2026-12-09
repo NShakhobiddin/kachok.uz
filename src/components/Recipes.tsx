@@ -10,6 +10,7 @@ import { useDateKey } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import { MACRO_COLORS } from './charts';
 import { EatBar } from './EatBar';
+import { FoodIcon } from './ui/FoodIcon';
 import { Icon } from './ui/Icon';
 import { Sheet } from './ui/Sheet';
 
@@ -22,7 +23,9 @@ const addDays = (iso: string, n: number) => isoDate(new Date(new Date(iso + 'T12
 /** Retsept rasmi (Flow’da yaratilgan bo‘lsa) yoki belgisi */
 function RecipeIco({ r, lg }: { r: RecipeInfo; lg?: boolean }) {
   const src = foodImg(RECIPE_PREFIX + r.id);
-  return src ? <img className={`recipe-ico food-img${lg ? ' lg' : ''}`} src={src} alt="" loading="lazy" /> : <span className={`recipe-ico${lg ? ' lg' : ''}`} aria-hidden="true">{r.icon}</span>;
+  return src ? <img className={`recipe-ico food-img${lg ? ' lg' : ''}`} src={src} alt="" loading="lazy" /> : <span className={`recipe-ico${lg ? ' lg' : ''}`} aria-hidden="true">
+      <FoodIcon name={r.icon} size={lg ? 30 : 22} />
+    </span>;
 }
 
 export function RecipeRow({ r, servings = 1, meta, onClick }: { r: RecipeInfo; servings?: number; meta?: string; onClick: () => void }) {

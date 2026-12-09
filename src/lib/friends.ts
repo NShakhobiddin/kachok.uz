@@ -1,17 +1,18 @@
 // Do'stlar: lenta yozuvidan asosiy gap, «muhim lahza» (rekord, ketma-ketlik), do'stning faolligi,
 // haftalik reyting (kg emas — muntazamlik) va sizni qo'llab-quvvatlaganlar soni.
 import type { FeedPost, Friend } from '../api/social';
+import type { IconName } from '../components/ui/Icon';
 
 export type Reaction = 'muscle' | 'fire' | 'clap';
-export const REACTIONS: { id: Reaction; emoji: string; label: string }[] = [
-  { id: 'muscle', emoji: '💪', label: 'Barakalla' },
-  { id: 'fire', emoji: '🔥', label: 'Zo‘r' },
-  { id: 'clap', emoji: '👏', label: 'Qoyil' },
+export const REACTIONS: { id: Reaction; icon: IconName; label: string }[] = [
+  { id: 'muscle', icon: 'biceps', label: 'Barakalla' },
+  { id: 'fire', icon: 'flame', label: 'Zo‘r' },
+  { id: 'clap', icon: 'thumbsUp', label: 'Qoyil' },
 ];
 
 const DAY = 86_400_000;
 
-/** Reaksiyalar soni: eski server (faqat «💪») javobida ham ishlaydi */
+/** Reaksiyalar soni: eski server (faqat «Barakalla») javobida ham ishlaydi */
 export function reactionsOf(p: Pick<FeedPost, 'kudos' | 'kudoed' | 'reactions' | 'mine'>): { counts: Record<Reaction, number>; mine: Reaction | null } {
   if (p.reactions) return { counts: { muscle: p.reactions.muscle ?? 0, fire: p.reactions.fire ?? 0, clap: p.reactions.clap ?? 0 }, mine: p.mine ?? null };
   return { counts: { muscle: p.kudos, fire: 0, clap: 0 }, mine: p.kudoed ? 'muscle' : null };

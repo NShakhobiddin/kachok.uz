@@ -652,9 +652,7 @@ function Pain() {
     <Svg label="Mushakdagi yonish normal, bo‘g‘imdagi o‘tkir og‘riq — to‘xtash">
       <g>
         <rect x={20} y={40} width={130} height={140} rx={16} fill="var(--green-soft)" stroke="var(--green)" />
-        <text x={85} y={80} textAnchor="middle" fontSize={34}>
-          ✓
-        </text>
+        <path d="M71 70 L81 80 L100 58" fill="none" stroke="var(--green)" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
         <text x={85} y={120} textAnchor="middle" fontSize={13} {...T}>
           Mushak «yonishi»
         </text>

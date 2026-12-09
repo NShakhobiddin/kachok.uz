@@ -1,6 +1,7 @@
 // Ovqat → Taomlar: retseptlar va milliy taomlar — bitta katalog (rasmli kartalar), 4 ta bo'lim,
 // milliy taomlar uchun «Yengil / O‘rtacha / Og‘ir» bahosi va «Yengilroq qilish» maslahatlari.
 import { DISH_GROUPS, DISH_VIEWS, type DishView } from './dishes';
+import type { FoodIconName } from './foodIcons';
 import { FOOD_MAP, normalize } from './foods';
 import { RECIPES, RECIPE_PREFIX, type RecipeInfo } from './recipes';
 
@@ -72,7 +73,8 @@ export interface CatalogItem {
   /** rasm va kundalik uchun id (retseptda «rcp-» bilan) */
   foodId: string;
   name: string;
-  emoji: string;
+  /** rasm bo‘lmaganda ko‘rinadigan belgi */
+  icon: FoodIconName;
   kcal: number;
   p: number;
   /** odatiy porsiya: «1 likopcha», «5 dona», «1 porsiya» */
@@ -100,7 +102,7 @@ export function dishItem(d: DishView, order: number): CatalogItem {
     id: d.id,
     foodId: d.id,
     name: d.food.name,
-    emoji: d.icon,
+    icon: d.icon,
     kcal: d.kcal,
     p: d.p,
     serving: serving(d.unit.name),
@@ -120,7 +122,7 @@ export function recipeItem(r: RecipeInfo, order: number): CatalogItem {
     id: r.id,
     foodId: RECIPE_PREFIX + r.id,
     name: r.name,
-    emoji: r.icon,
+    icon: r.icon,
     kcal: r.kcal,
     p: Math.round(r.p),
     serving: '1 porsiya',

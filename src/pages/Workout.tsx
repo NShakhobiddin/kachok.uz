@@ -1413,7 +1413,7 @@ function FinishSheet({
       <div className="stack gap-12">
         <h3 className="title">Setlar belgilanmagan</h3>
         <p className="muted">
-          {filledSets} ta setga vazn va takror yozilgan, lekin ✓ bosilmagan. Ularni bajarilgan deb saqlaymizmi?
+          {filledSets} ta setga vazn va takror yozilgan, lekin <Icon name="check" size={15} stroke={3} className="ico-inline" /> bosilmagan. Ularni bajarilgan deb saqlaymizmi?
         </p>
         <button className="btn btn-success btn-block" onClick={() => onFinish({ muscles: {}, pain }, false, true)}>
           <Icon name="check" size={18} stroke={3} /> {filledSets} ta setni saqlash
@@ -1427,7 +1427,9 @@ function FinishSheet({
     return (
       <div className="stack gap-12">
         <h3 className="title">Hech qanday set belgilanmagan</h3>
-        <p className="muted">Mashg‘ulotni saqlash uchun kamida bitta setni ✓ bilan belgilang. Yoki mashg‘ulotni bekor qiling.</p>
+        <p className="muted">
+          Mashg‘ulotni saqlash uchun kamida bitta setni <Icon name="check" size={15} stroke={3} className="ico-inline" /> bilan belgilang. Yoki mashg‘ulotni bekor qiling.
+        </p>
         <button className="btn btn-danger btn-block" onClick={onDiscard}>
           Mashg‘ulotni bekor qilish
         </button>
@@ -1488,7 +1490,7 @@ function FinishSheet({
           <span className="small">
             <b>Yozilgan {filledSets} ta setni ham saqlash</b>
             <span className="muted" style={{ display: 'block' }}>
-              Vazn va takror yozilgan, lekin ✓ bosilmagan
+              Vazn va takror yozilgan, lekin <Icon name="check" size={14} stroke={3} className="ico-inline" /> bosilmagan
             </span>
           </span>
           <Toggle on={withFilled} onChange={setWithFilled} label="Yozilgan setlarni saqlash" />

@@ -2214,7 +2214,8 @@ ol.steps li::before {
 .illu.loaded img {
   opacity: 1;
 }
-.illu svg {
+/* faqat chiziqlar qatlami (belgilar ichidagi kichik ikonkalar emas) */
+.illu > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2265,6 +2266,8 @@ ol.steps li::before {
   font-style: normal;
   color: var(--accent);
   margin-right: 3px;
+  display: inline-flex;
+  vertical-align: -1px;
 }
 /* darslikdagi mashq sahnasi: mashqning ikki holati yonma-yon */
 .fig-scene {
@@ -2598,8 +2601,14 @@ ol.steps li::before {
 .illu-cues i {
   font-style: normal;
   color: var(--accent);
-  font-weight: 800;
   flex: none;
+  display: flex;
+  padding-top: 2px;
+}
+/* matn ichidagi kichik belgi (masalan, «✓ bosilmagan» o‘rniga belgi tugmasining o‘zi) */
+.ico-inline {
+  display: inline-block;
+  vertical-align: -0.18em;
 }
 
 /* Mashq kichik rasmi (illyustratsiyadan) */
@@ -3047,15 +3056,13 @@ ol.steps li::before {
   display: grid;
   place-items: center;
   flex: none;
-  font-size: 22px;
-  line-height: 1;
   background: var(--surface-2);
+  color: var(--text-2);
 }
 .recipe-ico.lg {
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  font-size: 30px;
 }
 .recipe-steps {
   margin: 0;
@@ -4037,8 +4044,13 @@ ol.steps li::before {
   object-fit: cover;
 }
 .qf-emo {
-  font-size: 36px;
-  line-height: 1.1;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 .qf-tile b {
   font-size: 15px;
@@ -4703,8 +4715,7 @@ ol.steps li::before {
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 52px;
-  line-height: 1;
+  color: var(--text-3);
 }
 .fc-badge {
   position: absolute;
@@ -4716,6 +4727,9 @@ ol.steps li::before {
   font-size: 11.5px;
   font-weight: 800;
   color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .fc-tx {
   display: flex;

@@ -1,5 +1,5 @@
 // Do'stlar: tepada do'stlar qatori (bugun mashq qilgani — lime halqa), «Lenta · Reyting»;
-// lentada rekord va ketma-ketlik — katta kartada, qolgani ixcham; 💪 🔥 👏 reaksiyalar; do'st oynasi;
+// lentada rekord va ketma-ketlik — katta kartada, qolgani ixcham; «Barakalla / Zo‘r / Qoyil» reaksiyalari; do'st oynasi;
 // haftalik reyting (kg emas — muntazamlik) va QR bilan taklif.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -304,7 +304,7 @@ function Feed() {
           <ol className="recipe-steps">
             <li>Havola yoki QR kod yuboring.</li>
             <li>Do‘stingiz ochsa — ikkalangiz avtomatik do‘st bo‘lasiz.</li>
-            <li>Mashg‘ulotlaringiz bir-biringizga ko‘rinadi — 💪 🔥 👏 bilan qo‘llab-quvvatlaysiz.</li>
+            <li>Mashg‘ulotlaringiz bir-biringizga ko‘rinadi — «Barakalla», «Zo‘r», «Qoyil» bilan qo‘llab-quvvatlaysiz.</li>
           </ol>
           <button className="btn btn-primary btn-block" onClick={() => setInvite(true)}>
             <Icon name="users" size={18} /> Do‘st taklif qilish
@@ -461,9 +461,9 @@ function Reactions({ p, onReact }: { p: FeedPost; onReact: (r: Reaction) => void
           onClick={() => onReact(r.id)}
           disabled={p.own}
           aria-pressed={mine === r.id}
-          aria-label={p.own ? `${r.emoji}: ${counts[r.id]}` : `${r.label}${counts[r.id] ? `: ${counts[r.id]}` : ''}`}
+          aria-label={p.own ? `${r.label}: ${counts[r.id]}` : `${r.label}${counts[r.id] ? `: ${counts[r.id]}` : ''}`}
         >
-          <span aria-hidden="true">{r.emoji}</span>
+          <Icon name={r.icon} size={19} />
           {counts[r.id] > 0 && <span className="num">{counts[r.id]}</span>}
         </button>
       ))}
@@ -677,7 +677,7 @@ function FriendSheet({ friend, posts, onClose, onReact, onRemove }: { friend: Fr
               <Icon name="hand" size={18} /> Turtki
             </button>
             <button className="btn btn-primary grow" disabled={!latest || reactionsOf(latest).mine === 'muscle'} onClick={() => latest && onReact(latest, 'muscle')}>
-              💪 {latest && reactionsOf(latest).mine === 'muscle' ? 'Qo‘llandi' : 'Barakalla!'}
+              <Icon name="biceps" size={18} /> {latest && reactionsOf(latest).mine === 'muscle' ? 'Qo‘llandi' : 'Barakalla!'}
             </button>
           </div>
           <p className="tiny faint">«Turtki» — Telegram’da tayyor xabar ochiladi, {friend.name || 'do‘stingiz'}ni tanlab yuborasiz.</p>

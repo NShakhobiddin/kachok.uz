@@ -249,7 +249,7 @@ function Features() {
     {
       eyebrow: "Mashg‘ulot",
       title: "Keyingi vazn tayyor turadi",
-      text: "Har setdan keyin ✓ bosasiz. Ilova natijani yozib boradi: bajarilsa vaznni oshiradi, qiyin bo‘lsa ushlab turadi.",
+      text: "Har setdan keyin «Bajarildi» belgisini bosasiz. Ilova natijani yozib boradi: bajarilsa vaznni oshiradi, qiyin bo‘lsa ushlab turadi.",
       checks: [
         "Kayfiyatingizga qarab set va vazn moslanadi",
         "Isinish setlari va qaysi disk taqilishi ko‘rsatiladi",
@@ -288,7 +288,7 @@ function Features() {
       text: "Har mashg‘ulot va har rekord saqlanadi. Haftalik hisobot qancha ko‘targaningizni, qaysi mushak ishlaganini va nimaga e’tibor berishni ko‘rsatadi.",
       checks: [
         "Shaxsiy rekordlar va kuch darajasi",
-        "Do‘stlar lentasi: natijani ulashing, «💪» bosing",
+        "Do‘stlar lentasi: natijani ulashing, «Barakalla» deng",
         "Botdan eslatma: mashg‘ulot kuni ertalab, dushanba kuni haftalik natija",
       ],
       shot: "progress",
@@ -383,7 +383,7 @@ function Steps() {
     },
     {
       t: "Zalda bosing",
-      d: "Set tugagach ✓ bosasiz. Dam olish vaqti, keyingi vazn va haftalik natijani GYMbos o‘zi hisoblaydi.",
+      d: "Set tugagach «Bajarildi» belgisini bosasiz. Dam olish vaqti, keyingi vazn va haftalik natijani GYMbos o‘zi hisoblaydi.",
     },
   ];
   return (

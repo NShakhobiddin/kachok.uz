@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { FOOD_MAP } from '../foods';
-import { foodEmoji, portionOptions, qtyLabel, quickFoods, shortName } from '../quickFoods';
+import { FOOD_ICON } from '../foodIcons';
+import { FOOD_DB, FOOD_MAP } from '../foods';
+import { foodIcon, PRODUCT_ICON, portionOptions, qtyLabel, quickFoods, shortName } from '../quickFoods';
+import { RECIPE_FOODS } from '../recipes';
 
 describe('Ovqat qo‘shish: tez tanlov', () => {
   it('tarix bo‘lmasa — ommabop milliy taomlar', () => {
@@ -26,9 +28,20 @@ describe('Ovqat qo‘shish: tez tanlov', () => {
     expect(shortName('Osh (palov)')).toBe('Osh');
     expect(shortName('Qatiq / kefir 2.5%')).toBe('Qatiq');
     expect(shortName('Somsa (go‘shtli, tandir)')).toBe('Somsa');
-    expect(foodEmoji(FOOD_MAP.osh)).toBe('🍚');
-    expect(foodEmoji(FOOD_MAP.egg)).toBe('🥚');
-    expect(foodEmoji(FOOD_MAP.non)).toBe('🫓');
+    expect(foodIcon(FOOD_MAP.osh)).toBe('rice');
+    expect(foodIcon(FOOD_MAP.egg)).toBe('egg');
+    expect(foodIcon(FOOD_MAP.non)).toBe('non');
+  });
+
+  it('har bir taom va mahsulotning belgisi bor (emoji emas — chizilgan belgi)', () => {
+    for (const f of [...FOOD_DB, ...RECIPE_FOODS]) {
+      const name = foodIcon(f);
+      expect(FOOD_ICON[name], `${f.id} → ${name}`).toMatch(/^M/);
+    }
+    // har bir mahsulotga aniq belgi tanlangan (turkum belgisiga tushib qolmaydi), ortiqcha kalit ham yo‘q
+    const products = FOOD_DB.filter((f) => f.cat !== 'dish').map((f) => f.id);
+    expect(products.filter((id) => !PRODUCT_ICON[id])).toEqual([]);
+    expect(Object.keys(PRODUCT_ICON).filter((id) => !products.includes(id))).toEqual([]);
   });
 
   it('porsiya: yarim / 1 likopcha / 1,5 / 2 — grammsiz', () => {

@@ -48,7 +48,7 @@ export function Privacy() {
           <h2 className="heading-6">Qanday o‘chiriladi</h2>
           <ul className="body-6">
             <li>Akkaunt sahifasidagi «Akkauntni o‘chirish»: bulutdagi ma’lumotlar, do‘stlar va lenta o‘chadi (telefondagilari qoladi).</li>
-            <li>Do‘stlar → Sozlamalar → «Lentadagi ma’lumotlarimni o‘chirish»: yozuvlar, «💪» va do‘stlar ro‘yxati o‘chadi.</li>
+            <li>Do‘stlar → Sozlamalar → «Lentadagi ma’lumotlarimni o‘chirish»: yozuvlar, reaksiyalar («Barakalla», «Zo‘r», «Qoyil») va do‘stlar ro‘yxati o‘chadi.</li>
             <li>Profil → «Hammasini o‘chirish»: telefoningizdagi barcha ma’lumot o‘chadi.</li>
           </ul>
         </section>

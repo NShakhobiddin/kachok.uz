@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { ColumnChart } from '../components/charts';
-import { Icon } from '../components/ui/Icon';
+import { Icon, type IconName } from '../components/ui/Icon';
 import { ApiError } from '../api/client';
 import { scall, serverless } from '../api/serverless';
 import { useBack } from '../lib/useBack';
@@ -188,7 +188,7 @@ type Overview = {
   stages: { total: number; active: number; atRisk: number; churned: number; noWorkout: number; blocked: number };
   topEvents: { name: string; count: number }[];
 };
-const TONE_ICON: Record<Insight['tone'], string> = { ok: '✅', warn: '⚠️', bad: '🔻', info: '💡' };
+const TONE_ICON: Record<Insight['tone'], IconName> = { ok: 'check', warn: 'alert', bad: 'trendDown', info: 'bulb' };
 
 function HomeTab({ openUsers }: { openUsers: (seg: string) => void }) {
   const [days, setDays] = useState<number>(7);
@@ -220,7 +220,9 @@ function HomeTab({ openUsers }: { openUsers: (seg: string) => void }) {
         {o.insights.length === 0 && <p className="small muted mt-8">Hozircha xulosa uchun ma’lumot kam — bir necha kundan keyin ko‘rinadi.</p>}
         {o.insights.map((i) => (
           <div key={i.text} className="adm-insight">
-            <b aria-hidden>{TONE_ICON[i.tone]}</b>
+            <b className={`t-${i.tone}`} aria-hidden>
+              <Icon name={TONE_ICON[i.tone]} size={18} />
+            </b>
             <div className="stack">
               <span className="small">{i.text}</span>
               {i.action && (
@@ -437,7 +439,7 @@ function Compose({ ids, segment, onDone }: { ids: number[]; segment: string; onD
         return;
       }
     }
-    setBusy(`✅ Yuborildi: ${total.sent}${total.blocked ? ` · bloklagan: ${total.blocked}` : ''}${total.failed ? ` · xato: ${total.failed}` : ''}`);
+    setBusy(`Yuborildi: ${total.sent}${total.blocked ? ` · bloklagan: ${total.blocked}` : ''}${total.failed ? ` · xato: ${total.failed}` : ''}`);
     onDone();
   }
   return (
@@ -577,7 +579,7 @@ function UserProfile({ tgId, back, showLog }: { tgId: number; back: () => void; 
         <div className="row gap-8 wrap">
           {!p.blocked && (
             <button className="btn btn-primary btn-sm" onClick={() => setCompose(!compose)}>
-              ✉️ Xabar yozish
+              <Icon name="mail" size={16} /> Xabar yozish
             </button>
           )}
           {p.username && (
@@ -803,7 +805,7 @@ function LogTab({ tgId, clearUser }: { tgId: number | null; clearUser: () => voi
       <div className="adm-chips">
         {tgId && (
           <button className="chip on" onClick={clearUser}>
-            Faqat #{tgId} ✕
+            Faqat #{tgId} <Icon name="x" size={14} />
           </button>
         )}
         {['', 'workout_completed', 'button_click', 'app_open', 'bot_start', 'food_logged'].map((n) => (
@@ -844,11 +846,11 @@ function LogTab({ tgId, clearUser }: { tgId: number | null; clearUser: () => voi
 
 // ---- Hisobotlar ---------------------------------------------------------------------------------
 
-const REPORTS: { kind: string; icon: string; title: string; desc: string; period: boolean }[] = [
-  { kind: 'users', icon: '👥', title: 'Foydalanuvchilar', desc: 'Har bir kishi bo‘yicha to‘liq profil: aloqa, faollik, mashg‘ulotlar, dastur, tana, ovqat (39 ustun)', period: false },
-  { kind: 'daily', icon: '📅', title: 'Kunlik statistika', desc: 'Har kun: faol, yangi, mashg‘ulotlar, ovqat, darslar, tugmalar', period: true },
-  { kind: 'log', icon: '📜', title: 'Harakatlar jurnali', desc: 'Kim, qachon, nima qildi — har bir harakat', period: true },
-  { kind: 'buttons', icon: '🔘', title: 'Tugmalar', desc: 'Qaysi tugma necha marta, nechta odam, qaysi soatda', period: true },
+const REPORTS: { kind: string; icon: IconName; title: string; desc: string; period: boolean }[] = [
+  { kind: 'users', icon: 'users', title: 'Foydalanuvchilar', desc: 'Har bir kishi bo‘yicha to‘liq profil: aloqa, faollik, mashg‘ulotlar, dastur, tana, ovqat (39 ustun)', period: false },
+  { kind: 'daily', icon: 'calendar', title: 'Kunlik statistika', desc: 'Har kun: faol, yangi, mashg‘ulotlar, ovqat, darslar, tugmalar', period: true },
+  { kind: 'log', icon: 'scroll', title: 'Harakatlar jurnali', desc: 'Kim, qachon, nima qildi — har bir harakat', period: true },
+  { kind: 'buttons', icon: 'pointer', title: 'Tugmalar', desc: 'Qaysi tugma necha marta, nechta odam, qaysi soatda', period: true },
 ];
 
 function ReportsTab() {
@@ -873,7 +875,9 @@ function ReportsTab() {
       <div className="card">
         {REPORTS.map((r) => (
           <div key={r.kind} className="adm-report">
-            <span aria-hidden>{r.icon}</span>
+            <span aria-hidden>
+              <Icon name={r.icon} size={22} />
+            </span>
             <div className="stack gap-2" style={{ minWidth: 0 }}>
               <span className="small strong">
                 {r.title}
@@ -884,7 +888,7 @@ function ReportsTab() {
             <button
               className="btn btn-secondary btn-sm"
               disabled={status[r.kind] === 'Tayyorlanmoqda…'}
-              onClick={() => run(r.kind, { view: 'export', kind: r.kind, days }, (x) => `✅ Yuborildi: ${x.rows ?? 0} qator — botdagi chatni oching`)}
+              onClick={() => run(r.kind, { view: 'export', kind: r.kind, days }, (x) => `Yuborildi: ${x.rows ?? 0} qator — botdagi chatni oching`)}
               data-track={`Admin: hisobot ${r.kind}`}
             >
               Olish
@@ -892,12 +896,14 @@ function ReportsTab() {
           </div>
         ))}
         <div className="adm-report">
-          <span aria-hidden>📊</span>
+          <span aria-hidden>
+            <Icon name="chart" size={22} />
+          </span>
           <div className="stack gap-2" style={{ minWidth: 0 }}>
             <span className="small strong">Haftalik hisobot</span>
             <span className="tiny faint">{status.digest ?? 'Qisqa xulosa xabar bo‘lib keladi. Har dushanba 9:00 da avtomatik ham yuboriladi.'}</span>
           </div>
-          <button className="btn btn-secondary btn-sm" disabled={status.digest === 'Tayyorlanmoqda…'} onClick={() => run('digest', { view: 'digest' }, () => '✅ Yuborildi — botdagi chatni oching')} data-track="Admin: haftalik hisobot">
+          <button className="btn btn-secondary btn-sm" disabled={status.digest === 'Tayyorlanmoqda…'} onClick={() => run('digest', { view: 'digest' }, () => 'Yuborildi — botdagi chatni oching')} data-track="Admin: haftalik hisobot">
             Olish
           </button>
         </div>

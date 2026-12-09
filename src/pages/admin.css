@@ -186,8 +186,19 @@
   border-bottom: 0;
 }
 .adm-insight > b {
-  font-size: 16px;
-  line-height: 1.3;
+  display: grid;
+  place-items: center;
+  height: 21px;
+  color: var(--text-2);
+}
+.adm-insight > b.t-ok {
+  color: var(--accent);
+}
+.adm-insight > b.t-warn {
+  color: var(--yellow);
+}
+.adm-insight > b.t-bad {
+  color: var(--red);
 }
 .adm-insight button {
   margin-top: 4px;
@@ -251,6 +262,7 @@
   border-bottom: 0;
 }
 .adm-report > span:first-child {
-  font-size: 22px;
-  text-align: center;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
 }

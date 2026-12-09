@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { type DishView } from '../data/dishes';
 import { dishWeight, lighterTips, WEIGHT_TEXT } from '../data/foodCatalog';
+import type { FoodIconName } from '../data/foodIcons';
 import { foodImg } from '../data/foodImages';
 import { qtyLabel } from '../data/quickFoods';
 import { FOOD_CATS, FOOD_DB, normalize, portion, type FoodCat, type FoodItem } from '../data/foods';
@@ -17,6 +18,7 @@ import { MACRO_COLORS } from './charts';
 import { EatBar } from './EatBar';
 import { FoodThumb } from './FoodDiary';
 import { RecipeSheet } from './Recipes';
+import { FoodIcon } from './ui/FoodIcon';
 import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
 import { Sheet } from './ui/Sheet';
@@ -66,9 +68,11 @@ function GiBadge({ food }: { food: FoodItem }) {
   );
 }
 
-function Thumb({ id, icon }: { id: string; icon: string }) {
+function Thumb({ id, icon }: { id: string; icon: FoodIconName }) {
   const src = foodImg(id);
-  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" /> : <span className="recipe-ico" aria-hidden="true">{icon}</span>;
+  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" /> : <span className="recipe-ico" aria-hidden="true">
+      <FoodIcon name={icon} size={22} />
+    </span>;
 }
 
 /** meal — qaysi mahalga yozilishi (berilmasa — soatga qarab) */

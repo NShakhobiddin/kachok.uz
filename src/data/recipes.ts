@@ -1,6 +1,7 @@
 // Sog‘lom retseptlar: o‘zbek oshxonasiga yaqin, oqsilga boy, oddiy mahsulotlardan.
 // Kaloriya va makrolar masalliqlardan hisoblanadi (1 porsiya): xom mahsulotlar — USDA FoodData Central,
 // qolganlari — ovqat kundaligi bazasidan (foods.ts). Shuning uchun kundalikdagi raqamlar bilan bir xil.
+import type { FoodIconName } from './foodIcons';
 import { FOOD_MAP, portion, type FoodItem } from './foods';
 
 export type MealSlot = 0 | 1 | 2 | 3;
@@ -35,7 +36,8 @@ type Ing = { id: string; g: number; name?: string; unit?: readonly [string, numb
 export interface Recipe {
   id: string;
   name: string;
-  icon: string;
+  /** rasm bo‘lmaganda ko‘rinadigan belgi (bir xil belgili retseptlar takliflarda yonma-yon chiqmaydi) */
+  icon: FoodIconName;
   /** qaysi ovqat mahaliga mos: 0 nonushta · 1 tushlik · 2 kechki · 3 tamaddi */
   meals: MealSlot[];
   /** tayyorlash vaqti, daqiqa */
@@ -57,7 +59,7 @@ const LIST: Recipe[] = [
   {
     id: 'oat-tvorog',
     name: 'Tvorogli suli bo‘tqasi',
-    icon: '🥣',
+    icon: 'bowl',
     meals: [0],
     min: 10,
     ing: [
@@ -73,7 +75,7 @@ const LIST: Recipe[] = [
   {
     id: 'omelet-tomato',
     name: 'Pomidorli omlet',
-    icon: '🍳',
+    icon: 'eggFried',
     meals: [0, 2],
     min: 10,
     ing: [
@@ -89,7 +91,7 @@ const LIST: Recipe[] = [
   {
     id: 'syrniki',
     name: 'Tvorogli sirniki (pechda)',
-    icon: '🥞',
+    icon: 'pancakes',
     meals: [0, 3],
     min: 25,
     ing: [
@@ -109,7 +111,7 @@ const LIST: Recipe[] = [
   {
     id: 'greek-bowl',
     name: 'Grek yogurti, olma va yong‘oq',
-    icon: '🍎',
+    icon: 'apple',
     meals: [0, 3],
     min: 5,
     ing: [
@@ -123,7 +125,7 @@ const LIST: Recipe[] = [
   {
     id: 'egg-cheese-bread',
     name: 'Tuxum, pishloq va non',
-    icon: '🥚',
+    icon: 'egg',
     meals: [0],
     min: 10,
     ing: [
@@ -138,7 +140,7 @@ const LIST: Recipe[] = [
   {
     id: 'lavash-roll',
     name: 'Tuxumli lavash rulet',
-    icon: '🌯',
+    icon: 'sandwich',
     meals: [0, 3],
     min: 10,
     ing: [
@@ -154,7 +156,7 @@ const LIST: Recipe[] = [
   {
     id: 'protein-shake',
     name: 'Banan-protein kokteyli',
-    icon: '🥤',
+    icon: 'soda',
     meals: [0, 3],
     min: 3,
     ing: [
@@ -171,7 +173,7 @@ const LIST: Recipe[] = [
   {
     id: 'chicken-buckwheat',
     name: 'Tovuq ko‘kragi va grechka',
-    icon: '🍗',
+    icon: 'chicken',
     meals: [1, 2],
     min: 25,
     ing: [
@@ -190,7 +192,7 @@ const LIST: Recipe[] = [
   {
     id: 'light-plov',
     name: 'Tovuqli yengil osh',
-    icon: '🍚',
+    icon: 'rice',
     meals: [1],
     min: 50,
     people: 4,
@@ -214,7 +216,7 @@ const LIST: Recipe[] = [
   {
     id: 'lentil-soup',
     name: 'Yasmiqli sho‘rva',
-    icon: '🍲',
+    icon: 'soup',
     meals: [1, 2],
     min: 40,
     people: 4,
@@ -238,7 +240,7 @@ const LIST: Recipe[] = [
   {
     id: 'mastava-light',
     name: 'Yengil mastava',
-    icon: '🥣',
+    icon: 'soup',
     meals: [1, 2],
     min: 45,
     people: 4,
@@ -261,7 +263,7 @@ const LIST: Recipe[] = [
   {
     id: 'dimlama',
     name: 'Mol go‘shtli dimlama',
-    icon: '🥘',
+    icon: 'pot',
     meals: [1, 2],
     min: 60,
     people: 4,
@@ -285,7 +287,7 @@ const LIST: Recipe[] = [
   {
     id: 'chicken-lagman',
     name: 'Tovuqli qovurma lag‘mon (yengil)',
-    icon: '🍜',
+    icon: 'noodles',
     meals: [1],
     min: 30,
     ing: [
@@ -308,7 +310,7 @@ const LIST: Recipe[] = [
   {
     id: 'moshxorda-light',
     name: 'Go‘shtli moshxo‘rda',
-    icon: '🍲',
+    icon: 'soup',
     meals: [1, 2],
     min: 50,
     people: 4,
@@ -331,7 +333,7 @@ const LIST: Recipe[] = [
   {
     id: 'beans-chicken-salad',
     name: 'Loviya va tovuqli salat',
-    icon: '🥗',
+    icon: 'salad',
     meals: [1, 2],
     min: 20,
     ing: [
@@ -351,7 +353,7 @@ const LIST: Recipe[] = [
   {
     id: 'baked-fish',
     name: 'Pechda baliq va sabzavotlar',
-    icon: '🐟',
+    icon: 'fish',
     meals: [1, 2],
     min: 35,
     ing: [
@@ -372,7 +374,7 @@ const LIST: Recipe[] = [
   {
     id: 'oven-kebab',
     name: 'Pechda tovuq kabob va achchiq-chuchuk',
-    icon: '🍢',
+    icon: 'skewer',
     meals: [1, 2],
     min: 40,
     ing: [
@@ -392,7 +394,7 @@ const LIST: Recipe[] = [
   {
     id: 'stuffed-zucchini',
     name: 'Qiymali qovoqcha (pechda)',
-    icon: '🫑',
+    icon: 'eggplant',
     meals: [2],
     min: 45,
     ing: [
@@ -414,7 +416,7 @@ const LIST: Recipe[] = [
   {
     id: 'chicken-stirfry',
     name: 'Tovuq va sabzavot qovurmasi',
-    icon: '🥡',
+    icon: 'pan',
     meals: [1, 2],
     min: 25,
     ing: [
@@ -438,7 +440,7 @@ const LIST: Recipe[] = [
   {
     id: 'herb-tvorog',
     name: 'Ko‘katli tvorog va bodring',
-    icon: '🥒',
+    icon: 'cucumber',
     meals: [2, 3],
     min: 5,
     ing: [
@@ -455,7 +457,7 @@ const LIST: Recipe[] = [
   {
     id: 'beef-buckwheat',
     name: 'Go‘shtli grechka',
-    icon: '🍖',
+    icon: 'beef',
     meals: [1, 2],
     min: 40,
     people: 2,
@@ -477,7 +479,7 @@ const LIST: Recipe[] = [
   {
     id: 'tuna-salad',
     name: 'Tunets va tuxumli salat',
-    icon: '🥗',
+    icon: 'salad',
     meals: [1, 2],
     min: 15,
     ing: [
@@ -496,7 +498,7 @@ const LIST: Recipe[] = [
   {
     id: 'lentil-patties',
     name: 'Yasmiq kotletlari',
-    icon: '🧆',
+    icon: 'bean',
     meals: [1, 2],
     min: 40,
     ing: [
@@ -518,7 +520,7 @@ const LIST: Recipe[] = [
   {
     id: 'veg-frittata',
     name: 'Pechda sabzavotli omlet',
-    icon: '🥬',
+    icon: 'eggFried',
     meals: [0, 2],
     min: 25,
     ing: [
@@ -534,7 +536,7 @@ const LIST: Recipe[] = [
   {
     id: 'mung-salad',
     name: 'Moshli salat',
-    icon: '🫛',
+    icon: 'bean',
     meals: [1, 3],
     min: 10,
     ing: [
@@ -551,7 +553,7 @@ const LIST: Recipe[] = [
   {
     id: 'chickpea-eggplant',
     name: 'No‘xatli baqlajon ragu',
-    icon: '🍆',
+    icon: 'eggplant',
     meals: [1, 2],
     min: 35,
     ing: [
@@ -573,7 +575,7 @@ const LIST: Recipe[] = [
   {
     id: 'lentil-soup-veg',
     name: 'Go‘shtsiz yasmiq sho‘rva',
-    icon: '🥕',
+    icon: 'soup',
     meals: [1, 2],
     min: 35,
     people: 4,
@@ -596,7 +598,7 @@ const LIST: Recipe[] = [
   {
     id: 'moshkichiri',
     name: 'Moshkichiri (tuxum bilan)',
-    icon: '🍛',
+    icon: 'rice',
     meals: [1, 2],
     min: 40,
     people: 4,
@@ -621,7 +623,7 @@ const LIST: Recipe[] = [
   {
     id: 'qatiq-almond',
     name: 'Qatiq, bodom va olma',
-    icon: '🥛',
+    icon: 'milk',
     meals: [3],
     min: 2,
     ing: [
@@ -634,7 +636,7 @@ const LIST: Recipe[] = [
   {
     id: 'tvorog-honey',
     name: 'Tvorog, asal va yong‘oq',
-    icon: '🍯',
+    icon: 'jar',
     meals: [3, 0],
     min: 3,
     ing: [
@@ -647,7 +649,7 @@ const LIST: Recipe[] = [
   {
     id: 'suzma-toast',
     name: 'Suzmali qora non va bodring',
-    icon: '🥪',
+    icon: 'sandwich',
     meals: [3, 0],
     min: 5,
     ing: [
@@ -661,7 +663,7 @@ const LIST: Recipe[] = [
   {
     id: 'eggs-cucumber',
     name: 'Qaynatilgan tuxum va bodring',
-    icon: '🥚',
+    icon: 'egg',
     meals: [3],
     min: 10,
     ing: [
@@ -674,7 +676,7 @@ const LIST: Recipe[] = [
   {
     id: 'chalop',
     name: 'Chalop (sovuq qatiqli sho‘rva)',
-    icon: '🥒',
+    icon: 'cucumber',
     meals: [3, 2],
     min: 5,
     ing: [
@@ -689,7 +691,7 @@ const LIST: Recipe[] = [
   {
     id: 'egg-white-omelet',
     name: 'Tuxum oqidan yengil omlet',
-    icon: '🍳',
+    icon: 'eggFried',
     meals: [2, 3],
     min: 8,
     ing: [

@@ -71,7 +71,17 @@ export function AddToProgram({ ex }: { ex: Exercise }) {
                 <span className="pill-num">{DAYS_SHORT[d.weekday]}</span>
                 <div className="grow">
                   <div className="ch-title">{d.title}</div>
-                  <div className="ch-desc">{added === d.id ? 'Qo‘shildi ✓' : has ? 'Bu kunda bor' : `${d.exercises.length} ta mashq`}</div>
+                  <div className="ch-desc">
+                    {added === d.id ? (
+                      <span className="accent-text">
+                        <Icon name="check" size={14} stroke={3} className="ico-inline" /> Qo‘shildi
+                      </span>
+                    ) : has ? (
+                      'Bu kunda bor'
+                    ) : (
+                      `${d.exercises.length} ta mashq`
+                    )}
+                  </div>
                 </div>
               </button>
             );
