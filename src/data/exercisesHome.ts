@@ -292,6 +292,7 @@ export const HOME_EXERCISES: Exercise[] = [
     score: 6,
     loadType: 'dumbbell',
     increment: 2,
+    avoid: ['hip'],
     caution: ['knee', 'hip'],
     setup: [
       'Oyoqlarni yelkadan ancha keng qo‘ying, oyoq uchlari 30–45° tashqariga qaragan.',
@@ -371,6 +372,7 @@ export const HOME_EXERCISES: Exercise[] = [
     loadType: 'bodyweight',
     increment: 0,
     unilateral: true,
+    avoid: ['hip'],
     caution: ['knee', 'hip'],
     setup: ['Oyoqlarni tos kengligida qo‘yib tik turing, qo‘llar belda.'],
     steps: [
@@ -741,6 +743,7 @@ export const HOME_EXERCISES: Exercise[] = [
     score: 4,
     loadType: 'bodyweight',
     increment: 0,
+    avoid: ['wrist'],
     caution: ['wrist'],
     setup: ['Tizzalarga tayaning (ostiga yumshoq gilam), kaftlar yelkadan biroz keng.', 'Tana tizzadan boshgacha to‘g‘ri chiziq — tos bukilmasin.'],
     steps: ['Ko‘krak polga 2–3 sm qolguncha tushing — tirsaklar tanaga 30–45°.', 'Polni itarib qayting, tana chizig‘ini buzmang.'],
@@ -955,6 +958,7 @@ export const HOME_EXERCISES: Exercise[] = [
     loadType: 'bodyweight',
     increment: 0,
     timed: true,
+    avoid: ['wrist'],
     caution: ['wrist', 'shoulder'],
     setup: ['Otjimaniyaning yuqori holatida turing: kaftlar yelka ostida, tana boshdan tovongacha to‘g‘ri.'],
     steps: [

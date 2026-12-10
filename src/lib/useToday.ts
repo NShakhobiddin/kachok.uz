@@ -8,6 +8,7 @@ import { applyWeekMoves } from '../engine/today';
 import { useStore } from '../store/useStore';
 import type { PlannedExercise, Program, WorkoutDay, WorkoutLog } from '../types';
 import { isoDate, startOfWeek, weekdayIdx } from './date';
+import { telegram } from './telegram';
 
 export function useMeso(): MesoState | null {
   const program = useStore((s) => s.program);
@@ -71,12 +72,21 @@ export function useDateKey(): string {
       arm();
     };
     arm();
+    // iOS Telegram WebView fondan qaytganda taymer ham, visibilitychange ham kechikishi mumkin; vaqt mintaqasi
+    // o'zgarsa (safar) yarim tun taymeri noto'g'ri bo'ladi — har daqiqada arzon tekshiruv (bir xil sana qayta chizmaydi)
+    const tick = setInterval(update, 60_000);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
+    window.addEventListener('pageshow', onVisible);
+    const tg = telegram();
+    tg?.onEvent?.('activated', onVisible);
     return () => {
       clearTimeout(timer);
+      clearInterval(tick);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
+      window.removeEventListener('pageshow', onVisible);
+      tg?.offEvent?.('activated', onVisible);
     };
   }, []);
   return key;

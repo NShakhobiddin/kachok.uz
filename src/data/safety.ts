@@ -109,7 +109,7 @@ const BASE: Record<string, ExerciseSafety> = {
       {
         at: 'wrist',
         how: 'Klassik ushlashda bilak keskin orqaga bukiladi — harakatchanlik yetmasa bilak va tirsak zo‘riqadi.',
-        mod: 'Qo‘llarni chalishtirib ushlang yoki ushlash tasmasi (lyamka) ishlating: shtanga kaftda emas, yelka mushaklaridagi «tokchada» tursin.',
+        mod: 'Tavsiya etilmaydi: kubok o‘tirish yoki gakk-mashina — bilak yuklanmaydi. Shifokor ruxsati bilan: qo‘llarni chalishtirib ushlang yoki ushlash tasmasi (lyamka) ishlating: shtanga kaftda emas, yelka mushaklaridagi «tokchada» tursin.',
       },
       {
         at: 'knee',
@@ -354,7 +354,7 @@ const BASE: Record<string, ExerciseSafety> = {
       {
         at: 'hip',
         how: 'Orqa oyoq son bo‘g‘imining oldi kuchli cho‘ziladi.',
-        mod: 'Orqa oyoq uchini skameykaga qo‘ying, tosni to‘g‘ri tuting, chuqurlikni cheklang.',
+        mod: 'Tavsiya etilmaydi: oyoq press yoki tos ko‘tarish — son bo‘g‘imi chuqur bukilmaydi. Shifokor ruxsati bilan: orqa oyoq uchini skameykaga qo‘ying, tosni to‘g‘ri tuting, chuqurlikni cheklang.',
       },
     ],
     check: ['Skameyka tizza balandligida yoki pastroq, sirpanmaydi.', 'Holatni avval gantelsiz toping: old oyoq skameykadan taxminan bir qadam oldinda.'],
@@ -500,7 +500,7 @@ const BASE: Record<string, ExerciseSafety> = {
       {
         at: 'wrist',
         how: 'Kaftlar polda tekis — bilak 90° ga yaqin orqaga bukiladi; harakatchanlik cheklangan bo‘lsa zo‘riqadi.',
-        mod: 'Gantel dastalarini yoki otjimaniya tutqichlarini ushlang (bilak to‘g‘ri qoladi) yoki mushtda bajaring; skameykaga tayanib — yengilroq.',
+        mod: 'Tavsiya etilmaydi: gantel bilan yotib jim yoki trenajyorda ko‘krak jimi. Shifokor ruxsati bilan: gantel dastalarini yoki otjimaniya tutqichlarini ushlang (bilak to‘g‘ri qoladi) yoki mushtda bajaring; skameykaga tayanib — yengilroq.',
       },
       {
         at: 'shoulder',
@@ -518,7 +518,7 @@ const BASE: Record<string, ExerciseSafety> = {
       {
         at: 'wrist',
         how: 'Butun tana vazni yozilgan bilakka tushadi — bilak orqaga egilib qolsa, bilak bo‘g‘imi zo‘riqadi.',
-        mod: 'Bilakni tekis tuting (kaft dasta ustida, bilak bilan bir chiziqda); og‘riq bo‘lsa — gravitronda yoki tor ushlab yotib jim.',
+        mod: 'Tavsiya etilmaydi: blokda triseps yoki tor ushlab yotib jim. Shifokor ruxsati bilan: bilakni tekis tuting (kaft dasta ustida, bilak bilan bir chiziqda); og‘riq bo‘lsa — gravitronda yoki tor ushlab yotib jim.',
       },
       {
         at: 'shoulder',
@@ -670,7 +670,7 @@ const BASE: Record<string, ExerciseSafety> = {
       {
         at: 'wrist',
         how: 'Kaftlar polda — bilak keskin bukiladi va tana vaznining katta qismini ko‘taradi.',
-        mod: 'Tutqich yoki gantel dastalarini ushlang; oyoqlarni pastroq qo‘yib yuklamani kamaytiring.',
+        mod: 'Tavsiya etilmaydi: o‘tirib gantel jimi yoki trenajyorda yelka jimi. Shifokor ruxsati bilan: tutqich yoki gantel dastalarini ushlang; oyoqlarni pastroq qo‘yib yuklamani kamaytiring.',
       },
       {
         at: 'shoulder',
@@ -851,7 +851,7 @@ const BASE: Record<string, ExerciseSafety> = {
       {
         at: 'wrist',
         how: 'To‘g‘ri shtanga bilaklarni tashqariga buraydi — bilak va tirsak tashqi qismi zo‘riqadi.',
-        mod: 'EZ-shtanga yoki gantel bilan bajaring — bilak tabiiy burchakda qoladi.',
+        mod: 'Tavsiya etilmaydi: «bolg‘a» bukish yoki gantel bilan bitseps. Shifokor ruxsati bilan: eZ-shtanga yoki gantel bilan bajaring — bilak tabiiy burchakda qoladi.',
       },
       {
         at: 'elbow',
@@ -975,7 +975,7 @@ const BASE: Record<string, ExerciseSafety> = {
       {
         at: 'wrist',
         how: 'Kaftlar skameyka chetida, bilak keskin orqaga bukilgan holatda tana vaznini ushlaydi.',
-        mod: 'Barmoqlar oldinga qaragan, kaft to‘liq skameykada bo‘lsin; og‘riq bo‘lsa — blokda triseps.',
+        mod: 'Tavsiya etilmaydi: blokda triseps yoki gantel bilan triseps. Shifokor ruxsati bilan: barmoqlar oldinga qaragan, kaft to‘liq skameykada bo‘lsin; og‘riq bo‘lsa — blokda triseps.',
       },
       {
         at: 'shoulder',

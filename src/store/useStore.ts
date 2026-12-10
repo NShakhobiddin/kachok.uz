@@ -6,13 +6,14 @@ import { estimateMinutes, generateProgram, manualPlanned, suggestExtra, swapPlan
 import { mesoPerWeek, mesoState, setChange, type MuscleFeedback } from '../engine/meso';
 import { clampKcalAdjust } from '../engine/nutrition';
 import { detectPRs } from '../engine/stats';
-import { isoDate } from '../lib/date';
+import { isoDate, startOfWeek, weekdayIdx } from '../lib/date';
 import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
-import type { WeekMoves } from '../engine/today';
+import { applyWeekMoves, type WeekMoves } from '../engine/today';
 import { MUSCLES, mrvAt } from '../data/catalog';
 import type { PR } from '../engine/stats';
 import { DEFAULT_SETTINGS, sanitizeData } from './sanitize';
 import { memoryOnly, memoryStorage, STATE_KEY } from '../lib/tgStorage';
+import { pack, readStored } from '../lib/packStorage';
 import { emit } from '../lib/metricsBus';
 
 export interface FinishFeedback {
@@ -332,20 +333,49 @@ function cleanActive(a: State['active'] | undefined): State['active'] {
 }
 
 /** localStorage: joy tugasa amal xato bermaydi — ilova ogohlantiradi (App: StorageWarning), qolgan holat ishlayveradi */
+/**
+ * Xotira to'lsa: holat siqilib saqlanadi (packStorage) va ma'lumot yo'qolmaydi. Siqish og'irroq — shu rejimda yozish
+ * 0,8 s ga kechiktiriladi (ketma-ket setlarda har safar emas), ilova yopilayotganda darhol yoziladi.
+ * Siqilgani ham sig'masa — ogohlantirish (StorageWarning).
+ */
+let packMode = false;
+let pendingWrite: [string, string] | null = null;
+let packTimer: ReturnType<typeof setTimeout> | undefined;
+function flushPacked() {
+  clearTimeout(packTimer);
+  packTimer = undefined;
+  if (!pendingWrite) return;
+  const [k, v] = pendingWrite;
+  pendingWrite = null;
+  try {
+    localStorage.setItem(k, pack(v));
+  } catch {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('kachok:storage-full'));
+  }
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  window.addEventListener('pagehide', flushPacked);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flushPacked());
+}
 const safeLocal = {
   getItem: (k: string) => {
     try {
-      return localStorage.getItem(k);
+      return readStored(localStorage.getItem(k));
     } catch {
       return null;
     }
   },
   setItem: (k: string, v: string) => {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      if (typeof window !== 'undefined') window.dispatchEvent(new Event('kachok:storage-full'));
+    if (!packMode) {
+      try {
+        localStorage.setItem(k, v);
+        return;
+      } catch {
+        packMode = true;
+      }
     }
+    pendingWrite = [k, v];
+    if (packTimer === undefined) packTimer = setTimeout(flushPacked, 800);
   },
   removeItem: (k: string) => {
     try {
@@ -368,6 +398,19 @@ export const useStore = create<State>()(
         // bo'lardi; jadval oynasida kunlar soni va tanlangan kunlar mos kelmay, saqlash bloklanardi. Dastur tuzuvchi o'zi 2–6 ga qisadi
         set({ profile: { ...p, daysPerWeek: Math.min(7, Math.max(1, days.length)), trainingDays } });
       };
+      /**
+       * Qayta tuzilgan dasturda foydalanuvchining doimiy almashtirishlari saqlansin: kunlar (d1…) va hafta kunlari to'plami
+       * o'zgarmagan bo'lsa — har kun eski hafta kuniga qo'yiladi (aks holda «Kuch A» yana dushanbaga qaytardi)
+       */
+      const keepWeekdays = (next: Program): Program => {
+        const old = get().program;
+        if (!old || old.coach) return next;
+        const ids = (p: Program) => p.days.map((d) => d.id).sort().join();
+        const wds = (p: Program) => p.days.map((d) => d.weekday).sort((a, b) => a - b).join();
+        if (ids(old) !== ids(next) || wds(old) !== wds(next)) return next;
+        const at = new Map(old.days.map((d) => [d.id, d.weekday]));
+        return { ...next, days: next.days.map((d) => ({ ...d, weekday: at.get(d.id) ?? d.weekday })) };
+      };
       return {
       ...initial,
 
@@ -375,7 +418,7 @@ export const useStore = create<State>()(
         const prev = get().profile;
         set({ profile: p });
         if (regenerate) {
-          const program = generateProgram(p);
+          const program = keepWeekdays(generateProgram(p));
           // yangi dastur kun id larini (d1…) qayta ishlatadi — eski hafta ko'chirishlari unga tegmasin
           set({ program, weekMoves: undefined });
           // profildagi jadval dastur bilan bir xil bo'lsin (7 kunlik jadvaldan 6 kunlik dastur va h.k.)
@@ -402,7 +445,7 @@ export const useStore = create<State>()(
       regenerate: () => {
         const p = get().profile;
         if (!p) return;
-        const program = generateProgram(p);
+        const program = keepWeekdays(generateProgram(p));
         set({ program, setDelta: {}, weekMoves: undefined });
         syncSchedule(program.days, program);
       },
@@ -444,8 +487,20 @@ export const useStore = create<State>()(
         // shu ikki kunning «faqat shu hafta» ko'chirishi endi eskirdi — doimiy jadval ustun
         const wm = get().weekMoves;
         const swapped = program.days.find((d) => d.weekday === weekday)?.id;
-        const moves = wm ? Object.fromEntries(Object.entries(wm.moves).filter(([id]) => id !== dayId && id !== swapped)) : undefined;
-        set({ program: { ...program, days }, ...(wm ? { weekMoves: { ...wm, moves: moves! } } : {}) });
+        const now = new Date();
+        const today = weekdayIdx(now);
+        const week = isoDate(startOfWeek(now));
+        const moves = wm?.week === week ? Object.fromEntries(Object.entries(wm.moves).filter(([id]) => id !== dayId && id !== swapped)) : {};
+        // o'tgan kunga (yoki o'tgan kundan) doimiy ko'chirish: shu hafta joylashuvi o'zgarmaydi — bajarilgan mashg'ulot
+        // kelasi kunda yana chiqmasin, kelasi kungi mashg'ulot «o'tkazib yuborilgan» bo'lib qolmasin; yangi jadval keyingi haftadan
+        const eff = applyWeekMoves(program.days, wm, week);
+        const effOf = (id: string) => eff.find((d) => d.id === id)?.weekday;
+        const fromNow = effOf(dayId) ?? moving.weekday;
+        if (weekday < today || fromNow < today) {
+          moves[dayId] = fromNow;
+          if (swapped) moves[swapped] = effOf(swapped) ?? weekday;
+        }
+        set({ program: { ...program, days }, weekMoves: Object.keys(moves).length ? { week, moves } : undefined });
         // profildagi jadval ham shu kunlar bo'lsin (aks holda dastur qayta tuzilganda kunlar eski joyiga qaytadi)
         const p = get().profile;
         if (p && !program.coach && days.length === p.trainingDays.length) set({ profile: { ...p, trainingDays: days.map((d) => d.weekday).sort((a, b) => a - b) } });

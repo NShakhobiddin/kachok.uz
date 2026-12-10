@@ -101,6 +101,20 @@ describe('tgcloud: do‘stlar', () => {
     expect(await errCode(feed({}, {} as Ctx))).toBe('NO_USER');
   });
 
+  it('eskirgan initData (auth_date 24 soatdan eski) rad etiladi; yangisi va auth_date siz — o‘tadi', async () => {
+    const t = Math.floor(Date.now() / 1000);
+    const at = (auth_date: number | string) => ({ initData: { user: { id: 1001, first_name: 'Ali' }, auth_date } }) as unknown as Ctx;
+    expect(await errCode(feed({}, at(t - 25 * 3600)))).toBe('AUTH_EXPIRED');
+    expect(await errCode(feed({}, at(String(t - 25 * 3600))))).toBe('AUTH_EXPIRED');
+    expect(await errCode(feed({}, at(t - 60)))).toBe(null);
+    expect(await errCode(feed({}, A))).toBe(null);
+  });
+
+  it('o‘chirish endpointi soatiga 10 martadan ortiq chaqirilmaydi', async () => {
+    for (let i = 0; i < 10; i++) expect(await errCode(socialDelete({}, S))).toBe(null);
+    expect(await errCode(socialDelete({}, S))).toBe('RATE_LIMIT');
+  });
+
   it('soatiga 30 tadan ortiq do‘st qo‘shish urinishi — RATE_LIMIT', async () => {
     for (let i = 0; i < 30; i++) expect(await errCode(friendAdd({ code: 'ZZZZZZZ' + (i % 10) }, B))).toBe('NOT_FOUND');
     expect(await errCode(friendAdd({ code: 'ZZZZZZZZ' }, B))).toBe('RATE_LIMIT');

@@ -1,6 +1,8 @@
 // Do'stlar ro'yxati: { friends: [{ id, name, since, last_post }] }
-import { listFriends, me } from '../lib/social.js';
+import { limit, listFriends, me } from '../lib/social.js';
 
 export default async function (input, ctx) {
-  return { friends: await listFriends((await me(ctx)).id) };
+  const user = await me(ctx);
+  await limit(`fr:${user.tg_id}`, 300, 3600);
+  return { friends: await listFriends(user.id) };
 }

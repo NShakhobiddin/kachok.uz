@@ -1,7 +1,7 @@
 // To'lovlar: buyurtma yaratish (ilova uchun) va Payme/Click server so'rovlari.
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { requireAuth, type AppEnv, type Deps } from '../app.js';
+import { requireAuth, userRateLimit, type AppEnv, type Deps } from '../app.js';
 import { clickCheckoutUrl, handleClick, type ClickParams } from '../billing/click.js';
 import { handlePayme, paymeAuthorized, paymeCheckoutUrl, paymeError } from '../billing/payme.js';
 import { PLANS, planById } from '../billing/plans.js';
@@ -9,6 +9,7 @@ import { isUuid, readBody, scrubError } from '../lib/http.js';
 
 /** Ruxsatsiz Payme so'rovida javobga `id` qaytarish uchun o'qiladigan eng katta tana (haqiqiy so'rovlar ~1 KB) */
 const PAYME_UNAUTH_PEEK = 4 * 1024;
+const HOUR_MS = 60 * 60 * 1000;
 
 export function billingRoutes(deps: Deps) {
   const r = new Hono<AppEnv>();
@@ -18,7 +19,8 @@ export function billingRoutes(deps: Deps) {
 
   r.get('/plans', (c) => c.json({ plans: PLANS, providers: { payme: paymeReady, click: clickReady } }));
 
-  r.post('/orders', requireAuth(env), async (c) => {
+  // har bir buyurtma — bazada yangi qator: cheksiz yaratib bo'lmasin
+  r.post('/orders', requireAuth(env), userRateLimit(30, HOUR_MS), async (c) => {
     const body = await readBody(c, z.object({ plan: z.string().max(64), provider: z.enum(['payme', 'click']) }));
     const plan = planById(body.plan);
     if (!plan) return c.json({ error: 'bad_plan', message: 'Tarif topilmadi' }, 400);
@@ -31,7 +33,8 @@ export function billingRoutes(deps: Deps) {
       body.provider,
     ]);
     const orderId = rows[0].id;
-    const returnUrl = `${env.APP_URL}/premium?order=${orderId}`;
+    // APP_URL oxiridagi «/» (masalan, …/kachok.uz/) ikki marta yozilmasin: «//premium» ilovada topilmaydi
+    const returnUrl = `${env.APP_URL.replace(/\/+$/, '')}/premium?order=${orderId}`;
     const checkoutUrl =
       body.provider === 'payme'
         ? paymeCheckoutUrl({ merchantId: env.PAYME_MERCHANT_ID!, orderId, amountTiyin, returnUrl, test: env.PAYME_TEST === '1' })

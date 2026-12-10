@@ -119,7 +119,7 @@ export default function DayView() {
     return list.reduce<(typeof list)[number] | undefined>((a, l) => (!a || l.startedAt > a.startedAt ? l : a), undefined);
   }, [logs, day, t.dateKey]);
 
-  if (!day) return <Navigate to="/" replace />;
+  if (!day) return <Navigate to="/" replace state={{ notice: 'Bu kunga mashg‘ulot rejalashtirilmagan — bugungi reja ochildi.' }} />;
 
   const wd = day.weekday;
   const isToday = wd === t.today;

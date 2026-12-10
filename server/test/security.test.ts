@@ -9,6 +9,7 @@ import { clickSign } from '../src/billing/click.js';
 import { createDb, migrate, type Db, type Queryable } from '../src/db/index.js';
 import { loadEnv } from '../src/env.js';
 import { rateLimit, scrubError } from '../src/lib/http.js';
+import { programSchema, SYNC_DOC_SCHEMAS } from '../src/lib/schemas.js';
 import { MAX_FAILS_PER_DAY } from '../src/routes/auth.js';
 import { LIMITS } from '../src/routes/sync.js';
 import { ConsoleSms } from '../src/sms/index.js';
@@ -273,7 +274,7 @@ describe('4–5. Sozlamalar', () => {
   it('console SMS va devCode faqat DEV_MODE=1 bilan; production’da DEV_MODE taqiqlangan', async () => {
     expect(() => loadEnv({ JWT_SECRET: SECRET })).toThrow(/DEV_MODE/);
     expect(() => loadEnv({ JWT_SECRET: SECRET, DEV_MODE: '1', NODE_ENV: 'production' })).toThrow(/DEV_MODE/);
-    expect(() => loadEnv({ JWT_SECRET: SECRET, SMS_PROVIDER: 'eskiz', ESKIZ_EMAIL: 'a', ESKIZ_PASSWORD: 'b', NODE_ENV: 'production' })).not.toThrow();
+    expect(() => loadEnv({ JWT_SECRET: SECRET, SMS_PROVIDER: 'eskiz', ESKIZ_EMAIL: 'a', ESKIZ_PASSWORD: 'b', NODE_ENV: 'production', DATABASE_URL: 'postgres://u:p@db/kachok' })).not.toThrow();
     // eskiz provayderida javobda kod yo'q
     const env = loadEnv({ JWT_SECRET: SECRET, SMS_PROVIDER: 'eskiz', ESKIZ_EMAIL: 'a', ESKIZ_PASSWORD: 'b', TRUST_PROXY: '1' });
     const db = await createDb({});
@@ -632,5 +633,128 @@ describe('19. docker-compose', () => {
     expect(yml).not.toMatch(/POSTGRES_PASSWORD:\s*kachok/);
     expect(yml).not.toContain('kachok:kachok@');
     expect(yml).toContain('${POSTGRES_PASSWORD:?');
+  });
+});
+
+describe('20. Katta massivlar: zod 3 `.max()` dan oshsa ham har bir elementni tekshiradi', () => {
+  it('uzunlik elementlardan oldin tekshiriladi — bitta xato; chegaradagi elementlar odatdagidek tekshiriladi', () => {
+    const many = Array.from({ length: 200_000 }, () => ({}));
+    for (const r of [
+      programSchema.safeParse({ ...validProgram(), days: many }),
+      SYNC_DOC_SCHEMAS.food.safeParse(many),
+      SYNC_DOC_SCHEMAS.log.safeParse({ startedAt: new Date().toISOString(), exercises: many }),
+    ]) {
+      expect(r.success).toBe(false);
+      expect(r.error!.issues).toHaveLength(1);
+      expect(r.error!.issues[0]).toMatchObject({ code: 'too_big', type: 'array' });
+    }
+    expect(SYNC_DOC_SCHEMAS.food.safeParse([{ id: 'f', date: 5 }]).error!.issues[0].path).toEqual([0, 'date']);
+    expect(programSchema.safeParse({ ...validProgram(), days: [] }).success).toBe(false);
+    expect(programSchema.safeParse(validProgram()).success).toBe(true);
+  });
+
+  it('/sync: 4 MB lik {"changes":[{},{},...]} — tez 400 (avval ~1 GB xotira va bir necha soniya)', async () => {
+    const { app } = await setup();
+    const u = await login(app, '998901200001');
+    const n = Math.floor((4 * 1024 * 1024 - 64) / 3);
+    const body = '{"changes":[' + Array(n).fill('{}').join(',') + ']}';
+    const t = Date.now();
+    const r = await call(app, '/sync', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${u.access}` }, body });
+    expect(r.status).toBe(400);
+    expect(r.body.message).toContain('changes');
+    expect(Date.now() - t).toBeLessThan(4000);
+  });
+});
+
+describe('21. Sinxronlash: hujjatlar soni va kursor', () => {
+  it('o‘chirish belgilari bilan kvotani aylanib o‘tib bo‘lmaydi; mavjudlarini yangilash va o‘chirish mumkin', async () => {
+    const keep = LIMITS.maxDocs;
+    LIMITS.maxDocs = 10;
+    onTestFinished(() => {
+      LIMITS.maxDocs = keep;
+    });
+    const { app, db } = await setup();
+    const u = await login(app, '998901200002');
+    const push = (changes: unknown[]) => call(app, '/sync', json('POST', { changes }, u.access));
+    const tomb = (from: number, n: number) => Array.from({ length: n }, (_, i) => ({ kind: 'log', id: `t${from + i}`, updatedAt: 1, deleted: true }));
+    expect((await push(tomb(0, 9))).status).toBe(200);
+    expect((await push([{ kind: 'meta', id: 'state', updatedAt: 1, data: {} }])).status).toBe(200);
+    const over = await push(tomb(9, 1));
+    expect(over.status).toBe(413);
+    expect(over.body.error).toBe('quota');
+    expect(over.body.message).toContain('10');
+    expect((await push([{ kind: 'meta', id: 'state', updatedAt: 2, data: { a: 1 } }, ...tomb(0, 3)])).status).toBe(200);
+    expect((await db.query<{ n: number }>('SELECT count(*)::int AS n FROM docs')).rows[0].n).toBe(10);
+  });
+
+  it('juda katta since — 400 (500 emas)', async () => {
+    const { app } = await setup();
+    const u = await login(app, '998901200003');
+    expect((await app.request('/sync', json('POST', { since: 1e21 }, u.access))).status).toBe(400);
+  });
+});
+
+describe('22. SMS o‘chiq (SMS_PROVIDER=none)', () => {
+  it('/auth/verify — 503, bazaga (phone_limits) hech narsa yozilmaydi', async () => {
+    const { app, db } = await setup({ SMS_PROVIDER: 'none' });
+    for (let i = 0; i < 3; i++) {
+      const r = await call(app, '/auth/verify', json('POST', { phone: `99890120010${i}`, code: '123456' }, undefined, xff()));
+      expect(r.status).toBe(503);
+      expect(r.body.error).toBe('sms_disabled');
+    }
+    expect((await db.query<{ n: number }>('SELECT count(*)::int AS n FROM phone_limits')).rows[0].n).toBe(0);
+  });
+});
+
+describe('23. Yangi qator yaratuvchi marshrutlarda foydalanuvchi cheklovi', () => {
+  it('/billing/orders — soatiga 30; murabbiy xabarlari — soatiga 60', async () => {
+    const { app } = await setup();
+    const u = await login(app, '998901200010');
+    const orders: number[] = [];
+    for (let i = 0; i < 31; i++) orders.push((await app.request('/billing/orders', json('POST', { plan: 'pro_month', provider: 'click' }, u.access))).status);
+    expect(orders.slice(0, 30).every((s) => s === 200)).toBe(true);
+    expect(orders[30]).toBe(429);
+    const coach = await mkCoach(app, '998901200011');
+    const cl = await login(app, '998901200012');
+    expect((await app.request('/coach/join', json('POST', { code: await invite(app, coach.access) }, cl.access))).status).toBe(200);
+    const notes: number[] = [];
+    for (let i = 0; i < 61; i++) notes.push((await app.request(`/coach/clients/${cl.user.id}/notes`, json('POST', { text: `x${i}` }, coach.access))).status);
+    expect(notes.slice(0, 60).every((s) => s === 200)).toBe(true);
+    expect(notes[60]).toBe(429);
+  });
+});
+
+describe('24. To‘lovdan qaytish manzili', () => {
+  it('APP_URL oxirida «/» bo‘lsa ham «//premium» bo‘lmaydi', async () => {
+    const appUrl = 'https://nshakhobiddin.github.io/kachok.uz/';
+    const { app } = await setup({ APP_URL: appUrl });
+    const u = await login(app, '998901200020');
+    const click = await (await app.request('/billing/orders', json('POST', { plan: 'pro_month', provider: 'click' }, u.access))).json();
+    expect(new URL(click.checkoutUrl).searchParams.get('return_url')).toBe(`${appUrl}premium?order=${click.orderId}`);
+    const payme = await (await app.request('/billing/orders', json('POST', { plan: 'pro_month', provider: 'payme' }, u.access))).json();
+    expect(Buffer.from(new URL(payme.checkoutUrl).pathname.slice(1), 'base64').toString()).toContain(`;c=${appUrl}premium?order=${payme.orderId};`);
+  });
+});
+
+describe('25. Muddati o‘tgan yangilash tokenlari', () => {
+  it('tozalanadi (SMS o‘chiq bo‘lsa ham — /auth/refresh dan); amaldagilari qoladi', async () => {
+    const { app, db, env, sms } = await setup();
+    const u = await login(app, '998901200030');
+    await db.query(`INSERT INTO refresh_tokens (token_hash, user_id, expires_at) VALUES ('eskirgan', $1, now() - interval '1 day')`, [u.user.id]);
+    // yangi jarayon: tozalash hali ishlamagan
+    const fresh = createApp({ db, env: { ...env, SMS_PROVIDER: 'none' }, sms });
+    const r = await call(fresh, '/auth/refresh', json('POST', { refresh: u.refresh }));
+    expect(r.status).toBe(200);
+    expect((await db.query(`SELECT 1 FROM refresh_tokens WHERE expires_at < now()`)).rows).toHaveLength(0);
+    expect((await fresh.request('/auth/refresh', json('POST', { refresh: r.body.refresh }))).status).toBe(200);
+  });
+});
+
+describe('26. Production: DATABASE_URL majburiy', () => {
+  it('xotiradagi baza bilan production ishga tushmaydi', () => {
+    const prod = { JWT_SECRET: SECRET, SMS_PROVIDER: 'none', NODE_ENV: 'production' };
+    expect(() => loadEnv(prod)).toThrow(/DATABASE_URL/);
+    expect(loadEnv({ ...prod, DATABASE_URL: 'postgres://u:p@db/kachok' }).DATABASE_URL).toBe('postgres://u:p@db/kachok');
+    expect(loadEnv({ ...prod, PGLITE_DIR: './data' }).PGLITE_DIR).toBe('./data');
   });
 });

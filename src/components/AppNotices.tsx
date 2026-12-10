@@ -1,8 +1,10 @@
 // Ilova bo‘ylab ikki xabar:
 // 1) do‘stlik taklifi havolasi bilan kirilgan — avval so‘raladi (havolani ochgan odam o‘zi bilmay do‘st bo‘lib qolmasin);
-// 2) telefon xotirasi to‘lgan — o‘zgarishlar saqlanmayapti, zaxira nusxa olish taklif qilinadi.
+// 2) telefon xotirasi to‘lgan — o‘zgarishlar saqlanmayapti, zaxira nusxa olish taklif qilinadi;
+// 3) dam vaqti tugadi (mashg‘ulot sahifasidan boshqa joyda turganda).
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { fx } from '../lib/fx';
 import { acceptPendingFriend, capturePendingFriend, declinePendingFriend, pendingFriend, socialReady } from '../api/social';
 import { useStore } from '../store/useStore';
 import { Icon } from './ui/Icon';
@@ -94,6 +96,87 @@ export function StorageWarning() {
         <b>Telefon xotirasi to‘ldi</b> — oxirgi o‘zgarishlar saqlanmadi. <Link to="/profile">Profil</Link> → «Zaxira nusxa olish», so‘ng eski yozuvlarni o‘chiring.
       </span>
       <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => setFull(false)} aria-label="Yopish">
+        <Icon name="x" size={16} />
+      </button>
+    </div>
+  );
+}
+
+/** Dam vaqti tugaganda signal berilgani (bitta dam uchun bir marta — mashg'ulot sahifasi ham, boshqa sahifa ham) */
+const restAlertedAt = { v: null as number | null };
+export function restAlertOnce(endsAt: number): boolean {
+  if (restAlertedAt.v === endsAt) return false;
+  restAlertedAt.v = endsAt;
+  return true;
+}
+const STALE_REST_MS = 60 * 1000;
+
+/**
+ * Dam tugashi boshqa sahifada ham sezilsin: mashq sahifasi yoki ovqat bo'limi ochiq bo'lsa ham signal chaladi
+ * va «Mashg‘ulotga qaytish» tugmasi chiqadi. Mashg‘ulot sahifasining o'zida signalni o'sha sahifa beradi.
+ */
+export function RestAlert() {
+  const endsAt = useStore((s) => s.active?.restEndsAt ?? null);
+  const loc = useLocation();
+  const onWorkout = loc.pathname.startsWith('/workout');
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => {
+    if (endsAt === null || onWorkout) return;
+    const fire = () => {
+      if (Date.now() - endsAt > STALE_REST_MS) return;
+      if (restAlertOnce(endsAt)) fx('rest');
+      setShown(endsAt);
+    };
+    const wait = endsAt - Date.now();
+    if (wait <= 0) {
+      fire();
+      return;
+    }
+    const t = setTimeout(fire, wait);
+    // fonda taymer kechikishi mumkin — ilovaga qaytilganda tekshiriladi
+    const vis = () => document.visibilityState === 'visible' && Date.now() >= endsAt && fire();
+    document.addEventListener('visibilitychange', vis);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener('visibilitychange', vis);
+    };
+  }, [endsAt, onWorkout]);
+  useEffect(() => {
+    if (shown === null) return;
+    const t = setTimeout(() => setShown(null), 8000);
+    return () => clearTimeout(t);
+  }, [shown]);
+  if (shown === null || onWorkout) return null;
+  return (
+    <div className="notice small rest-alert" role="status">
+      <Icon name="timer" size={18} />
+      <span className="grow">
+        <b>Dam tugadi</b> — keyingi set vaqti
+      </span>
+      <Link to="/workout" className="btn btn-primary btn-sm" onClick={() => setShown(null)}>
+        Qaytish
+      </Link>
+    </div>
+  );
+}
+
+/** Sahifa o'rniga boshqasiga yo'naltirilganda qisqa izoh: navigate(to, { state: { notice: '...' } }) */
+export function RouteNotice() {
+  const loc = useLocation();
+  const notice = (loc.state as { notice?: unknown } | null)?.notice;
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof notice !== 'string' || !notice) return;
+    setShown(notice);
+    const t = setTimeout(() => setShown(null), 4500);
+    return () => clearTimeout(t);
+  }, [notice, loc.key]);
+  if (!shown) return null;
+  return (
+    <div className="notice small rest-alert" role="status">
+      <Icon name="info" />
+      <span className="grow">{shown}</span>
+      <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => setShown(null)} aria-label="Yopish">
         <Icon name="x" size={16} />
       </button>
     </div>

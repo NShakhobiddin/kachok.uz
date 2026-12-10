@@ -1,7 +1,9 @@
 // Do'stlikni bekor qilish: { id }
-import { me, removeFriend } from '../lib/social.js';
+import { limit, me, removeFriend } from '../lib/social.js';
 
 export default async function (input, ctx) {
-  await removeFriend(await me(ctx), input.id);
+  const user = await me(ctx);
+  await limit(`unf:${user.tg_id}`, 120, 3600);
+  await removeFriend(user, input.id);
   return { ok: true };
 }

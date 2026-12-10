@@ -48,15 +48,17 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'bodymap/*.webp', 'bodymap2d/*.webp', 'illustrations/thumb/*.webp'],
+        // PDF eksporti kutubxonalari (~770 KB) birinchi yuklanishda kerak emas — faqat PDF so'ralganda yuklanadi va keyin keshda qoladi
+        globIgnores: ['**/assets/jspdf*.js', '**/assets/html2canvas*.js', '**/assets/purify*.js', '**/assets/index.es-*.js'],
         navigateFallback: `${base}index.html`,
         // Telegram Serverless endpointlari (POST /api/<nom>) — ilova sahifasi emas
         navigateFallbackDenylist: [/^\/api\//],
-        // 3D model (~3.6 MB) oldindan yuklanmaydi: birinchi ochilganda keshga tushadi va keyin internetsiz ishlaydi
         runtimeCaching: [
+          // oldindan yuklanmagan JS bo'laklari (PDF eksporti): nomida hash bor — bir marta yuklangani o'zgarmaydi
           {
-            urlPattern: /\/models\/.*\.glb$/,
+            urlPattern: /\/assets\/.*\.js$/,
             handler: 'CacheFirst',
-            options: { cacheName: 'kachok-models', expiration: { maxEntries: 4 } },
+            options: { cacheName: 'kachok-chunks', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 40 } },
           },
           // mashq illyustratsiyalari: ochilganda yuklanadi va keyin internetsiz ham ko'rinadi
           // rasmlar bir xil nom bilan yangilanadi (tuzatilgan rasm) — keshdan darhol ko'rsatiladi va fonda yangilanadi

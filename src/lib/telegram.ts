@@ -41,6 +41,9 @@ interface TgWebApp {
   BackButton: TgButton;
   SettingsButton?: TgButton;
   HapticFeedback?: { impactOccurred: (s: Haptic) => void; notificationOccurred: (t: Notice) => void; selectionChanged?: () => void };
+  /** hodisalar: 'activated' (Bot API 8.0+) — Mini App yana faol bo'ldi (fondan qaytdi) */
+  onEvent?: (name: string, cb: () => void) => void;
+  offEvent?: (name: string, cb: () => void) => void;
 }
 
 declare global {
@@ -71,7 +74,7 @@ export function initTelegram() {
     tg.expand();
     // telefonda — butun ekran (Telegram sarlavhasi yo'q, ilovadek); kompyuterda oyna o'zi yetarli
     if (MOBILE.includes(tg.platform) && at('8.0')) tg.requestFullscreen?.();
-    // pastga tortilganda (ro'yxat, 3D model) Telegram ilovani yopib yubormasin
+    // pastga tortilganda (ro'yxat, xarita) Telegram ilovani yopib yubormasin
     if (at('7.7')) tg.disableVerticalSwipes?.();
     if (at('6.1')) {
       tg.setHeaderColor(BG);

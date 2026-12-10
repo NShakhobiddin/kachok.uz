@@ -15,7 +15,7 @@ import { FB_TEXT, type MuscleFeedback } from '../engine/meso';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
 import { alternatives, hasEquipment } from '../engine/program';
 import { mesoCtx, nextPlanned, useMeso, useToday } from '../lib/useToday';
-import { e1rm, exerciseHistory, fmtKg, platesPerSide, roundLoad, suggest, type Suggestion } from '../engine/progression';
+import { e1rm, exerciseHistory, fmtKg, loadExercise, platesPerSide, roundLoad, suggest, type Suggestion } from '../engine/progression';
 import { e1rmFromSet, loadFor, RIR_LABEL, rirText } from '../engine/rpe';
 import { detectPRs, PR_MARGIN } from '../engine/stats';
 import { effortOf, effortRir, effortTarget, minutesLeft, nextSetKg, type Effort } from '../engine/plan';
@@ -32,6 +32,7 @@ import { ILLUSTRATIONS } from '../data/illustrations';
 import { safetyFor } from '../data/safety';
 import { loadJump, needsPreSetCheck, reducedLoad } from '../engine/safety';
 import { fx } from '../lib/fx';
+import { restAlertOnce } from '../components/AppNotices';
 import { confirmDialog } from '../lib/telegram';
 import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
 import { ActiveSetBg } from '../components/ActiveSetBg';
@@ -79,8 +80,6 @@ export default function Workout() {
   /** setdan oldingi xavfsizlik ro'yxati yopilgan mashqlar (shu mashg'ulotda) */
   const [safetySeen, setSafetySeen] = useState<string[]>([]);
   const [pr, setPr] = useState<string | null>(null);
-  /** qaysi dam olish (restEndsAt) uchun signal berilgan */
-  const restAlerted = useRef<number | null>(null);
   const leaving = useRef(false);
   /** set bajarilgach ko'rsatiladigan keyingi qator (dam paneli ostida qolmasin) */
   const [scrollTarget, setScrollTarget] = useState<{ key: string } | null>(null);
@@ -195,11 +194,8 @@ export default function Workout() {
       useStore.getState().stopRest();
       return;
     }
-    if (restAlerted.current !== restEndsAt) {
-      restAlerted.current = restEndsAt;
-      // «din-din-don» va tebranish (sozlamaga bo'ysunadi)
-      fx('rest');
-    }
+    // «din-din-don» va tebranish (sozlamaga bo'ysunadi); boshqa sahifada signal berilgan bo'lsa — takrorlanmaydi
+    if (restAlertOnce(restEndsAt)) fx('rest');
     const t = setTimeout(() => useStore.getState().stopRest(), 4000);
     return () => clearTimeout(t);
   }, [restEndsAt, restExpired]);
@@ -381,7 +377,7 @@ export default function Workout() {
     const prevW = [...exLog.sets.slice(0, j)].reverse().find((x) => x.done && !x.warmup);
     const typed = s.done || !!s.kgSet || s.kg > 0;
     // isinish maqsadi yo'q isinish seti — ish vaznining yarmi (ish vazni bilan isinish yozilib, soxta rekord bermasin)
-    const warmKg = s.warmup ? (warmT?.kg ?? (sug?.kg ? roundLoad(ex, sug.kg * 0.5, settings.barKg) : 0)) : null;
+    const warmKg = s.warmup ? (warmT?.kg ?? (sug?.kg ? roundLoad(loadExercise(ex, profile?.equipment), sug.kg * 0.5, settings.barKg) : 0)) : null;
     const kg = typed ? s.kg : (warmKg ?? prevW?.kg ?? extraBase(j)?.kg ?? sug?.kg ?? 0);
     const reps = s.reps || warmT?.reps || extraBase(j)?.reps || sug?.reps || pe?.repMin || 0;
     return { kg, reps, typed, no: j + 1 - wb };
@@ -1908,9 +1904,11 @@ function EffortAsk({ at, sugs }: { at: { ex: number; set: number }; sugs: Sugges
   const active = useStore((s) => s.active)!;
   const updateSet = useStore((s) => s.updateSet);
   const barKg = useStore((s) => s.settings.barKg);
+  const equipment = useStore((s) => s.profile?.equipment);
   const exLog = active.log.exercises[at.ex];
   const set = exLog?.sets[at.set];
-  const ex = exLog ? EXERCISE_MAP[exLog.exerciseId] : undefined;
+  const ex0 = exLog ? EXERCISE_MAP[exLog.exerciseId] : undefined;
+  const ex = ex0 && loadExercise(ex0, equipment);
   const sug = sugs[at.ex];
   if (!set || !set.done || !ex || !sug || ex.loadType === 'bodyweight' || ex.loadType === 'band') return null;
   const target = effortTarget(sug.rir);

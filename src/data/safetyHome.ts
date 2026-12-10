@@ -24,7 +24,7 @@ export const SAFETY_HOME: Record<string, ExerciseSafety> = {
       {
         at: 'hip',
         how: 'Juda keng turish va chuqur o‘tirishda chov sohasi va son bo‘g‘imining old qismi zo‘riqadi.',
-        mod: 'Turishni toraytiring, oyoq uchlarini kamroq tashqariga buring, og‘riqsiz chuqurlikkacha tushing.',
+        mod: 'Tavsiya etilmaydi: kubok o‘tirish (tor turish) yoki tos ko‘tarish. Shifokor ruxsati bilan: turishni toraytiring, oyoq uchlarini kamroq tashqariga buring, og‘riqsiz chuqurlikkacha tushing.',
       },
     ],
     check: ['Gantelni bir uchidan yoki girya dastasidan ikki qo‘llab mahkam ushlang.', 'Sirpanmaydigan pol va poyabzal.'],
@@ -56,7 +56,7 @@ export const SAFETY_HOME: Record<string, ExerciseSafety> = {
       {
         at: 'hip',
         how: 'Chuqur kesishuvda son bo‘g‘imi va tosning yon tomoni cho‘zilib, chov sohasi zo‘riqadi.',
-        mod: 'Qadam va amplitudani kichraytiring; og‘riq bo‘lsa — orqaga hamla.',
+        mod: 'Tavsiya etilmaydi: orqaga hamla yoki tos ko‘tarish. Shifokor ruxsati bilan: qadam va amplitudani kichraytiring; og‘riq bo‘lsa — orqaga hamla.',
       },
     ],
     check: ['Devor yoki stul yonida bajaring — muvozanat uchun.', 'Atrofda bo‘sh joy, pol sirpanmaydi.'],
@@ -194,7 +194,7 @@ export const SAFETY_HOME: Record<string, ExerciseSafety> = {
       {
         at: 'wrist',
         how: 'Kaftlar polda tekis — bilak 90° ga yaqin orqaga bukiladi; harakatchanlik cheklangan bo‘lsa zo‘riqadi.',
-        mod: 'Gantel dastalarini yoki otjimaniya tutqichlarini ushlang yoki mushtda bajaring; devorga tayanib — yanada yengilroq.',
+        mod: 'Tavsiya etilmaydi: gantel bilan yotib jim (bilak to‘g‘ri qoladi) yoki rezina bilan ko‘krak jimi. Shifokor ruxsati bilan: gantel dastalarini yoki otjimaniya tutqichlarini ushlang yoki mushtda bajaring; devorga tayanib — yanada yengilroq.',
       },
       {
         at: 'shoulder',
@@ -275,7 +275,7 @@ export const SAFETY_HOME: Record<string, ExerciseSafety> = {
       {
         at: 'wrist',
         how: 'Tez harakat paytida bilak uzoq vaqt orqaga bukilgan holatda yuklanadi.',
-        mod: 'Mushtda yoki otjimaniya tutqichlarida bajaring; skameyka yoki divanga tayanib — yengilroq.',
+        mod: 'Tavsiya etilmaydi: tik turib tizza ko‘tarish yoki «o‘lik qo‘ng‘iz» (dead bug). Shifokor ruxsati bilan: mushtda yoki otjimaniya tutqichlarida bajaring; skameyka yoki divanga tayanib — yengilroq.',
       },
       {
         at: 'shoulder',

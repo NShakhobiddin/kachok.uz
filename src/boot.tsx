@@ -11,7 +11,10 @@ import { registerPwa } from './lib/pwa';
 import { installAudioUnlock } from './lib/sound';
 import { initTelegram } from './lib/telegram';
 import { initMetrics } from './lib/metrics';
+import { applyPerfMode } from './lib/perfMode';
 
+// kuchsiz Android'da oyna effekti o'chadi — birinchi chizishdan oldin
+applyPerfMode();
 initTelegram();
 // GBMetrics analitikasi (sozlanmagan bo'lsa hech narsa yubormaydi): src/lib/metrics.ts
 initMetrics();

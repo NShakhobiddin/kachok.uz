@@ -1,24 +1,58 @@
 // Qisqa signallar (dam tugadi, poza tugadi). iOS/Safari ovozni faqat foydalanuvchi teginishidan keyin yoqadi:
 // shuning uchun bitta umumiy AudioContext har teginishda "uyg'otiladi" (installAudioUnlock) va taymerdan qayta ishlatiladi.
 let ctx: AudioContext | null = null;
+// iOS: telefon qo'ng'irog'i, Siri yoki boshqa ilova ovozi kontekstni «interrupted» holatiga o'tkazadi.
+// Ba'zan resume() dan keyin ham ovoz chiqmaydi — shunda keyingi teginishda kontekst yangidan yaratiladi.
+let interrupted = false;
 
-function context(): AudioContext | null {
+function create(): AudioContext | null {
+  const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!C) return null;
+  const c = new C();
+  c.onstatechange = () => {
+    if ((c.state as string) === 'interrupted') interrupted = true;
+  };
+  return c;
+}
+
+function context(fresh = false): AudioContext | null {
   try {
-    const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!C) return null;
-    ctx ??= new C();
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+    if (ctx && (ctx.state === 'closed' || (fresh && interrupted))) {
+      if (ctx.state !== 'closed') void ctx.close().catch(() => {});
+      ctx = null;
+      interrupted = false;
+    }
+    ctx ??= create();
+    if (ctx && ctx.state !== 'running') {
+      const c = ctx;
+      void c.resume().then(
+        () => {
+          if (c.state === 'running') interrupted = false;
+        },
+        () => {
+          interrupted = true;
+        },
+      );
+    }
     return ctx;
   } catch {
     return null;
   }
 }
 
-/** Ilova ochilganda bir marta: har teginishda ovoz kontekstini yoqib qo'yadi (fon rejimidan qaytganda ham) */
+/** Ilova ochilganda bir marta: har teginishda ovoz kontekstini yoqib qo'yadi (fon rejimidan va qo'ng'iroqdan qaytganda ham) */
 export function installAudioUnlock() {
-  const unlock = () => void context();
+  const unlock = () => void context(true);
   window.addEventListener('pointerdown', unlock, { passive: true });
   window.addEventListener('touchend', unlock, { passive: true });
+  window.addEventListener('keydown', unlock, { passive: true });
+  // ilovaga qaytganda: teginishsiz ham uyg'otishga urinadi (Android va iOS'ning ko'p holatlarida yetarli)
+  const wake = () => {
+    if (document.visibilityState === 'visible' && ctx) void context();
+  };
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('focus', wake);
+  window.addEventListener('pageshow', wake);
 }
 
 /** Ohanglar ketma-ketligi: [chastota Gts, boshlanishi s, davomiyligi s] */

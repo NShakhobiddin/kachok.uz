@@ -140,7 +140,7 @@ export const SAFETY_EXTRA: Record<string, ExerciseSafety> = {
       {
         at: 'hip',
         how: 'Juda keng turish va oyoqlarni haddan tashqariga burish tos-son bo‘g‘imining old qismini qisadi.',
-        mod: 'Turishni torroq qiling, oyoq uchlarini kamroq tashqariga buring; og‘riq bo‘lsa — oddiy o‘lik tortish yoki tos ko‘tarish.',
+        mod: 'Tavsiya etilmaydi: rumincha o‘lik tortish yoki tos ko‘tarish. Shifokor ruxsati bilan: turishni torroq qiling, oyoq uchlarini kamroq tashqariga buring; og‘riq bo‘lsa — oddiy o‘lik tortish yoki tos ko‘tarish.',
       },
       {
         at: 'knee',
@@ -195,7 +195,7 @@ export const SAFETY_EXTRA: Record<string, ExerciseSafety> = {
       {
         at: 'hip',
         how: 'To‘g‘ri oyoqning son ichki mushaklari va chov sohasi kuchli cho‘ziladi.',
-        mod: 'Oyoqlarni kamroq keng qo‘ying, sekin bajaring; chovda og‘riq bo‘lsa — to‘xtang.',
+        mod: 'Tavsiya etilmaydi: platformaga chiqish yoki tos ko‘tarish. Shifokor ruxsati bilan: oyoqlarni kamroq keng qo‘ying, sekin bajaring; chovda og‘riq bo‘lsa — to‘xtang.',
       },
     ],
     check: ['Pol sirpanchiq emas, atrofda bo‘sh joy.'],
@@ -210,8 +210,13 @@ export const SAFETY_EXTRA: Record<string, ExerciseSafety> = {
         how: 'Tik oyoqda qattiq qo‘nish yoki tizzaning ichkariga qulashi tizza paylariga zarb beradi.',
         mod: 'Tavsiya etilmaydi: sakrab qo‘nish tizzaga takroriy zarba beradi — o‘rniga o‘z vazni bilan o‘tirish yoki qutiga o‘tirib-turish, og‘riqsiz chuqurlikda.',
       },
+      {
+        at: 'hip',
+        how: 'Har qo‘nishda tos-son bo‘g‘imi zarbani qabul qiladi; pastki nuqtada son chuqur bukiladi — bo‘g‘im ichi qisilsa og‘riydi.',
+        mod: 'Tavsiya etilmaydi: sakrashsiz kubok o‘tirish yoki tos ko‘tarish — zarba yuklamasi yo‘q, chuqurlikni og‘riqsiz nuqtagacha cheklang.',
+      },
     ],
     check: ['Yumshoq gilam yoki rezina pol; poyabzal tovoni yumshoq.', 'Oldin 1–2 daqiqa isinish.'],
-    stop: [S.knee, S.back],
+    stop: [S.knee, S.hip, S.back],
   },
 };

@@ -294,32 +294,3 @@ export function GoalsAchieved() {
     </div>
   );
 }
-
-/** Bugun sahifasidagi qisqa qator: birinchi faol maqsad yoki "maqsad qo'ying" */
-export function GoalStrip() {
-  const list = useGoals();
-  const top = list.find((x) => !x.goal.doneAt);
-  if (!top)
-    return list.length ? null : (
-      <Link to="/progress?goal=new" className="report-nudge mt-12">
-        <Icon name="target" size={18} style={{ color: 'var(--accent)', flex: 'none' }} />
-        <span className="small grow">
-          <b>Maqsad qo‘ying</b> <span className="muted">· sur’atni ilova kuzatadi</span>
-        </span>
-        <Icon name="right" size={16} style={{ color: 'var(--text-3)', flex: 'none' }} />
-      </Link>
-    );
-  const { status } = top;
-  return (
-    <Link to="/progress#goals" className="report-nudge mt-12" style={{ flexWrap: 'wrap', rowGap: 6 }}>
-      <Icon name="target" size={18} style={{ color: STATE_COLOR[status.state], flex: 'none' }} />
-      <span className="small grow ellipsis" style={{ minWidth: 0 }}>
-        <b>{status.title}</b>
-        <span className="muted"> · {status.state === 'nodata' ? STATE_LABEL.nodata : status.eta ? `~${fmtDay(status.eta)}` : STATE_LABEL[status.state]}</span>
-      </span>
-      <span className="progress" style={{ flexBasis: '100%', height: 4 }} aria-hidden="true">
-        <i style={{ width: `${Math.max(3, status.progress * 100)}%`, background: 'var(--accent)' }} />
-      </span>
-    </Link>
-  );
-}

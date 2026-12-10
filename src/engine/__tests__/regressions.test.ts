@@ -690,3 +690,58 @@ describe('Audit 5: hafta ko‘chirishi va jadval', () => {
     expect(pr.days.map((x) => x.weekday)).toEqual([0, 1, 2, 3, 4, 5]);
   });
 });
+
+describe('Audit 5: bilak va son-chanoq jarohatlari', () => {
+  it('har jihoz × kunlar: dastur tuziladi, har kunda mashq bor, man etilgan mashq yo‘q', () => {
+    for (const injuries of [['wrist'], ['hip'], ['wrist', 'hip']] as Profile['injuries'][]) {
+      for (const preset of EQUIPMENT_PRESETS) {
+        for (const n of [2, 3, 4, 5]) {
+          const p: Profile = { ...base, injuries, equipment: preset.items, daysPerWeek: n, trainingDays: DEFAULT_DAYS[n] };
+          const prog = generateProgram(p);
+          expect(prog.days.length).toBe(n);
+          for (const d of prog.days) {
+            expect(d.exercises.length, `${preset.id} ${injuries} ${n} ${d.title}`).toBeGreaterThan(0);
+            for (const pe of d.exercises) expect(EXERCISE_MAP[pe.exerciseId].avoid ?? []).not.toContain(injuries[0]);
+          }
+        }
+      }
+    }
+  });
+});
+
+describe('Audit 5: o‘smir uchun kaloriya', () => {
+  it('18 yoshgacha ozishda kamomad ~10% dan oshmaydi va qo‘lda tuzatish ham pastga tushirmaydi', () => {
+    const teen: Profile = { ...base, age: 15, goal: 'fatLoss', weightKg: 70, heightCm: 172 };
+    const adult: Profile = { ...teen, age: 25 };
+    const t = nutritionPlan(teen);
+    expect(t.kcal).toBeGreaterThanOrEqual(Math.round(t.tdee * 0.9) - 10);
+    expect(nutritionPlan(teen, -KCAL_ADJUST_MAX).kcal).toBeGreaterThanOrEqual(Math.round(t.tdee * 0.9) - 10);
+    expect(t.notes.some((n) => n.includes('18 yoshgacha'))).toBe(true);
+    const a = nutritionPlan(adult);
+    expect(a.kcal).toBeLessThan(a.tdee * 0.9);
+  });
+});
+
+describe('Audit 5: faqat girya — gantel mashqlarida mavjud girya vazni', () => {
+  it('faqat giryasi bor foydalanuvchiga gantel mashqi uchun girya o‘lchami tavsiya qilinadi', async () => {
+    const { KETTLEBELLS } = await import('../progression');
+    const p: Profile = { ...base, sex: 'female', weightKg: 70, level: 'beginner', equipment: ['kettlebell'] };
+    const prog = generateProgram(p);
+    let n = 0;
+    for (const d of prog.days)
+      for (const pe of d.exercises) {
+        const ex = EXERCISE_MAP[pe.exerciseId];
+        if (ex.loadType !== 'dumbbell' || (!ex.equipment.length && !ex.equipmentAny?.length)) continue;
+        const ctx = { bodyKg: 70, sex: 'female' as const, level: 'beginner' as const, equipment: p.equipment };
+        const s0 = suggest(ex, pe, [], ctx);
+        if (s0.kg) {
+          n++;
+          expect(KETTLEBELLS, ex.id).toContain(s0.kg);
+        }
+        const log: WorkoutLog = { id: 'x', title: '', startedAt: '2026-12-01T10:00:00Z', finishedAt: '2026-12-01T11:00:00Z', durationMin: 60, exercises: [{ exerciseId: ex.id, sets: [1, 2, 3].map(() => ({ kg: 16, reps: pe.repMax, done: true })) }] };
+        const s1 = suggest(ex, pe, [log], ctx);
+        if (s1.kg) expect(KETTLEBELLS, `${ex.id} keyin`).toContain(s1.kg);
+      }
+    expect(n).toBeGreaterThan(0);
+  });
+});

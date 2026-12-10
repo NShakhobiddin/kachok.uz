@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // Foydalanuvchi ko'radigan barcha matnlar (satrlar va JSX matni): o‘/g‘ — U+2018, tutuq belgisi — U+2019.
 // Izohlar tekshirilmaydi; 3D shader matni (GLSL faqat ASCII) istisno.
 const ROOT = resolve(__dirname, '../..');
-const SKIP = ['__tests__', 'Muscle3D.tsx'];
+const SKIP = ['__tests__'];
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);

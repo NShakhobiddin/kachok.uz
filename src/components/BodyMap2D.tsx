@@ -1,5 +1,5 @@
 // GYMbos 2D tana xaritasi (old va orqa): 36 ta mushak alohida yonadi va alohida bosiladi.
-// Rasm — public/bodymap2d/tana.webp, chegaralar — src/data/bodymap2d.ts (kalitlar 3D modeldagi M3 ID lari).
+// Rasm — public/bodymap2d/tana.webp, chegaralar — src/data/bodymap2d.ts (kalitlar — M3 mushak ID lari).
 // Eski BodyMap bilan bir xil proplar (primary, secondary, selected, recovery, onSelect, views, height, showLabels)
 // qabul qiladi, shuning uchun uni joyida almashtirsa bo'ladi. Qo'shimcha: lit/dim va onSelectMuscle — mushak darajasida.
 import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
@@ -62,6 +62,8 @@ export function pickerGroup(m: M3) {
 const GROUP = Object.fromEntries(Object.entries(M3_INFO).map(([k, v]) => [k, v.group])) as Record<M3, MuscleId | null>;
 /** Tiklanish xaritasida guruhsiz mushaklar qo'shnisiga qarab bo'yaladi (aks holda doim «charchagan» kulrang ko'rinardi) */
 const NEAR: Partial<Record<M3, MuscleId>> = { serratus: 'chest', iliopsoas: 'abs', tibialisAnterior: 'calves' };
+/** 2D rasmda ko'rinmaydigan chuqur mushaklar ustidagi mushak orqali yonadi */
+export const HIDDEN_2D: Partial<Record<M3, M3>> = { rhomboids: 'trapMid' };
 
 /** EMG faolligidan (% MVIC) qaysi mushak to'liq, qaysi xira yonishini ajratadi */
 export function litFromActivation(muscles: Partial<Record<M3, { mvic: number }>>, strong = 60, weak = 30) {
@@ -115,8 +117,8 @@ export function BodyMap2D({
       const r = rg ? recovery?.[rg] : undefined;
       if (r !== undefined) up(k, r >= 0.8 ? LIT : r >= 0.45 ? DIM : 0);
     }
-    lit.forEach((k) => up(k, LIT));
-    dim.forEach((k) => up(k, DIM));
+    lit.forEach((k) => up(HIDDEN_2D[k] ?? k, LIT));
+    dim.forEach((k) => up(HIDDEN_2D[k] ?? k, DIM));
     return out;
   }, [primary, secondary, selected, lit, dim, recovery]);
 

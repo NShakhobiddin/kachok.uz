@@ -68,7 +68,7 @@ export function phaseFactor(phase: Phase, isometric: boolean): number {
   return phase === 'up' || phase === 'squeeze' ? 1 : phase === 'down' ? 0.65 : 0.5;
 }
 
-/** Faollik rangi (3D modeldagi lime nur bilan bir xil): xira zaytun (kam) → lime → oqish lime (yuqori) */
+/** Faollik rangi (tana xaritasidagi lime bilan bir xil): xira zaytun (kam) → lime → oqish lime (yuqori) */
 export function heatColor(mvic: number): string {
   const t = Math.max(0, Math.min(1, mvic / 100));
   const stops: [number, [number, number, number]][] = [

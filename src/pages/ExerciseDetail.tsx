@@ -1,5 +1,5 @@
 // Mashq sahifasi (GYMbos 08): tepada katta harakat, nom va bir qator izoh, uch bo'lim — Qanday / Xatolar / Mushak.
-// Qolgan chuqur ma'lumot (xavfsizlik, 3D va EMG, foyda, me'yorlar) — «Batafsil» ichida, yig'iq. Lime tugma bitta: «Dasturga qo‘shish».
+// Qolgan chuqur ma'lumot (xavfsizlik, mushak xaritasi va EMG, foyda, me'yorlar) — «Batafsil» ichida, yig'iq. Lime tugma bitta: «Dasturga qo‘shish».
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AddToProgram } from '../components/AddToProgram';
@@ -87,7 +87,7 @@ export default function ExerciseDetail() {
     const t = setTimeout(openSafety, 350);
     return () => clearTimeout(t);
   }, [hash, ex?.id]);
-  // mushak chiziqlari: 3D mushaklar ilova guruhiga yig'iladi (eng kuchlisi), 4 tagacha
+  // mushak chiziqlari: mushaklar ilova guruhiga yig'iladi (eng kuchlisi), 4 tagacha
   const bars = useMemo(() => {
     if (!ex) return { list: [], est: false };
     const a = activationFor(ex);
@@ -237,7 +237,7 @@ export default function ExerciseDetail() {
         <div className="fold-list">
           <SafetySection ex={ex} injuries={injuries} />
           {!stretch && (
-            <Fold icon={<Icon name="pulse" size={18} />} title="Mushaklar 3D" hint="Ilmiy ma’lumot: EMG, % MVIC va manbalar">
+            <Fold icon={<Icon name="pulse" size={18} />} title="Mushak faolligi" hint="Ilmiy ma’lumot: EMG, % MVIC va manbalar">
               <MuscleActivation ex={ex} />
             </Fold>
           )}

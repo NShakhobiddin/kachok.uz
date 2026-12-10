@@ -1,6 +1,6 @@
 // Murabbiy: bitta mijozning natijalari, dasturini tahrirlash va xabar yozish.
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ColumnChart, LineChart } from '../components/charts';
 import { DayEditor } from '../components/DayEditor';
 import { Icon } from '../components/ui/Icon';
@@ -16,6 +16,7 @@ import { DAYS_SHORT, fmtDate, fmtDuration } from '../lib/date';
 import type { BodyEntry, PlannedExercise, Profile, Program, WorkoutDay, WorkoutLog } from '../types';
 import { GOALS, LEVELS } from './Onboarding';
 import { SkeletonRows } from '../components/States';
+import { useStore } from '../store/useStore';
 
 interface ClientData {
   client: { id: string; name: string; phone: string };
@@ -38,12 +39,17 @@ export default function CoachClient() {
   const [data, setData] = useState<ClientData | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('stats');
+  // /coach bilan bir xil: murabbiy hisobi bo'lmasa — hisob sahifasiga (so'rov ham yuborilmaydi)
+  const isCoach = useStore((s) => s.account?.user.role === 'coach');
 
   useEffect(() => {
+    if (!isCoach) return;
     api<ClientData>(`/coach/clients/${id}`)
       .then(setData)
       .catch((e) => setErr(e instanceof ApiError ? e.message : 'Yuklanmadi'));
-  }, [id]);
+  }, [id, isCoach]);
+
+  if (!isCoach) return <Navigate to="/account" replace />;
 
   return (
     <div className="page">

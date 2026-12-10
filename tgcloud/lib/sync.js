@@ -19,8 +19,8 @@ const PAGE_BYTES = 1024 * 1024;
 export const LIMITS = { quotaBytes: 100 * 1024 * 1024, maxDocs: 50_000 };
 /** Har qator uchun qo'shimcha hajm (kalitlar, indeks) — kvotada hisoblanadi: bo'sh hujjatlar ham "bepul" emas */
 const ROW_BYTES = 64;
-/** Shundan eski o'chirilganlik belgilari tozalanadi */
-const TOMBSTONE_TTL_MS = 365 * 24 * 3600 * 1000;
+// O'chirilganlik belgilari (tombstone) tozalanmaydi: ular kichik (ma'lumotsiz qator) va kvotaga kirmaydi.
+// Tozalansa, uzoq vaqt ochilmagan qurilma o'chirilgan yozuvni «yangi» deb qaytarib yuborardi.
 
 const bad = (description, code = 'BAD_REQUEST') => {
   throw new EndpointError(description, { code });
@@ -97,9 +97,6 @@ export async function sync(user, input) {
             WHERE docs.updated_at <= excluded.updated_at`,
     );
   }
-
-  // juda eski o'chirilganlik belgilari (qurilmalar ularni allaqachon olgan) — joy bo'shatish
-  if (prepared.some((p) => p.deleted)) await db.run(sql`DELETE FROM docs WHERE user_id = ${uid} AND deleted = 1 AND updated_at < ${Date.now() - TOMBSTONE_TTL_MS}`);
 
   // sahifa: ko'pi bilan PAGE hujjat va ~PAGE_BYTES bayt (kamida bitta hujjat)
   const heads = await db.all(sql`SELECT seq, size FROM docs WHERE user_id = ${uid} AND seq > ${since} ORDER BY seq LIMIT ${PAGE + 1}`);

@@ -196,7 +196,8 @@ export function coachRoutes({ db, env }: Deps) {
     return c.json({ ok: true });
   });
 
-  r.post('/clients/:id/notes', async (c) => {
+  // har bir xabar — bazada yangi qator: cheksiz yozib bo'lmasin
+  r.post('/clients/:id/notes', userRateLimit(60, HOUR_MS), async (c) => {
     const denied = await guard(c);
     if (denied) return denied;
     const { text } = await readBody(c, z.object({ text: z.string().trim().min(1).max(1000) }));

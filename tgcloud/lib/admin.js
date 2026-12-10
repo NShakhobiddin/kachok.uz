@@ -2,6 +2,7 @@
 // Ma'lumot — lib/analytics.js yozgan jadvallardan. Chaqiruv — endpoints/admin.js (Mini App /admin sahifasi).
 import { api, db, EndpointError } from 'sdk';
 import { sql } from 'sdk/db';
+import { tgUser } from './social.js';
 import { localDay, recordEvents, TZ_MIN } from './analytics.js';
 import { CHURN_DAYS, GOAL_LABELS, INACTIVE_DAYS, LEVEL_LABELS, PLATFORM_LABELS, SEX_LABELS, SOURCE_LABELS, STAGE_LABELS, cloudHistory, people, stageOf } from './people.js';
 
@@ -27,8 +28,7 @@ export async function isAdmin(tgId) {
 }
 
 export async function requireAdmin(ctx) {
-  const u = ctx && ctx.initData && ctx.initData.user;
-  if (!u || !Number.isSafeInteger(u.id)) throw new EndpointError('Ilovani Telegram ichida oching', { code: 'NO_USER' });
+  const u = tgUser(ctx);
   // admin bo'lmaganlarga hech qanday tafsilot aytilmaydi (ilova ularni bosh sahifaga qaytaradi)
   if (!(await isAdmin(u.id))) throw new EndpointError('Sahifa topilmadi', { code: 'FORBIDDEN' });
   return u;

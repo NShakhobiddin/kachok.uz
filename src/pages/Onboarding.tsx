@@ -29,7 +29,7 @@ export const LEVELS: { id: Level; title: string; desc: string }[] = [
   { id: 'advanced', title: 'Tajribali', desc: '2 yildan ortiq, progressiyani o‘zim boshqaraman' },
 ];
 
-/** kirish ekranidagi 3D tanada yonadigan mushaklar (yirik guruhlar) */
+/** kirish ekranidagi tana xaritasida yonadigan mushaklar (yirik guruhlar) */
 const WELCOME_LOAD = planLoad([
   { exerciseId: 'back-squat', sets: 3 },
   { exerciseId: 'bench-press', sets: 3 },
@@ -179,8 +179,8 @@ export default function Onboarding() {
       <div className="page no-tab" style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
         <Logo size={30} intro className="welcome-logo" />
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="card glow welcome-hero mt-12">
-          <BodyHero load={WELCOME_LOAD} label="3D anatomik model: mashqda ishlaydigan mushaklar lime rangda yonadi" />
-          <span className="eyebrow accent welcome-tag">Har bir mushak — 3D da</span>
+          <BodyHero load={WELCOME_LOAD} height={300} label="Tana xaritasi: mashqda ishlaydigan mushaklar lime rangda yonadi" />
+          <span className="eyebrow accent welcome-tag">Har bir mushak — xaritada</span>
         </motion.div>
         <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }} className="poster mt-24" style={{ fontSize: 60 }}>
           Gapirma — bos.

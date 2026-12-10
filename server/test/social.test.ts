@@ -84,7 +84,7 @@ describe('Telegram orqali kirish', () => {
   it('bot tokeni bo‘lmasa — 503; SMS o‘chiq bo‘lsa — /auth/otp 503', async () => {
     const noTg = createApp({ db, env: loadEnv({ JWT_SECRET: 'Qm9yZXRo-7uKx2LpV9aN3cW8dT5fH1jS6gZ4bY0eR', DEV_MODE: '1' }), sms: new ConsoleSms(false) });
     expect((await noTg.request('/auth/telegram', json('POST', { initData: initData(1, 'A') }))).status).toBe(503);
-    const tgOnly = loadEnv({ JWT_SECRET: 'Qm9yZXRo-7uKx2LpV9aN3cW8dT5fH1jS6gZ4bY0eR', SMS_PROVIDER: 'none', TELEGRAM_BOT_TOKEN: BOT, NODE_ENV: 'production' });
+    const tgOnly = loadEnv({ JWT_SECRET: 'Qm9yZXRo-7uKx2LpV9aN3cW8dT5fH1jS6gZ4bY0eR', SMS_PROVIDER: 'none', TELEGRAM_BOT_TOKEN: BOT, NODE_ENV: 'production', DATABASE_URL: 'postgres://u:p@db/kachok' });
     const prod = createApp({ db, env: tgOnly, sms: new NoSms() });
     expect((await prod.request('/auth/otp', json('POST', { phone: '+998901234567' }))).status).toBe(503);
     expect((await prod.request('/auth/telegram', json('POST', { initData: initData(7, 'B') }))).status).toBe(200);

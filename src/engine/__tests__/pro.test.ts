@@ -9,10 +9,11 @@ import { blockWeek, resolveMethod } from '../methods';
 import { adaptiveTdee, dailyIntake } from '../nutrition';
 import { navyBodyFat, whtr, whtrZone } from '../bodycomp';
 import { searchFoods } from '../../data/foods';
-import { readFileSync } from 'node:fs';
 import { EXERCISES } from '../../data/exercises';
 import { EMG_SOURCES } from '../../data/activation';
 import { M3_KEYS } from '../../data/muscles3d';
+import { BODYMAP2D } from '../../data/bodymap2d';
+import { HIDDEN_2D } from '../../components/BodyMap2D';
 import { activationFor, phaseFactor } from '../activation';
 import { DEFAULT_DAYS, generateProgram, hasEquipment } from '../program';
 
@@ -286,16 +287,12 @@ describe('3D mushaklar va EMG faolligi', () => {
       for (let i = 1; i < a.list.length; i++) expect(a.list[i].mvic).toBeLessThanOrEqual(a.list[i - 1].mvic);
     }
   });
-  it('3D modelda har bir mushak kaliti uchun mesh bor', () => {
-    const glb = readFileSync(new URL('../../../public/models/muscles-v2.glb', import.meta.url));
-    const len = glb.readUInt32LE(12);
-    const json = JSON.parse(glb.subarray(20, 20 + len).toString('utf8')) as { nodes: { name: string }[] };
-    const names = new Set(json.nodes.map((n) => n.name));
-    for (const k of M3_KEYS) expect(names.has(k), k).toBe(true);
-    for (const k of ['bones', 'other', 'tendon']) expect(names.has(k), k).toBe(true);
-    // har bir mesh tola yo'nalishi va atrof soyasi atributiga ega (shader uchun)
-    const meshes = (JSON.parse(glb.subarray(20, 20 + len).toString('utf8')) as { meshes: { primitives: { attributes: Record<string, number> }[] }[] }).meshes;
-    for (const m of meshes) expect(Object.keys(m.primitives[0].attributes)).toContain('_FIBAO');
+  it('2D tana xaritasida har bir mushak kaliti uchun chegara bor', () => {
+    const paths = BODYMAP2D.paths as Record<'front' | 'back', Record<string, string | undefined>>;
+    for (const k of M3_KEYS) {
+      const v = HIDDEN_2D[k] ?? k;
+      expect(paths.front[v] ?? paths.back[v], k).toBeDefined();
+    }
   });
   it('takror fazasi: konsentrik > ekssentrik > pauza; izometrikda to‘liq', () => {
     expect(phaseFactor('up', false)).toBeGreaterThan(phaseFactor('down', false));

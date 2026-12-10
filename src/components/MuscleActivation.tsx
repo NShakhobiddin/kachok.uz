@@ -1,42 +1,21 @@
-// Mashq sahifasidagi "Mushaklar 3D" bo'limi: anatomik model, EMG foizlari, rol, manbalar.
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+// Mashq sahifasidagi "Mushaklar" bo'limi: tana xaritasi, EMG foizlari, rol, manbalar.
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EMG_SOURCES } from '../data/activation';
 import { M3_INFO, type M3 } from '../data/muscles3d';
 import { activationFor, heatColor, ROLE_TEXT } from '../engine/activation';
-import type { Exercise, Phase } from '../types';
+import type { Exercise } from '../types';
 import { exById } from '../data/exercises';
-import type { View3D } from './Muscle3D';
+import { litFromActivation } from './BodyMap2D';
+import { BodyStage, viewOf, type BodyView } from './BodyStage';
 import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
-import { useNear } from '../lib/hooks';
-
-const Muscle3D = lazy(() => import('./Muscle3D'));
-
-const PHASE_TEXT: Record<Phase, string> = {
-  up: 'Ko‘tarish (konsentrik) — faollik eng yuqori',
-  down: 'Tushirish (ekssentrik) — faollik ~65%',
-  hold: 'Ushlab turish',
-  squeeze: 'Qisish — eng yuqori nuqta',
-};
-
-function M3DWait() {
-  return (
-    <div className="m3d-host">
-      <div className="m3d-overlay">
-        <span className="spinner" aria-hidden="true" />
-      </div>
-    </div>
-  );
-}
 
 export function MuscleActivation({ ex }: { ex: Exercise }) {
   const act = useMemo(() => activationFor(ex), [ex]);
   const top = act.list[0]?.key;
   const [selected, setSelected] = useState<M3 | null>(null);
-  const [view, setView] = useState<View3D>(top ? (M3_INFO[top].view === 'side' ? 'front' : M3_INFO[top].view) : 'front');
-  const [playing, setPlaying] = useState(true);
-  const [phase, setPhase] = useState<Phase>('hold');
+  const [view, setView] = useState<BodyView>(top ? viewOf(top) : 'front');
   const [showSrc, setShowSrc] = useState(false);
   const sel = selected ? act.list.find((a) => a.key === selected) : null;
   const srcKeys = useMemo(() => Array.from(new Set(act.list.flatMap((a) => a.src ?? []))).filter((k) => EMG_SOURCES[k]), [act]);
@@ -46,51 +25,28 @@ export function MuscleActivation({ ex }: { ex: Exercise }) {
   const scaleMax = Math.max(100, ...act.list.map((a) => Math.max(a.mvic, a.range?.[1] ?? 0)));
   const measured = act.list.filter((a) => !a.est).length;
 
-  // 3D model (~3.6 MB, WebGL) sahifa ochilishi bilan emas, bo‘limga yaqinlashganda yuklanadi — sahifa va video qotmasin
-  // bo‘lim birinchi ekranda bo‘lsa ham — mashq rasmi/videosi avval chiqib olsin, model biroz keyin
-  const [hostRef, near] = useNear<HTMLDivElement>('250px');
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    if (!near) return;
-    const id = window.setTimeout(() => setReady(true), 1200);
-    return () => window.clearTimeout(id);
-  }, [near]);
+  const map = useMemo(() => litFromActivation(Object.fromEntries(act.list.map((a) => [a.key, a]))), [act]);
 
   const pick = (k: M3 | null) => {
     setSelected(k);
-    if (k) setView(M3_INFO[k].view);
+    if (k) setView(viewOf(k));
   };
 
   return (
     <div className="stack gap-12">
-      <div className="m3d-wrap" ref={hostRef}>
-        {ready ? (
-          <Suspense fallback={<M3DWait />}>
-            <Muscle3D acts={act.list} anim={ex.anim} selected={selected} onSelect={pick} view={view} playing={playing} onPhase={setPhase} />
-          </Suspense>
-        ) : (
-          <M3DWait />
-        )}
-        <div className="m3d-top">
-          <span className="tag stage-tag">
-            <i className="dot" style={{ background: phase === 'up' || phase === 'squeeze' ? 'var(--red)' : 'var(--blue-2)' }} />
-            {PHASE_TEXT[phase]}
-          </span>
-        </div>
-        <div className="m3d-controls">
-          <div className="segmented m3d-seg" role="radiogroup" aria-label="Ko‘rinish">
-            {(['front', 'side', 'back'] as const).map((v) => (
-              <button key={v} role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>
-                {v === 'front' ? 'Old' : v === 'side' ? 'Yon' : 'Orqa'}
-              </button>
-            ))}
-          </div>
-          <button className="icon-btn filled" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'To‘xtatish' : 'Davom ettirish'}>
-            <Icon name={playing ? 'pause' : 'play'} size={18} />
-          </button>
-        </div>
+      <div className="card glow atlas-hero">
+        <BodyStage
+          lit={selected ? [selected] : map.lit}
+          dim={selected ? [...map.lit, ...map.dim].filter((k) => k !== selected) : map.dim}
+          view={view}
+          onView={setView}
+          onSelect={(k) => pick(selected === k ? null : k)}
+          label={`${ex.name}: ishlaydigan mushaklar — ${act.list.slice(0, 3).map((a) => M3_INFO[a.key].name).join(', ')}`}
+          hint="Yorqin — asosiy, xira — yordamchi mushaklar"
+          height={320}
+        />
       </div>
-      {/* tanlangan mushak: 3D oyna ostida — telefonda modelni yopib qo'ymasin */}
+      {/* tanlangan mushak: xarita ostida — telefonda xaritani yopib qo'ymasin */}
       {sel && (
         <div className="m3d-card" role="status">
           <div className="row between gap-8">
@@ -201,7 +157,6 @@ export function MuscleActivation({ ex }: { ex: Exercise }) {
             )}
           </div>
         )}
-        <p className="tiny faint">3D model: Z-Anatomy (BodyParts3D asosida, © DBCLS), CC BY-SA 4.0.</p>
       </div>
     </div>
   );

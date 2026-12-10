@@ -3,7 +3,7 @@ import { BrowserRouter, Link, MemoryRouter, Navigate, Route, Routes, useLocation
 import { bootCloud } from './api/cloud';
 import { serverless, tgUserId } from './api/serverless';
 import { capturePendingFriend } from './api/social';
-import { FriendInvitePrompt, StorageWarning } from './components/AppNotices';
+import { FriendInvitePrompt, RestAlert, RouteNotice, StorageWarning } from './components/AppNotices';
 import { startAutoSync } from './api/sync';
 import { useNutrition } from './lib/useNutrition';
 import { Icon } from './components/ui/Icon';
@@ -186,6 +186,8 @@ function Shell() {
     <div className="app">
       <StorageWarning />
       <FriendInvitePrompt />
+      <RestAlert />
+      <RouteNotice />
       {profile && <TargetsSync />}
       <Suspense fallback={<PageSkeleton />}>
         <Routes>

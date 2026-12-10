@@ -50,6 +50,15 @@ export function barFor(ex: Exercise, barKg = DEFAULT_BAR_KG): number {
 }
 
 /** Jihozda bor yukka yaxlitlash: shtanga — grif + 2×1.25 kg qadam, girya — mavjud o'lchamlar, gantel — 1/2 kg */
+/**
+ * Faqat giryasi bor (gantel yo'q) foydalanuvchi gantel mashqlarini girya bilan bajaradi — vazn mavjud girya o'lchamiga
+ * yaxlitlanadi (aks holda 9 kg kabi yo'q yuk tavsiya qilinardi)
+ */
+export function loadExercise(ex: Exercise, equipment?: readonly string[]): Exercise {
+  if (ex.loadType !== 'dumbbell' || !equipment || equipment.includes('dumbbells') || !equipment.includes('kettlebell')) return ex;
+  return { ...ex, loadType: 'kettlebell' };
+}
+
 export function roundLoad(ex: Exercise, kg: number, barKg = DEFAULT_BAR_KG): number {
   if (ex.loadType === 'kettlebell') return KETTLEBELLS.reduce((a, b) => (Math.abs(b - kg) < Math.abs(a - kg) ? b : a));
   if (ex.loadType === 'barbell') {
@@ -355,8 +364,11 @@ function suggestLinear(ex: Exercise, pe: PlannedExercise, hist: History, ctx: Su
   return out;
 }
 
-export function suggest(ex: Exercise, pe: PlannedExercise, logs: WorkoutLog[], ctx: SuggestCtx): Suggestion {
+export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], ctx: SuggestCtx): Suggestion {
   const bar = ctx.barKg;
+  // jihozsiz og'irlashtiriladigan mashq (boldir ko'tarish) gantelsiz — tana vazni bilan; boshqa gantel mashqlari giryada
+  const freeWeight0 = ex0.equipment.length === 0 && !ex0.equipmentAny?.length && ex0.loadType === 'dumbbell';
+  const ex = freeWeight0 ? ex0 : loadExercise(ex0, ctx.equipment);
   const hist = baselineHistory(ex.id, logs, ctx);
   let sets = Math.max(1, pe.sets + (ctx.setDelta ?? 0));
   let rir = ctx.rir ?? pe.rir;

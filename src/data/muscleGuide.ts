@@ -1,4 +1,4 @@
-// Mushaklar atlasi: 3D modeldagi har bir mushak (yoki mushak qismi) uchun qo'llanma.
+// Mushaklar atlasi: tana xaritasidagi har bir mushak (yoki mushak qismi) uchun qo'llanma.
 // Anatomiya (boshlanishi, birikishi, vazifasi): OpenStax "Anatomy and Physiology 2e" (openstax2022) va standart anatomiya darsliklari.
 // "Eng ko'p ishlatadigan mashqlar" — ilovadagi EMG jadvalidan (src/data/activation.ts) hisoblanadi.
 import { ACTIVATION } from './activation';
@@ -52,7 +52,7 @@ export const MUSCLE_GUIDE: Record<M3, MuscleGuide> = {
     feel: 'Qiya (30–45°) skameykada jim: tirsaklar tanaga 45–60°, shtangani o‘mrov ostiga tushiring va «yuqoriga va ichkariga» itaring.',
     stretch: 'Eshik romiga qo‘lni yelka sathidan pastroq qo‘yib, tanani oldinga buring — 30 soniya.',
     watch: 'Ko‘pchilikda ko‘krakning eng sust rivojlangan qismi — tekis jimdan tashqari qiya mashq ham kerak.',
-    fact: 'Ko‘krak katta mushagi uch qismdan iborat; 3D modelda ular alohida — EMG tadqiqotlari ham ularni alohida o‘lchaydi.',
+    fact: 'Ko‘krak katta mushagi uch qismdan iborat; xaritada ular alohida — EMG tadqiqotlari ham ularni alohida o‘lchaydi.',
   },
   pecMid: {
     region: 'chest',

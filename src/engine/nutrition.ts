@@ -96,7 +96,10 @@ export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number)
   // juda kichik sarf (keksa, past bo'yli, kam harakat): 1200/1500 minimumi sarfdan ham yuqori bo'lib qolishi mumkin —
   // ozish/saqlash maqsadida bu ortiqcha kaloriya (vazn qo'shish) bo'lardi. Bunday holda pastki chegara — sarfning o'zi
   const nonSurplus = p.goal === 'fatLoss' || p.goal === 'recomp' || p.goal === 'health';
-  const floor = nonSurplus ? Math.min(kcalFloor(p.sex, b), Math.round(tdee)) : kcalFloor(p.sex, b);
+  // o'smir (18 yoshgacha): o'sish uchun energiya kerak — kamomad yumshoq (sarfning ~10%), qo'lda tuzatish ham undan pastga tushirmaydi
+  const teen = p.age < 18;
+  const teenFloor = Math.round(tdee * 0.9);
+  const floor = Math.max(nonSurplus ? Math.min(kcalFloor(p.sex, b), Math.round(tdee)) : kcalFloor(p.sex, b), teen ? teenFloor : 0);
   const adjust = tdeeOverride !== undefined ? 0 : clampKcalAdjust(kcalAdjust);
   const notes: string[] = [];
   let kcal: number;
@@ -104,8 +107,8 @@ export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number)
   let floored = false;
   if (p.goal === 'fatLoss') {
     // haftasiga tana vaznining 0.5–0.7% (Garthe 2011, Helms 2014)
-    const deficit = Math.min((0.006 * p.weightKg * 7700) / 7, tdee * 0.25);
-    floored = tdee - deficit < floor;
+    const deficit = Math.min((0.006 * p.weightKg * 7700) / 7, tdee * (teen ? 0.1 : 0.25));
+    floored = !teen && tdee - deficit < floor;
     kcal = Math.max(floor, tdee - deficit);
     // minimum yoki 25% chegarasi tufayli kamomad kichraygan bo'lsa — kutilayotgan sur'at ham sekinroq
     ratePct = Math.round(Math.min(0, Math.max(-0.6, (((kcal - tdee) * 7) / 7700 / p.weightKg) * 100)) * 100) / 100;
@@ -119,8 +122,9 @@ export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number)
   kcal += adjust;
   if (kcal < floor) {
     kcal = floor;
-    floored = true;
+    floored = !teen;
   }
+  if (teen && nonSurplus) notes.push('18 yoshgacha organizm o‘sishda — kaloriya kamomadi yumshoq (sarfning ~10%). Ozishni shifokor bilan kelishing; asosiy e’tibor — mashg‘ulot va to‘g‘ri ovqatlanish.');
   if (floored) {
     notes.push(p.goal === 'fatLoss' ? 'Kaloriya xavfsiz minimumdan pastga tushirilmadi — sekinroq, lekin mushakni saqlab ozasiz.' : 'Kaloriya xavfsiz minimumdan pastga tushirilmadi.');
   }

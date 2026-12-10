@@ -52,12 +52,13 @@ export function useSwipeSets(onComplete: (key: number) => void) {
         const dx = (e.clientX - d.x) / d.k;
         const dy = (e.clientY - d.y) / d.k;
         if (!d.on) {
-          if (Math.abs(dy) > SWIPE_CANCEL_Y && Math.abs(dy) > Math.abs(dx)) {
+          if (Math.abs(dy) > SWIPE_CANCEL_Y && Math.abs(dy) > Math.abs(dx) * 1.3) {
             drag.current = null; // bu skroll
             return;
           }
-          // faqat aniq gorizontal harakat: qiyshiq skroll siltovi setni bajarib qo'ymasin
-          if (dx < SWIPE_START || dx <= Math.abs(dy)) return;
+          // asosan gorizontal harakat: chetdan boshlangan bosh barmoq yoy chizadi (~50° gacha qiyshiq) — u ham hisob.
+          // Qiyshiq skroll siltovi setni bajarib qo'ymaydi: oxirida |dy| ≤ 0,6·dx sharti (finish) baribir tekshiriladi.
+          if (dx < SWIPE_START || dx <= Math.abs(dy) * 0.75) return;
           d.on = true;
           try {
             d.el.setPointerCapture(d.id);

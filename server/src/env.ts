@@ -71,5 +71,7 @@ export function loadEnv(src: Record<string, string | undefined> = process.env): 
   if (production && env.DEV_MODE === '1') throw new Error('Production’da DEV_MODE=1 ishlatib bo‘lmaydi');
   if (env.SMS_PROVIDER === 'console' && env.DEV_MODE !== '1') throw new Error('SMS_PROVIDER=console faqat ishlab chiqishda (DEV_MODE=1) ishlaydi. Production uchun: SMS_PROVIDER=eskiz');
   if (env.PAYME_MERCHANT_ID && env.PAYME_KEY && !env.PAYME_TEST) throw new Error('PAYME_TEST ni aniq belgilang: 0 — haqiqiy to‘lovlar, 1 — test.paycom.uz');
+  // DATABASE_URL bo'lmasa — ichki PGlite xotirada: qayta ishga tushganda akkauntlar va to'lov yozuvlari (Payme/Click tekshiruvi uchun kerak) yo'qoladi
+  if (production && !env.DATABASE_URL && !env.PGLITE_DIR) throw new Error('Production’da DATABASE_URL (PostgreSQL) majburiy: aks holda ma’lumotlar faqat xotirada saqlanadi va qayta ishga tushganda yo‘qoladi');
   return env;
 }

@@ -118,6 +118,70 @@ function merge3(k: string, r: unknown, l: unknown, b: unknown, localWins: boolea
 }
 
 /** meta:state — har kalit alohida birlashtiriladi (bir qurilmada suv, boshqasida sozlama o'zgarsa, ikkalasi ham qoladi) */
+/** Faol mashg'ulotdagi bajarilgan setlar kaliti: «mashqId#tartib:set» (3 tomonlama birlashtirish uchun tayanch) */
+export function activeDoneKeys(a: unknown): string[] {
+  const ex = isRec(a) && isRec(a.log) && Array.isArray(a.log.exercises) ? a.log.exercises : [];
+  const out: string[] = [];
+  ex.forEach((e: unknown, i: number) => {
+    if (!isRec(e) || !Array.isArray(e.sets)) return;
+    e.sets.forEach((s: unknown, j: number) => {
+      if (isRec(s) && s.done === true) out.push(`${String(e.exerciseId)}#${i}:${j}`);
+    });
+  });
+  return out;
+}
+
+/**
+ * Bitta mashg'ulot ikki qurilmada bir vaqtda olib borilsa — setlar birlashtiriladi (oxirgi yozgan hammasini yutmaydi).
+ * `win` — asosiy nusxa (tartib, joriy mashq, dam vaqti undan); `other` dan: win da bajarilmagan, u yerda bajarilgan setlar,
+ * qo'shilgan bajarilgan setlar va mashqlar olinadi. `base` (oxirgi ko'rilgan server nusxasidagi bajarilganlar) bo'lsa,
+ * qaysi tomon o'zgartirgani hisobga olinadi — bir qurilmada belgisi olib tashlangan set ikkinchisidan qaytib kelmaydi.
+ */
+export function mergeActive(win: ActiveWorkout, other: ActiveWorkout, base?: string[]): ActiveWorkout {
+  if (win.log.id !== other.log.id) return win;
+  const b = base ? new Set(base) : null;
+  const used = new Set<number>();
+  const pick = (exId: string, i: number) => {
+    if (other.log.exercises[i]?.exerciseId === exId && !used.has(i)) return i;
+    return other.log.exercises.findIndex((e, j) => e.exerciseId === exId && !used.has(j));
+  };
+  let changed = false;
+  const exercises = win.log.exercises.map((we, i) => {
+    const oi = pick(we.exerciseId, i);
+    if (oi < 0) return we;
+    used.add(oi);
+    const oe = other.log.exercises[oi];
+    const sets = we.sets.map((ws, j) => {
+      const os = oe.sets[j];
+      if (!os || ws.done === os.done) return ws;
+      // tayanch bo'yicha: o'zgartirgan tomon yutadi; tayanch yo'q — bajarilgani
+      const bk = `${we.exerciseId}#${i}:${j}`;
+      const takeOther = b ? ws.done === b.has(bk) : os.done;
+      if (!takeOther) return ws;
+      changed = true;
+      return { ...os };
+    });
+    // ikkinchi qurilmada qo'shilib, bajarilgan setlar
+    for (let j = we.sets.length; j < oe.sets.length; j++) {
+      if (oe.sets[j].done) {
+        sets.push({ ...oe.sets[j] });
+        changed = true;
+      }
+    }
+    return sets === we.sets ? we : { ...we, sets };
+  });
+  // ikkinchi qurilmada qo'shilgan va kamida bitta seti bajarilgan mashqlar (rejasi bilan)
+  const plan = [...win.plan];
+  other.log.exercises.forEach((oe, j) => {
+    if (used.has(j) || !other.plan[j] || !oe.sets.some((s) => s.done)) return;
+    exercises.push(oe);
+    plan.push(other.plan[j]);
+    changed = true;
+  });
+  if (!changed) return win;
+  return { ...win, plan, log: { ...win.log, exercises }, lastSetAt: Math.max(win.lastSetAt ?? 0, other.lastSetAt ?? 0) || undefined };
+}
+
 export function mergeMeta(remote: Record<string, unknown>, local: Record<string, unknown>, base: Record<string, unknown> | undefined, localWins: boolean) {
   const out: Record<string, unknown> = {};
   for (const k of META_KEYS) {
@@ -162,7 +226,25 @@ function applyRemote(docs: RemoteDoc[], c: Ctx, preferServer: boolean) {
       c.stamps[k] = d.updatedAt;
       if (d.kind === 'food') c.base[k] = (d.data as FoodEntry[]).map((e) => e.id);
       if (d.kind === 'meta') c.base[k] = d.data;
+      if (d.kind === 'active') c.base[k] = activeDoneKeys(d.data);
       continue;
+    }
+    // bitta mashg'ulot ikki qurilmada: setlar birlashtiriladi (qaysi biri yangiroq bo'lsa — tartib o'shaniki)
+    if (d.kind === 'active' && !d.deleted && active) {
+      const remote = sanitizeActive(d.data);
+      if (remote && remote.log.id === active.log.id) {
+        const base = Array.isArray(c.base[k]) ? (c.base[k] as string[]) : undefined;
+        if (localNewer) {
+          c.stamps[k] = Math.max(c.stamps[k] ?? 0, d.updatedAt);
+          active = mergeActive(active, remote, base);
+        } else {
+          c.stamps[k] = d.updatedAt;
+          c.hashes[k] = hash(remote);
+          active = mergeActive(remote, active, base);
+        }
+        c.base[k] = activeDoneKeys(remote);
+        continue;
+      }
     }
     if (d.kind === 'food') {
       // ovqat har doim birlashtiriladi

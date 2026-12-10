@@ -413,7 +413,7 @@ function RegularityBody() {
   );
 }
 
-/** «Mushaklar»: 3D xarita (old/orqa, mushakni tanlash) va haftalik setlar mushak guruhlari bo'yicha */
+/** «Mushaklar»: tana xaritasi (old/orqa, mushakni tanlash) va haftalik setlar mushak guruhlari bo'yicha */
 function MusclesBody() {
   const logs = useStore((s) => s.logs);
   const program = useStore((s) => s.program);
@@ -599,7 +599,7 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-/** Haftalik yuklama 3D xaritada: qaysi mushak bu hafta qancha "samarali set" oldi */
+/** Haftalik yuklama tana xaritasida: qaysi mushak bu hafta qancha "samarali set" oldi */
 function WeekBody() {
   const logs = useStore((s) => s.logs);
   const load = useMemo(() => weekLoad(logs, startOfWeek()), [logs]);
@@ -620,8 +620,8 @@ function WeekBody() {
           ))}
         </div>
       </div>
-      <div className="week-body-3d">
-        <BodyHero load={load} view={view} selected={sel} onSelect={setSel} label={`Haftalik yuklama: ${groups.map((a) => `${muscleName(a.group)} ${setsLabel(a.sets)}`).join(', ') || 'hali yo‘q'}`} />
+      <div className="week-body-map">
+        <BodyHero load={load} view={view} height={340} selected={sel} onSelect={setSel} label={`Haftalik yuklama: ${groups.map((a) => `${muscleName(a.group)} ${setsLabel(a.sets)}`).join(', ') || 'hali yo‘q'}`} />
       </div>
       {cur || sel ? (
         <div className="week-body-card" role="status">

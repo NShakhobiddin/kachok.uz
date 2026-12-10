@@ -3,6 +3,7 @@
 import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
 import { saveFile } from '../lib/download';
 import { memoryOnly, memoryStorage } from '../lib/tgStorage';
+import { readStored as unpackStored } from '../lib/packStorage';
 import { repairState } from '../store/sanitize';
 
 const KEY = 'kachok-v1';
@@ -11,7 +12,7 @@ const storage = () => (memoryOnly ? memoryStorage : localStorage);
 
 function readStored(): { state: unknown; version?: number } | null {
   try {
-    const raw = storage().getItem(KEY);
+    const raw = unpackStored(storage().getItem(KEY));
     return raw ? (JSON.parse(raw) as { state: unknown; version?: number }) : null;
   } catch {
     return null;
@@ -40,7 +41,7 @@ function Fallback({ error }: { error: Error }) {
   const backup = () => {
     let raw: string | null = null;
     try {
-      raw = storage().getItem(KEY);
+      raw = unpackStored(storage().getItem(KEY));
     } catch {
       /* xotiraga kirish yo'q */
     }

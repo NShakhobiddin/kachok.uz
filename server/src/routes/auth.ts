@@ -22,6 +22,8 @@ const MAX_ATTEMPTS = 5;
 /** Bitta raqam uchun kunlik xato urinishlar (kod qayta yuborilsa ham nolga tushmaydi) */
 export const MAX_FAILS_PER_DAY = 10;
 const REFRESH_DAYS = 60;
+/** Eskirgan yozuvlarni tozalash ko'pi bilan shu oraliqda bir marta */
+const CLEANUP_EVERY_MS = 10 * 60 * 1000;
 
 interface UserRow {
   id: string;
@@ -85,11 +87,12 @@ async function findOrCreateTelegramUser(deps: Deps, tg: TgUser): Promise<{ user:
   });
 }
 
-/** Eskirgan cheklov yozuvlarini vaqti-vaqti bilan tozalash (raqamlar keragidan ortiq saqlanmasin) */
+/** Eskirgan cheklov yozuvlarini va muddati o'tgan yangilash tokenlarini vaqti-vaqti bilan tozalash (raqamlar keragidan ortiq saqlanmasin, jadval cheksiz o'smasin) */
 async function cleanup(q: Queryable) {
   await q.query(`DELETE FROM phone_limits WHERE day < current_date - 1 AND (last_sent_at IS NULL OR last_sent_at < now() - interval '2 days')`);
   await q.query(`DELETE FROM otp_codes WHERE expires_at < now() - interval '1 day'`);
   await q.query(`DELETE FROM sms_budget WHERE hour < now() - interval '2 days'`);
+  await q.query(`DELETE FROM refresh_tokens WHERE expires_at < now()`);
 }
 
 class Rollback extends Error {}
@@ -148,7 +151,13 @@ export function authRoutes(deps: Deps, meOnly = false) {
     return r;
   }
 
-  let otpRequests = 0;
+  // SMS o'chiq bo'lsa ham ishlaydi: /auth/otp, /auth/telegram va /auth/refresh dan chaqiriladi
+  let lastCleanup = 0;
+  const maybeCleanup = async () => {
+    if (Date.now() - lastCleanup < CLEANUP_EVERY_MS) return;
+    lastCleanup = Date.now();
+    await cleanup(db);
+  };
 
   // qaysi kirish usullari yoqilgan (ilova shunga qarab tugmalarni ko'rsatadi)
   r.get('/methods', (c) => c.json({ sms: env.SMS_PROVIDER !== 'none', telegram: !!env.TELEGRAM_BOT_TOKEN }));
@@ -159,6 +168,7 @@ export function authRoutes(deps: Deps, meOnly = false) {
     const { initData } = await readBody(c, z.object({ initData: z.string().min(10).max(4096) }));
     const tg = verifyInitData(initData, env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_AUTH_MAX_AGE);
     if (!tg) return c.json({ error: 'bad_telegram', message: 'Telegram ma’lumoti tasdiqlanmadi. Ilovani Telegram’da qayta oching.' }, 401);
+    await maybeCleanup();
     const { user, isNew } = await findOrCreateTelegramUser(deps, tg.user);
     return c.json({ ...(await issueTokens(deps, user)), user: publicUser(user), isNew });
   });
@@ -168,7 +178,7 @@ export function authRoutes(deps: Deps, meOnly = false) {
     const { phone: raw } = await readBody(c, z.object({ phone: z.string().max(32) }));
     const phone = normalizePhone(raw);
     if (!phone) return c.json({ error: 'bad_phone', message: 'Raqam noto‘g‘ri. Masalan: +998 90 123 45 67' }, 400);
-    if (++otpRequests % 100 === 0) await cleanup(db);
+    await maybeCleanup();
 
     const code = otpCode();
     let sent: boolean;
@@ -233,6 +243,8 @@ export function authRoutes(deps: Deps, meOnly = false) {
   });
 
   r.post('/verify', rateLimit(env, 60, HOUR_MS), async (c) => {
+    // SMS o'chiq: kod bo'lishi mumkin emas — bazaga (phone_limits) hech narsa yozilmaydi
+    if (env.SMS_PROVIDER === 'none') return c.json({ error: 'sms_disabled', message: 'SMS orqali kirish yoqilmagan — ilovani Telegram’da ochib kiring.' }, 503);
     const body = z.object({ phone: z.string().max(32), code: z.string().regex(/^\d{6}$/) }).safeParse(await readJson(c));
     if (!body.success) return c.json({ error: 'bad_code', message: 'Kod 6 ta raqamdan iborat' }, 400);
     const phone = normalizePhone(body.data.phone);
@@ -276,6 +288,7 @@ export function authRoutes(deps: Deps, meOnly = false) {
 
   r.post('/refresh', async (c) => {
     const { refresh } = await readBody(c, z.object({ refresh: z.string().min(10).max(200) }));
+    await maybeCleanup();
     const hash = sha256(refresh);
     // Atomik almashtirish: bitta token faqat bir marta ishlatiladi
     const rot = (await db.query<{ user_id: string }>(`UPDATE refresh_tokens SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > now() RETURNING user_id`, [hash]))

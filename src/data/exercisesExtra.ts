@@ -469,7 +469,7 @@ const ALL_EXTRA: Exercise[] = [
     score: 8,
     loadType: 'barbell',
     increment: 5,
-    avoid: ['lowerBack'],
+    avoid: ['lowerBack', 'hip'],
     caution: ['hip', 'knee'],
     setup: [
       'Oyoqlarni yelkadan ikki barobar keng qo‘ying, uchlari ~45° tashqariga; boldirlar shtangaga tegib turadi.',
@@ -564,6 +564,7 @@ const ALL_EXTRA: Exercise[] = [
     loadType: 'bodyweight',
     increment: 0,
     unilateral: true,
+    avoid: ['hip'],
     caution: ['knee', 'hip'],
     setup: ['Oyoqlarni keng qo‘ying (yelkadan ~2 barobar), uchlari oldinga yoki biroz tashqariga.', 'Qo‘llarni ko‘krak oldida birlashtiring.'],
     steps: ['Tosni orqaga-pastga surib, bir oyoqqa o‘tiring: bu tizza ~90°, ikkinchi oyoq to‘g‘ri.', 'Bukilgan oyoq tovoni bilan itarib, o‘rtaga qayting.', 'Tomonlarni almashtiring.'],
@@ -592,7 +593,7 @@ const ALL_EXTRA: Exercise[] = [
     score: 3,
     loadType: 'bodyweight',
     increment: 0,
-    avoid: ['knee'],
+    avoid: ['knee', 'hip'],
     setup: ['Oyoqlar yelka kengligida, uchlari biroz tashqariga; ostida yumshoq gilam.'],
     steps: [
       'Yarim o‘tirish chuqurligigacha (son polga parallel bo‘lmasdan) tez tushing.',

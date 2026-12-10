@@ -1,4 +1,4 @@
-// 3D tanada nimani yoritish: bugungi reja, haftalik yuklama yoki hali tiklanayotgan mushaklar.
+// Tana xaritasida nimani yoritish: bugungi reja, haftalik yuklama yoki hali tiklanayotgan mushaklar.
 import { EXERCISE_MAP } from '../data/exercises';
 import { GROUP_TO_M3, M3_INFO, type M3 } from '../data/muscles3d';
 import type { MuscleId, WorkoutLog } from '../types';

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EQUIPMENT_PRESETS } from '../../data/catalog';
 import { EXERCISES } from '../../data/exercises';
 import { clampKcalAdjust } from '../../engine/nutrition';
@@ -280,6 +280,39 @@ describe('akkaunt', () => {
 });
 
 describe('dastur', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('o‘tgan kunga doimiy ko‘chirish shu haftani o‘zgartirmaydi, keyingi haftadan amal qiladi', () => {
+    // 2026-12-10 — payshanba (3); 3 kunlik dastur: Du(0) · Ch(2) · Ju(4)
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-10T10:00:00'));
+    const fri = S().program!.days.find((d) => d.weekday === 4)!;
+    const mon = S().program!.days.find((d) => d.weekday === 0)!;
+    S().moveDay(fri.id, 0);
+    expect(S().program!.days.find((d) => d.id === fri.id)!.weekday).toBe(0);
+    expect(S().weekMoves).toEqual({ week: '2026-12-07', moves: { [fri.id]: 4, [mon.id]: 0 } });
+    // kelasi kunlar orasida — darhol, shu haftaga ham
+    S().reset();
+    S().setProfile(profile);
+    const wed = S().program!.days.find((d) => d.weekday === 2)!;
+    vi.setSystemTime(new Date('2026-12-08T10:00:00')); // seshanba
+    S().moveDay(wed.id, 5);
+    expect(S().weekMoves).toBeUndefined();
+  });
+
+  it('qayta tuzilganda doimiy almashtirish saqlanadi (kunlar soni va hafta kunlari o‘zgarmasa)', () => {
+    const [d1, d2] = S().program!.days;
+    const [w1, w2] = [d1.weekday, d2.weekday];
+    S().moveDay(d1.id, w2);
+    S().regenerate();
+    const days = S().program!.days;
+    expect(days.find((d) => d.id === d1.id)!.weekday).toBe(w2);
+    expect(days.find((d) => d.id === d2.id)!.weekday).toBe(w1);
+    // hafta kunlari o'zgarsa — yangi tartib (eski joylashuv qo'llanmaydi)
+    S().setProfile({ ...S().profile!, daysPerWeek: 4, trainingDays: [0, 1, 3, 4] });
+    expect(S().program!.days.map((d) => d.weekday).sort()).toEqual([0, 1, 3, 4]);
+  });
+
   it('band hafta kuniga ko‘chirilsa — kunlar o‘rin almashadi', () => {
     const [d1, d2] = S().program!.days;
     S().moveDay(d2.id, d1.weekday);

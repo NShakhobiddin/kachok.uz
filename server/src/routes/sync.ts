@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { requireAuth, type AppEnv, type Deps } from '../app.js';
 import type { Queryable } from '../db/index.js';
 import { readJson, zodMessage } from '../lib/http.js';
-import { SYNC_DOC_SCHEMAS } from '../lib/schemas.js';
+import { list, SYNC_DOC_SCHEMAS } from '../lib/schemas.js';
 
 /** active — davom etayotgan mashg'ulot (bitta, id «current»): tugasa yoki bekor qilinsa — o'chiriladi */
 export const DOC_KINDS = ['profile', 'program', 'log', 'body', 'food', 'meta', 'active'] as const;
@@ -15,8 +15,11 @@ const MAX_CHANGES = 400;
 const PAGE = 500;
 /** Javob sahifasi hajmi (bayt): bundan oshsa — qolgani keyingi sahifada (`more`) */
 const PAGE_BYTES = 4 * 1024 * 1024;
-/** Bitta foydalanuvchining bulutdagi umumiy hajmi (faol foydalanuvchi yiliga ~1,5 MB yozadi); obyekt — testlarda kichraytiriladi */
-export const LIMITS = { quotaBytes: 100 * 1024 * 1024 };
+/**
+ * Bitta foydalanuvchining bulutdagi umumiy hajmi (faol foydalanuvchi yiliga ~1,5 MB yozadi) va hujjatlar (qatorlar) soni:
+ * o'chirish belgilari (deleted) hajmsiz, lekin bazada joy egallaydi — sonsiz yaratib bo'lmasin (yiliga ~1 100 hujjat). Obyekt — testlarda kichraytiriladi
+ */
+export const LIMITS = { quotaBytes: 100 * 1024 * 1024, maxDocs: 50_000 };
 
 const change = z.object({
   kind: z.enum(DOC_KINDS),
@@ -26,7 +29,7 @@ const change = z.object({
   data: z.unknown().optional(),
 });
 
-const body = z.object({ since: z.number().int().nonnegative().default(0), changes: z.array(change).max(MAX_CHANGES).default([]) });
+const body = z.object({ since: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).default(0), changes: list(change, MAX_CHANGES).default([]) });
 
 /**
  * Foydalanuvchi hujjatlarini tranzaksiya oxirigacha qulflash. Barcha yozuvchilar (sinxronlash, murabbiy dasturi) va o'quvchilar
@@ -61,18 +64,23 @@ export function syncRoutes({ db, env }: Deps) {
       incoming += bytes;
     }
 
-    const out = await db.tx(async (q): Promise<{ rows: Row[]; more: boolean } | { status: 401 | 413 }> => {
+    const out = await db.tx(async (q): Promise<{ rows: Row[]; more: boolean } | { status: 401 } | { status: 413; over: 'bytes' | 'docs' }> => {
       await lockUserDocs(q, uid);
       // akkaunt o'chirilgan, lekin access token hali amal qilmoqda
       if (!(await q.query('SELECT 1 FROM users WHERE id = $1', [uid])).rows.length) return { status: 401 };
-      if (incoming > 0) {
-        // kvota: qolgan (almashtirilmaydigan) hujjatlar hajmi + yangilari; yig'indi bazaning o'zida — qatorlarni o'qib kelmaymiz
+      if (changes.length) {
+        // kvota: qolgan (almashtirilmaydigan) hujjatlar hajmi + yangilari; yig'indi bazaning o'zida — qatorlarni o'qib kelmaymiz.
+        // Qatorlar soni: yangi qator qo'shiladigan bo'lsagina tekshiriladi (mavjudini yangilash va o'chirish har doim mumkin)
         const touched = [...new Set(changes.map((ch) => `${ch.kind}:${ch.id}`))];
-        const { rows } = await q.query<{ bytes: string | number }>(
-          `SELECT COALESCE(SUM(size), 0) AS bytes FROM docs WHERE user_id = $1 AND NOT deleted AND NOT ((kind || ':' || id) = ANY($2::text[]))`,
+        const { rows } = await q.query<{ bytes: string | number; n: string | number; hit: string | number }>(
+          `SELECT COALESCE(SUM(size) FILTER (WHERE NOT deleted AND NOT ((kind || ':' || id) = ANY($2::text[]))), 0) AS bytes,
+                  count(*) AS n, count(*) FILTER (WHERE (kind || ':' || id) = ANY($2::text[])) AS hit
+             FROM docs WHERE user_id = $1`,
           [uid, touched],
         );
-        if (Number(rows[0]?.bytes ?? 0) + incoming > LIMITS.quotaBytes) return { status: 413 };
+        if (incoming > 0 && Number(rows[0]?.bytes ?? 0) + incoming > LIMITS.quotaBytes) return { status: 413, over: 'bytes' };
+        const added = touched.length - Number(rows[0]?.hit ?? 0);
+        if (added > 0 && Number(rows[0]?.n ?? 0) + added > LIMITS.maxDocs) return { status: 413, over: 'docs' };
       }
       for (const ch of changes) {
         await q.query(
@@ -97,6 +105,7 @@ export function syncRoutes({ db, env }: Deps) {
     });
     if ('status' in out) {
       if (out.status === 401) return c.json({ error: 'unauthorized', message: 'Qaytadan kiring' }, 401);
+      if (out.over === 'docs') return c.json({ error: 'quota', message: `Bulutdagi yozuvlar soni chegaraga yetdi (${LIMITS.maxDocs} ta).` }, 413);
       return c.json({ error: 'quota', message: `Bulutdagi joy tugadi (${LIMITS.quotaBytes / 1024 / 1024} MB). Eski mashg‘ulot yoki ovqat yozuvlarini o‘chirib, qayta urinib ko‘ring.` }, 413);
     }
     const page = out.rows;

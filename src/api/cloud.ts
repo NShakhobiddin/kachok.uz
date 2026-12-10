@@ -34,16 +34,24 @@ function apply(info: CloudInfo) {
   } else if (cloud && cloud.tgId === id) setCloud(null); // boshqa qurilmada o'chirilgan
 }
 
+/** serverga oxirgi yuborilgan vaqt mintaqasi (daqiqa) */
+let sentTz: number | null = null;
+const tzNow = () => -new Date().getTimezoneOffset();
+
 export async function fetchCloud(): Promise<CloudInfo> {
   // vaqt mintaqasi ham yuboriladi: bot kartasi «bugun»ni shu qurilma soati bo'yicha hisoblaydi
-  const info = await scall<CloudInfo>('account', { tzOffset: -new Date().getTimezoneOffset() });
+  const tz = tzNow();
+  const info = await scall<CloudInfo>('account', { tzOffset: tz });
+  sentTz = tz;
   apply(info);
   return info;
 }
 
 /** Ro'yxatdan o'tish; keyin darhol bulutga saqlanadi (yangi qurilmada — bulutdagisi tiklanadi) */
 export async function registerCloud(): Promise<CloudInfo> {
-  const info = await scall<CloudInfo>('register', { tzOffset: -new Date().getTimezoneOffset() });
+  const tz = tzNow();
+  const info = await scall<CloudInfo>('register', { tzOffset: tz });
+  sentTz = tz;
   emit('account_registered', { phone: !!info.phone });
   apply(info);
   await syncNow();
@@ -111,8 +119,25 @@ let boot: Promise<CloudInfo | null> | null = null;
  * Ilova ochilganda (Telegram ichida): akkaunt holatini tekshirish. Ro'yxatdan o'tgan, lekin qurilmada profil yo'q bo'lsa
  * (yangi telefon) — bulutdagi ma'lumotlar tiklanadi. Bir marta ishlaydi.
  */
+/**
+ * Safarda vaqt mintaqasi o'zgarsa — serverga qayta yuboriladi (bot eslatmalari va «bugun» kartasi yangi soat bo'yicha).
+ * Ilova fondan qaytganda va har 10 daqiqada tekshiriladi; o'zgarmagan bo'lsa so'rov yuborilmaydi.
+ */
+let tzWatch = false;
+export function watchTimezone() {
+  if (tzWatch || !serverless() || typeof window === 'undefined') return;
+  tzWatch = true;
+  const check = () => {
+    if (document.visibilityState !== 'visible' || sentTz === null || sentTz === tzNow() || !useStore.getState().cloud) return;
+    void fetchCloud().catch(() => undefined);
+  };
+  document.addEventListener('visibilitychange', check);
+  setInterval(check, 10 * 60_000);
+}
+
 export function bootCloud(): Promise<CloudInfo | null> {
   if (!serverless()) return Promise.resolve(null);
+  watchTimezone();
   boot ??= (async () => {
     const info = await fetchCloud().catch(() => null);
     if (info?.registered && !useStore.getState().profile) await syncNow();

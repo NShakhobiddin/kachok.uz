@@ -16,10 +16,28 @@ const fail = (description, code) => {
   throw new EndpointError(description, { code });
 };
 
+/** initData necha soniyagacha amal qiladi: o'g'irlangan/eskirgan kirish ma'lumoti muddatsiz ishlamasin */
+export const MAX_AUTH_AGE = 24 * 3600;
+/** Har bir foydalanuvchi uchun umumiy chegara (soatiga, barcha endpointlar) */
+export const USER_HOURLY_LIMIT = 1500;
+
+/**
+ * Telegram tasdiqlagan foydalanuvchi: id to'g'ri va initData eskirmagan (auth_date — ilova ochilgan vaqt).
+ * auth_date kelmasa (platforma bermasa) — tekshiruv o'tkazib yuboriladi.
+ */
+export function tgUser(ctx) {
+  const d = ctx && ctx.initData;
+  const u = d && d.user;
+  if (!u || !Number.isSafeInteger(u.id) || u.id <= 0) fail('Ilovani Telegram ichida oching', 'NO_USER');
+  const t = Number(d.auth_date ?? d.authDate);
+  if (Number.isFinite(t) && t > 0 && now() / 1000 - t > MAX_AUTH_AGE) fail('Sessiya eskirdi — ilovani yopib, qaytadan oching', 'AUTH_EXPIRED');
+  return u;
+}
+
 /** Chaqiruvchi foydalanuvchi (birinchi murojaatda yaratiladi, ismi Telegram'dan yangilanadi) */
 export async function me(ctx) {
-  const u = ctx && ctx.initData && ctx.initData.user;
-  if (!u || !Number.isSafeInteger(u.id) || u.id <= 0) fail('Ilovani Telegram ichida oching', 'NO_USER');
+  const u = tgUser(ctx);
+  await limit(`u:${u.id}`, USER_HOURLY_LIMIT, 3600);
   const name = [u.first_name, u.last_name].filter((s) => typeof s === 'string' && s.trim()).join(' ').trim().slice(0, 60);
   // parallel birinchi chaqiruvlar to'qnashmasligi uchun: DO NOTHING, keyin o'qish
   await db.run(sql`INSERT INTO users (tg_id, name, created_at) VALUES (${u.id}, ${name}, ${now() / 1000 | 0}) ON CONFLICT(tg_id) DO NOTHING`);

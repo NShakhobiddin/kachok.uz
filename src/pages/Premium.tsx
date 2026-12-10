@@ -7,6 +7,7 @@ import { BILLING, PRO_FEATURES, type ProFeature } from '../lib/features';
 import { fmtDate } from '../lib/date';
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
+import { telegram } from '../lib/telegram';
 
 interface Plan {
   id: string;
@@ -29,7 +30,7 @@ const som = (n: number) => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' so�
 
 export default function Premium() {
   const back = useBack('/');
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const account = useStore((s) => s.account);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [providers, setProviders] = useState<Record<Provider, boolean>>({ payme: false, click: false });
@@ -55,6 +56,19 @@ export default function Premium() {
     setErr(null);
     try {
       const r = await api<{ orderId: string; checkoutUrl: string }>('/billing/orders', { body: { plan: sel, provider } });
+      const tg = telegram();
+      if (tg) {
+        // Telegram ichida: to'lov sahifasi tashqi brauzerda ochiladi (Payme/Click WebView'da ishonchli ishlamaydi),
+        // mini ilova esa shu buyurtma holatini kuzatib turadi — qaytganda natija shu yerda chiqadi
+        tg.openLink(r.checkoutUrl);
+        setParams((p) => {
+          const n = new URLSearchParams(p);
+          n.set('order', r.orderId);
+          return n;
+        }, { replace: true });
+        setBusy(null);
+        return;
+      }
       window.location.href = r.checkoutUrl;
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : 'To‘lov boshlanmadi');
@@ -173,6 +187,13 @@ function OrderStatus({ id }: { id: string }) {
   // 2 daqiqada tasdiq kelmasa — tekshirish to'xtaydi; foydalanuvchi «Qayta tekshirish» bilan yana boshlaydi
   const [round, setRound] = useState(0);
   const [gaveUp, setGaveUp] = useState(false);
+  // brauzerdagi to'lovdan ilovaga qaytganda — kutish tugagan bo'lsa, holat qayta tekshiriladi
+  useEffect(() => {
+    if (!gaveUp) return;
+    const back = () => document.visibilityState === 'visible' && setRound((r) => r + 1);
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [gaveUp]);
   useEffect(() => {
     let stop = false;
     let n = 0;
