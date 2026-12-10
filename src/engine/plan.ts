@@ -83,17 +83,19 @@ export function liftForecastTo(exIds: string[], logs: WorkoutLog[], end: Date, n
 export type Effort = 'easy' | 'good' | 'hard';
 
 /**
- * Savoldagi maqsad zaxira: butun son 0..4. Tavsiyada 2,5 (kuch bloki) yoki 6 (yengillashtirish) bo'lishi mumkin —
- * javob («Yaxshi») bilan solishtirish va keyingi set vazni shu bitta qiymat bo'yicha (aks holda «Yaxshi» → «Qiyin»)
+ * Savoldagi maqsad zaxira: butun son 1..4. Tavsiyada 2,5 (kuch bloki), 0 (oxirgi og'ir hafta) yoki 6 (yengillashtirish)
+ * bo'lishi mumkin — javob («Yaxshi») bilan solishtirish va keyingi set vazni shu bitta qiymat bo'yicha (aks holda «Yaxshi» → «Qiyin»).
+ * 1..4 oralig'i: uchala javob doim har xil zaxiraga tushadi — 0 da «Qiyin» va «Yaxshi» bir xil (0), 4 da «Oson» va
+ * «Yaxshi» bir xil (4) bo'lib qolardi va «Oson» bosilsa ham «Yaxshi» belgilanardi.
  */
 export function effortTarget(rir: number): number {
-  return Math.max(0, Math.min(4, Math.round(rir)));
+  return Math.max(1, Math.min(4, Math.round(rir)));
 }
 
-/** Javob → zaxira (RIR): «Yaxshi» — reja bo'yicha, «Oson» — 2 takror ko'p, «Qiyin» — 2 takror kam (0..4) */
+/** Javob → zaxira (RIR): «Yaxshi» — reja bo'yicha, «Oson» — 2 takror ko'p (5 gacha), «Qiyin» — 2 takror kam (0 gacha) */
 export function effortRir(e: Effort, target: number): number {
   const t = effortTarget(target);
-  return e === 'good' ? t : e === 'easy' ? Math.min(4, t + 2) : Math.max(0, t - 2);
+  return e === 'good' ? t : e === 'easy' ? Math.min(5, t + 2) : Math.max(0, t - 2);
 }
 
 /** Zaxiradan → javob (avval belgilangan setni ko'rsatish uchun) */

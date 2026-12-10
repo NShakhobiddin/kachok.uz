@@ -82,15 +82,20 @@ describe('Oy oxiriga prognoz', () => {
 });
 
 describe('«Oxirgi set qanday bo‘ldi?»', () => {
-  it('javob → zaxira: Yaxshi — maqsad, Oson — +2, Qiyin — −2 (0..4)', () => {
+  it('javob → zaxira: Yaxshi — maqsad, Oson — +2 (5 gacha), Qiyin — −2 (0 gacha)', () => {
     expect(effortRir('good', 2)).toBe(2);
     expect(effortRir('easy', 2)).toBe(4);
     expect(effortRir('hard', 2)).toBe(0);
-    expect(effortRir('easy', 3)).toBe(4);
+    expect(effortRir('easy', 3)).toBe(5);
     expect(effortRir('hard', 1)).toBe(0);
-    expect(effortOf(effortRir('easy', 4), 4)).toBe('good');
     expect(effortOf(4, 2)).toBe('easy');
     expect(effortOf(0, 2)).toBe('hard');
+  });
+  it('har qanday reja zaxirasida uchala javob har xil belgilanadi (yengil haftada «Oson», oxirgi og‘ir haftada «Qiyin» ham)', () => {
+    for (const plan of [0, 0.5, 1, 2, 2.5, 3, 4, 6]) {
+      const t = effortTarget(plan);
+      for (const e of ['easy', 'good', 'hard'] as const) expect(effortOf(effortRir(e, t), t), `${plan} ${e}`).toBe(e);
+    }
   });
   const squat = EXERCISE_MAP['back-squat'];
   it('oson bo‘ldi — keyingi set og‘irroq; qiyin — yengilroq; yaxshi — o‘zgarmaydi', () => {
@@ -141,8 +146,9 @@ describe('«Yaxshi» javobi har qanday tavsiya zaxirasida «Yaxshi» bo‘lib qo
       const rir = effortRir('good', t);
       expect(effortOf(rir, t)).toBe('good');
       expect(nextSetKg(ex, { kg: 60, reps: 8 }, rir, 60, 8, t)).toBe(60);
-      expect(effortOf(effortRir('easy', t), t)).toBe(t === 4 ? 'good' : 'easy');
-      expect(effortOf(effortRir('hard', t), t)).toBe(t === 0 ? 'good' : 'hard');
+      // «Oson» yengil haftada ham, «Qiyin» oxirgi og'ir haftada ham o'z javobi bo'lib qoladi (avval «Yaxshi»ga aylanardi)
+      expect(effortOf(effortRir('easy', t), t)).toBe('easy');
+      expect(effortOf(effortRir('hard', t), t)).toBe('hard');
     }
   });
 });
