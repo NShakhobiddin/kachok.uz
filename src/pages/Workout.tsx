@@ -31,19 +31,14 @@ import { PainCheck } from '../components/PainCheck';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { safetyFor } from '../data/safety';
 import { loadJump, needsPreSetCheck, reducedLoad } from '../engine/safety';
-import { playTones } from '../lib/sound';
+import { chime } from '../lib/sound';
 import { confirmDialog, haptic } from '../lib/telegram';
 import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
 import { ActiveSetBg } from '../components/ActiveSetBg';
 import { OfflineBanner } from '../components/States';
 
-/** Dam tugadi: uch qisqa signal (umumiy ovoz konteksti — iOS'da ham eshitiladi) */
-const beep = () =>
-  playTones([
-    [880, 0, 0.15],
-    [880, 0.18, 0.15],
-    [1320, 0.36, 0.15],
-  ]);
+/** Dam tugadi: «din-din-don» qo'ng'iroqcha (umumiy ovoz konteksti — iOS'da ham eshitiladi) */
+const beep = () => chime('rest');
 
 /** shundan ko'p vaqt oldin tugagan dam (ilova qayta ochilganda) — signalsiz yopiladi */
 const STALE_REST_MS = 60 * 1000;
@@ -305,13 +300,14 @@ export default function Workout() {
       if (kg > limit && !(await confirmDialog(`${fmtKg(kg)} kg — avvalgi natijalaringizdan ancha og‘ir. To‘g‘ri yozilganmi?`))) return;
     }
     st.updateSet(idx, j, { kg, reps, done: true });
+    const exFinished = exLog.sets.every((x, k) => x.done || k === j);
     if (settings.woTable) {
       setUndo({ ex: idx, set: j });
-      setExDone(exLog.sets.every((x, k) => x.done || k === j) ? idx : null);
+      setExDone(exFinished ? idx : null);
     }
     setLastDone({ ex: idx, set: j });
     setSel(null);
-    if (settings.vibrate) haptic('tick');
+    let record = false;
     // rekordni darhol aniqlash
     if (kg > 0 && ex.loadType !== 'bodyweight' && !ex.assisted) {
       const hist = exerciseHistory(ex.id, logs);
@@ -322,13 +318,17 @@ export default function Workout() {
         const sessionBest = Math.max(0, ...doneBefore.map((x) => e1rm(x.kg, x.reps)));
         const cur = e1rm(kg, reps);
         if ((cur > best * PR_MARGIN || kg > bestKg) && cur > sessionBest) {
+          record = true;
           setPrSets((p) => [...p, `${idx}-${j}`]);
           setPr(`${fmtKg(kg)} kg × ${reps} — ${kg > bestKg ? 'eng og‘ir vazn' : 'eng kuchli set'}!`);
-          if (settings.vibrate) haptic('record');
           setTimeout(() => setPr(null), 3200);
         }
       }
     }
+    // his: set — yengil «tuk-tuk» va ikki nota; mashq tugadi — arpedjio; rekord — to'rt nota
+    const fx = record ? 'record' : exFinished ? 'exercise' : 'set';
+    if (settings.vibrate) haptic(fx);
+    if (settings.sound) chime(fx);
     const lastSetOfWorkout = isLast && exLog.sets.every((x, k) => x.done || k === j);
     if (!lastSetOfWorkout) st.startRest(pe?.restSec ?? 90);
     const next = exLog.sets.findIndex((x, k) => k > j && !x.done);
@@ -350,24 +350,39 @@ export default function Workout() {
     setPr(null);
     setScrollTarget({ key: `${idx}-${u.set}` });
   };
+  /** j-set uchun ekranda ko'rinadigan vazn va takror: yozilgan bo'lsa — o'zi, aks holda isinish maqsadi / oldingi ishchi set / tavsiya */
+  const effOf = (j: number) => {
+    const s = exLog.sets[j];
+    const wb = exLog.sets.slice(0, j).filter((x) => x.warmup).length;
+    const warmT = s.warmup ? sug?.warmups[wb] : undefined;
+    // keyingi set vazni — oxirgi bajarilgan ishchi setdan (birinchisini kamaytirgan bo'lsangiz, qolganlari ham shunday)
+    const prevW = [...exLog.sets.slice(0, j)].reverse().find((x) => x.done && !x.warmup);
+    const typed = s.done || !!s.kgSet || s.kg > 0;
+    const kg = typed ? s.kg : (warmT?.kg ?? (s.warmup ? null : prevW?.kg) ?? extraBase(j)?.kg ?? sug?.kg ?? 0);
+    const reps = s.reps || warmT?.reps || extraBase(j)?.reps || sug?.reps || pe?.repMin || 0;
+    return { kg, reps, typed, no: j + 1 - wb };
+  };
+  // bir nechta set — hammasi ro'yxatda, qatorni o'ngga surib bajariladi (bitta set bo'lsa — katta − / + va «Bajardim»)
+  const list = !table && (exLog?.sets.length ?? 0) >= 2;
   swipeAct.current = (j) => {
     swipeHint.seen();
-    if (!exLog.sets[j]?.done) void completeSet(j);
+    if (exLog.sets[j]?.done) return;
+    if (!list) return void completeSet(j);
+    const e = effOf(j);
+    void completeSet(j, { kg: e.kg, reps: e.reps });
   };
   const firstOpen = exLog ? exLog.sets.findIndex((x) => !x.done) : -1;
-  const cur = sel !== null && exLog?.sets[sel] ? sel : firstOpen;
+  const cur = !list && sel !== null && exLog?.sets[sel] ? sel : firstOpen;
   const curSet = cur >= 0 ? exLog.sets[cur] : undefined;
+  const curEff = curSet ? effOf(cur) : undefined;
   const warmBefore = cur >= 0 ? exLog.sets.slice(0, cur).filter((x) => x.warmup).length : 0;
   const workNo = cur + 1 - warmBefore;
   const workTotal = exLog ? exLog.sets.filter((x) => !x.warmup).length : 0;
-  // keyingi set vazni — oxirgi bajarilgan ishchi setdan (birinchisini kamaytirgan bo'lsangiz, qolganlari ham shunday)
-  const prevWork = cur >= 0 ? [...exLog.sets.slice(0, cur)].reverse().find((x) => x.done && !x.warmup) : undefined;
-  const warmTarget = curSet?.warmup ? sug?.warmups[warmBefore] : undefined;
-  const kgTyped = !!curSet && (curSet.done || !!curSet.kgSet || curSet.kg > 0);
-  const effKg = !curSet ? 0 : kgTyped ? curSet.kg : (warmTarget?.kg ?? (curSet.warmup ? null : prevWork?.kg) ?? extraBase(cur)?.kg ?? sug?.kg ?? 0);
-  const effReps = !curSet ? 0 : curSet.reps || warmTarget?.reps || extraBase(cur)?.reps || sug?.reps || pe?.repMin || 0;
+  const kgTyped = !!curEff?.typed;
+  const effKg = curEff?.kg ?? 0;
+  const effReps = curEff?.reps ?? 0;
   const kgless = !!ex && (ex.loadType === 'bodyweight' || ex.loadType === 'band') && !ex.assisted;
-  const showKg = !kgless || addKg || effKg > 0;
+  const showKg = !kgless || addKg || effKg > 0 || (list && exLog.sets.some((x) => x.kg > 0));
   // vazn noma'lum (birinchi marta) — «0 kg» emas, bo'sh katak: o'zi yozadi
   const kgUnknown = !kgTyped && effKg === 0 && !kgless;
   const unit = ex?.timed ? 'soniya' : 'marta';
@@ -393,6 +408,16 @@ export default function Workout() {
   const warmText = sug?.warmups.map((w) => (w.kg ? `${fmtKg(w.kg)}\u00a0kg\u00a0×\u00a0${w.reps}` : `${w.reps}\u00a0marta`)).join(' → ');
   const tipSub = curSet && !curSet.warmup && sug?.warmups.length && !exLog.sets.some((x) => x.done) ? `Avval yengil isinish: ${warmText}` : ex?.cues[0];
 
+  const tipBtn = !!curSet && (
+    <button className="wo-tip" onClick={() => setTargetOpen(true)} aria-label={`${tip} Batafsil: tavsiya sababi, isinish va disklar`}>
+      <Icon name="target" size={20} />
+      <span className="grow">
+        <b>{tip}</b>
+        {tipSub && <span>{tipSub}</span>}
+      </span>
+      <Icon name="right" size={16} />
+    </button>
+  );
   const painBox = painLast && (
     <div className="notice warn">
       <Icon name="alert" />
@@ -664,6 +689,7 @@ export default function Workout() {
           {presetBox}
           {noteBox}
 
+          {!list && (
           <div className="wo-setlbl">
             <div className="wo-pips" role="group" aria-label="Setlar">
               {exLog.sets.map((x, j) => (
@@ -678,8 +704,73 @@ export default function Workout() {
             </div>
             {curSet?.done && <span>bu set bajarilgan</span>}
           </div>
+          )}
 
-          {curSet ? (
+          {list ? (
+            <>
+              <div className="wo3-card">
+                <ActiveSetBg target={firstOpen >= 0 ? `${idx}-${firstOpen}` : null} />
+                <div className={`wo3-grid wo3-head ${showKg ? '' : 'nokg'}`} aria-hidden="true">
+                  <span>Set</span>
+                  <span>O‘tgan</span>
+                  {showKg && <span>{ex.assisted ? 'Yordam' : 'kg'}</span>}
+                  <span>{unit}</span>
+                  <span />
+                </div>
+                {exLog.sets.map((s, j) => {
+                  const e = effOf(j);
+                  const last = s.warmup ? undefined : (lastSets[e.no - 1] ?? lastSets[lastSets.length - 1]);
+                  const was = !last ? '—' : (last.kg ?? 0) > 0 ? `${fmtKg(last.kg ?? 0)} × ${last.reps}` : `${last.reps} ${unit}`;
+                  const name = s.warmup ? 'Isinish seti' : `${e.no}-set`;
+                  const rec = s.done && prSets.includes(`${idx}-${j}`);
+                  return (
+                    <div
+                      key={j}
+                      data-scroll={`${idx}-${j}`}
+                      className={`wo3-grid wo3-row swipe-row ${showKg ? '' : 'nokg'} ${s.done ? 'done' : ''} ${j === firstOpen ? 'on' : ''}`}
+                      {...swipe.bind(j, s.done)}
+                    >
+                      <button className={`wo3-no ${s.warmup ? 'w' : s.kind === 'drop' ? 'd' : s.kind === 'failure' ? 'f' : ''}`} onClick={() => setTypeFor(j)} aria-label={`${name}: turi yoki o‘chirish`}>
+                        {s.warmup ? 'I' : s.kind === 'drop' ? 'D' : s.kind === 'failure' ? 'Ch' : e.no}
+                      </button>
+                      <span className="wo3-was num" aria-label={last ? `O‘tgan safar ${was}` : 'O‘tgan natija yo‘q'}>
+                        {rec ? (
+                          <b>
+                            <Icon name="trophy" size={12} /> rekord
+                          </b>
+                        ) : (
+                          was
+                        )}
+                      </span>
+                      {showKg && (
+                        <NumCell decimal max={650} label={`${name}: ${ex.assisted ? 'yordam vazni' : 'vazn'}, kg`} placeholder={e.kg > 0 ? fmtKg(e.kg) : '—'} value={s.kg} zero={s.kgSet} onValue={(kg, typed) => st.updateSet(idx, j, { kg, kgSet: typed })} />
+                      )}
+                      <NumCell max={ex.timed ? 3600 : 100} label={`${name}: ${ex.timed ? 'soniya' : 'takror'}`} placeholder={e.reps ? String(e.reps) : '—'} value={s.reps} onValue={(reps) => st.updateSet(idx, j, { reps })} />
+                      <button
+                        className={`wo3-ck ${s.done ? 'on' : ''}`}
+                        onClick={() => void (s.done ? completeSet(j) : completeSet(j, { kg: e.kg, reps: e.reps }))}
+                        aria-label={s.done ? `${name}: belgini olib tashlash` : `${name} bajarildi`}
+                        aria-pressed={s.done}
+                      >
+                        <Icon name="check" size={20} stroke={3} />
+                      </button>
+                      <SwipeFill />
+                    </div>
+                  );
+                })}
+                <button className="wo3-add" onClick={() => st.addSet(idx)}>
+                  <Icon name="plus" size={16} /> Set qo‘shish
+                </button>
+              </div>
+              {swipeHint.show && firstOpen >= 0 && <SwipeHint />}
+              {!showKg && (
+                <button className="small strong wo-addkg" onClick={() => setAddKg(true)}>
+                  <Icon name="plus" size={16} /> Qo‘shimcha vazn bilan
+                </button>
+              )}
+              {tipBtn}
+            </>
+          ) : curSet ? (
             <div className="stack gap-12" data-scroll={`${idx}-${cur}`}>
               <div className={`wo-steps ${showKg ? '' : 'one'}`}>
                 {showKg && (
@@ -728,14 +819,7 @@ export default function Workout() {
                   BAJARDIM
                 </button>
               )}
-              <button className="wo-tip" onClick={() => setTargetOpen(true)} aria-label={`${tip} Batafsil: tavsiya sababi, isinish va disklar`}>
-                <Icon name="target" size={20} />
-                <span className="grow">
-                  <b>{tip}</b>
-                  {tipSub && <span>{tipSub}</span>}
-                </span>
-                <Icon name="right" size={16} />
-              </button>
+              {tipBtn}
             </div>
           ) : (
             exLog.sets.length > 0 && (
@@ -758,7 +842,7 @@ export default function Workout() {
 
           {warnBox}
           {nextBox}
-          {(allDoneHere || exLog.sets.length === 0) && (
+          {!list && (allDoneHere || exLog.sets.length === 0) && (
             <button className="btn btn-ghost btn-block" onClick={() => st.addSet(idx)}>
               <Icon name="plus" size={16} /> Yana bir set
             </button>
@@ -1149,7 +1233,7 @@ function NumCell({ value, onValue, decimal, label, placeholder, zero, max = Infi
     if (!Number.isFinite(v) || v < 0 || v > max) return NaN;
     return decimal ? Math.round(v * 100) / 100 : Math.round(v);
   };
-  const shown = draft !== null && parse(draft) === value ? draft : value || zero ? String(value) : '';
+  const shown = draft !== null && parse(draft) === value ? draft : value || zero ? (decimal ? fmtKg(value) : String(value)) : '';
   return (
     <input
       className="set-input"

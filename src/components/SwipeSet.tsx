@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from 'react';
 import { swipeDone, SWIPE_CANCEL_Y, SWIPE_START } from '../lib/swipe';
 import { haptic } from '../lib/telegram';
+import { useStore } from '../store/useStore';
 import { Icon } from './ui/Icon';
 import '../styles/swipe.css';
 
@@ -72,7 +73,8 @@ export function useSwipeSets(onComplete: (key: number) => void) {
         }
         if (!d.half && d.dx > d.w * 0.5) {
           d.half = true;
-          haptic('tick');
+          // yarmidan o'tdi — qo'yib yuborsangiz bajariladi (sozlamada tebranish o'chiq bo'lsa — jim)
+          if (useStore.getState().settings.vibrate) haptic('tick');
         }
       },
       onPointerUp: (e: RPointerEvent<HTMLElement>) => finish(e.type !== 'pointercancel'),

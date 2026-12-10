@@ -94,13 +94,43 @@ export function initTelegram() {
 }
 
 /** Tebranish: Telegram'da uning haptic API'si (iPhone'da ham ishlaydi), aks holda navigator.vibrate */
-const PATTERN = { tick: 25, done: [200, 100, 200], record: [40, 60, 40, 60, 120] };
+// tick — surishda yarmidan o'tdi; set — set bajarildi (yumshoq «tuk-tuk»); exercise — mashq tugadi; record — rekord; done — dam tugadi
+const PATTERN = { tick: 25, set: [22, 70, 34], exercise: [30, 60, 30, 60, 60], done: [200, 100, 200], record: [40, 60, 40, 60, 120] };
+/** Telegram haptik ketma-ketligi: [kechikish ms, zarba] — iPhone'da navigator.vibrate yo'q, faqat shu ishlaydi */
+const TG_SEQ: Record<keyof typeof PATTERN, [number, Haptic | Notice][]> = {
+  tick: [[0, 'light']],
+  set: [
+    [0, 'medium'],
+    [90, 'soft'],
+  ],
+  exercise: [
+    [0, 'success'],
+    [160, 'medium'],
+  ],
+  done: [[0, 'success']],
+  record: [
+    [0, 'success'],
+    [180, 'heavy'],
+    [300, 'medium'],
+  ],
+};
 export function haptic(kind: keyof typeof PATTERN) {
   const tg = telegram();
   try {
     if (tg?.HapticFeedback && tg.isVersionAtLeast('6.1')) {
-      if (kind === 'tick') tg.HapticFeedback.impactOccurred('light');
-      else tg.HapticFeedback.notificationOccurred('success');
+      const hf = tg.HapticFeedback;
+      for (const [at, k] of TG_SEQ[kind]) {
+        const fire = () => {
+          try {
+            if (k === 'success' || k === 'warning' || k === 'error') hf.notificationOccurred(k);
+            else hf.impactOccurred(k);
+          } catch {
+            /* eski Telegram */
+          }
+        };
+        if (at) window.setTimeout(fire, at);
+        else fire();
+      }
       return;
     }
     navigator.vibrate?.(PATTERN[kind]);
