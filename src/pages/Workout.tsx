@@ -675,13 +675,16 @@ export default function Workout() {
       {ex && !table && nextCard && nextEx && (
         <motion.div inert={restFull} key={`next-${idx}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-12 stack gap-12">
           <p className="wo2-was" role="status">
-            <Icon name="check" size={16} stroke={3} /> {ex.name} bajarildi
-            {prSets.some((k) => k.startsWith(`${idx}-`)) && (
-              <>
-                {' · '}
-                <Icon name="trophy" size={14} /> rekord
-              </>
-            )}
+            <Icon name="check" size={16} stroke={3} />
+            <span>
+              {ex.name} bajarildi
+              {prSets.some((k) => k.startsWith(`${idx}-`)) && (
+                <span className="wo2-pr">
+                  {' · '}
+                  <Icon name="trophy" size={14} /> rekord
+                </span>
+              )}
+            </span>
           </p>
           <NextCard ex={nextEx} sug={sugs[idx + 1]} sets={active.log.exercises[idx + 1].sets.filter((x) => !x.warmup).length} pe={active.plan[idx + 1]} />
           <button className="btn btn-primary btn-xl btn-block wo2-ready" onClick={() => st.setActiveIndex(idx + 1)}>

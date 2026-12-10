@@ -466,7 +466,7 @@ export default function Onboarding() {
             <div className="stack gap-16" style={{ flex: 1 }}>
               <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 18 }} className="stack gap-8" style={{ marginTop: 24 }}>
                 <span className="eyebrow">Dastur tayyor</span>
-                <h1 className="display display-xl">{(saved?.name ?? p.name) ? `${saved?.name ?? p.name}, boshladik` : 'Boshladik'}</h1>
+                <h1 className="display display-xl" style={{ fontSize: 'clamp(30px, 10vw, 46px)', overflowWrap: 'anywhere' }}>{(saved?.name ?? p.name) ? `${saved?.name ?? p.name}, boshladik` : 'Boshladik'}</h1>
               </motion.div>
               <div className="card stack gap-12">
                 <Row k="Uslub" v={METHOD_INFO[program.method ?? 'hypertrophy'].name} />

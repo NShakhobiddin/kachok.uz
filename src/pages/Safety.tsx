@@ -223,7 +223,7 @@ export default function Safety() {
             );
           })}
         </div>
-        <button className="btn btn-ghost btn-block mt-12" onClick={() => setShowMid((v) => !v)} aria-expanded={showMid}>
+        <button className="btn btn-ghost btn-block btn-wrap mt-12" onClick={() => setShowMid((v) => !v)} aria-expanded={showMid}>
           <RiskMeter risk={2} size="s" /> Ehtiyot bo‘lish kerak bo‘lgan mashqlar ({mid.length}) <Icon name={showMid ? 'up' : 'down'} size={16} />
         </button>
         {showMid && (
