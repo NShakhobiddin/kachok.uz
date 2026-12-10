@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/manrope';
 import './styles/global.css';
+// suyuq oyna (Liquid Glass) — global.css'dan keyin, uning ustidan yoziladi
+import './styles/glass.css';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { registerPwa } from './lib/pwa';

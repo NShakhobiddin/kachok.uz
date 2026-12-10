@@ -1,0 +1,128 @@
+/*
+ * Suyuq oyna (Liquid Glass) — Glisse (MIT, glisse.kelvinzhang.com) materiali asosida, kutubxonasiz.
+ * Qatlamlar Glisse'dagidek: orqa fon xiralashadi (blur), ranglari to'yinadi (saturate) va yorishadi (brightness),
+ * ustida shaffof kulrang qatlam, tepa va pastki chetida yaltiroq qirra (rim), tashqarida ingichka soya.
+ * Orqa fonni egish (refraction) faqat Chromium'da ishlaydi (Glisse'ning o'zi ham iPhone'da shunday) —
+ * shuning uchun bu yerda yo'q: iPhone va Android'da bir xil ko'rinadi, ilova og'irlashmaydi.
+ * Faqat suzuvchi elementlar: pastki menyu, tepadagi doira tugmalar, pastki panellar, oynalar.
+ */
+:root {
+  /* tugma va panel materiali (Glisse: field-glass 110/0.35, saturate 1.7, gain 1.1, shine 0.27) */
+  --glass-fill: rgb(120 120 128 / 0.2);
+  --glass-fill-on: rgb(150 150 158 / 0.32);
+  --glass-blur: 14px;
+  --glass-sat: 1.7;
+  --glass-gain: 1.1;
+  /* yuzadagi yaltirash: tepadan pastga so'nadi, pastda yana biroz yorishadi */
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.02) 48%, rgb(255 255 255 / 0.045));
+  --glass-rim:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.27),
+    inset 0 -1px 0.5px rgb(255 255 255 / 0.09),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.14);
+  --glass-drop: 0 1px 3px rgb(0 0 0 / 0.35), 0 12px 32px -14px rgb(0 0 0 / 0.7);
+  /* katta yuzalar (oyna, sarlavha): ko'proq xira — matn o'qilishi uchun */
+  --glass-panel: rgb(30 30 33 / 0.74);
+  --glass-bar: rgb(11 11 12 / 0.7);
+}
+
+:is(.tabbar, .wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+  background: var(--glass-sheen), var(--glass-fill);
+  border-color: transparent;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-gain));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-gain));
+  box-shadow: var(--glass-rim), var(--glass-drop);
+  transition:
+    background-color 0.15s,
+    transform 0.14s var(--ease-out),
+    box-shadow 0.15s;
+}
+/* bosilganda oyna biroz yorishadi va «botadi» (Glisse: glass-active) */
+:is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass):active {
+  background: var(--glass-sheen), var(--glass-fill-on);
+  transform: scale(0.95);
+}
+.wo2-head .icon-btn,
+.dv-cb,
+.sheet-close {
+  color: var(--text);
+}
+/* tanlangan doira tugma (masalan, tahrirlash yoqilgan) — lime qirra */
+.dv-cb.on {
+  box-shadow: var(--glass-rim), inset 0 0 0 1.5px var(--accent-line), var(--glass-drop);
+}
+
+/* Pastki menyu: kattaroq oyna — ostidan aylanayotgan kontent xira ko'rinadi */
+.tabbar {
+  --glass-blur: 22px;
+  background: var(--glass-sheen), rgb(28 28 31 / 0.62);
+  border: 0;
+}
+.tabbar .tab-live {
+  box-shadow: 0 0 0 3px rgb(28 28 31 / 0.9);
+}
+
+/* Lime tugmalar — «rangli oyna»: o'z rangi qoladi, ustida yaltiroq qirra */
+:is(.btn-primary, .hx-go:not(.ghost), .wo-done-btn) {
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.55),
+    inset 0 -1.5px 1px rgb(0 0 0 / 0.12),
+    0 10px 30px -12px rgb(212 250 80 / 0.55);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 55%);
+}
+
+/* Sarlavhalar: kontent ostidan o'tganda xira oyna bo'lib ko'rinadi */
+.wo2-head,
+.dv-top.on {
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+
+/* Pastdan chiquvchi oyna: qalin oyna, tepasida yaltiroq chet */
+.sheet {
+  background: var(--glass-sheen), var(--glass-panel);
+  border-color: transparent;
+  -webkit-backdrop-filter: blur(30px) saturate(1.7) brightness(1.05);
+  backdrop-filter: blur(30px) saturate(1.7) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.22),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.1),
+    0 -12px 40px -16px rgb(0 0 0 / 0.8);
+}
+.sheet-backdrop {
+  background: rgb(4 4 5 / 0.5);
+}
+
+/* Oyna effekti ishlamaydigan brauzer yoki «shaffoflikni kamaytirish» yoqilgan — to'q, qattiq yuza */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(.tabbar, .wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+    background: var(--surface-2);
+  }
+  .tabbar,
+  .sheet {
+    background: var(--surface);
+  }
+  .wo2-head,
+  .dv-top.on {
+    background: var(--bg);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :is(.tabbar, .wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+    background: var(--surface-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .tabbar,
+  .sheet {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .wo2-head,
+  .dv-top.on {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
