@@ -70,7 +70,7 @@ function bell(c: AudioContext, out: AudioNode, freq: number, at: number, dur: nu
 }
 
 /** Notalar (Gts): C6 E6 G6 C7 va h.k. */
-const N = { G5: 784, A5: 880, C6: 1046.5, D6: 1174.7, E6: 1318.5, G6: 1568, A6: 1760, C7: 2093 };
+const N = { C5: 523.3, E5: 659.3, G5: 784, A5: 880, C6: 1046.5, D6: 1174.7, E6: 1318.5, G6: 1568, A6: 1760, C7: 2093, E7: 2637 };
 
 /** Kuy: [nota, boshlanishi s, davomiyligi s, balandligi] */
 const CHIMES = {
@@ -92,6 +92,38 @@ const CHIMES = {
     [N.G6, 0.16, 0.6, 0.13],
     [N.C7, 0.26, 1.2, 0.13],
   ],
+  /** nimadir qo'shildi (ovqat, vazn, maqsad) — ikki yengil nota */
+  add: [
+    [N.E6, 0, 0.32, 0.11],
+    [N.A6, 0.06, 0.45, 0.1],
+  ],
+  /** muvaffaqiyat (dars o'qildi, kun ko'chirildi) — kvinta */
+  success: [
+    [N.A5, 0, 0.45, 0.12],
+    [N.E6, 0.08, 0.6, 0.12],
+  ],
+  /** mashg'ulot boshlandi — pastdan yuqoriga, «oldinga!» */
+  start: [
+    [N.C6, 0, 0.35, 0.13],
+    [N.G6, 0.1, 0.7, 0.13],
+  ],
+  /** mashg'ulot yakunlandi — beshta nota, uzun jarang */
+  finish: [
+    [N.C6, 0, 0.5, 0.13],
+    [N.E6, 0.09, 0.5, 0.12],
+    [N.G6, 0.18, 0.55, 0.12],
+    [N.C7, 0.28, 0.8, 0.12],
+    [N.E7, 0.4, 1.4, 0.09],
+  ],
+  /** ehtiyot bo'ling (bekor qilish, o'chirish) — past, pasayuvchi, juda yumshoq */
+  warn: [
+    [N.A5, 0, 0.35, 0.09],
+    [N.E5, 0.11, 0.5, 0.09],
+  ],
+  /** dam tugashiga 3-2-1 — juda yengil, qisqa «tik» */
+  countdown: [[N.G6, 0, 0.14, 0.07]],
+  /** reaksiya (yoqdi) — kichik baland «pik» */
+  like: [[N.C7, 0, 0.22, 0.07]],
   /** dam tugadi — «din-din-don»: e'tiborni tortadi, lekin keskin emas */
   rest: [
     [N.E6, 0, 0.45, 0.2],
@@ -100,7 +132,23 @@ const CHIMES = {
   ],
 } satisfies Record<string, [number, number, number, number][]>;
 
-export type Chime = keyof typeof CHIMES;
+/** Suv tomchisi: qisqa «blup» — ton tez ko'tariladi va so'nadi */
+function drop(c: AudioContext, out: AudioNode, at: number, from: number, to: number, gain: number) {
+  const t0 = c.currentTime + at;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(from, t0);
+  o.frequency.exponentialRampToValueAtTime(to, t0 + 0.09);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(gain, t0 + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+  o.connect(g).connect(out);
+  o.start(t0);
+  o.stop(t0 + 0.2);
+}
+
+export type Chime = keyof typeof CHIMES | 'water';
 
 export function chime(kind: Chime) {
   const c = context();
@@ -110,6 +158,11 @@ export function chime(kind: Chime) {
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -10;
     comp.connect(c.destination);
+    if (kind === 'water') {
+      drop(c, comp, 0, 520, 1250, 0.22);
+      drop(c, comp, 0.07, 760, 1700, 0.1);
+      return;
+    }
     for (const [f, at, dur, g] of CHIMES[kind]) bell(c, comp, f, at, dur, g);
   } catch {
     /* ovoz mavjud emas */

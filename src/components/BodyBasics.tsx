@@ -15,6 +15,7 @@ import { useGoals } from './Goals';
 import { Segmented, Stepper } from './ui/controls';
 import { Icon } from './ui/Icon';
 import { Sheet } from './ui/Sheet';
+import { fx } from '../lib/fx';
 
 const DAY = 86_400_000;
 export const TONE_COLOR: Record<Tone, string> = { low: 'var(--blue-2)', good: 'var(--green)', warn: 'var(--yellow)', bad: 'var(--red)' };
@@ -347,6 +348,7 @@ export function WeightLogSheet({ open, onClose }: { open: boolean; onClose: () =
       <button
         className="btn btn-primary btn-block mt-16"
         onClick={() => {
+          fx('add');
           addBody({ date: isoDate(), weightKg: Math.round(w * 10) / 10 });
           onClose();
         }}
@@ -391,6 +393,7 @@ function WeightPlanForm({ initialTarget, onDone }: { initialTarget?: number; onD
   const tz = bmiZone(plan.bmiAtTarget);
   const mismatch = !same && (dir < 0 ? !['fatLoss', 'recomp', 'health'].includes(profile.goal) : profile.goal === 'fatLoss');
   const save = () => {
+    fx('success');
     saveGoal({
       id: wGoal?.id ?? Math.random().toString(36).slice(2, 10),
       kind: 'weight',
@@ -534,6 +537,7 @@ function BodyFatForm({ onDone }: { onDone: () => void }) {
         className="btn btn-primary btn-block"
         disabled={bf === null}
         onClick={() => {
+          fx('add');
           addBody({ date: isoDate(), ...v });
           onDone();
         }}

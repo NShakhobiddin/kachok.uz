@@ -5,8 +5,7 @@
 // Lime qatlam barmoq ortidan yuradi; yarmidan o'tsa yoki tez siltansa — onComplete(j). ✓ tugmasi ham ishlayveradi.
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from 'react';
 import { swipeDone, SWIPE_CANCEL_Y, SWIPE_START } from '../lib/swipe';
-import { haptic } from '../lib/telegram';
-import { useStore } from '../store/useStore';
+import { fx } from '../lib/fx';
 import { Icon } from './ui/Icon';
 import '../styles/swipe.css';
 
@@ -74,7 +73,7 @@ export function useSwipeSets(onComplete: (key: number) => void) {
         if (!d.half && d.dx > d.w * 0.5) {
           d.half = true;
           // yarmidan o'tdi — qo'yib yuborsangiz bajariladi (sozlamada tebranish o'chiq bo'lsa — jim)
-          if (useStore.getState().settings.vibrate) haptic('tick');
+          fx('tap');
         }
       },
       onPointerUp: (e: RPointerEvent<HTMLElement>) => finish(e.type !== 'pointercancel'),

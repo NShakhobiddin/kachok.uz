@@ -13,6 +13,7 @@ import { EatBar } from './EatBar';
 import { FoodIcon } from './ui/FoodIcon';
 import { Icon } from './ui/Icon';
 import { Sheet } from './ui/Sheet';
+import { fx } from '../lib/fx';
 
 const SLOT_TO = ['Nonushtaga', 'Tushlikka', 'Kechki ovqatga', 'Tamaddiga'] as const;
 const PORTIONS = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -205,6 +206,7 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
         setMeal={setMeal}
         added={added}
         onAdd={() => {
+          fx('add');
           addFood({ id: uid(), date: isoDate(), meal, foodId: RECIPE_PREFIX + r.id, name: r.name, label: `${fmtQty(portion)} porsiya`, kcal: v.kcal, p: r.p * portion, f: r.f * portion, c: r.c * portion });
           setAdded(true);
         }}

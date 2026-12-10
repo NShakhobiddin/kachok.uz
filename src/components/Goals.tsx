@@ -11,6 +11,7 @@ import type { UserGoal } from '../types';
 import { Choice, Stepper } from './ui/controls';
 import { Icon } from './ui/Icon';
 import { Sheet, afterSheetClosed } from './ui/Sheet';
+import { fx } from '../lib/fx';
 
 const STATE_COLOR: Record<GoalStatus['state'], string> = {
   done: 'var(--accent)',
@@ -142,6 +143,7 @@ function GoalForm({ edit, onDone }: { edit: UserGoal | null; onDone: () => void 
     setTarget(goalDefaults(k, ctx, ex).target);
   };
   const save = () => {
+    fx('success');
     const start = edit && edit.kind === kind && edit.exerciseId === (kind === 'lift' ? exId : undefined) ? edit.start : def.start;
     saveGoal({
       id: edit?.id ?? Math.random().toString(36).slice(2, 10),

@@ -35,6 +35,7 @@ import { useArmed } from '../lib/hooks';
 import { telegramShare } from '../lib/share';
 import { useStore } from '../store/useStore';
 import { SkeletonRows } from '../components/States';
+import { fx } from '../lib/fx';
 
 const errText = (e: unknown) => (e instanceof ApiError ? e.message : 'Xatolik yuz berdi');
 const DAY = 86_400_000;
@@ -244,6 +245,7 @@ function Feed() {
 
   const react = async (p: FeedPost, r: Reaction) => {
     const next = toggleReaction(p, r);
+    fx(next.mine ? 'like' : 'tap');
     setPosts((list) => list?.map((x) => (x.id === p.id ? next : x)) ?? null);
     await setKudos(p.id, !!next.mine, next.mine ?? r).catch(() => setPosts((list) => list?.map((x) => (x.id === p.id ? p : x)) ?? null));
   };

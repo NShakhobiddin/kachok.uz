@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from './Icon';
+import { fx } from '../../lib/fx';
 
 /** "92", "22,5", "17.5" → son; bo'sh yoki noto'g'ri matn → NaN */
 export function parseNum(raw: string): number {
@@ -41,7 +42,7 @@ export function Stepper({
   };
   return (
     <div className="stepper" role="group" aria-label={label}>
-      <button type="button" onClick={() => onChange(clamp(value - step))} aria-label="Kamaytirish">
+      <button type="button" onClick={() => (fx('tap'), onChange(clamp(value - step)))} aria-label="Kamaytirish">
         <Icon name="minus" />
       </button>
       <input
@@ -68,7 +69,7 @@ export function Stepper({
         }}
       />
       {unit && <span className="unit">{unit}</span>}
-      <button type="button" onClick={() => onChange(clamp(value + step))} aria-label="Oshirish">
+      <button type="button" onClick={() => (fx('tap'), onChange(clamp(value + step)))} aria-label="Oshirish">
         <Icon name="plus" />
       </button>
     </div>
@@ -76,14 +77,14 @@ export function Stepper({
 }
 
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <button type="button" className={`toggle ${on ? 'on' : ''}`} role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />;
+  return <button type="button" className={`toggle ${on ? 'on' : ''}`} role="switch" aria-checked={on} aria-label={label} onClick={() => (fx('toggle'), onChange(!on))} />;
 }
 
 export function Segmented<T extends string | number>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label?: string }) {
   return (
     <div className="segmented" role="tablist" aria-label={label}>
       {options.map((o) => (
-        <button key={String(o.value)} type="button" role="tab" aria-selected={o.value === value} className={o.value === value ? 'on' : ''} onClick={() => onChange(o.value)}>
+        <button key={String(o.value)} type="button" role="tab" aria-selected={o.value === value} className={o.value === value ? 'on' : ''} onClick={() => (o.value !== value && fx('select'), onChange(o.value))}>
           {o.label}
         </button>
       ))}
@@ -93,7 +94,7 @@ export function Segmented<T extends string | number>({ options, value, onChange,
 
 export function Choice({ on, onClick, title, desc, icon, multi }: { on: boolean; onClick: () => void; title: string; desc?: string; icon?: React.ReactNode; multi?: boolean }) {
   return (
-    <button type="button" className={`choice ${on ? 'on' : ''}`} onClick={onClick} aria-pressed={on}>
+    <button type="button" className={`choice ${on ? 'on' : ''}`} onClick={() => (fx('select'), onClick())} aria-pressed={on}>
       {icon}
       <div className="grow">
         <div className="ch-title">{title}</div>

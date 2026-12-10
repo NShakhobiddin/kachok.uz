@@ -14,6 +14,7 @@ import { useBack } from '../lib/useBack';
 import { DUMBBELL_ONLY, FOCUS_NAME, QUICK_MINUTES, quickPick, type Focus } from '../lib/quick';
 import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
+import { fx } from '../lib/fx';
 
 const FOCI: Focus[] = ['full', 'upper', 'lower'];
 type Gear = 'gym' | 'db';
@@ -46,11 +47,13 @@ export default function Quick() {
   const start = () => {
     if (active) return nav('/workout');
     const items = pick.items.map(({ ex }) => ({ ...manualPlanned(ex, profile), sets }));
+    fx('start');
     startWorkout(null, items, light ? READY[0].v : t.readinessToday, undefined, light ? 'Yengil boshlash' : `Tez mashg‘ulot · ${FOCUS_NAME[focus].toLowerCase()}`);
     nav('/workout', { replace: true });
   };
   const startFree = (ids: string[]) => {
     setFreeOpen(false);
+    fx('start');
     startWorkout(null, ids.flatMap((id) => (EXERCISE_MAP[id] ? [manualPlanned(EXERCISE_MAP[id], profile)] : [])), t.readinessToday);
     nav('/workout', { replace: true });
   };

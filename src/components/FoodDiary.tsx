@@ -17,6 +17,7 @@ import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
 import { Sheet } from './ui/Sheet';
 import { Stepper, Toggle } from './ui/controls';
+import { fx } from '../lib/fx';
 
 export const MEALS = ['Nonushta', 'Tushlik', 'Kechki ovqat', 'Tamaddi'] as const;
 /** jo'nalish kelishigi: "tushlik" + ga → "tushlikka" */
@@ -119,6 +120,7 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
     if (sel) requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }, [sel]);
   const add = (e: Omit<FoodEntry, 'id' | 'date' | 'meal'>) => {
+    fx('add');
     addFood({ ...e, id: uid(), date, meal: m });
     close();
   };

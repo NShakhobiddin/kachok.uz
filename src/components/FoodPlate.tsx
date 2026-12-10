@@ -11,6 +11,7 @@ import { AddFoodSheet, entryMeta, MacroLine, MEALS, MEALS_TO, sumEntries } from 
 import { MealIdeasCard, RecipeSheet, useMealIdeas } from './Recipes';
 import { Icon, type IconName } from './ui/Icon';
 import { afterSheetClosed, Sheet } from './ui/Sheet';
+import { fx } from '../lib/fx';
 
 type Meal = FoodEntry['meal'];
 // ovqat mahali ikonkasi (emoji emas): nonushta, tushlik, kechki, gazak
@@ -68,7 +69,10 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
   const tapGlass = (i: number) => {
     // bo'sh stakan — shu stakangacha to'ldiriladi; oxirgi to'lgani — bo'shatiladi
     const target = i + 1 === glasses ? i : i + 1;
-    if (target !== glasses) addWater((target - glasses) * 250);
+    if (target === glasses) return;
+    // stakan to'ldi — «blup» (me'yorga yetdi — muvaffaqiyat); bo'shatildi — yengil tebranish
+    fx(target < glasses ? 'remove' : target === goalGlasses ? 'success' : 'water');
+    addWater((target - glasses) * 250);
   };
   const ringText = `${left >= 0 ? `${fmtKcal(left)} kkal qoldi` : `${fmtKcal(-left)} kkal ortiqcha`}, ${fmtKcal(eaten)} / ${fmtKcal(np.kcal)} yeyildi`;
 
@@ -132,7 +136,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
           ))}
         </div>
         {isToday ? (
-          <button className="ix-plus1" onClick={() => addWater(250)} aria-label="Bir stakan suv qo‘shish">
+          <button className="ix-plus1" onClick={() => (fx(glasses + 1 === goalGlasses ? 'success' : 'water'), addWater(250))} aria-label="Bir stakan suv qo‘shish">
             +1
           </button>
         ) : (
@@ -192,6 +196,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
                         className="icon-btn"
                         style={{ width: 34, height: 34 }}
                         onClick={() => {
+                          fx('remove');
                           removeFood(e.id);
                           setUndo(e);
                         }}
@@ -219,6 +224,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
           <button
             className="btn btn-secondary btn-xs"
             onClick={() => {
+              fx('add');
               addFood(undo);
               setUndo(null);
             }}

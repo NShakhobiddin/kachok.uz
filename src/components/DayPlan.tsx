@@ -19,6 +19,7 @@ import { Fold } from './ui/Fold';
 import { Icon, type IconName } from './ui/Icon';
 import { afterSheetClosed, Sheet } from './ui/Sheet';
 import { Segmented, Stepper } from './ui/controls';
+import { fx } from '../lib/fx';
 
 export type DayPlanItems = { pe: PlannedExercise; sug: Suggestion }[];
 
@@ -120,6 +121,7 @@ export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems, o: { ful
   const begin = () => {
     if (!day) return;
     // faqat bugungi set soni saqlanadi; RIR va vazn mashg'ulotda shu kontekst bilan qayta hisoblanadi
+    fx('start');
     startWorkout(
       day,
       plan.map(({ pe, sug }) => ({ ...pe, sets: sug.sets })),
@@ -346,10 +348,12 @@ export function MoveSheet({
     if (scope === 'week') {
       const prev = weekMoves;
       setWeekMoves({ week, moves: { ...(prev?.week === week ? prev.moves : {}), [day.id]: chosen.weekday } });
+      fx('success');
       onMoved?.(`«${day.title}» shu hafta ${name(chosen.weekday)}ga ko‘chirildi`, () => setWeekMoves(prev));
     } else {
       const from = base.find((d) => d.id === day.id)?.weekday ?? day.weekday;
       moveDay(day.id, chosen.weekday);
+      fx('success');
       onMoved?.(`«${day.title}» endi har hafta ${name(chosen.weekday)} kuni`, () => moveDay(day.id, from));
     }
     setPick(null);

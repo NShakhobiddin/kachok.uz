@@ -20,6 +20,7 @@ import { DAYS, DAYS_SHORT } from '../lib/date';
 import { useIsPro } from '../lib/features';
 import { useStore } from '../store/useStore';
 import type { Method, Profile, Program } from '../types';
+import { fx } from '../lib/fx';
 
 export default function ProgramPage() {
   const program = useStore((s) => s.program);
@@ -188,7 +189,7 @@ export default function ProgramPage() {
                 {DAYS_SHORT.map((d, i) => {
                   const other = days.find((x) => x.weekday === i && x.id !== sel.id);
                   return (
-                    <button key={d} className={`chip ${sel.weekday === i ? 'on' : ''}`} aria-pressed={sel.weekday === i} onClick={() => moveDay(sel.id, i)} title={other ? `«${other.title}» bilan almashadi` : undefined}>
+                    <button key={d} className={`chip ${sel.weekday === i ? 'on' : ''}`} aria-pressed={sel.weekday === i} onClick={() => sel.weekday !== i && (fx('select'), moveDay(sel.id, i))} title={other ? `«${other.title}» bilan almashadi` : undefined}>
                       {d}
                     </button>
                   );

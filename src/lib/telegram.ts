@@ -40,7 +40,7 @@ interface TgWebApp {
   requestContact?: (cb?: (shared: boolean) => void) => void;
   BackButton: TgButton;
   SettingsButton?: TgButton;
-  HapticFeedback?: { impactOccurred: (s: Haptic) => void; notificationOccurred: (t: Notice) => void };
+  HapticFeedback?: { impactOccurred: (s: Haptic) => void; notificationOccurred: (t: Notice) => void; selectionChanged?: () => void };
 }
 
 declare global {
@@ -94,18 +94,53 @@ export function initTelegram() {
 }
 
 /** Tebranish: Telegram'da uning haptic API'si (iPhone'da ham ishlaydi), aks holda navigator.vibrate */
-// tick — surishda yarmidan o'tdi; set — set bajarildi (yumshoq «tuk-tuk»); exercise — mashq tugadi; record — rekord; done — dam tugadi
-const PATTERN = { tick: 25, set: [22, 70, 34], exercise: [30, 60, 30, 60, 60], done: [200, 100, 200], record: [40, 60, 40, 60, 120] };
+// tick — yengil «tuk» (surish, ± tugma); select — tanlov o'zgardi; set — set bajarildi (yumshoq «tuk-tuk»);
+// add — nimadir qo'shildi; water — suv; start — mashg'ulot boshlandi; exercise — mashq tugadi; finish — mashg'ulot yakunlandi;
+// record — rekord; done — dam tugadi; warn — ehtiyot bo'ling (o'chirish, bekor qilish); remove — olib tashlandi
+const PATTERN = {
+  tick: 12,
+  select: 8,
+  set: [22, 70, 34],
+  add: [18, 60, 24],
+  water: [14, 50, 20],
+  start: [30, 80, 40],
+  exercise: [30, 60, 30, 60, 60],
+  finish: [40, 80, 40, 80, 160],
+  done: [200, 100, 200],
+  record: [40, 60, 40, 60, 120],
+  warn: [60, 80, 60],
+  remove: 30,
+};
+export type HapticKind = keyof typeof PATTERN;
 /** Telegram haptik ketma-ketligi: [kechikish ms, zarba] — iPhone'da navigator.vibrate yo'q, faqat shu ishlaydi */
-const TG_SEQ: Record<keyof typeof PATTERN, [number, Haptic | Notice][]> = {
+const TG_SEQ: Record<HapticKind, [number, Haptic | Notice | 'select'][]> = {
   tick: [[0, 'light']],
+  select: [[0, 'select']],
   set: [
     [0, 'medium'],
     [90, 'soft'],
   ],
+  add: [
+    [0, 'light'],
+    [70, 'soft'],
+  ],
+  water: [
+    [0, 'soft'],
+    [60, 'light'],
+  ],
+  start: [
+    [0, 'medium'],
+    [110, 'heavy'],
+  ],
   exercise: [
     [0, 'success'],
     [160, 'medium'],
+  ],
+  finish: [
+    [0, 'success'],
+    [200, 'heavy'],
+    [330, 'medium'],
+    [450, 'light'],
   ],
   done: [[0, 'success']],
   record: [
@@ -113,8 +148,10 @@ const TG_SEQ: Record<keyof typeof PATTERN, [number, Haptic | Notice][]> = {
     [180, 'heavy'],
     [300, 'medium'],
   ],
+  warn: [[0, 'warning']],
+  remove: [[0, 'rigid']],
 };
-export function haptic(kind: keyof typeof PATTERN) {
+export function haptic(kind: HapticKind) {
   const tg = telegram();
   try {
     if (tg?.HapticFeedback && tg.isVersionAtLeast('6.1')) {
@@ -123,6 +160,7 @@ export function haptic(kind: keyof typeof PATTERN) {
         const fire = () => {
           try {
             if (k === 'success' || k === 'warning' || k === 'error') hf.notificationOccurred(k);
+            else if (k === 'select') (hf.selectionChanged ?? (() => hf.impactOccurred('light')))();
             else hf.impactOccurred(k);
           } catch {
             /* eski Telegram */

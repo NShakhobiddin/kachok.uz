@@ -7,12 +7,9 @@ import { ILLUSTRATIONS } from '../data/illustrations';
 import { ROUTINE_MAP, TRANSITION_SEC, stretchSteps } from '../data/routines';
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
-import { playTones } from '../lib/sound';
+import { fx } from '../lib/fx';
 
 type Phase = 'prep' | 'hold' | 'done';
-
-/** Qisqa signal: poza tugadi */
-const beep = (freq = 880, ms = 160) => playTones([[freq, 0, ms / 1000]], 0.08);
 
 /** Cho'zilish taymeri: har poza uchun tayyorlanish → ushlash, tomonlar alohida */
 export default function StretchPlayer() {
@@ -20,7 +17,6 @@ export default function StretchPlayer() {
   const r = ROUTINE_MAP[id];
   const steps = useMemo(() => (r ? stretchSteps(r) : []), [r]);
   const back = useBack(`/routine/${id}`);
-  const settings = useStore((s) => s.settings);
   const addStretch = useStore((s) => s.addStretch);
 
   const [idx, setIdx] = useState(0);
@@ -30,20 +26,14 @@ export default function StretchPlayer() {
   const endsAt = useRef(Date.now() + 5000);
   const held = useRef(0);
   const logged = useRef(false);
-
-  const signal = useCallback(
-    (freq?: number) => {
-      if (settings.sound) beep(freq);
-      if (settings.vibrate) navigator.vibrate?.(180);
-    },
-    [settings.sound, settings.vibrate],
-  );
+  const counted = useRef(0);
 
   const go = useCallback((i: number, p: Phase, sec: number) => {
     setIdx(i);
     setPhase(p);
     setLeft(sec);
     endsAt.current = Date.now() + sec * 1000;
+    counted.current = 0;
   }, []);
 
   const finish = useCallback(() => {
@@ -57,21 +47,28 @@ export default function StretchPlayer() {
   // keyingi bosqich: tayyorlanish → ushlash → keyingi pozaga tayyorlanish → … → tugadi
   const advance = useCallback(() => {
     if (phase === 'prep') {
-      signal(660);
+      // ushlash boshlandi — «oldinga»
+      fx('start');
       go(idx, 'hold', steps[idx].sec);
     } else if (phase === 'hold') {
       held.current += steps[idx].sec;
-      signal();
+      // poza tugadi — yumshoq ikki nota; hammasi tugadi — yakun kuyi
+      fx(idx + 1 >= steps.length ? 'finish' : 'set');
       if (idx + 1 >= steps.length) finish();
       // o'sha pozaning ikkinchi tomoni — qisqa tanaffus
       else go(idx + 1, 'prep', steps[idx + 1].ex.id === steps[idx].ex.id ? 4 : TRANSITION_SEC);
     }
-  }, [phase, idx, steps, go, signal, finish]);
+  }, [phase, idx, steps, go, finish]);
 
   useEffect(() => {
     if (phase === 'done' || paused) return;
     const t = setInterval(() => {
       const s = Math.max(0, Math.ceil((endsAt.current - Date.now()) / 1000));
+      // ushlashning oxirgi 3 soniyasi — yengil «tik»
+      if (phase === 'hold' && s >= 1 && s <= 3 && counted.current !== s) {
+        counted.current = s;
+        fx('countdown');
+      }
       setLeft(s);
       if (s <= 0) advance();
     }, 250);

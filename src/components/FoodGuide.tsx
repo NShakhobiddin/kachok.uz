@@ -22,6 +22,7 @@ import { FoodIcon } from './ui/FoodIcon';
 import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
 import { Sheet } from './ui/Sheet';
+import { fx } from '../lib/fx';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const PAGE = 15;
@@ -193,6 +194,7 @@ function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: Me
         setMeal={setMeal}
         added={added}
         onAdd={() => {
+          fx('add');
           addFood({ id: uid(), date: isoDate(), meal, foodId: d.id, name: d.food.name, g, label: qty(k), ...v });
           setAdded(true);
         }}

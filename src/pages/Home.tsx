@@ -27,6 +27,7 @@ import { useNutrition } from '../lib/useNutrition';
 import { dotState, useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import type { Exercise, MuscleId } from '../types';
+import { fx } from '../lib/fx';
 
 const REST_IMG = `${import.meta.env.BASE_URL}illustrations/hamstring-stretch.webp`;
 type Mode = 'active' | 'start' | 'done' | 'empty' | 'trained' | 'rest';
@@ -292,7 +293,7 @@ export default function Home() {
               aria-selected={sel === i}
               aria-label={`${DAYS[i]}${i === t.today ? ' (bugun)' : ''}: ${planned ? planned.title : 'dam olish'}${done ? ', bajarildi' : planned && t.doneAt.has(planned.id) ? ', boshqa kuni bajarildi' : ''}`}
               className={`${state} ${i === t.today ? 'today' : ''} ${sel === i ? 'sel' : ''}`}
-              onClick={() => setSel(i)}
+              onClick={() => (i !== sel && fx('select'), setSel(i))}
             >
               <small>{d}</small>
               <b className="num">{addDays(ws, i).getDate()}</b>
@@ -315,7 +316,11 @@ export default function Home() {
           if (!s0) return;
           const dx = e.changedTouches[0].clientX - s0.x;
           const dy = e.changedTouches[0].clientY - s0.y;
-          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) setSel((v) => Math.min(6, Math.max(0, v + (dx < 0 ? 1 : -1))));
+          if (!(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5)) return;
+          const to = Math.min(6, Math.max(0, sel + (dx < 0 ? 1 : -1)));
+          if (to === sel) return;
+          fx('select');
+          setSel(to);
         }}
       >
         <section className={`kp-sum ${isToday && (mode === 'start' || mode === 'active') ? 'hot' : ''} ${cardTo ? 'link' : ''}`}>
@@ -367,6 +372,7 @@ export default function Home() {
                   className="btn btn-success btn-sm grow"
                   onClick={() => {
                     const log = finishWorkout();
+                    if (log) fx('finish');
                     if (log) nav(`/summary/${log.id}`, { state: { fresh: true } });
                   }}
                 >
@@ -374,7 +380,7 @@ export default function Home() {
                 </button>
               )}
               {discard.armed ? (
-                <button className="btn btn-danger btn-sm grow" onClick={() => discard.ready() && discardWorkout()}>
+                <button className="btn btn-danger btn-sm grow" onClick={() => discard.ready() && (fx('warn'), discardWorkout())}>
                   Ha, o‘chirilsin
                 </button>
               ) : (
@@ -464,6 +470,7 @@ export default function Home() {
         current={t.readinessToday}
         onClose={() => setMoodOpen(false)}
         onPick={(v) => {
+          fx('select');
           setReadiness(v);
           setMoodOpen(false);
         }}
@@ -518,6 +525,8 @@ function HomeAll({
   const mood = readiness === undefined ? 'Bugun qandaysiz?' : readiness < 2.5 ? 'Charchagan' : readiness < 4 ? 'Odatdagidek' : 'Zo‘r';
 
   const drink = () => {
+    // stakan qo'shildi — «blup»; kunlik me'yorga yetdi — muvaffaqiyat
+    fx(glasses + 1 === glassesGoal ? 'success' : 'water');
     addWater(250);
     setToast({ text: `Suv: ${glasses + 1} / ${glassesGoal} stakan`, revert: () => addWater(-250) });
   };

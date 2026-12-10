@@ -12,6 +12,7 @@ import { isoDate } from '../lib/date';
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
 import type { Exercise, PlannedExercise } from '../types';
+import { fx } from '../lib/fx';
 
 const LEVEL = ['', 'Oson', 'O‘rta'];
 const eqName = (id: string) => EQUIPMENT.find((e) => e.id === id)?.name ?? id;
@@ -239,6 +240,7 @@ export function RoutineView() {
       rir: 2,
       restSec: r.rest ?? 45,
     }));
+    fx('start');
     startWorkout(null, plan, readiness, undefined, r.title);
     nav('/workout');
   };

@@ -31,14 +31,12 @@ import { PainCheck } from '../components/PainCheck';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { safetyFor } from '../data/safety';
 import { loadJump, needsPreSetCheck, reducedLoad } from '../engine/safety';
-import { chime } from '../lib/sound';
-import { confirmDialog, haptic } from '../lib/telegram';
+import { fx } from '../lib/fx';
+import { confirmDialog } from '../lib/telegram';
 import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
 import { ActiveSetBg } from '../components/ActiveSetBg';
 import { OfflineBanner } from '../components/States';
 
-/** Dam tugadi: «din-din-don» qo'ng'iroqcha (umumiy ovoz konteksti — iOS'da ham eshitiladi) */
-const beep = () => chime('rest');
 
 /** shundan ko'p vaqt oldin tugagan dam (ilova qayta ochilganda) — signalsiz yopiladi */
 const STALE_REST_MS = 60 * 1000;
@@ -173,6 +171,18 @@ export default function Workout() {
   // Ilova ancha keyin ochilsa (eski, saqlangan taymer) — signalsiz yopiladi.
   const restEndsAt = active?.restEndsAt ?? null;
   const restExpired = remaining !== null && remaining <= 0;
+  // dam tugashiga 3, 2, 1 soniya — yengil «tik» (har soniyada bir marta)
+  const restLeft = remaining !== null && remaining > 0 ? Math.ceil(remaining) : null;
+  const counted = useRef<number | null>(null);
+  useEffect(() => {
+    if (restLeft === null || restLeft > 3) {
+      counted.current = null;
+      return;
+    }
+    if (counted.current === restLeft) return;
+    counted.current = restLeft;
+    fx('countdown');
+  }, [restLeft]);
   useEffect(() => {
     if (!restExpired || restEndsAt === null) return;
     if (Date.now() - restEndsAt > STALE_REST_MS) {
@@ -181,9 +191,8 @@ export default function Workout() {
     }
     if (restAlerted.current !== restEndsAt) {
       restAlerted.current = restEndsAt;
-      const { vibrate: vib, sound } = useStore.getState().settings;
-      if (vib) haptic('done');
-      if (sound) beep();
+      // «din-din-don» va tebranish (sozlamaga bo'ysunadi)
+      fx('rest');
     }
     const t = setTimeout(() => useStore.getState().stopRest(), 4000);
     return () => clearTimeout(t);
@@ -326,9 +335,7 @@ export default function Workout() {
       }
     }
     // his: set — yengil «tuk-tuk» va ikki nota; mashq tugadi — arpedjio; rekord — to'rt nota
-    const fx = record ? 'record' : exFinished ? 'exercise' : 'set';
-    if (settings.vibrate) haptic(fx);
-    if (settings.sound) chime(fx);
+    fx(record ? 'record' : exFinished ? 'exercise' : 'set');
     const lastSetOfWorkout = isLast && exLog.sets.every((x, k) => x.done || k === j);
     if (!lastSetOfWorkout) st.startRest(pe?.restSec ?? 90);
     const next = exLog.sets.findIndex((x, k) => k > j && !x.done);
@@ -636,7 +643,7 @@ export default function Workout() {
               </div>
             )}
             <div className="row" style={{ borderTop: '1px solid var(--line)' }}>
-              <button className="btn btn-ghost btn-sm grow" onClick={() => st.addSet(idx)}>
+              <button className="btn btn-ghost btn-sm grow" onClick={() => (fx('tap'), st.addSet(idx))}>
                 <Icon name="plus" size={16} /> Set qo‘shish
               </button>
             </div>
@@ -663,7 +670,7 @@ export default function Workout() {
           <button className="btn btn-primary btn-xl btn-block wo2-ready" onClick={() => st.setActiveIndex(idx + 1)}>
             Tayyorman
           </button>
-          <button className="btn btn-ghost btn-block" onClick={() => st.addSet(idx)} aria-label={`${ex.name}: yana bir set qo‘shish`}>
+          <button className="btn btn-ghost btn-block" onClick={() => (fx('tap'), st.addSet(idx))} aria-label={`${ex.name}: yana bir set qo‘shish`}>
             <Icon name="plus" size={16} /> Yana bir set qo‘shish
           </button>
         </motion.div>
@@ -758,7 +765,7 @@ export default function Workout() {
                     </div>
                   );
                 })}
-                <button className="wo3-add" onClick={() => st.addSet(idx)}>
+                <button className="wo3-add" onClick={() => (fx('tap'), st.addSet(idx))}>
                   <Icon name="plus" size={16} /> Set qo‘shish
                 </button>
               </div>
@@ -843,7 +850,7 @@ export default function Workout() {
           {warnBox}
           {nextBox}
           {!list && (allDoneHere || exLog.sets.length === 0) && (
-            <button className="btn btn-ghost btn-block" onClick={() => st.addSet(idx)}>
+            <button className="btn btn-ghost btn-block" onClick={() => (fx('tap'), st.addSet(idx))}>
               <Icon name="plus" size={16} /> Yana bir set
             </button>
           )}
@@ -993,7 +1000,7 @@ export default function Workout() {
                 ...(table ? ([['info', 'Texnika', 'Qanday bajariladi, ko‘p uchraydigan xatolar', () => setTechOpen(true)]] as const) : ([['target', 'Bugungi maqsad', 'Nima uchun shu vazn, isinish va grifga disklar', () => setTargetOpen(true)]] as const)),
                 ['chart', 'O‘tgan natijalar', 'Avvalgi mashg‘ulotlardagi vazn va takrorlar', () => setHistoryOpen(true)],
                 ...(!table && cur >= 0 ? ([['list', 'Set turi', 'Isinish, drop-set, chegaragacha yoki o‘chirish', () => setTypeFor(cur)]] as const) : []),
-                ...(!table ? ([['plus', 'Set qo‘shish', 'Shu mashqqa yana bitta set', () => st.addSet(idx)]] as const) : []),
+                ...(!table ? ([['plus', 'Set qo‘shish', 'Shu mashqqa yana bitta set', () => (fx('tap'), st.addSet(idx))]] as const) : []),
                 ...(active.log.exercises.length > 1
                   ? ([
                       [
@@ -1200,6 +1207,7 @@ export default function Workout() {
             initialPain={active.log.painEx}
             onDiscard={() => {
               leaving.current = true;
+              fx('warn');
               st.discardWorkout();
               nav('/');
             }}
@@ -1208,6 +1216,7 @@ export default function Workout() {
               if (withFilled) st.markFilledDone();
               if (saveDay && dayEdits && active.log.dayId) st.applyWorkoutToDay(active.log.dayId, dayEdits);
               const log = st.finishWorkout(fb);
+              if (log) fx('finish');
               setFinishOpen(false);
               nav(log ? `/summary/${log.id}` : '/', { replace: true, state: log ? { fresh: true } : undefined });
             }}
@@ -1300,6 +1309,7 @@ function BigStepper({
     return decimal ? Math.round(v * 100) / 100 : Math.round(v);
   };
   const bump = (d: number) => {
+    fx('tap');
     setDraft(null);
     onValue(Math.min(max, Math.max(min, Math.round((cur + d) * 100) / 100)));
   };

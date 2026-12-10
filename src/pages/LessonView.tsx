@@ -9,6 +9,7 @@ import { sourceById } from '../data/sources';
 import { useStore } from '../store/useStore';
 import { useBack } from '../lib/useBack';
 import { NotFound } from '../components/NotFound';
+import { fx } from '../lib/fx';
 
 export default function LessonView() {
   const { id } = useParams();
@@ -119,6 +120,7 @@ export default function LessonView() {
             className="btn btn-success grow"
             disabled={!allAnswered}
             onClick={() => {
+              fx('success');
               completeLesson(lesson.id);
               nav(`/lesson/${next.id}`, { replace: true });
               setI(0);

@@ -19,6 +19,7 @@ import { RecipeSheet, useMealIdeas } from './Recipes';
 import { FoodIcon } from './ui/FoodIcon';
 import { Icon, type IconName } from './ui/Icon';
 import { Note } from './ui/Fold';
+import { fx } from '../lib/fx';
 
 /** bo'lim belgilari — emoji o'rniga ilovaning bir xil ikonkalari */
 const CAT_ICON: Record<Category, IconName> = { dish: 'plate', quick: 'clock', protein: 'dumbbell', light: 'moon' };
@@ -114,6 +115,7 @@ export function FoodCatalog({
       if (!r) return;
       addFood({ id, date: isoDate(), meal, foodId: it.foodId, name: r.name, label: '1 porsiya', kcal: r.kcal, p: r.p, f: r.f, c: r.c });
     }
+    fx('add');
     setToast({ id, text: `${MEALS_TO[meal]} qo‘shildi: ${it.name} · ${it.kcal} kkal` });
   };
   const card = (it: CatalogItem) => <FoodCard key={`${it.kind}:${it.id}`} it={it} meal={meal} onOpen={() => open(it)} onAdd={() => quickAdd(it)} />;
@@ -247,6 +249,7 @@ export function FoodCatalog({
           <button
             className="small strong accent-text"
             onClick={() => {
+              fx('remove');
               removeFood(toast.id);
               setToast(null);
             }}

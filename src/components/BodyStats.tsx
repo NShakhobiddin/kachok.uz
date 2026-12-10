@@ -9,6 +9,7 @@ import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
 import { Sheet } from './ui/Sheet';
 import { Stepper } from './ui/controls';
+import { fx } from '../lib/fx';
 
 const SCALE = [0.35, 0.7] as const;
 const TONE = { good: 'var(--green)', warn: 'var(--yellow)', bad: 'var(--red)' } as const;
@@ -156,6 +157,7 @@ function MeasureSheet({ open, onClose }: { open: boolean; onClose: () => void })
   const save = () => {
     const e: Partial<Record<MeasureKey, number>> = {};
     touched.forEach((k) => (e[k] = vals[k]));
+    fx('add');
     addBody({ date: isoDate(), ...e });
     onClose();
   };
