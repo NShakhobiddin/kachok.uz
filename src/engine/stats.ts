@@ -282,6 +282,6 @@ export function volumeComparison(kg: number): { text: string; next?: string } {
   const times = kg / best[0];
   return {
     text: times >= 2 ? `${Math.floor(times)} ta ${best[1]}` : `bitta ${best[1]}`,
-    next: nxt ? `${nxt[1]} — ${Math.round((nxt[0] - kg) / 100) / 10} t qoldi` : undefined,
+    next: nxt ? `${nxt[1]} — ${String(Math.round((nxt[0] - kg) / 100) / 10).replace('.', ',')} t qoldi` : undefined,
   };
 }

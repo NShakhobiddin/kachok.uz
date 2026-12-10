@@ -173,7 +173,8 @@ export function nextRecord(exId: string, logs: WorkoutLog[], barKg?: number): { 
   if (kgW > heaviest) out.weight = { kg: kgW, reps: Math.max(1, Math.min(12, Math.floor(30 * (best.e1rm / kgW - 1)))) };
   const need = best.e1rm * PR_MARGIN;
   const r = Math.floor(30 * (need / best.kg - 1)) + 1;
-  if (r > best.reps && r <= 15) out.reps = { kg: best.kg, reps: r };
+  // rekord hisobi (stats: Epley 12 takrorgacha) 12 dan ortiq takrorni sanamaydi — bunday maqsad hech qachon rekord bo'lmasdi
+  if (r > best.reps && r <= 12) out.reps = { kg: best.kg, reps: r };
   return out.weight || out.reps ? out : null;
 }
 

@@ -85,7 +85,15 @@ export interface WeekMoves {
 /** Shu haftaga ko'chirilgan kunlar (boshqa haftada — o'zgarishsiz) */
 export function applyWeekMoves(days: WorkoutDay[], wm: WeekMoves | undefined | null, week: string): WorkoutDay[] {
   if (!wm || wm.week !== week) return days;
-  return days.map((d) => (wm.moves[d.id] !== undefined ? { ...d, weekday: wm.moves[d.id] } : d)).sort((a, b) => a.weekday - b.weekday);
+  const out = days.map((d) => (wm.moves[d.id] !== undefined ? { ...d, weekday: wm.moves[d.id] } : d));
+  // to'qnashuv: ko'chirilgan kun boshqa kun bilan bir kunga tushdi (keyin doimiy jadval o'zgardi, kun qo'shildi,
+  // dastur qayta tuzildi) — ikki mashg'ulot bitta kunda ko'rinmay qolmasin: ko'chirish bekor, kun o'z joyiga qaytadi
+  for (let i = 0; i < out.length; i++) {
+    if (out[i].weekday === days[i].weekday) continue;
+    const clash = out.some((x, j) => j !== i && x.weekday === out[i].weekday);
+    if (clash && !out.some((x, j) => j !== i && x.weekday === days[i].weekday)) out[i] = days[i];
+  }
+  return out.sort((a, b) => a.weekday - b.weekday);
 }
 
 /** Ko'chirish mumkin bo'lgan kunlar: bugundan keyingi, rejada mashg'ulot yo'q kunlar; qo'shnisida mashg'ulot bo'lsa — ketma-ket */

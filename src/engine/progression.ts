@@ -130,7 +130,10 @@ export function startEstimate(ex: Exercise, bodyKg: number, sex: Sex, level: Lev
   const ratio = sex === 'male' ? r[0] : r[1];
   if (!ratio) return null;
   const mult = level === 'beginner' ? 1 : level === 'intermediate' ? 1.25 : 1.5;
-  return bodyKg * ratio * mult;
+  // kuch tana vazniga to'g'ri chiziqli emas (allometrik, ~vazn^2/3): og'ir odamda (120+ kg) chiziqli hisob
+  // boshlovchiga haddan tashqari og'ir vazn berardi. Faqat kamaytiradi — 80 kg gacha o'zgarishsiz
+  const scale = Math.min(1, Math.cbrt(80 / Math.max(1, bodyKg)));
+  return bodyKg * ratio * mult * scale;
 }
 
 export function startingWeight(ex: Exercise, bodyKg: number, sex: Sex, level: Level, barKg = DEFAULT_BAR_KG): number | null {
@@ -319,11 +322,15 @@ function suggestLinear(ex: Exercise, pe: PlannedExercise, hist: History, ctx: Su
       const inc = grind ? step / 2 : step;
       out.kg = nextLoad(ex, top, inc, bar);
       out.kind = out.kg > top ? 'up' : 'same';
+      // yarim qadam jihozda yo'q (gantel/trenajyor qadami) — qadam aslida kichraymadi, shunday deb aldamaymiz
+      const smaller = grind && out.kg < nextLoad(ex, top, step, bar);
       out.reason =
         out.kg <= top
           ? `Bu eng og‘ir yuk (${fmtKg(top)} kg) — takrorlarni oshiring.`
           : grind
-            ? `+${fmtKg(out.kg - top)} kg: barcha takrorlar bajarildi, lekin chegarada — qadam kichraytirildi.`
+            ? smaller
+              ? `+${fmtKg(out.kg - top)} kg: barcha takrorlar bajarildi, lekin chegarada — qadam kichraytirildi.`
+              : `+${fmtKg(out.kg - top)} kg: barcha takrorlar bajarildi, lekin chegarada — bu eng kichik qadam. Qiyin bo‘lsa, shu vaznni yana bir marta takrorlang.`
             : `+${fmtKg(out.kg - top)} kg: o‘tgan safar ${work.length}×${pe.repMin} to‘liq bajarildi. Chiziqli progressiya — har safar og‘irroq.`;
     } else if (missPrev) {
       out.kg = roundLoad(ex, top * 0.9, bar);
@@ -339,7 +346,10 @@ function suggestLinear(ex: Exercise, pe: PlannedExercise, hist: History, ctx: Su
       out.kg = top;
       out.kind = 'same';
       out.reason = `Shu vaznni takrorlang: maqsad — barcha setlarda ${pe.repMin} takror.`;
-      capLone(ex, last, pe.repMin, pe.rir, out, top, bar);
+      // birinchi yetmaslik (105×4 o'tgan safargi 100×5 dan keyin) — Rippetoe: shu vazn takrorlanadi, kamaytirilmaydi.
+      // 1RM cheklovi faqat bu takror soni hali hech bajarilmagan bo'lsa (masalan, og'ir 3 takrorlik blokdan keyin)
+      const reachedBefore = hist.slice(1).some((h) => h.sets.some((s) => s.reps >= pe.repMin));
+      if (!reachedBefore) capLone(ex, last, pe.repMin, pe.rir, out, top, bar);
     }
   }
   return out;

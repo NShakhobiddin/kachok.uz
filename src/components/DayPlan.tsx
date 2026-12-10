@@ -32,8 +32,9 @@ export const READY = [
 /** "3 × 5 · 25 kg" — bugungi tavsiya bo'yicha (tayyorlik va yengil hafta hisobga olingan) */
 export function rx(pe: PlannedExercise, sug: Suggestion | undefined, timed?: boolean): string {
   const sets = sug?.sets ?? pe.sets;
-  const reps = pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`;
-  const kg = sug?.kg ? ` · ${fmtKg(sug.kg).replace('.', ',')} kg` : '';
+  // kuch blokida takror haftaga qarab o'zgaradi (6→5→4→3) — dasturdagi 1-hafta oralig'i emas, tavsiyaniki
+  const reps = pe.scheme === 'block' && sug ? `${sug.reps}` : pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`;
+  const kg = sug?.kg ? ` · ${fmtKg(sug.kg)} kg` : '';
   return `${sets} × ${reps}${timed ? ' s' : ''}${kg}`;
 }
 

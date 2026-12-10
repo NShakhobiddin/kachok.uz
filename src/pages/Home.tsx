@@ -151,7 +151,7 @@ export default function Home() {
           ? 'Bugun mashq qildingiz'
           : isToday
             ? `Bugun, ${DAYS[sel].toLowerCase()}`
-            : `${DAYS[sel]}${past && mode === 'start' ? ', o‘tkazib yuborilgan' : ''}`;
+            : `${DAYS[sel]}${past && mode === 'start' && !t.beforeStart(sel) ? ', o‘tkazib yuborilgan' : ''}`;
   const heading = comeback ? `${daysSince} kun bo‘ldi` : restLike ? (mode === 'trained' || (isToday && t.trainedToday) ? 'Barakalla! Endi tiklanish' : 'Dam olish kuni') : mode === 'empty' ? 'Bu kun hali bo‘sh' : title;
   const meta = comeback
     ? '15 daqiqadan boshlaymizmi?'

@@ -35,14 +35,15 @@ function apply(info: CloudInfo) {
 }
 
 export async function fetchCloud(): Promise<CloudInfo> {
-  const info = await scall<CloudInfo>('account');
+  // vaqt mintaqasi ham yuboriladi: bot kartasi «bugun»ni shu qurilma soati bo'yicha hisoblaydi
+  const info = await scall<CloudInfo>('account', { tzOffset: -new Date().getTimezoneOffset() });
   apply(info);
   return info;
 }
 
 /** Ro'yxatdan o'tish; keyin darhol bulutga saqlanadi (yangi qurilmada — bulutdagisi tiklanadi) */
 export async function registerCloud(): Promise<CloudInfo> {
-  const info = await scall<CloudInfo>('register');
+  const info = await scall<CloudInfo>('register', { tzOffset: -new Date().getTimezoneOffset() });
   emit('account_registered', { phone: !!info.phone });
   apply(info);
   await syncNow();

@@ -93,7 +93,10 @@ export function formulaTdee(p: Profile): number {
 export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number): NutritionPlan {
   const b = bmr(p.sex, p.weightKg, p.heightCm, p.age);
   const tdee = tdeeOverride ?? formulaTdee(p);
-  const floor = kcalFloor(p.sex, b);
+  // juda kichik sarf (keksa, past bo'yli, kam harakat): 1200/1500 minimumi sarfdan ham yuqori bo'lib qolishi mumkin —
+  // ozish/saqlash maqsadida bu ortiqcha kaloriya (vazn qo'shish) bo'lardi. Bunday holda pastki chegara — sarfning o'zi
+  const nonSurplus = p.goal === 'fatLoss' || p.goal === 'recomp' || p.goal === 'health';
+  const floor = nonSurplus ? Math.min(kcalFloor(p.sex, b), Math.round(tdee)) : kcalFloor(p.sex, b);
   const adjust = tdeeOverride !== undefined ? 0 : clampKcalAdjust(kcalAdjust);
   const notes: string[] = [];
   let kcal: number;
@@ -110,6 +113,8 @@ export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number)
     const sp = surplusPct(p.goal, p.level);
     kcal = tdee * (1 + sp);
     ratePct = p.goal === 'muscle' ? (p.level === 'beginner' ? 0.4 : 0.25) : p.goal === 'strength' ? 0.15 : p.goal === 'recomp' ? -0.15 : 0;
+    // rekompozitsiyada kamomad pastki chegara tufayli yo'qolgan bo'lsa — vazn o'zgarmaydi deb ko'rsatamiz
+    if (p.goal === 'recomp' && Math.max(floor, kcal) >= tdee) ratePct = 0;
   }
   kcal += adjust;
   if (kcal < floor) {
@@ -154,7 +159,14 @@ export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number)
   const weeklyChangeKg = Math.round((ratePct / 100) * p.weightKg * 100) / 100;
 
   if (p.goal === 'muscle') notes.push('Haftasiga vaznning ~0,25–0,5% qo‘shilishi — asosan mushak, kam yog‘.');
-  if (p.goal === 'fatLoss') notes.push('Haftasiga vaznning ~0,5–0,7% kamayishi — mushakni saqlagan holda yog‘ yo‘qotish uchun optimal.');
+  if (p.goal === 'fatLoss')
+    notes.push(
+      ratePct <= -0.4
+        ? 'Haftasiga vaznning ~0,5–0,7% kamayishi — mushakni saqlagan holda yog‘ yo‘qotish uchun optimal.'
+        : ratePct < 0
+          ? 'Ozish sekinroq bo‘ladi: kaloriya xavfsiz minimumdan pastga tushirilmadi.'
+          : 'Kunlik sarfingiz past — ovqatni yana kamaytirish xavfli. Ozish uchun harakatni oshiring: ko‘proq yurish va muntazam mashg‘ulot.',
+    );
   if (refW < p.weightKg) notes.push(`Oqsil miqdori umumiy vazn emas, mo‘ljal vazn (~${Math.round(refW)} kg) bo‘yicha hisoblandi.`);
 
   return {

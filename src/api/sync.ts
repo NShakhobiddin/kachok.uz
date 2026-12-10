@@ -84,7 +84,10 @@ function merge3(k: string, r: unknown, l: unknown, b: unknown, localWins: boolea
   // serverdagi qiymat turi noto'g'ri bo'lsa (eski/buzuq mijoz) — qurilmadagisi qoladi
   if (r === undefined || r === null || (l !== undefined && (Array.isArray(r) !== Array.isArray(l) || typeof r !== typeof l))) return l;
   if (l === undefined && b === undefined) return r;
-  if (same(l, r) || same(r, b)) return l;
+  // suv/cho'zilish — hisoblagich: ikki qurilmada bir xil qo'shilgan (+250 va +250) «bir xil tahrir» emas, jamlanadi.
+  // Shuning uchun asos ma'lum bo'lsa, «l = r» qisqa yo'li ishlatilmaydi
+  const counter = (k === 'water' || k === 'stretchLog') && isRec(b);
+  if ((!counter && same(l, r)) || same(r, b)) return l;
   if (same(l, b)) return r;
   // ikkala tomonda ham o'zgargan
   if (Array.isArray(r) && Array.isArray(l)) {
@@ -99,12 +102,13 @@ function merge3(k: string, r: unknown, l: unknown, b: unknown, localWins: boolea
       const lv = l[s];
       const bv = bb[s];
       let v: unknown;
-      if (same(lv, rv) || same(rv, bv)) v = lv;
-      else if (same(lv, bv)) v = rv;
-      else if ((k === 'water' || k === 'stretchLog') && typeof rv === 'number' && typeof lv === 'number')
-        // suv va cho'zilish — hisoblagich: ikkala qurilmada qo'shilgani jamlanadi
+      if (counter && typeof rv === 'number' && typeof lv === 'number')
+        // suv va cho'zilish — hisoblagich: har tomondagi o'zgarish (asosga nisbatan) qo'shiladi;
         // asos ma'lum, lekin bu kun unda yo'q — ikkala qurilma ham noldan qo'shgan: jamlanadi
-        v = typeof bv === 'number' ? Math.max(0, rv + lv - bv) : isRec(b) ? rv + lv : Math.max(rv, lv);
+        v = typeof bv === 'number' ? (lv === bv ? rv : rv === bv ? lv : Math.max(0, rv + lv - bv)) : rv + lv;
+      else if (same(lv, rv) || same(rv, bv)) v = lv;
+      else if (same(lv, bv)) v = rv;
+      else if ((k === 'water' || k === 'stretchLog') && typeof rv === 'number' && typeof lv === 'number') v = Math.max(rv, lv); // asos noma'lum
       else v = localWins ? lv : rv;
       if (v !== undefined) out[s] = v;
     }
@@ -185,7 +189,12 @@ function applyRemote(docs: RemoteDoc[], c: Ctx, preferServer: boolean) {
       c.base[k] = d.data;
       continue;
     }
-    if (localNewer) continue;
+    if (localNewer) {
+      // qurilmadagisi qoldi — keyingi yuborish serverdagidan keyingi vaqt bilan ketsin, aks holda server uni jimgina
+      // rad etadi («eskiroq») va ikki nusxa abadiy farq qilib qolardi
+      c.stamps[k] = Math.max(c.stamps[k] ?? 0, d.updatedAt);
+      continue;
+    }
     c.stamps[k] = d.updatedAt;
     if (d.deleted) {
       delete c.hashes[k];
@@ -220,6 +229,8 @@ function applyRemote(docs: RemoteDoc[], c: Ctx, preferServer: boolean) {
     else if (d.kind === 'body') body = [...body.filter((b) => b.date !== d.id), clean as BodyEntry].sort((a, b) => a.date.localeCompare(b.date));
     else if (d.kind === 'active') active = clean as ActiveWorkout;
   }
+  // eskirgan qurilma allaqachon yakunlangan mashg'ulotni «faol» deb qaytarib yubordi — tarixda bor, qayta ochilmaydi
+  if (active && logs.some((l) => l.id === active!.log.id)) active = null;
   // eski mijozdan kelgan haddan tashqari kaloriya tuzatishi chegaraga keltiriladi
   if (meta && typeof meta.kcalAdjust === 'number') meta.kcalAdjust = clampKcalAdjust(meta.kcalAdjust);
   // hafta ko'chirishlari: buzuq qiymat Bugun sahifasini yiqitmasin

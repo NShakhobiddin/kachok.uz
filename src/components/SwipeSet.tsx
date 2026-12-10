@@ -19,6 +19,7 @@ interface Drag {
   k: number;
   t: number;
   dx: number;
+  dy: number;
   on: boolean;
   half: boolean;
 }
@@ -43,7 +44,7 @@ export function useSwipeSets(onComplete: (key: number) => void) {
         if (t === document.activeElement && t.matches('input, textarea')) return; // maydon tahrirlanyapti — matn belgilashga xalaqit bermaymiz
         const el = e.currentTarget;
         const r = el.getBoundingClientRect();
-        drag.current = { key, el, x: e.clientX, y: e.clientY, id: e.pointerId, w: el.offsetWidth, k: r.width / el.offsetWidth || 1, t: performance.now(), dx: 0, on: false, half: false };
+        drag.current = { key, el, x: e.clientX, y: e.clientY, id: e.pointerId, w: el.offsetWidth, k: r.width / el.offsetWidth || 1, t: performance.now(), dx: 0, dy: 0, on: false, half: false };
       },
       onPointerMove: (e: RPointerEvent<HTMLElement>) => {
         const d = drag.current;
@@ -55,7 +56,8 @@ export function useSwipeSets(onComplete: (key: number) => void) {
             drag.current = null; // bu skroll
             return;
           }
-          if (dx < SWIPE_START) return;
+          // faqat aniq gorizontal harakat: qiyshiq skroll siltovi setni bajarib qo'ymasin
+          if (dx < SWIPE_START || dx <= Math.abs(dy)) return;
           d.on = true;
           try {
             d.el.setPointerCapture(d.id);
@@ -64,6 +66,7 @@ export function useSwipeSets(onComplete: (key: number) => void) {
           }
         }
         d.dx = Math.max(0, Math.min(d.w, dx));
+        d.dy = dy;
         const f = fillOf(d.el);
         if (f) {
           f.style.transition = 'none';
@@ -93,7 +96,8 @@ export function useSwipeSets(onComplete: (key: number) => void) {
       if (!d || !d.on) return;
       movedAt.current = performance.now();
       const f = fillOf(d.el);
-      const done = ok && swipeDone(d.dx, d.w, performance.now() - d.t);
+      // boshlangach barmoq ko'proq yuqori/pastga ketgan bo'lsa — bu skroll edi, set bajarilmaydi
+      const done = ok && Math.abs(d.dy) <= d.dx * 0.6 && swipeDone(d.dx, d.w, performance.now() - d.t);
       const fast = reduced();
       if (!f) {
         if (done) cb.current(d.key);

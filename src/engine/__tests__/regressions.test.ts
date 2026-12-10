@@ -13,6 +13,7 @@ import { e1rmFromSet, pct1rm } from '../rpe';
 import { allPRs, detectPRs } from '../stats';
 import { resizeSplit } from '../split';
 import { safetyFor } from '../../data/safety';
+import { applyWeekMoves } from '../today';
 
 const base: Profile = {
   name: 'T',
@@ -642,5 +643,50 @@ describe('2026-11-28 to‘liq audit', () => {
     expect(s.kg).toBe(24);
     expect(s.reps).toBe(50);
     expect(s.auto).toBeFalsy();
+  });
+});
+
+describe('Audit 5: chiziqli progressiya — birinchi yetmaslik', () => {
+  const ex = EXERCISE_MAP['back-squat'];
+  const pe: PlannedExercise = { exerciseId: ex.id, sets: 3, repMin: 5, repMax: 5, rir: 2, restSec: 180, scheme: 'linear' };
+  const five = (kg: number, reps: number[]) => reps.map((r) => ({ kg, reps: r }));
+  it('100×5×3 dan keyin 105×4×3 — 105 takrorlanadi, oxirgi muvaffaqiyatli vazndan pastga tushmaydi', () => {
+    const logs = [wlog('a', '2026-12-05', ex.id, five(100, [5, 5, 5])), wlog('b', '2026-12-08', ex.id, five(105, [4, 4, 4]))];
+    const s = suggest(ex, pe, logs, ctx);
+    expect(s.kg).toBe(105);
+    expect(s.kind).toBe('same');
+  });
+  it('ikki marta ketma-ket yetmasa — 10% ga tushiriladi', () => {
+    const logs = [wlog('a', '2026-12-03', ex.id, five(100, [5, 5, 5])), wlog('b', '2026-12-05', ex.id, five(105, [4, 4, 4])), wlog('c', '2026-12-08', ex.id, five(105, [4, 4, 3]))];
+    expect(suggest(ex, pe, logs, ctx).kind).toBe('down');
+  });
+});
+
+describe('Audit 5: kichik sarfda ozish maqsadi ortiqcha kaloriya bermaydi', () => {
+  it('65 yosh, 152 sm, 48 kg ayol, kam harakat — kaloriya sarfdan oshmaydi', () => {
+    const np = nutritionPlan(prof({ sex: 'female', age: 65, heightCm: 152, weightKg: 48, activity: 'sedentary', goal: 'fatLoss', daysPerWeek: 2, sessionMin: 30 }));
+    expect(np.kcal).toBeLessThanOrEqual(np.tdee);
+    expect(np.notes.join(' ')).not.toMatch(/0,5–0,7%/);
+  });
+  it('oddiy holatda ozish maqsadi o‘zgarmagan: kamomad bor', () => {
+    const np = nutritionPlan(prof({ goal: 'fatLoss' }));
+    expect(np.kcal).toBeLessThan(np.tdee);
+  });
+});
+
+describe('Audit 5: hafta ko‘chirishi va jadval', () => {
+  it('«faqat shu hafta» ko‘chirilgan kun doimiy ko‘chirilgan kun bilan to‘qnashsa — o‘z joyiga qaytadi, hech biri yo‘qolmaydi', () => {
+    const d = (id: string, weekday: number) => ({ id, title: id, focus: '', weekday, exercises: [], estMin: 0 });
+    // d2 shu hafta shanbaga ko'chirilgan, keyin d3 doimiy shanbaga ko'chirilgan
+    const out = applyWeekMoves([d('d1', 0), d('d2', 2), d('d3', 5)], { week: '2026-12-07', moves: { d2: 5 } }, '2026-12-07');
+    expect(out.map((x) => `${x.id}@${x.weekday}`)).toEqual(['d1@0', 'd2@2', 'd3@5']);
+  });
+  it('haftasiga 1 kun: qayta tuzilganda ham 1 kun, tanlangan kunda', () => {
+    const pr = generateProgram(prof({ daysPerWeek: 1, trainingDays: [5] }));
+    expect(pr.days.map((x) => x.weekday)).toEqual([5]);
+  });
+  it('7 kunlik jadval: 6 kunlik shablon tanlangan kunlardan oladi', () => {
+    const pr = generateProgram(prof({ daysPerWeek: 7, trainingDays: [0, 1, 2, 3, 4, 5, 6] }));
+    expect(pr.days.map((x) => x.weekday)).toEqual([0, 1, 2, 3, 4, 5]);
   });
 });

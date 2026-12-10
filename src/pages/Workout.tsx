@@ -9,7 +9,7 @@ import { Figure } from '../components/figure/Figure';
 import { PlateRing } from '../components/PlateRing';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
-import { Sheet } from '../components/ui/Sheet';
+import { Sheet, sheetStack } from '../components/ui/Sheet';
 import { GROUPS, MUSCLES } from '../data/catalog';
 import { FB_TEXT, type MuscleFeedback } from '../engine/meso';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
@@ -56,6 +56,8 @@ export default function Workout() {
   const [lastDone, setLastDone] = useState<{ ex: number; set: number } | null>(null);
   /** jadval: hozirgina bajarilgan set (5 s «Bekor qilish») va shu bilan tugagan mashq (rasm ustida ✓, keyin keyingisi) */
   const [undo, setUndo] = useState<{ ex: number; set: number } | null>(null);
+  /** bajarilgan setning bajarishdan oldingi qiymatlari («mashq-set» kaliti) — belgi qaytarilganda tiklanadi */
+  const preDone = useRef(new Map<string, { kg: number; reps: number; kgSet?: boolean }>());
   const [exDone, setExDone] = useState<number | null>(null);
   const autoNext = useRef(false);
   const [typeFor, setTypeFor] = useState<number | null>(null);
@@ -108,6 +110,10 @@ export default function Workout() {
     setAddKg(false);
     setUndo(null);
     setExDone(null);
+    // oldingi mashq uchun ochilgan oynalar yangi mashqqa tegib ketmasin
+    setTypeFor(null);
+    setMenuOpen(false);
+    setPainOpen(false);
     autoNext.current = false;
   }, [activeIndex]);
 
@@ -222,6 +228,8 @@ export default function Workout() {
   }, [undo]);
   useEffect(() => {
     if (undo || exDone === null || !active || exDone !== active.index || exDone >= active.log.exercises.length - 1) return;
+    // oyna ochiq (set turi, menyu, og'riq) — foydalanuvchi shu mashq bilan ishlayapti, orqasida keyingisiga o'tmaymiz
+    if (sheetStack.size() > 0) return;
     autoNext.current = true;
     setExDone(null);
     st.setActiveIndex(exDone + 1);
@@ -291,7 +299,11 @@ export default function Workout() {
   const completeSet = async (j: number, over?: { kg: number; reps: number }) => {
     const s = exLog.sets[j];
     if (s.done) {
-      st.updateSet(idx, j, { done: false });
+      // belgi qaytarilsa — bajarishdan oldingi qiymatlar ham qaytadi: aks holda ekrandagi kulrang tavsiya
+      // «yozilgan» bo'lib qolib, yakunda «yozilgan setni ham saqlash» bilan bajarilgan deb saqlanardi
+      const pre = preDone.current.get(`${idx}-${j}`);
+      preDone.current.delete(`${idx}-${j}`);
+      st.updateSet(idx, j, pre ? { done: false, kg: pre.kg, reps: pre.reps, kgSet: pre.kgSet } : { done: false });
       // belgi olib tashlandi — "rekord" nishoni ham (vazn o'zgartirilib qayta belgilanishi mumkin)
       setPrSets((p) => p.filter((k) => k !== `${idx}-${j}`));
       return;
@@ -299,8 +311,10 @@ export default function Workout() {
     // qo'lda kiritilgan 0 kg (yuksiz tortilish) — tavsiya bilan almashtirilmaydi;
     // «Set qo'shish» bilan qo'shilgan set bo'sh: belgilanganda oldingi ishchi set qiymati olinadi
     const base = extraBase(j);
-    const kg = over ? over.kg : s.kgSet ? s.kg : s.kg || base?.kg || sug?.kg || 0;
-    const reps = over ? over.reps : s.reps || base?.reps || sug?.reps || pe?.repMin || 0;
+    // isinish seti: ish vazni emas — isinish maqsadi (yoki ish vaznining yarmi)
+    const warm = s.warmup && !over ? effOf(j) : null;
+    const kg = over ? over.kg : s.kgSet ? s.kg : s.kg || (warm ? warm.kg : base?.kg || sug?.kg || 0);
+    const reps = over ? over.reps : s.reps || (warm ? warm.reps : base?.reps || sug?.reps || pe?.repMin || 0);
     // xato yozilgan vazn (80 o'rniga 800) — soxta rekord va keyingi tavsiyalarni buzmasin: avval so'raymiz
     if (kg > 0 && !ex.assisted) {
       const hist = exerciseHistory(ex.id, logs);
@@ -308,6 +322,7 @@ export default function Workout() {
       const limit = bestKg ? bestKg * 1.5 + 20 : sug?.kg ? sug.kg * 2 + 20 : 300;
       if (kg > limit && !(await confirmDialog(`${fmtKg(kg)} kg — avvalgi natijalaringizdan ancha og‘ir. To‘g‘ri yozilganmi?`))) return;
     }
+    preDone.current.set(`${idx}-${j}`, { kg: s.kg, reps: s.reps, kgSet: s.kgSet });
     st.updateSet(idx, j, { kg, reps, done: true });
     const exFinished = exLog.sets.every((x, k) => x.done || k === j);
     if (settings.woTable) {
@@ -318,12 +333,12 @@ export default function Workout() {
     setSel(null);
     let record = false;
     // rekordni darhol aniqlash
-    if (kg > 0 && ex.loadType !== 'bodyweight' && !ex.assisted) {
+    if (kg > 0 && !s.warmup && ex.loadType !== 'bodyweight' && !ex.assisted) {
       const hist = exerciseHistory(ex.id, logs);
       if (hist.length) {
         const best = Math.max(...hist.flatMap((h) => h.sets.map((x) => e1rm(x.kg, x.reps))));
         const bestKg = Math.max(...hist.flatMap((h) => h.sets.map((x) => x.kg)));
-        const doneBefore = exLog.sets.filter((x, k) => x.done && k !== j);
+        const doneBefore = exLog.sets.filter((x, k) => x.done && !x.warmup && k !== j);
         const sessionBest = Math.max(0, ...doneBefore.map((x) => e1rm(x.kg, x.reps)));
         const cur = e1rm(kg, reps);
         if ((cur > best * PR_MARGIN || kg > bestKg) && cur > sessionBest) {
@@ -365,7 +380,9 @@ export default function Workout() {
     // keyingi set vazni — oxirgi bajarilgan ishchi setdan (birinchisini kamaytirgan bo'lsangiz, qolganlari ham shunday)
     const prevW = [...exLog.sets.slice(0, j)].reverse().find((x) => x.done && !x.warmup);
     const typed = s.done || !!s.kgSet || s.kg > 0;
-    const kg = typed ? s.kg : (warmT?.kg ?? (s.warmup ? null : prevW?.kg) ?? extraBase(j)?.kg ?? sug?.kg ?? 0);
+    // isinish maqsadi yo'q isinish seti — ish vaznining yarmi (ish vazni bilan isinish yozilib, soxta rekord bermasin)
+    const warmKg = s.warmup ? (warmT?.kg ?? (sug?.kg ? roundLoad(ex, sug.kg * 0.5, settings.barKg) : 0)) : null;
+    const kg = typed ? s.kg : (warmKg ?? prevW?.kg ?? extraBase(j)?.kg ?? sug?.kg ?? 0);
     const reps = s.reps || warmT?.reps || extraBase(j)?.reps || sug?.reps || pe?.repMin || 0;
     return { kg, reps, typed, no: j + 1 - wb };
   };
@@ -1502,6 +1519,10 @@ function FinishSheet({
   const [discardAsk, setDiscardAsk] = useState(false);
   const [fbOpen, setFbOpen] = useState(false);
   const set = (g: MuscleGroup, k: keyof MuscleFeedback, v: number) => setFb((x) => ({ ...x, [g]: { ...x[g], [k]: v } }));
+  // hooklar — har qanday «return»dan oldin: oyna ochiq turganda sinxron set sonini 0 ga o'zgartirsa, React yiqilmasin
+  // hozir yakunlanayotgan kun hali tarixda yo'q — uni ham «bajarilgan» deb hisoblaymiz (aks holda keyingisi o'zi bo'lib chiqardi)
+  const activeDayId = useStore((s) => s.active?.log.dayId);
+  const next = useMemo(() => nextPlanned(t.days, t.today, new Set([...t.doneDayIds, ...(activeDayId ? [activeDayId] : [])]), t.baseDays), [t, activeDayId]);
   if (doneSets === 0 && filledSets > 0)
     return (
       <div className="stack gap-12">
@@ -1537,9 +1558,6 @@ function FinishSheet({
     { k: 'recovery', q: 'O‘tgan safardan keyin', o: FB_TEXT.recovery },
   ];
   const saved = doneSets + (withFilled ? filledSets : 0);
-  // hozir yakunlanayotgan kun hali tarixda yo'q — uni ham «bajarilgan» deb hisoblaymiz (aks holda keyingisi o'zi bo'lib chiqardi)
-  const activeDayId = useStore((s) => s.active?.log.dayId);
-  const next = useMemo(() => nextPlanned(t.days, t.today, new Set([...t.doneDayIds, ...(activeDayId ? [activeDayId] : [])]), t.baseDays), [t, activeDayId]);
   const save = (
     <button className="btn btn-primary btn-xl btn-block" onClick={() => onFinish({ muscles: complete, pain: painAsk ? pain : [] }, canSaveDay && saveDay, filledSets > 0 && withFilled)}>
       <Icon name="check" size={20} stroke={3} /> Saqlash

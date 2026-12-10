@@ -206,7 +206,8 @@ export function goalDefaults(kind: UserGoal['kind'], ctx: GoalCtx & { goal?: Pro
   }
   if (kind === 'weight') {
     const cur = weightCurrent(ctx.body, ctx.profile) ?? 70;
-    const delta = ctx.goal === 'fatLoss' ? -5 : ctx.goal === 'muscle' ? 3 : -3;
+    // ovqatlanish rejasi bilan bir xil yo'nalish: kuch — oz ortiqcha (+), sog'liq/rekompozitsiya — taxminan shu vazn (biroz kamroq)
+    const delta = ctx.goal === 'fatLoss' ? -5 : ctx.goal === 'muscle' ? 3 : ctx.goal === 'strength' ? 2 : -2;
     return { start: cur, target: Math.round((cur + delta) * 2) / 2 };
   }
   const cur = exerciseId ? liftCurrent(exerciseId, ctx.logs, ctx.now) : null;

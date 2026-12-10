@@ -25,7 +25,7 @@
   --glass-bar: rgb(11 11 12 / 0.7);
 }
 
-:is(.tabbar, .wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+:is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
   background: var(--glass-sheen), var(--glass-fill);
   border-color: transparent;
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-gain));
@@ -51,11 +51,15 @@
   box-shadow: var(--glass-rim), inset 0 0 0 1.5px var(--accent-line), var(--glass-drop);
 }
 
-/* Pastki menyu: kattaroq oyna — ostidan aylanayotgan kontent xira ko'rinadi */
+/* Pastki menyu: kattaroq oyna — ostidan aylanayotgan kontent xira ko'rinadi.
+   Umumiy :is(...) ro'yxatida emas: uning aniqligi (.wo2-head .icon-btn — 0,2,0) bu yerdagi to'q fonni bosib ketardi. */
 .tabbar {
   --glass-blur: 22px;
   background: var(--glass-sheen), rgb(28 28 31 / 0.62);
   border: 0;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-gain));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-gain));
+  box-shadow: var(--glass-rim), var(--glass-drop);
 }
 .tabbar .tab-live {
   box-shadow: 0 0 0 3px rgb(28 28 31 / 0.9);
@@ -95,7 +99,7 @@
 
 /* Oyna effekti ishlamaydigan brauzer yoki «shaffoflikni kamaytirish» yoqilgan — to'q, qattiq yuza */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :is(.tabbar, .wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+  :is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
     background: var(--surface-2);
   }
   .tabbar,
@@ -108,7 +112,7 @@
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :is(.tabbar, .wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+  :is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
     background: var(--surface-2);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

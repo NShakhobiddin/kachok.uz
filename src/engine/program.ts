@@ -242,7 +242,7 @@ const FALLBACK: Partial<Record<Pattern, Pattern[]>> = {
   hinge: ['glute', 'lunge'],
   lunge: ['squat'],
   squat: ['lunge'],
-  biceps: ['vPull'],
+  biceps: ['vPull', 'hPull'],
   triceps: ['hPush'],
 };
 
@@ -392,8 +392,11 @@ export function swapPlanned(pe: PlannedExercise, ex: Exercise, p?: Pick<Profile,
   return { ...manualPlanned(ex, p), sets: pe.sets };
 }
 
+/** taxminiy vaqtga qo'shiladigan umumiy isinish (daqiqa) */
+export const GENERAL_WARMUP_MIN = 8;
+
 export function estimateMinutes(list: PlannedExercise[]): number {
-  return Math.round(8 + list.reduce((a, pe) => a + exerciseMinutes(pe, EX_BY_ID[pe.exerciseId]), 0));
+  return Math.round(GENERAL_WARMUP_MIN + list.reduce((a, pe) => a + exerciseMinutes(pe, EX_BY_ID[pe.exerciseId]), 0));
 }
 
 const FOCUS_SLOT: Record<MuscleGroup, Pattern> = {
@@ -424,9 +427,15 @@ export function generateProgram(p: Profile): Program {
   // o'z taqsimotida og'ir/hajm kunlari yo'q — powerbuilding o'rniga gipertrofiya; qolgan uslublar asosiy mashqlarga ta'sir qiladi
   const method = custom && resolved === 'powerbuilding' ? 'hypertrophy' : resolved;
   const mesoWeeks = methodMeso(method, p.level);
-  const split = custom ? customDays(custom, p) : methodSplit(method, Math.min(6, Math.max(2, p.daysPerWeek)), p.goal);
+  const split0 = custom ? customDays(custom, p) : methodSplit(method, Math.min(6, Math.max(2, p.daysPerWeek)), p.goal);
+  // haftasiga 1 kun: 2 kunlik shablon ikkalasi ham butun tana — birinchisi qoladi (aks holda qayta tuzilganda 2 kun bo'lib qolardi)
+  const td = [...new Set(p.trainingDays)].filter((w) => Number.isInteger(w) && w >= 0 && w <= 6).sort((a, b) => a - b);
+  const split = !custom && td.length === 1 && split0.days.length === 2 ? { ...split0, days: split0.days.slice(0, 1) } : split0;
   const used = new Map<string, number>();
-  const weekdays = p.trainingDays.length === split.days.length ? [...p.trainingDays].sort((a, b) => a - b) : DEFAULT_DAYS[split.days.length];
+  // hafta kunlari — foydalanuvchi tanlaganlaridan; ko'p bo'lsa (7 kun, shablon 6 ta) birinchilari, kam bo'lsa — odatiy kunlardan to'ldiriladi
+  const n = split.days.length;
+  const fill = [...td, ...(DEFAULT_DAYS[n] ?? []), 0, 1, 2, 3, 4, 5, 6].filter((w, i, a) => a.indexOf(w) === i);
+  const weekdays = (td.length >= n ? td.slice(0, n) : fill.slice(0, n)).sort((a, b) => a - b);
   const maxSets = LEVEL_MAX_SETS[p.level];
 
   const built: Built[][] = split.days.map((tpl) => {

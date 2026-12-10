@@ -48,6 +48,8 @@ const MEAL_AT = ['nonushtada', 'tushlikda', 'kechki ovqatda', 'tamaddida'] as co
 export function nextMealIndex(hour: number, eaten: Set<number>): 0 | 1 | 2 | 3 {
   let s = hour < 11 ? 0 : hour < 16 ? 1 : hour < 22 ? 2 : 3;
   while (s < 2 && eaten.has(s)) s += 1;
+  // kechki ovqat ham yozilgan — keyingisi tamaddi (mealIdeas.nextSlot bilan bir xil)
+  if (s === 2 && eaten.has(2)) s = 3;
   return s as 0 | 1 | 2 | 3;
 }
 

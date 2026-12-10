@@ -405,7 +405,7 @@ export async function sendToUsers(input, admin, send = (p) => api.sendMessage(p)
     const u = await db.get(sql`SELECT name FROM ustats WHERE tg_id = ${id}`);
     const first = ((u && u.name) || '').split(' ')[0] || 'do‘stim';
     try {
-      await send({ chat_id: id, text: text.replace(/\{name\}/g, first) });
+      await send({ chat_id: id, text: text.replace(/\{name\}/g, () => first) });
       out.sent++;
       events.push({ event: 'crm_message_sent', timestamp: new Date().toISOString(), user: { telegram_id: id }, properties: { by: admin.id } });
     } catch (e) {

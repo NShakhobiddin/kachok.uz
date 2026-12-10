@@ -375,7 +375,11 @@ export const useStore = create<State>()(
         const prev = get().profile;
         set({ profile: p });
         if (regenerate) {
-          set({ program: generateProgram(p) });
+          const program = generateProgram(p);
+          // yangi dastur kun id larini (d1…) qayta ishlatadi — eski hafta ko'chirishlari unga tegmasin
+          set({ program, weekMoves: undefined });
+          // profildagi jadval dastur bilan bir xil bo'lsin (7 kunlik jadvaldan 6 kunlik dastur va h.k.)
+          syncSchedule(program.days, program);
           emit(prev ? 'program_regenerated' : 'program_created', { goal: p.goal, level: p.level, days: p.daysPerWeek, method: get().program?.method ?? '' });
         }
         else {
@@ -397,7 +401,10 @@ export const useStore = create<State>()(
       },
       regenerate: () => {
         const p = get().profile;
-        if (p) set({ program: generateProgram(p), setDelta: {} });
+        if (!p) return;
+        const program = generateProgram(p);
+        set({ program, setDelta: {}, weekMoves: undefined });
+        syncSchedule(program.days, program);
       },
       setProgram: (program) => set({ program }),
       // shu kunda allaqachon bor mashqqa almashtirilmaydi (bir kunda ikki marta bir xil mashq)
@@ -434,7 +441,11 @@ export const useStore = create<State>()(
         const moving = program?.days.find((d) => d.id === dayId);
         if (!program || !moving || moving.weekday === weekday) return;
         const days = program.days.map((d) => (d.id === dayId ? { ...d, weekday } : d.weekday === weekday ? { ...d, weekday: moving.weekday } : d));
-        set({ program: { ...program, days } });
+        // shu ikki kunning «faqat shu hafta» ko'chirishi endi eskirdi — doimiy jadval ustun
+        const wm = get().weekMoves;
+        const swapped = program.days.find((d) => d.weekday === weekday)?.id;
+        const moves = wm ? Object.fromEntries(Object.entries(wm.moves).filter(([id]) => id !== dayId && id !== swapped)) : undefined;
+        set({ program: { ...program, days }, ...(wm ? { weekMoves: { ...wm, moves: moves! } } : {}) });
         // profildagi jadval ham shu kunlar bo'lsin (aks holda dastur qayta tuzilganda kunlar eski joyiga qaytadi)
         const p = get().profile;
         if (p && !program.coach && days.length === p.trainingDays.length) set({ profile: { ...p, trainingDays: days.map((d) => d.weekday).sort((a, b) => a - b) } });
@@ -611,8 +622,11 @@ export const useStore = create<State>()(
           painEx: fb ? (fb.pain.length ? fb.pain : undefined) : a.log.painEx,
           deload: msNow?.deload && inProgram ? true : undefined,
         };
-        const prs = detectPRs(log, get().logs);
-        const logs = [...get().logs, log];
+        // shu id li yozuv allaqachon tarixda bo'lsa (boshqa qurilmada yakunlangan mashg'ulot sinxron orqali qaytgan) —
+        // ikkinchi nusxa qo'shilmaydi, almashtiriladi (aks holda bir mashg'ulot ikki marta sanalardi)
+        const others = get().logs.filter((l) => l.id !== log.id);
+        const prs = detectPRs(log, others);
+        const logs = [...others, log];
         // RP uslubidagi moslashuv: har mushak uchun alohida — kam pump/oson/tez tiklanish → set qo'shiladi,
         // hali og'riyotgan yoki juda og'ir → kamayadi. Haftalik hajm MRV dan oshmaydi.
         const meso = program && profile ? mesoState(program, logs, profile.level, perWeek).meso : 0;

@@ -163,7 +163,7 @@ export function reportTips(r: WeekReport, goal: Goal, target?: { kcal: number; p
         tone: 'info',
         text: `${low
           .slice(0, 2)
-          .map((g) => `${g.name} — ${g.sets} set`)
+          .map((g) => `${g.name} — ${String(g.sets).replace('.', ',')} set`)
           .join(', ')} (o‘sish uchun haftasiga kamida ~${low[0].mev}). «Reja» sahifasida shu mushak kuniga «Mashq qo‘shish» bilan bitta mashq qo‘shing.`,
       });
   }

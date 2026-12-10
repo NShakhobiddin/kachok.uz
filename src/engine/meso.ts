@@ -53,7 +53,8 @@ export function programSessions(program: MesoProgram, logs: WorkoutLog[]) {
  * murabbiy dasturida — dasturdagi kunlar soni.
  */
 export function mesoPerWeek(program: Pick<Program, 'days' | 'coach'>, profile?: Pick<Profile, 'daysPerWeek'> | null): number {
-  if (!program.coach && profile?.daysPerWeek) return Math.min(6, Math.max(2, Math.round(profile.daysPerWeek)));
+  // 1 va 7 kunlik jadval ham bo'ladi (kun qo'shish/o'chirish) — 2–6 ga qisilsa blok haftalari kalendardan siljirdi
+  if (!program.coach && profile?.daysPerWeek) return Math.min(7, Math.max(1, Math.round(profile.daysPerWeek)));
   return Math.max(1, program.days.length);
 }
 

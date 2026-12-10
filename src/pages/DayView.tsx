@@ -10,6 +10,7 @@ import { Icon } from '../components/ui/Icon';
 import { EQUIPMENT } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
+import { GENERAL_WARMUP_MIN } from '../engine/program';
 import { fmtKg } from '../engine/progression';
 import { planTotals } from '../engine/today';
 import { DAYS, fmtDate, isoDate, startOfWeek } from '../lib/date';
@@ -128,7 +129,9 @@ export default function DayView() {
   const canMove = !done && wd >= t.today && !(isToday && !!active);
   const canEdit = !done && !(isToday && !!active);
   const totals = planTotals(plan);
-  const minutes = totals.minutes + b.warmMin + b.coolMin;
+  // umumiy taxmin ichida isinish bor — bu sahifada isinish alohida bo'lim, ikki marta sanalmasin
+  const mainMin = plan.length ? Math.max(1, totals.minutes - GENERAL_WARMUP_MIN) : 0;
+  const minutes = mainMin + b.warmMin + b.coolMin;
   const title = plainTitle(exIds);
   const eyebrow = isToday ? `Bugun, ${DAYS[wd].toLowerCase()}` : `${DAYS[wd]}${done ? ', bajarildi' : wd === t.today + 1 ? ', ertaga' : ''}`;
   const srcId = srcIdFor(program, t.meso, t.rotKeys, day);
@@ -141,14 +144,18 @@ export default function DayView() {
   // o'tgan safar: jami ko'tarilgan vazn va bugun vazni oshadigan mashqlar
   const work = (l: NonNullable<typeof prev>, id?: string) => l.exercises.filter((e) => !id || e.exerciseId === id).flatMap((e) => e.sets.filter((s) => s.done && !s.warmup));
   const volume = prev ? work(prev).reduce((a, s) => a + (s.kg > 0 ? s.kg * s.reps : 0), 0) : 0;
-  const ups = prev
+  // yordamchi trenajyorda kg — yordam (ko'pi yengilroq), «oshdi/kamaydi» deb ko'rsatilmaydi
+  const deltas = prev
     ? plan.flatMap(({ pe, sug }) => {
+        const ex = EXERCISE_MAP[pe.exerciseId];
         const sets = work(prev, pe.exerciseId).filter((s) => s.kg > 0);
-        if (!sug.kg || !sets.length) return [];
+        if (!ex || ex.assisted || !sug.kg || !sets.length) return [];
         const top = Math.max(...sets.map((s) => s.kg));
-        return sug.kg > top ? [`${EXERCISE_MAP[pe.exerciseId].name}: ${fmtKg(sug.kg)} kg (+${fmtKg(sug.kg - top)})`] : [];
+        return sug.kg === top ? [] : [{ up: sug.kg > top, text: `${ex.name}: ${fmtKg(sug.kg)} kg (${sug.kg > top ? '+' : '−'}${fmtKg(Math.abs(sug.kg - top))})` }];
       })
     : [];
+  const ups = deltas.filter((d) => d.up).map((d) => d.text);
+  const downs = deltas.filter((d) => !d.up);
 
   const stretchSub = (ex: Exercise) => `1 set · ${ex.hold ?? 30} soniya${ex.perSide ? ', har tomonga' : ''} · ${musText(ex)}`;
 
@@ -255,7 +262,7 @@ export default function DayView() {
       <h3 className="dv-grp">
         <Icon name="dumbbell" size={18} /> Asosiy qism{' '}
         <span className="num">
-          {plan.length} · {totals.minutes} daq
+          {plan.length} · {mainMin} daq
         </span>
       </h3>
       {editing ? (
@@ -266,7 +273,8 @@ export default function DayView() {
         <ul className="dv-tl">
           {plan.map(({ pe, sug }, i) => {
             const ex = EXERCISE_MAP[pe.exerciseId];
-            const reps = pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`;
+            // kuch blokida — shu haftaning takrori (tavsiyadan), dasturdagi oraliq emas
+            const reps = pe.scheme === 'block' && sug ? `${sug.reps}` : pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`;
             return (
               <Row key={pe.exerciseId + i} ex={ex} sub={`${rx(pe, sug, ex.timed)} · ${musText(ex)}`}>
                 {showSets && (
@@ -326,7 +334,13 @@ export default function DayView() {
               ))}
             </div>
           )}
-          <p className="dv-vol-note">{ups.length ? 'Bugun vazn biroz oshdi — o‘tgan safar hammasini bajardingiz.' : 'Bugun ham shu vazn — hammasi bajarilsa, keyingi safar oshadi.'}</p>
+          <p className="dv-vol-note">
+            {ups.length
+              ? 'Bugun vazn biroz oshdi — o‘tgan safar hammasini bajardingiz.'
+              : downs.length
+                ? 'Bugun ba’zi mashqlarda vazn yengilroq — kuch tiklanishi uchun. Keyin yana oshadi.'
+                : 'Bugun ham shu vazn — hammasi bajarilsa, keyingi safar oshadi.'}
+          </p>
         </section>
       )}
 

@@ -116,7 +116,11 @@ export function useToday() {
     /** ro'yxatdan o'tish / dastur boshlanishidan oldingi kun — «o'tkazib yuborilgan» emas */
     const beforeStart = (w: number) => dayDate(w) < start;
     const missed = days.find((d) => d.weekday < today && !doneDayIds.has(d.id) && !beforeStart(d.weekday)) ?? null;
-    const nextDay = nextPlanned(days, today, doneDayIds, baseDays);
+    // keyingi hafta birinchi kuni: chiziqli A/B dasturida navbat keyingi hafta kaliti bilan (shu haftaniki bilan emas —
+    // aks holda yakshanba «Kuch B» deyilib, dushanba «Kuch A» chiqardi)
+    const nextWs = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7);
+    const nextBase = program?.method === 'linear' && program.days.length === 3 ? weekDays(program, meso, rotationKeys(program, meso, logs, nextWs, 0)).sort((a, b) => a.weekday - b.weekday) : baseDays;
+    const nextDay = nextPlanned(days, today, doneDayIds, nextBase);
     const week = meso ? meso.week + 1 : 1;
     const deload = meso?.deload ?? false;
     const readinessToday = readiness[dateKey];

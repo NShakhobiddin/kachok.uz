@@ -29,6 +29,17 @@ export async function setReminders(user, input) {
   return accountInfo(user);
 }
 
+/**
+ * Qurilma vaqt mintaqasi (daqiqa, UTC dan farq): bot kartasi «bugun»ni foydalanuvchi soati bo'yicha hisoblasin.
+ * Avval faqat eslatma yoqilganda yozilardi — qolganlar uchun UTC+5 qabul qilinib, chet eldagilarning suvi boshqa kunga tushardi.
+ */
+export async function saveTz(user, input) {
+  const tz = input && input.tzOffset;
+  if (!Number.isInteger(tz) || tz < -720 || tz > 840 || tz === user.tz_offset) return;
+  await db.run(sql`UPDATE users SET tz_offset = ${tz} WHERE id = ${user.id}`);
+  user.tz_offset = tz;
+}
+
 export async function register(user) {
   if (user.registered_at == null) {
     const t = Date.now();
