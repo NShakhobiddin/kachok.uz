@@ -1841,5 +1841,6 @@ export const EXERCISES: Exercise[] = [...BASE, ...HOME_EXERCISES, ...MACHINE_EXE
 export { STRETCHES };
 
 /** barcha mashqlar, cho'zilishlar ham (mashq sahifasi uchun) */
-export const EXERCISE_MAP: Record<string, Exercise> = Object.fromEntries([...EXERCISES, ...STRETCHES].map((e) => [e.id, e]));
+// prototipsiz obyekt: «constructor», «toString» kabi kalitlar (buzuq havola) topilmagan deb qaytadi, ilovani yiqitmaydi
+export const EXERCISE_MAP: Record<string, Exercise> = Object.assign(Object.create(null), Object.fromEntries([...EXERCISES, ...STRETCHES].map((e) => [e.id, e])));
 export const exById = (id: string): Exercise | undefined => EXERCISE_MAP[id];

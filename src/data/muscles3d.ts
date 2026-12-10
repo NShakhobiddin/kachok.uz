@@ -92,7 +92,7 @@ export const M3_INFO: Record<M3, M3Info> = {
 };
 
 export const M3_KEYS = Object.keys(M3_INFO) as M3[];
-export const isM3 = (k: string): k is M3 => k in M3_INFO;
+export const isM3 = (k: string): k is M3 => Object.prototype.hasOwnProperty.call(M3_INFO, k);
 
 /** Ilovaning umumiy guruhidan 3D mushaklarga (EMG ma'lumoti bo'lmaganda taxmin uchun) */
 export const GROUP_TO_M3: Partial<Record<MuscleId, M3[]>> = {

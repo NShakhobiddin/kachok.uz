@@ -767,7 +767,8 @@ function info(r: Recipe): RecipeInfo {
 }
 
 export const RECIPES: RecipeInfo[] = LIST.map(info);
-export const RECIPE_MAP: Record<string, RecipeInfo> = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
+// prototipsiz obyekt: «constructor», «toString» kabi kalitlar (buzuq havola) topilmagan deb qaytadi, ilovani yiqitmaydi
+export const RECIPE_MAP: Record<string, RecipeInfo> = Object.assign(Object.create(null), Object.fromEntries(RECIPES.map((r) => [r.id, r])));
 
 /** Kundalikda: retsept — "porsiya" birligidagi taom (100 g ga emas, porsiyaga) */
 export const RECIPE_PREFIX = 'rcp-';

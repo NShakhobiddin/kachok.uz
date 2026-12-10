@@ -15,6 +15,18 @@ const stack: { close: () => void }[] = [];
  */
 let pendingBack: { timer: ReturnType<typeof setTimeout>; token: string } | null = null;
 const subs = new Set<() => void>();
+/**
+ * Sahifa aylanishini qulflash — hisoblagich bilan: ikki oyna birga yopilsa (masalan, ichki oynadagi havola boshqa sahifaga olib ketsa)
+ * har biri «avvalgi» qiymatni qaytarishi tartibga bog'liq bo'lib, qulf abadiy qolib ketardi.
+ */
+let scrollLocks = 0;
+const lockScroll = () => {
+  if (scrollLocks++ === 0) document.body.style.overflow = 'hidden';
+};
+const unlockScroll = () => {
+  scrollLocks = Math.max(0, scrollLocks - 1);
+  if (scrollLocks === 0) document.body.style.overflow = '';
+};
 const emit = () => subs.forEach((f) => f());
 export const sheetStack = {
   size: () => stack.length,
@@ -46,6 +58,22 @@ export function afterSheetClosed(fn: () => void) {
   setTimeout(run, 600);
 }
 
+/**
+ * Ochiq oyna ichidagi havola (Link yoki nav()) yangi sahifaga o'tsa, oynaning tarixdagi belgisi yangi sahifa ostida
+ * «o'lik» yozuv bo'lib qolardi: o'sha sahifadan «Orqaga» bosilganda ekranda hech narsa o'zgarmasdi. Shuning uchun
+ * joriy yozuv oyna belgisi bo'lsa, yangi sahifa uning o'rnini egallaydi (tarix chuqurligi o'zgarmaydi — router hisobi to'g'ri qoladi).
+ */
+if (typeof window !== 'undefined' && !(window.history as History & { __sheetPatched?: boolean }).__sheetPatched) {
+  const h = window.history as History & { __sheetPatched?: boolean };
+  const push = h.pushState.bind(h);
+  h.pushState = (data: unknown, unused: string, url?: string | URL | null) => {
+    const next = data as { sheet?: string } | null;
+    if (h.state?.sheet && !next?.sheet) return h.replaceState(data, unused, url);
+    return push(data, unused, url);
+  };
+  h.__sheetPatched = true;
+}
+
 /** Yopilish animatsiyasi davomida oyna bosilmaydi — ikki marta bosilganda ovqat/mashq ikki marta qo'shilmasin */
 function PresenceGuard({ children }: { children: React.ReactNode }) {
   const present = useIsPresent();
@@ -66,8 +94,7 @@ export function Sheet({ open, onClose, children, label }: { open: boolean; onClo
     emit();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && stack[stack.length - 1] === entry && entry.close();
     window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockScroll();
     // ekran o'quvchi va klaviatura uchun: fokus oynaga, yopilganda — avvalgi joyiga
     const before = document.activeElement as HTMLElement | null;
     const t = setTimeout(() => {
@@ -113,7 +140,7 @@ export function Sheet({ open, onClose, children, label }: { open: boolean; onClo
       if (i >= 0) stack.splice(i, 1);
       emit();
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlockScroll();
       // fokus avvalgi joyiga — faqat u hech qayerda bo'lmasa (yangi ochilgan maydon, masalan eslatma, fokusni yo'qotmasin)
       const ae = document.activeElement;
       if (!ae || ae === document.body || panel.current?.contains(ae)) before?.focus?.({ preventScroll: true });

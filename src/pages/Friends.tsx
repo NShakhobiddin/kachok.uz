@@ -1,7 +1,7 @@
 // Do'stlar: tepada do'stlar qatori (bugun mashq qilgani — lime halqa), «Lenta · Reyting»;
 // lentada rekord va ketma-ketlik — katta kartada, qolgani ixcham; «Barakalla / Zo‘r / Qoyil» reaksiyalari; do'st oynasi;
 // haftalik reyting (kg emas — muntazamlik) va QR bilan taklif.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { encode } from 'uqr';
 import { ApiError, apiEnabled } from '../api/client';
@@ -159,7 +159,7 @@ function Avatar({ id, name, size = 'm', ring }: { id: string; name: string; size
   );
 }
 
-const nudgeText = (name: string) => `${name}, bugun mashg‘ulot bormi? 💪 GYMbos’da birga shug‘ullanaylik — men sizni kutyapman!`;
+const nudgeText = (name: string) => `${name}, bugun mashg‘ulot bormi? GYMbos’da birga shug‘ullanaylik — men sizni kutyapman!`;
 
 function Feed() {
   const settings = useStore((s) => s.settings);
@@ -229,13 +229,23 @@ function Feed() {
     getFriendCode().then(setCode, () => setCodeFailed(true));
   };
 
+  // «Yana» ikki marta bosilsa (yoki reyting effekti bilan birga) bir sahifa ikki marta qo'shilmasin
+  const loadingMore = useRef(false);
   const loadMore = useCallback(async () => {
-    if (!posts?.length) return false;
-    const f = await getFeed(posts[posts.length - 1].created_at).catch(() => null);
-    if (!f) return false;
-    setPosts([...posts, ...f.posts]);
-    setMore(f.more);
-    return f.more;
+    if (!posts?.length || loadingMore.current) return false;
+    loadingMore.current = true;
+    try {
+      const f = await getFeed(posts[posts.length - 1].created_at).catch(() => null);
+      if (!f) return false;
+      setPosts((cur) => {
+        const seen = new Set((cur ?? []).map((x) => x.id));
+        return [...(cur ?? []), ...f.posts.filter((x) => !seen.has(x.id))];
+      });
+      setMore(f.more);
+      return f.more;
+    } finally {
+      loadingMore.current = false;
+    }
   }, [posts]);
   // reyting uchun so'nggi 7 kun to'liq bo'lsin: eng eski yuklangan yozuv 7 kundan yangi bo'lsa — yana bir sahifa
   useEffect(() => {

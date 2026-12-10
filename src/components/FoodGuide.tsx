@@ -328,7 +328,7 @@ function ProductBody({ f }: { f: FoodItem }) {
   const unit = f.units?.[0];
   const pv = unit ? portion(f, unit.g) : null;
   const g = giFor(f);
-  const r1 = (n: number) => Math.round(n * 10) / 10;
+  const r1 = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
   return (
     <div className="stack gap-16">
       <div>

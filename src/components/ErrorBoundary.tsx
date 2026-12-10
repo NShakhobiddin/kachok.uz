@@ -22,6 +22,11 @@ function Fallback({ error }: { error: Error }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmWipe, setConfirmWipe] = useState(false);
   const reload = () => window.location.reload();
+  const base = import.meta.env.BASE_URL || '/';
+  const atHome = window.location.pathname === base || window.location.pathname === base.replace(/\/$/, '');
+  const goHome = () => {
+    window.location.href = base;
+  };
   const repair = () => {
     const stored = readStored();
     if (!stored) return setMsg('Saqlangan ma’lumot o‘qilmadi. Zaxira nusxa oling yoki tozalang.');
@@ -67,6 +72,12 @@ function Fallback({ error }: { error: Error }) {
         <button className="btn btn-primary btn-block" onClick={reload}>
           Qayta yuklash
         </button>
+        {!atHome && (
+          // buzuq havola (masalan, eski yoki noto'g'ri manzil) qayta yuklansa yana yiqiladi — bosh sahifaga chiqish yo'li
+          <button className="btn btn-secondary btn-block" onClick={goHome}>
+            Bosh sahifaga qaytish
+          </button>
+        )}
         <button className="btn btn-secondary btn-block" onClick={repair}>
           Ma’lumotlarni tiklash
         </button>

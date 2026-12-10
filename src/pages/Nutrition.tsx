@@ -106,6 +106,9 @@ export default function Nutrition() {
     if (prevTop.current === top) return;
     prevTop.current = top;
     window.scrollTo({ top: 0 });
+    // «Taomlar»/«Reja»dagi «Yedim» doim bugunga yozadi — kundalikka qaytganda o'tgan kun emas, bugun ochilsin
+    // (aks holda qo'shilgan taom «yo'qolgandek» ko'rinadi)
+    if (top !== 'diary') setPicked(null);
   }, [top]);
   const setTab = (t: Tab) => {
     if (t === tab) return;

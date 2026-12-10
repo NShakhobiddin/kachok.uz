@@ -129,7 +129,8 @@ export const PROGRAM_TEMPLATES: ProgramTemplate[] = [
   },
 ];
 
-export const TEMPLATE_MAP: Record<string, ProgramTemplate> = Object.fromEntries(PROGRAM_TEMPLATES.map((t) => [t.id, t]));
+// prototipsiz obyekt: «constructor», «toString» kabi kalitlar (buzuq havola) topilmagan deb qaytadi, ilovani yiqitmaydi
+export const TEMPLATE_MAP: Record<string, ProgramTemplate> = Object.assign(Object.create(null), Object.fromEntries(PROGRAM_TEMPLATES.map((t) => [t.id, t])));
 
 /** Dasturni tanlaganda profilga yoziladigan o'zgarishlar (kunlar soni o'zgarsa — standart hafta kunlari) */
 export function templatePatch(t: ProgramTemplate, p: Profile): Partial<Profile> {

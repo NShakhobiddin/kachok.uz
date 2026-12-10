@@ -119,12 +119,16 @@ export default function Onboarding() {
   // bitta javobli savol: tanlov ko'rinib turishi uchun qisqa pauza, keyin o'zi keyingi savolga (ikki marta bosilsa — bir marta)
   const advancing = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => clearTimeout(advancing.current ?? undefined), []);
+  // pauza ichida «orqaga» bosilsa (ilova tugmasi, telefon yoki Telegram), eski qadamdan oldinga sakrab savol tushib qolmasin
+  const stepNow = useRef(step);
+  stepNow.current = step;
   const choose = (patch: Partial<Profile>, delay = 260) => {
     up(patch);
     if (advancing.current) return;
+    const at = step;
     advancing.current = setTimeout(() => {
       advancing.current = null;
-      go(1);
+      if (stepNow.current === at) go(1);
     }, delay);
   };
   const finish = () => {

@@ -197,7 +197,8 @@ export const FOOD_DB: FoodItem[] = [
   F('fries', 'Kartoshka fri', 'fast', 312, 3.4, 15, 41, [{ name: 'o‘rtacha', g: 115 }]),
 ];
 
-export const FOOD_MAP: Record<string, FoodItem> = Object.fromEntries(FOOD_DB.map((f) => [f.id, f]));
+// prototipsiz obyekt: «constructor», «toString» kabi kalitlar (buzuq havola) topilmagan deb qaytadi, ilovani yiqitmaydi
+export const FOOD_MAP: Record<string, FoodItem> = Object.assign(Object.create(null), Object.fromEntries(FOOD_DB.map((f) => [f.id, f])));
 
 /** Lotin yozuvidagi apostrof variantlarini birxillashtirib qidirish */
 export function normalize(s: string): string {

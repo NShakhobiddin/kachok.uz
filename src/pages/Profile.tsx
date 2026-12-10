@@ -37,6 +37,7 @@ export default function Profile() {
   const account = useStore((s) => s.account);
   const cloud = useStore((s) => s.cloud);
   const [resetBusy, setResetBusy] = useState(false);
+  const [resetErr, setResetErr] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [draft, setDraft] = useState<P>(profile);
   const [importMsg, setImportMsg] = useState<string | null>(null);
@@ -220,6 +221,11 @@ export default function Profile() {
               ? 'Akkauntdan ham chiqasiz — bulutdagi nusxa saqlanib qoladi, qayta kirsangiz tiklanadi.'
               : 'Buni qaytarib bo‘lmaydi — avval zaxira nusxa oling.'}
         </p>
+        {resetErr && (
+          <p className="small mt-12" role="alert" style={{ color: 'var(--red)' }}>
+            Bulutdagi nusxani o‘chirib bo‘lmadi — internetni tekshirib, qayta urinib ko‘ring. Hech narsa o‘chirilmadi.
+          </p>
+        )}
         <div className="row gap-8 mt-16">
           <button className="btn btn-secondary grow" onClick={() => setResetOpen(false)}>
             Bekor qilish
@@ -231,10 +237,13 @@ export default function Profile() {
               // Telegram ichida: bulutdagi nusxa ham o'chiriladi — aks holda keyingi ochilishda hammasi qaytib kelardi
               if (cloud) {
                 setResetBusy(true);
+                setResetErr(false);
                 try {
                   await deleteCloud();
                 } catch {
+                  // jim qolmasin: hech narsa o'chmadi — foydalanuvchi bilsin va qayta urinsin
                   setResetBusy(false);
+                  setResetErr(true);
                   return;
                 }
               }

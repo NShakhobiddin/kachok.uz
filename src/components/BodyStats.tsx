@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MEASURES, latestBodyFat, measureTrend, whtr, whtrZone, WHTR_ZONES, type MeasureKey } from '../engine/bodycomp';
+import { fmtKg } from '../engine/progression';
 import { fmtDate, isoDate } from '../lib/date';
 import { useStore } from '../store/useStore';
 import { LineChart } from './charts';
@@ -105,11 +106,11 @@ export function BodyStats() {
                 <div key={r.key} className="row between small" style={{ padding: '9px 0', borderTop: '1px solid var(--line)' }}>
                   <span>{r.name}</span>
                   <span className="num">
-                    <b>{r.t!.last} sm</b>
+                    <b>{fmtKg(r.t!.last)} sm</b>
                     {d !== null && (
                       <span style={{ marginLeft: 8, color: good === null ? 'var(--text-2)' : good ? 'var(--green)' : 'var(--yellow)' }}>
                         {d > 0 ? '+' : ''}
-                        {d}
+                        {fmtKg(d)}
                       </span>
                     )}
                   </span>
@@ -118,7 +119,7 @@ export function BodyStats() {
             })}
           </div>
           <p className="tiny faint">
-            O‘zgarish — taxminan 4 hafta oldingi o‘lchovga nisbatan. Oxirgi o‘lchov: {fmtDate(rows[0].t!.date)}.{' '}
+            O‘zgarish — taxminan 4 hafta oldingi o‘lchovga nisbatan. Oxirgi o‘lchov: {fmtDate(rows.reduce((a, r) => (r.t!.date > a ? r.t!.date : a), rows[0].t!.date))}.{' '}
             <Link to="/lesson/tdee-body" className="strong" style={{ color: 'var(--blue-2)' }}>
               Nega bel muhim?
             </Link>

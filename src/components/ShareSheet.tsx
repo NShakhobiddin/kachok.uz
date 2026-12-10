@@ -17,6 +17,8 @@ export function ShareSheet({ open, onClose, card, text, filename, feedId }: { op
   const [failed, setFailed] = useState(false);
   const files = canShareFiles();
   const fullText = `${text}\n${appUrl()}`;
+  // boshqa hafta/mashg'ulot ulashilsa — «Lentaga joylandi» holati oldingisidan qolib ketmasin
+  useEffect(() => setFeed('idle'), [feedId]);
   useEffect(() => {
     if (!open) return;
     let url = '';

@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { PlateBadge } from '../components/Barbell';
 import { ColumnChart, TargetBars } from '../components/charts';
 import { BodyHero } from '../components/BodyHero';
@@ -85,6 +85,16 @@ export default function Progress() {
   });
   // «yangi maqsad» oynasi faqat birinchi marta (havoladan kelganda) o'zi ochiladi
   const autoNew = useRef(params.get('goal') === 'new');
+  // havola o'qib olingach manzildan olib tashlanadi: aks holda «orqaga» bilan bu sahifaga qaytilganda (yoki yangilanganda)
+  // panel va «Yangi maqsad» oynasi qayta-qayta ochilaverardi. Layout effekt — oyna o'z tarix belgisini qo'yishidan oldin.
+  const nav = useNavigate();
+  useLayoutEffect(() => {
+    if (!params.has('open') && !params.has('tab') && !params.has('goal') && !hash) return;
+    const n = new URLSearchParams(params);
+    ['open', 'tab', 'goal'].forEach((k) => n.delete(k));
+    const q = n.toString();
+    nav({ search: q ? `?${q}` : '', hash: '' }, { replace: true });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const t = useMemo(() => totals(logs), [logs]);
   const prs = useMemo(() => allPRs(logs), [logs]);

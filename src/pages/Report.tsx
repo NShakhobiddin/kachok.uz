@@ -160,7 +160,7 @@ export default function Report() {
                   <div className="row between small">
                     <span>{g.name}</span>
                     <span className="num" style={{ color: g.sets < g.mev ? 'var(--yellow)' : 'var(--text)' }}>
-                      {g.sets} set
+                      {String(g.sets).replace('.', ',')} set
                     </span>
                   </div>
                   <div className="progress" style={{ height: 6 }}>

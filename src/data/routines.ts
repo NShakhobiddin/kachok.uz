@@ -411,7 +411,8 @@ export const ROUTINES: Routine[] = [
   },
 ];
 
-export const ROUTINE_MAP: Record<string, Routine> = Object.fromEntries(ROUTINES.map((r) => [r.id, r]));
+// prototipsiz obyekt: «constructor», «toString» kabi kalitlar (buzuq havola) topilmagan deb qaytadi, ilovani yiqitmaydi
+export const ROUTINE_MAP: Record<string, Routine> = Object.assign(Object.create(null), Object.fromEntries(ROUTINES.map((r) => [r.id, r])));
 
 /** Mashg'ulotdagi mashqlar (mavjudlari) */
 export const routineExercises = (r: Routine): { item: RoutineItem; ex: Exercise }[] =>
