@@ -1,57 +1,29 @@
 // Data: RepDB (repdb.co). Katalog 1-guruh matnlari: ko‘krak 1/3 (docs/mashqlar-katalogi-tz.md, 3.2 va 8-bo‘limlar).
 import { BREATH_PRESS } from '../exerciseText';
 import { BENCH_BAIL, C, S } from '../safetyText';
+import {
+  BONE,
+  DIZZY,
+  ELBOW_FLOOR,
+  LEGS,
+  M_BOUNCE,
+  M_ELBOWS,
+  M_FEET,
+  M_FLOOR_BANG,
+  M_FLOOR_BOUNCE,
+  M_STEEP,
+  SHOULDER_BAR,
+  SHOULDER_DB,
+  SHOULDER_SMITH,
+  SMITH_BAIL,
+  SMITH_STOPS,
+  STRENGTH,
+  WRIST_BAR,
+} from './common';
 import type { CatText } from './types';
 
-const DIZZY = 'Bosh aylanishi yoki ko‘z oldi qorong‘ilashishi — bosh pastda qon bosimi oshgan: to‘xtang va sekin o‘tiring';
-const LEGS = 'Oyoqlar valiklar ostida mahkam ekanini tekshiring — aks holda og‘ir takrorda tana pastga sirg‘aladi.';
-const SMITH_STOPS = 'Xavfsizlik to‘xtatgichlarini ko‘krakdan 2–3 sm pastga o‘rnating.';
-const SMITH_BAIL = 'Ko‘tara olmasangiz shtangani burab eng yaqin ilgakka qo‘ying yoki to‘xtatgichlarga tushiring.';
 const EZ_START = 'Ramada yoki sherik bilan bajaring: shtangani poldan ko‘tarib, keyin yotmang.';
 const ROLL_BAIL = 'Ko‘tara olmasangiz shtangani ko‘krakka tushirib, qorin va son tomon dumalating, so‘ng o‘tirib chiqing — shuning uchun yengil vazn oling.';
-
-const BONE = { id: 'bone', text: 'Qo‘l, yelka va ko‘krak qafasi suyaklariga yuklama beradi.' } as const;
-const STRENGTH = { id: 'longevity', text: 'Yuqori tana kuchi kundalik og‘ir ishlarni osonlashtiradi.' } as const;
-
-const SHOULDER_BAR = {
-  at: 'shoulder',
-  how: 'Tirsaklar 90° ga yoyilsa va kuraklar bo‘shasa, yelka old qismi va rotator manjeti qisiladi.',
-  mod: 'Tirsaklar 30–45°, ushlash biroz torroq; og‘risa amplitudani ko‘krakdan 3–5 sm yuqorida to‘xtating yoki neytral ushlab gantel jimiga o‘ting.',
-} as const;
-const WRIST_BAR = {
-  at: 'wrist',
-  how: 'Shtanga barmoqlarda tursa, bilak orqaga bukilib zo‘riqadi.',
-  mod: 'Shtangani kaftning asosiga, bilak suyaklari ustiga qo‘ying; bilak bog‘ichi yordam beradi.',
-} as const;
-const SHOULDER_SMITH = {
-  at: 'shoulder',
-  how: 'Qotirilgan yo‘l tanangizga moslashmaydi: skameyka noto‘g‘ri joyda bo‘lsa yoki tirsaklar yoyilsa, yelka oldi qisiladi.',
-  mod: 'Skameykani shtanga kerakli nuqtaga tushadigan qilib suring, tirsaklar 45° atrofida; og‘risa gantel jimiga o‘ting.',
-} as const;
-const SHOULDER_DECLINE = {
-  at: 'shoulder',
-  how: 'Pastda og‘irlik juda chuqur tushsa yoki tirsaklar yoyilsa, yelka oldi va ko‘krak payi haddan ortiq cho‘ziladi.',
-  mod: 'Tirsaklar 30–45°, pastda ko‘krak sathida to‘xtang; og‘risa trenajyorda yoki neytral ushlab bajaring.',
-} as const;
-const ELBOW_FLOOR = {
-  at: 'elbow',
-  how: 'Tirsak polga qattiq tegsa, tirsak suyagi va triseps payi lat yeydi.',
-  mod: 'Tirsak ostiga yupqa gilamcha qo‘ying, oxirgi santimetrlarni sekin tushiring.',
-} as const;
-
-const M_ELBOWS = { title: 'Tirsaklarni 90° ga yoyish', why: 'Yelka bo‘g‘imining old qismi va rotator manjeti qisiladi.', fix: 'Tirsaklarni tanaga 45° atrofida tuting.' };
-const M_BOUNCE = { title: 'Shtangani ko‘krakdan sakratish', why: 'To‘sh va qovurg‘a jarohati xavfi, mushak ishi kamayadi.', fix: 'Pastda yarim soniya nazorat qiling.' };
-const M_FEET = {
-  title: 'Oyoqlarni mahkamlamaslik',
-  why: 'Og‘ir takrorda tana skameykaning pastki uchiga sirg‘alib, og‘irlik yuz tomon siljiydi.',
-  fix: 'Yotishdan oldin oyoqlarni valiklar ostiga mahkam iling.',
-};
-const M_STEEP = { title: 'Skameykani juda tik qo‘yish', why: '45° dan yuqorida ish asosan yelkaga o‘tadi, ko‘krak kam ishlaydi.', fix: 'Qiyalikni 30–45° oralig‘ida tanlang.' };
-const M_FLOOR_BANG = {
-  title: 'Tirsaklarni polga urish',
-  why: 'Tirsak suyagi va payi lat yeydi, shtanga sakrab nazorat yo‘qoladi.',
-  fix: 'Oxirgi 5 sm ni sekin tushiring, tirsakni polga yumshoq qo‘ying.',
-};
 
 export const TEXT: Record<string, CatText> = {
   'decline-bench-press-barbell': {
@@ -112,11 +84,7 @@ export const TEXT: Record<string, CatText> = {
     breathing: BREATH_PRESS,
     mistakes: [
       M_FLOOR_BANG,
-      {
-        title: 'Polda sakratib itarish',
-        why: 'Pauzasiz itarish mashqning asosiy foydasini — inersiyasiz kuchni yo‘qotadi.',
-        fix: 'Tirsaklar polga tekkach bir soniya to‘xtab, keyin itaring.',
-      },
+      M_FLOOR_BOUNCE,
       { title: 'Tirsaklarni keng yoyish', why: 'Yelka oldi zo‘riqadi va tirsaklar polga qattiq tegadi.', fix: 'Tirsaklarni tanaga 45° atrofida yaqin tuting.' },
     ],
     benefits: [{ id: 'joints', text: 'Cheklangan amplituda yelka bo‘g‘imini asrab, ko‘krak va trisepsni kuchaytiradi.' }],
@@ -449,7 +417,7 @@ export const TEXT: Record<string, CatText> = {
     safety: {
       risk: 2,
       why: 'EZ-shtanga yengilroq va qisqaroq, lekin bosh pastda va shtanga ko‘krak ustida: uni olish va qaytarish eng noqulay qism.',
-      joints: [SHOULDER_DECLINE],
+      joints: [SHOULDER_DB],
       check: [C.warm, 'Shtangani sherik uzatsin va olib qo‘ysin — teskari qiyalikda o‘zingiz olish noqulay.', LEGS],
       bail: 'Ko‘tara olmasangiz sherik shtangani olsin. Yolg‘iz bo‘lsangiz shtangani ko‘krakka tushirib, qorin tomon dumalating va oyoqlarni bo‘shatib o‘tiring.',
       failure: 'spot',
@@ -508,11 +476,7 @@ export const TEXT: Record<string, CatText> = {
     breathing: BREATH_PRESS,
     mistakes: [
       M_FLOOR_BANG,
-      {
-        title: 'Polda sakratib itarish',
-        why: 'Pauzasiz itarish mashqning asosiy foydasini — inersiyasiz kuchni yo‘qotadi.',
-        fix: 'Tirsaklar polga tekkach bir soniya to‘xtab, keyin itaring.',
-      },
+      M_FLOOR_BOUNCE,
     ],
     benefits: [{ id: 'joints', text: 'Yelkani ortiqcha cho‘zmasdan ko‘krak va trisepsni kuchaytiradi.' }],
     safety: {
@@ -684,7 +648,7 @@ export const TEXT: Record<string, CatText> = {
     safety: {
       risk: 2,
       why: 'Har qo‘l alohida, bosh pastda: asosiy xavf — gantellarni olish va qaytarish hamda uzoq setda bosh aylanishi.',
-      joints: [SHOULDER_DECLINE],
+      joints: [SHOULDER_DB],
       check: ['O‘tirgan holda gantellarni ko‘krakka bosib, sekin orqaga yoting; og‘ir vaznda sherik uzatsin.', LEGS],
       bail: 'Ko‘tara olmasangiz gantellarni ko‘krak yoniga tushirib, yon tomonga polga qo‘yib yuboring; yuz ustida ushlab turmang.',
       stop: [S.pec, S.shoulder, DIZZY],

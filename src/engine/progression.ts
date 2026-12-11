@@ -46,7 +46,8 @@ export const DEFAULT_BAR_KG = 20;
 /** Shtanga mashqidagi eng yengil yuk — grif (sozlamadagi og'irlik; bitseps/EZ grifi ~10 kg) */
 export function barFor(ex: Exercise, barKg = DEFAULT_BAR_KG): number {
   const bar = barKg > 0 ? barKg : DEFAULT_BAR_KG;
-  return ex.id.includes('curl') || ex.id.includes('skull') ? Math.min(10, bar) : bar;
+  // EZ-shtanga (katalogda equipment'da aniq ko'rsatilgan) va bitseps/fransuzcha jim — yengil grif
+  return ex.id.includes('curl') || ex.id.includes('skull') || ex.equipment.includes('ezBar') ? Math.min(10, bar) : bar;
 }
 
 /** Jihozda bor yukka yaxlitlash: shtanga — grif + 2×1.25 kg qadam, girya — mavjud o'lchamlar, gantel — 1/2 kg */
