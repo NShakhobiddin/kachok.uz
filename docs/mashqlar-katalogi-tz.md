@@ -302,7 +302,7 @@ Videolar orqa fonda tayyorlanadi.
 | 5 | Orqa 2/4 | 19 | tayyor |
 | 6 | Orqa 3/4 | 19 | tayyor |
 | 7 | Orqa 4/4 | 16 | tayyor |
-| 8 | Yelka 1/3 | 21 | |
+| 8 | Yelka 1/3 | 21 | tayyor |
 | 9 | Yelka 2/3 | 21 | |
 | 10 | Yelka 3/3 | 21 | |
 | 11 | Qo‘l (bitseps, triseps) 1/3 | 19 | |

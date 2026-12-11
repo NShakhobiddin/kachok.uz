@@ -320,3 +320,94 @@ export const TRX_ANCHOR = 'TRX mahkamlash nuqtasi va karabin mustahkamligini tek
 export const TRX_EVEN = 'Ikkala dasta bir xil uzunlikda bo‘lsin.';
 export const BODY_ROW_BEN: Benefit = { id: 'posture', text: 'O‘z vazni bilan orqa va kuraklarni kuchaytiradi — tortilishga tayyorlaydi, qaddi-qomatni tuzatadi.' };
 export const M_HIPS_SAG: Mistake = { title: 'Tos osilib qolishi', why: 'Tana bir chiziqdan chiqib, bel zo‘riqadi va orqa kam ishlaydi.', fix: 'Dumba va qorinni qotirib, boshdan tovongacha bir chiziq tuting.' };
+
+/* ---------- Yelka: boshdan yuqoriga itarish ---------- */
+export const OVERHEAD_OK = 'Yelkangiz tepada to‘liq va og‘riqsiz harakatlanishini oldindan tekshiring.';
+export const BREATH_OHP = 'Har takrordan oldin nafas olib qorin va dumbani qotiring, eng qiyin nuqtadan o‘tgach nafas chiqaring.';
+export const OHP_RACK = 'Ramada boshlang: to‘sinlar yuqori ko‘krak sathida — ko‘tara olmasangiz shtangani ularga tushirasiz.';
+export const OHP_CHIN = 'Iyakni biroz orqaga oling — shtanga yuz bo‘ylab tik chiziqda o‘tadi.';
+export const OHP_BAIL = 'Shtangani nazorat bilan yuqori ko‘krakka yoki to‘sinlarga tushiring. Tepada muvozanat yo‘qolsa — oldinga itarib, orqaga cheking; orqaga tashlamang.';
+export const OHP_WHY = 'Shtanga yuz va bosh ustidan o‘tadi: bel orqaga egilsa umurtqa siqiladi, shtanga iyak yoki burunga urilishi mumkin.';
+export const SHOULDER_OHP: JointRisk = {
+  at: 'shoulder',
+  how: 'Yelka harakatchanligi yetmasa, yuk tepaga emas, oldinga ketadi; tirsaklar yoyilsa yelka tepasi qisiladi.',
+  mod: 'Tirsaklar biroz oldinda, amplituda og‘riqsiz; og‘risa landmayn jimi yoki neytral ushlab gantel jimi.',
+};
+export const LOWBACK_OHP: JointRisk = {
+  at: 'lowerBack',
+  how: 'Dumba va qorin bo‘sh bo‘lsa, tana orqaga «yotadi» — bel bo‘g‘imchalari siqiladi.',
+  mod: 'Dumba va qorinni qattiq qotiring, qovurg‘alar pastda; og‘riq bo‘lsa — suyanchiqli o‘rindiqda bajaring.',
+};
+export const M_BAR_FWD: Mistake = {
+  title: 'Shtanga oldinga ketadi',
+  why: 'Yuk muvozanat chizig‘idan chiqib, yelka va bel zo‘riqadi.',
+  fix: 'Shtangani yuzga yaqin, tik chiziqda itaring; tepada bosh oldinga chiqsin.',
+};
+export const M_WRIST_BACK: Mistake = {
+  title: 'Bilaklar orqaga qayriladi',
+  why: 'Og‘ir yuk bilak bo‘g‘imiga tushadi, shtanga yo‘li oldinga og‘adi.',
+  fix: 'Shtangani kaft asosiga qo‘ying: bilak to‘g‘ri, tirsak shtanga ostida.',
+};
+export const M_PRESS_HALF: Mistake = { title: 'Yarim amplituda', why: 'Yelka to‘liq ishlamaydi, kuch faqat qisqa oraliqda o‘sadi.', fix: 'Pastda iyak sathigacha tushing, tepada qo‘llarni to‘liq yozing.' };
+export const OHP_BEN: Benefit = { id: 'core', text: 'Boshdan yuqoriga itarish butun tana barqarorligini oshiradi.' };
+export const OHP_BONE: Benefit = { id: 'bone', text: 'Umurtqaga tik yuklama suyaklarni mustahkamlaydi.' };
+
+/* ---------- Yelka: iyakka tortish va oldinga ko‘tarish ---------- */
+export const SHOULDER_UPRIGHT: JointRisk = {
+  at: 'shoulder',
+  how: 'Tirsaklar yelkadan baland ko‘tarilsa, ichkariga burilgan yelkada tepadagi pay qisiladi.',
+  mod: 'Tavsiya etilmaydi: gantelni yonga ko‘tarish. Shifokor ruxsati bilan — keng ushlash, ko‘krak sathida to‘xtash.',
+};
+export const WRIST_UPRIGHT: JointRisk = {
+  at: 'wrist',
+  how: 'Tor ushlashda tepada bilaklar keskin bukiladi.',
+  mod: 'Ushlashni yelka kengligida yoki kengroq qiling; EZ-shtanga bilakka qulayroq.',
+};
+export const UPRIGHT_WHY = 'Yengil vazn bilan xavf kichik, lekin yelka qisilishiga moyil mashq: tirsaklar yelkadan oshmasin.';
+export const M_UPRIGHT_HIGH: Mistake = { title: 'Iyakkacha tortish', why: 'Tirsaklar yelkadan oshib, yelka tepasi qisiladi.', fix: 'Tirsaklar yelka sathiga yetganda to‘xtang.' };
+export const M_UPRIGHT_HANDS: Mistake = { title: 'Kaftlar bilan tortish', why: 'Bitseps ishlab, yelkaning yon qismi kam ishlaydi.', fix: 'Tirsaklar harakatni boshlasin va doim kaftdan balandda tursin.' };
+export const UPRIGHT_BEN: Benefit = { id: 'posture', text: 'Yelkaning yon qismi va trapetsiyani birga kuchaytiradi.' };
+export const SHOULDER_FRONT: JointRisk = {
+  at: 'shoulder',
+  how: 'Yuk yelka sathidan baland ko‘tarilsa yoki silkitilsa, yelka oldi payi zo‘riqadi.',
+  mod: 'Yengil vazn, yelka sathigacha; og‘riqli oraliqni qisqartiring.',
+};
+export const FRONT_WHY = 'Yengil vazn bilan xavf past. Asosiy xato — gavdani orqaga tashlab silkitish.';
+export const BREATH_RAISE = 'Ko‘targanda nafas chiqaring, sekin tushirganda nafas oling.';
+export const M_FRONT_SWING: Mistake = { title: 'Gavdani orqaga tashlash', why: 'Yuk inersiya bilan chiqadi, bel zo‘riqadi.', fix: 'Vaznni kamaytiring, tizzalar yumshoq, qorin qotgan.' };
+export const M_FRONT_HIGH: Mistake = { title: 'Yelkadan baland ko‘tarish', why: 'Yuk yelka oldidan trapetsiyaga o‘tadi.', fix: 'Qo‘llar yelka sathida to‘xtasin.' };
+export const FRONT_BEN: Benefit = { id: 'joints', text: 'Yelka oldi mushagini alohida kuchaytiradi — jim mashqlarida zaif nuqtani to‘ldiradi.' };
+
+/* ---------- Boshdan yuqorida ko‘tarib yurish ---------- */
+export const CARRY_PATH = 'Yo‘lak bo‘sh va sirpanchiq emas.';
+export const CARRY_BAIL = 'Charchasangiz gantelni nazorat bilan yelkaga tushiring; muvozanat yo‘qolsa uni yon tomonga, tanadan uzoqqa qo‘yib yuborib chetga chiqing.';
+export const CARRY_SHOULDER: JointRisk = {
+  at: 'shoulder',
+  how: 'Tirsak to‘liq qulflanmasa yoki gantel yelka ustidan chiqib ketsa, yuk paylarga tushadi.',
+  mod: 'Yengil gantel, qisqa masofa; tepaga qo‘l ko‘tarish og‘riqli bo‘lsa — fermer yurishi.',
+};
+export const CARRY_BACK: JointRisk = {
+  at: 'lowerBack',
+  how: 'Qovurg‘alar oldinga chiqib bel egilsa, bel bo‘g‘imchalari siqiladi.',
+  mod: 'Qorinni qotiring, qovurg‘alar pastda; bel egilsa — vazn og‘ir.',
+};
+export const CARRY_BEN: Benefit = { id: 'core', text: 'Yelka barqarorligi va tanani tik ushlab turish kuchini birga oshiradi.' };
+export const M_CARRY_ARCH: Mistake = { title: 'Belni egish', why: 'Yuk bel bo‘g‘imchalariga tushadi.', fix: 'Qovurg‘alarni pastga tortib, qorinni qotiring.' };
+export const M_CARRY_ELBOW: Mistake = { title: 'Tirsak bukik', why: 'Yuk suyakka emas, mushak va paylarga tushadi — set erta tugaydi.', fix: 'Tirsakni to‘liq qulflang, bitseps quloq yonida.' };
+export const LIGHT_CHECK = 'Yengil vazn — silkitmasdan 10–15 takror bajara oladigan.';
+export const M_STAND_SWING: Mistake = { title: 'Gavda bilan silkitish', why: 'Inersiya ishni bajaradi, bel zo‘riqadi.', fix: 'Vaznni kamaytiring, tik turib bajaring.' };
+export const SHRUG_WHY = 'Qisqa amplituda, yuk qo‘lda — xavf past. Asosiy xato — yelkalarni aylantirish va boshni oldinga cho‘zish.';
+
+/* ---------- Yelka: Smit, gantel, landmayn ---------- */
+export const SMITH_OH_STOPS = 'To‘xtatgichlarni iyak sathidan biroz pastga o‘rnating.';
+export const SHOULDER_SMITH_OH: JointRisk = {
+  at: 'shoulder',
+  how: 'Qotirilgan yo‘l tanangizga moslashmaydi: shtanga bosh ortiga yoki juda chuqur tushsa, yelka tepasi qisiladi.',
+  mod: 'Shtanga burun oldidan o‘tadigan joyda bo‘ling, pastda iyak sathida to‘xtang; og‘risa — gantel jimi.',
+};
+export const M_SEAT_ARCH: Mistake = { title: 'Belni suyanchiqdan uzish', why: 'Jim qiya jimga aylanib, bel egiladi.', fix: 'Dumba va kuraklar suyanchiqda, qorin qotgan.' };
+export const DB_OH_CHECK = 'Suyanchig‘i tik o‘rindiq; gantellarni sonlarga qo‘yib, tizza turtkisi bilan yelka sathiga uzating.';
+export const DB_OH_BAIL = 'Gantellarni yelkaga tushiring va yonga, sonlarga qo‘ying — boshdan yuqorida tashlab yubormang.';
+export const LANDMINE_FIX = 'Shtanganing bir uchi landmayn tayanchida yoki burchakda mahkam turibdi — sirg‘alib chiqmaydi.';
+export const LANDMINE_WHY = 'Yuk yoy bo‘ylab harakatlanadi, bosh ustidan o‘tmaydi — yelka uchun eng xavfsiz jimlardan.';
+export const LANDMINE_BEN: Benefit = { id: 'joints', text: 'Yoy bo‘ylab itarish yelkaga tik jimdan yengilroq — yelka og‘rig‘ida yaxshi muqobil.' };

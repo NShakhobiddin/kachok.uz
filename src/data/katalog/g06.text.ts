@@ -22,6 +22,7 @@ import {
   M_ROW_SWING,
   M_SHRUG,
   M_WRIST_UNDER,
+  OVERHEAD_OK,
   PD_SEAT,
   PU_BAR,
   PU_BOX,
@@ -37,7 +38,6 @@ import type { CatText } from './types';
 
 const PD_WHY = 'Trenajyor, yuklama sozlanadi — xavf past.';
 const PU_STOP = [S.shoulder, S.elbow, S.biceps];
-const OVERHEAD_OK = 'Yelkangiz tepada to‘liq va og‘riqsiz harakatlanishini oldindan tekshiring.';
 const SEATED_WHY = 'O‘tirib, oyoq tayanchli — xavf past. Asosiy xato — gavdani burish va silkitish.';
 const M_LEAN_ROW = { title: 'Orqaga og‘ish', why: 'Gavda og‘irligi ishni bajarib, orqa mushaklari kam ishlaydi.', fix: 'Vaznni kamaytiring, gavdani tik tuting.' };
 const M_TURN = { title: 'Gavdani burib tortish', why: 'Gavda aylanib, keng mushak o‘rniga yon mushaklar ishlaydi.', fix: 'Ikki yelka oldinga qarasin, vaznni kamaytiring.' };
