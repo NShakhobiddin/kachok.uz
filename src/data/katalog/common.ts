@@ -581,3 +581,97 @@ export const KICK_BACK: JointRisk = {
 export const M_DIP_FLARE: Mistake = { title: 'Tirsaklarni yonga yoyish', why: 'Yuk trisepsdan yelka bo‘g‘imiga o‘tadi.', fix: 'Tirsaklarni to‘g‘ri orqaga buking.' };
 export const M_BODY_SAG: Mistake = { title: 'Tosning osilib qolishi', why: 'Tana bir chiziqdan chiqib, bel zo‘riqadi.', fix: 'Dumba va qorinni qotirib, tanani bir chiziqda tuting.' };
 export const PLANK_CORE_BEN: Benefit = { id: 'core', text: 'Tana butun set davomida planka holatida — qorin va dumba ham ishlaydi.' };
+
+/* ---------- Oyoq: o‘tirib-turish (squat) ---------- */
+export const SQUAT_FOOT = 'Butun oyoq kafti bilan polni iting — tovon ko‘tarilmasin.';
+export const SQUAT_KNEES = 'Tizzalar oyoq uchlari yo‘nalishida — ichkariga qulamaydi.';
+export const SQUAT_BAR = 'Shtanga trapetsiya ustida, bo‘yin suyagida emas; ilgaklar yelka sathidan biroz pastda.';
+export const SQUAT_WHY = 'Og‘ir shtanga umurtqa ustida: xato belga katta bosim beradi, ko‘tara olmasangiz shtanga ostida qolish xavfi bor.';
+export const SQUAT_BAIL =
+  'Ramada: pastga o‘tirib, shtangani to‘sinlarga qo‘ying va ostidan chiqing. Ramasiz: qo‘llarni qo‘yib yuborib, tosni oldinga itaring va oldinga chiqing — shtanga orqaga tushadi.';
+export const BACK_SQUAT: JointRisk = {
+  at: 'lowerBack',
+  how: 'Pastda bel dumaloqlansa yoki tik turishda belni ortiqcha egsangiz, umurtqa disklari va bo‘g‘imchalariga yuklama oshadi.',
+  mod: 'Tavsiya etilmaydi: kubok o‘tirish, gakk-mashina yoki oyoq press — umurtqaga o‘q yuklamasi kam.',
+};
+export const KNEE_SQUAT: JointRisk = {
+  at: 'knee',
+  how: 'Tizzalar ichkariga qulasa yoki pastda «sakrasangiz» tizzaga yonlama bosim tushadi.',
+  mod: 'Og‘riqsiz chuqurlik, qutiga o‘tirish; tovon ostiga yupqa taglik tizza burchagini qulaylashtiradi.',
+};
+export const HIP_SQUAT: JointRisk = {
+  at: 'hip',
+  how: 'Chuqur o‘tirishda son tosga ko‘p bukiladi — tos-son bo‘g‘imida qisilish yoki og‘riq bo‘lsa, pastda zo‘riqadi.',
+  mod: 'Chuqurlikni og‘riqsiz nuqtagacha cheklang, oyoqlarni biroz kengroq va uchlarini tashqariga qo‘ying.',
+};
+export const M_SQ_ROUND: Mistake = {
+  title: 'Bel pastda dumaloqlanadi',
+  why: 'Og‘ir vaznda bel dumaloqlansa, umurtqa disklari va paylariga yuklama oshadi.',
+  fix: 'Faqat beli tekis qoladigan chuqurlikkacha tushing, qorinni qotiring, vaznni kamaytiring.',
+};
+export const M_SQ_KNEES: Mistake = {
+  title: 'Tizzalar ichkariga qulaydi',
+  why: 'Tizza paylari va meniskka yonlama bosim tushadi.',
+  fix: 'Tizzalarni oyoq uchlari yo‘nalishida saqlang; zarur bo‘lsa vaznni kamaytiring.',
+};
+export const M_SQ_HALF: Mistake = { title: 'Yarim o‘tirish', why: 'Son va dumba to‘liq amplitudada ishlamaydi — kuch va mushak kamroq o‘sadi.', fix: 'Vaznni kamaytiring va son parallelgacha tushing.' };
+export const M_SQ_HEELS: Mistake = { title: 'Tovonlar ko‘tariladi', why: 'Og‘irlik oyoq uchiga o‘tib, tizzaga bosim oshadi va muvozanat yo‘qoladi.', fix: 'Butun oyoq kafti bilan iting; chuqurlikni kamaytiring.' };
+export const SQUAT_BONE: Benefit = { id: 'bone', text: 'Son suyagi va umurtqaga o‘q bo‘ylab yuklama suyak zichligini oshiradi.' };
+export const LEG_MET: Benefit = { id: 'metabolic', text: 'Tanadagi eng katta mushaklar ishlaydi — qanddan foydalanish va energiya sarfi yuqori.' };
+export const LEG_JOINTS: Benefit = { id: 'joints', text: 'Tizza va tos atrofidagi mushaklar mustahkamlanadi.' };
+
+/* ---------- Oyoq: hamla va split-o‘tirish ---------- */
+export const LUNGE_SPACE = 'Atrofda 2–3 qadam bo‘sh joy, pol sirpanchiq emas.';
+export const LUNGE_WHY = 'Bir oyoqda, yuk bilan: muvozanat yo‘qolishi va tizzaning ichkariga qulashi asosiy xavf.';
+export const KNEE_LUNGE: JointRisk = {
+  at: 'knee',
+  how: 'Qisqa qadam yoki tizzaning ichkariga qulashi tizza qopqog‘i va ichki paylarga bosimni oshiradi.',
+  mod: 'Qadamni uzaytiring, chuqurlikni og‘riqsiz nuqtagacha cheklang; og‘riq bo‘lsa — orqaga hamla yoki oyoq press.',
+};
+export const KNEE_BULG: JointRisk = {
+  at: 'knee',
+  how: 'Qadam qisqa bo‘lsa old tizza haddan oldinga chiqadi, ichkariga qulasa — yonlama bosim.',
+  mod: 'Skameyka pastroq, qadam uzunroq; avval o‘z vazni bilan; og‘riqsiz amplituda.',
+};
+export const HIP_BULG: JointRisk = {
+  at: 'hip',
+  how: 'Orqa oyoq son bo‘g‘imining oldi kuchli cho‘ziladi.',
+  mod: 'Tavsiya etilmaydi: oyoq press yoki tos ko‘tarish — son bo‘g‘imi chuqur bukilmaydi.',
+};
+export const BULG_CHECK = 'Skameyka tizza balandligida yoki pastroq, sirpanmaydi; holatni avval yuksiz toping.';
+export const M_LUNGE_SHORT: Mistake = { title: 'Qadam juda qisqa', why: 'Old tizza haddan oldinga chiqib, tovon ko‘tariladi — tizzaga bosim oshadi.', fix: 'Qadamni uzaytiring: pastda old boldir deyarli tik.' };
+export const M_LUNGE_LEAN: Mistake = { title: 'Gavdani oldinga tashlash', why: 'Yuk belga o‘tadi, muvozanat yo‘qoladi.', fix: 'Ko‘krak tik, qorin qotgan; vaznni kamaytiring.' };
+export const M_LUNGE_KNEE: Mistake = { title: 'Old tizza ichkariga qulaydi', why: 'Tizza paylari va meniskka yonlama bosim tushadi.', fix: 'Tizzani ikkinchi-uchinchi barmoq yo‘nalishida saqlang.' };
+export const BAR_LUNGE_BAIL = 'Muvozanat yo‘qolsa, oyoqlarni yaqinlashtirib ikki oyoqda turing. Yiqilayotgan bo‘lsangiz — shtangani orqaga tashlab, oldinga chiqing.';
+export const SPLIT_BAL_BEN: Benefit = { id: 'balance', text: 'Muvozanat va tos barqarorligini yaxshilaydi, oyoqlar teng rivojlanadi.' };
+
+/* ---------- Oyoq: sondan bukilish (hinge) ---------- */
+export const HINGE_CUE = 'Harakat «tos bilan eshik yopish»ga o‘xshaydi — tos orqaga.';
+export const HINGE_STOP = 'Son orqasi tarang tortilganda to‘xtang — bel dumaloqlanmasin.';
+export const M_HINGE_SQUAT: Mistake = { title: 'Tizzalar ortiqcha bukiladi', why: 'Mashq o‘tirishga aylanib, son orqasi kam ishlaydi.', fix: 'Tizza burchagini doimiy saqlang, harakat faqat tosdan.' };
+export const HAM_BEN: Benefit = { id: 'joints', text: 'Son orqasi kuchi tizzani barqaror qiladi.' };
+export const HINGE_POSTURE: Benefit = { id: 'posture', text: 'Orqa zanjir mushaklari qaddi-qomatni tik ushlaydi.' };
+
+/* ---------- Oyoq: tos ko‘tarish ---------- */
+export const THRUST_PAD = 'Shtanga ostida qalin yostiq — tos suyagi ezilmaydi.';
+export const THRUST_BENCH = 'Skameykani devorga yoki og‘ir jihozga tirang — orqaga siljimasin.';
+export const THRUST_CUE = 'Iyak ko‘krakka yaqin, nigoh oldinga — qovurg‘alar pastda.';
+export const THRUST_TOP = 'Tepada tos tana bilan bir chiziqda — 1 soniya qising.';
+export const THRUST_BACK: JointRisk = {
+  at: 'lowerBack',
+  how: 'Tepada harakat tosdan emas, beldan davom etsa (bel ortiqcha egiladi) — bel bo‘g‘imchalari siqiladi.',
+  mod: 'Tepada iyak ko‘krakka yaqin, qovurg‘alar pastda; tos tana chizig‘iga yetganda to‘xtang.',
+};
+export const M_THRUST_ARCH: Mistake = { title: 'Belni egib ko‘tarish', why: 'Harakat dumbadan belga o‘tadi.', fix: 'Iyakni va qovurg‘alarni pastga tushiring — tos orqaga «buralsin».' };
+export const M_THRUST_FEET: Mistake = {
+  title: 'Oyoqlar noto‘g‘ri joyda',
+  why: 'Oyoq uzoq bo‘lsa son orqasi, yaqin bo‘lsa son oldi ishlab, dumba kam yuklanadi.',
+  fix: 'Tepada boldirlar tik bo‘ladigan masofaga qo‘ying.',
+};
+export const M_THRUST_HALF: Mistake = { title: 'Tosni oxirigacha ko‘tarmaslik', why: 'Dumba eng kuchli qisiladigan nuqta yo‘qoladi.', fix: 'Tos tana bilan bir chiziqqa yetguncha ko‘taring.' };
+export const GLUTE_BACK_BEN: Benefit = { id: 'backHealth', text: 'Kuchli dumba belni yengillashtiradi.' };
+export const GLUTE_POSTURE: Benefit = { id: 'posture', text: 'Tosning to‘g‘ri holatini qo‘llab-quvvatlaydi.' };
+
+/* ---------- Oyoq: Smit mashinasi ---------- */
+export const SMITH_FEET = 'Oyoq holatini avval bo‘sh shtanga bilan toping — yo‘l qotirilgan, yuk bilan tuzatib bo‘lmaydi.';
+export const SMITH_LEG_WHY = 'Yo‘nalish qotirilgan va to‘xtatgichlar bor — erkin shtangadan xavfsizroq; noto‘g‘ri oyoq holati tizza va belni zo‘riqtiradi.';
