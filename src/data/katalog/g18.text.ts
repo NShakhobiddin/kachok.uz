@@ -65,6 +65,7 @@ import {
   TRX_EVEN,
   UNI_BEN,
   UNSTABLE_CORE_BEN,
+  WALL_SUPPORT,
   WRIST_PALM,
 } from './common';
 import type { CatText } from './types';
@@ -278,7 +279,7 @@ export const TEXT: Record<string, CatText> = {
       risk: 1,
       why: BAND_LOW_WHY,
       joints: [],
-      check: [C.band, 'Yonida devor yoki stul — muvozanat uchun.'],
+      check: [C.band, WALL_SUPPORT],
       stop: [S.ham],
     },
   },

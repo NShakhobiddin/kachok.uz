@@ -821,3 +821,4 @@ export const MINI_KNEES = 'Mini-rezinani ikkala oyoqqa tizzadan biroz yuqoriroq 
 export const FITBALL_CHECK = 'Fitbol yaxshi damlangan, yoriqsiz; pol sirpanchiq emas.';
 export const M_KNEES_IN_BAND: Mistake = { title: 'Tizzalarni ichkariga qulatish', why: 'Dumba yon mushagi ishlamaydi, tizza paylari zo‘riqadi.', fix: 'Tizzalarni rezinaga qarshi tashqariga iting.' };
 export const M_HIP_SWING: Mistake = { title: 'Tosni silkitish', why: 'Inersiya ishlaydi, son orqasi kam yuklanadi.', fix: 'Son va tos joyida; sekin buking.' };
+export const WALL_SUPPORT = 'Yonida devor yoki stul — muvozanat uchun.';
