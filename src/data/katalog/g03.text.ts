@@ -11,16 +11,18 @@ import {
   M_SAG,
   PUSH_BEN,
   PUSH_CHECK,
+  RINGS_CHECK,
   SHOULDER_DIP,
   SHOULDER_PUSH,
   STRENGTH,
+  TRX_ANCHOR,
+  TRX_EVEN,
   WRIST_DIP,
   WRIST_PUSH,
 } from './common';
 import type { CatText } from './types';
 
 const DIP_BAIL = 'Ko‘tara olmasangiz oyoqlarni polga yoki tayanchga qo‘yib tushing — pastki nuqtada osilib qolmang.';
-const RINGS_CHECK = 'Halqalar mahkam osilgan va bir xil balandlikda ekanini tekshiring.';
 const M_HURRY = { title: 'Shoshilib bajarish', why: 'Tayanch tebranib, yelka nazoratsiz yuklanadi.', fix: 'Pastga 2–3 soniyada tushing, tepada qisqa to‘xtang.' };
 
 export const TEXT: Record<string, CatText> = {
@@ -553,7 +555,7 @@ export const TEXT: Record<string, CatText> = {
           mod: 'Tikroq turing (osonroq) va amplitudani ko‘krak sathida to‘xtating.',
         },
       ],
-      check: ['TRX mahkamlash nuqtasi va karabin mustahkamligini tekshiring.', 'Ikkala dasta bir xil uzunlikda bo‘lsin.'],
+      check: [TRX_ANCHOR, TRX_EVEN],
       stop: [S.shoulder, S.pec],
     },
   },

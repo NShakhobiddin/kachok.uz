@@ -313,3 +313,10 @@ export const PU_ELBOW: JointRisk = {
 export const M_KIP: Mistake = { title: 'Silkinib tortilish', why: 'Inersiya ishni bajaradi, yelka keskin zo‘riqadi.', fix: 'Oyoqlarni biroz oldinga chiqarib, qorinni qotirib tortiling.' };
 export const M_PU_HALF: Mistake = { title: 'Yarim amplituda', why: 'Pastda to‘liq osilmaslik keng mushakni to‘liq ishlatmaydi.', fix: 'Har takrorni to‘liq to‘g‘ri qo‘ldan boshlang.' };
 export const M_PU_DROP: Mistake = { title: 'Pastga «tashlanish»', why: 'Tez tushish yelka va tirsakka zarba beradi.', fix: 'Tushishni 2–3 soniyada nazorat bilan bajaring.' };
+
+/* ---------- Halqa va TRX ---------- */
+export const RINGS_CHECK = 'Halqalar mahkam osilgan va bir xil balandlikda ekanini tekshiring.';
+export const TRX_ANCHOR = 'TRX mahkamlash nuqtasi va karabin mustahkamligini tekshiring.';
+export const TRX_EVEN = 'Ikkala dasta bir xil uzunlikda bo‘lsin.';
+export const BODY_ROW_BEN: Benefit = { id: 'posture', text: 'O‘z vazni bilan orqa va kuraklarni kuchaytiradi — tortilishga tayyorlaydi, qaddi-qomatni tuzatadi.' };
+export const M_HIPS_SAG: Mistake = { title: 'Tos osilib qolishi', why: 'Tana bir chiziqdan chiqib, bel zo‘riqadi va orqa kam ishlaydi.', fix: 'Dumba va qorinni qotirib, boshdan tovongacha bir chiziq tuting.' };
