@@ -1,6 +1,7 @@
 // RepDB katalogi tekshiruvi (docs/mashqlar-katalogi-tz.md, 3, 4, 8, 11-bo‘limlar): har bir yangi mashq shu qoidalardan o‘tishi shart.
 import { describe, expect, it, vi } from 'vitest';
-import { CATALOG } from '../katalog';
+import { CATALOG, loadCatalogAka } from '../katalog';
+import { AKA } from '../katalog/aka';
 import type { CatText } from '../katalog/types';
 import { CORE_EXERCISES, STRETCHES } from '../exercises';
 
@@ -63,6 +64,12 @@ describe('RepDB katalogi', () => {
     for (const id of Object.keys(TEXT)) expect(metaIds.has(id), `indeksi yo‘q matn: ${id}`).toBe(true);
   });
 
+  it('qidiruv sinonimlari (aka.ts) faqat katalog mashqlariga va kechiktirib yuklanadi', async () => {
+    const ids = new Set(CATALOG.map((e) => e.id));
+    for (const id of Object.keys(AKA)) expect(ids.has(id), `aka: katalogda yo‘q id ${id}`).toBe(true);
+    expect(await loadCatalogAka()).toBe(AKA);
+  });
+
   it('indeks maydonlari qoidaga mos', () => {
     for (const e of CATALOG) {
       const at = e.id;
@@ -79,7 +86,8 @@ describe('RepDB katalogi', () => {
       expect(e.primary.some((m) => e.secondary.includes(m)), `${at}: mushak ham primary, ham secondary`).toBe(false);
       if (e.risk === 3) expect(e.level, `${at}: yuqori xavfli mashq — kamida o‘rta daraja`).toBeGreaterThanOrEqual(2);
       if (e.loadType === 'bodyweight' || e.loadType === 'band') expect(e.increment, at).toBe(0);
-      for (const a of e.aka ?? []) expect(spell(a, true), `${at} aka`).toBeNull();
+      expect(e.aka, `${at}: aka asosiy to‘plamda emas — katalog/aka.ts da`).toBeUndefined();
+      for (const a of AKA[at] ?? []) expect(spell(a, true), `${at} aka`).toBeNull();
     }
   });
 

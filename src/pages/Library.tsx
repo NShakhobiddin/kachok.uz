@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { MuscleAtlas } from '../components/MuscleAtlas';
@@ -9,6 +9,7 @@ import { Segmented, Toggle } from '../components/ui/controls';
 import { MUSCLES, shownMuscles } from '../data/catalog';
 import { EXERCISES, LIB_STRETCHES } from '../data/exercises';
 import { normalize } from '../data/foods';
+import { CATALOG_ON, loadCatalogAka } from '../data/katalog';
 import { LESSONS } from '../data/lessons';
 import type { M3 } from '../data/muscles3d';
 import { isHomeExercise } from '../data/routines';
@@ -97,6 +98,11 @@ function Exercises() {
   const injuries = profile?.injuries ?? [];
   const safeOnly = params.get('safe') === '1';
   const setSafeOnly = (v: boolean) => patch({ safe: v ? '1' : null });
+  // katalog mashqlarining qo‘shimcha nomlari asosiy to‘plamda emas: birinchi qidiruvda yuklanadi
+  const [aka, setAka] = useState<Record<string, string[]> | null>(null);
+  useEffect(() => {
+    if (q && !aka && CATALOG_ON) void loadCatalogAka().then(setAka);
+  }, [q, aka]);
   const list = useMemo(() => {
     const filterM = AREAS.find((a) => a.k === area)?.muscles ?? [];
     const base =
@@ -106,13 +112,13 @@ function Exercises() {
     const nq = normalize(q);
     return base.filter((e) => {
       // telefon klaviaturasidagi har xil apostrof (o', oʻ, o`) ham topilsin; inglizcha va boshqa nomlari bo‘yicha ham
-      if (q && !normalize(e.name + ' ' + e.en + ' ' + (e.aka ?? []).join(' ')).includes(nq)) return false;
+      if (q && !normalize(e.name + ' ' + e.en + ' ' + (e.aka ?? aka?.[e.id] ?? []).join(' ')).includes(nq)) return false;
       if (filterM.length && !e.primary.some((m) => filterM.includes(m))) return false;
       if (mine && profile && cat !== 'stretch' && !hasEquipment(e, profile.equipment)) return false;
       if (safeOnly && personalSafety(e, injuries).avoid.length) return false;
       return true;
     }).sort((a, b) => b.score - a.score);
-  }, [q, area, mine, profile, safeOnly, injuries, cat]);
+  }, [q, area, mine, profile, safeOnly, injuries, cat, aka]);
   // nechtasi ko‘rsatilgan — URL’da: mashqdan «orqaga» qaytilganda ro‘yxat va joy saqlanadi
   const shown = Math.max(PAGE, Number(params.get('n')) || PAGE);
 

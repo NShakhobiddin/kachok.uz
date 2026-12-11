@@ -46,14 +46,14 @@ Id: RepDB id’si o‘zgarishsiz olinadi. Ilovadagi id bilan to‘qnashgan 3 tas
 | `id` | RepDB id (2-bo‘limdagi qayta nomlashlar bilan) |
 | `name` | O‘zbekcha nom, tabiiy, zalda tushuniladigan (4-bo‘lim) |
 | `en` | RepDB `name_en` |
-| `aka` | Qidiruv uchun qo‘shimcha nomlar: RepDB sinonimlari va o‘zbekcha so‘zlashuv nomlari (ixtiyoriy) |
+| `aka` | Qidiruv uchun qo‘shimcha nomlar: RepDB sinonimlari va o‘zbekcha so‘zlashuv nomlari (ixtiyoriy). Indeksda emas, `katalog/aka.ts` faylida: asosiy to‘plamga kirmaydi, kutubxonada birinchi qidiruvda yuklanadi |
 | `pattern` | Harakat turi (5-bo‘lim) |
 | `mechanics` | `compound` yoki `isolation` |
 | `primary`, `secondary` | Ilovadagi 18 mushakdan (6-bo‘lim). Kardioda `primary` bo‘sh, ishlaydigan mushaklar `secondary`da |
 | `equipment`, `equipmentAny` | 7-bo‘limdagi jadval bo‘yicha |
 | `level` | 1, 2 yoki 3 (`beginner`, `intermediate`, `advanced`); xavfga qarab bir pog‘ona ko‘tarilishi mumkin |
 | `score` | 1–10; katalogda odatda 4–7, kuchli asosiy mashqlar 7–8 |
-| `loadType`, `increment` | shtanga 2,5; gantel 2; trenajyor 5; blok 2,5; girya 4; lenta va o‘z vazni 0 |
+| `loadType`, `increment` | shtanga 2,5; gantel 2; trenajyor 5; blok 2,5; girya 4; lenta va o‘z vazni 0. `increment` shu standartdan farq qilsagina yoziladi |
 | `unilateral`, `timed`, `repRange`, `assisted` | kerak bo‘lsa |
 | `kind: 'stretch'`, `hold`, `perSide` | cho‘zilish uchun |
 | `avoid`, `caution` | jarohatlar (8-bo‘lim bilan mos) |
