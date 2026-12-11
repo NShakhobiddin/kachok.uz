@@ -95,7 +95,7 @@ export default function ExerciseDetail() {
   const { id } = useParams();
   const back = useBack('/library');
   // katalog mashqining matnlari shu yerda yuklanadi (bir guruh — bir kichik fayl)
-  const [ex, textLoading] = useFullExercise(exById(id ?? ''));
+  const [ex, textLoading, textFailed] = useFullExercise(exById(id ?? ''));
   const profile = useStore((s) => s.profile);
   const logs = useStore((s) => s.logs);
   const [rep, repFail, repOff] = useRepMotion(ex?.id);
@@ -195,7 +195,14 @@ export default function ExerciseDetail() {
         {tab === 'Qanday' && (
           <>
             <p className="mx-meta">{meta}</p>
-            {textLoading && !steps.length && <p className="small muted">Yuklanmoqda…</p>}
+            {textLoading && !steps.length &&
+              (textFailed ? (
+                <p className="small muted row gap-6">
+                  <Icon name="wifiOff" size={16} /> Bajarish tartibi uchun internet kerak — ulanganda o‘zi yuklanadi.
+                </p>
+              ) : (
+                <p className="small muted">Yuklanmoqda…</p>
+              ))}
             <ol className="mx-steps">
               {steps.map((s, i) => (
                 <li key={i}>

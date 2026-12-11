@@ -8757,3 +8757,33 @@ ol.steps li::before {
 .lib-off {
   margin-bottom: 12px;
 }
+
+/* Bosish maydoni kamida 44 px — ko‘rinish o‘zgarmaydi (kichik tugmalar atrofida ko‘rinmas kengaytma) */
+.pl-go,
+.wo3-no,
+.wo-pip,
+.fr-react button {
+  position: relative;
+}
+.fc-add::after,
+.wo3-no::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.pl-go::after,
+.fr-react button::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+.wo-pip::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.toggle::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}

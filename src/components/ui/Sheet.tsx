@@ -74,19 +74,13 @@ if (typeof window !== 'undefined' && !(window.history as History & { __sheetPatc
   h.__sheetPatched = true;
 }
 
-/** Yopilish animatsiyasi davomida oyna bosilmaydi — ikki marta bosilganda ovqat/mashq ikki marta qo'shilmasin */
-function PresenceGuard({ children }: { children: React.ReactNode }) {
-  const present = useIsPresent();
-  return <div style={{ display: 'contents', pointerEvents: present ? undefined : 'none' }}>{children}</div>;
-}
-
-export function Sheet({ open, onClose, children, label }: { open: boolean; onClose: () => void; children: React.ReactNode; label?: string }) {
-  // pastga tortib yopish faqat tutqichdan: butun oynada drag bo'lsa framer `touch-action: pan-x` qo'yadi
-  // va oynaning o'zini barmoq bilan aylantirib bo'lmay qoladi (pastdagi "Saqlash" tugmalariga yetib bo'lmaydi)
-  const drag = useDragControls();
+/**
+ * Ochiq oyna (pastki oyna yoki to'liq ekran): Telegram/telefon «Orqaga»si va Escape avval shuni yopadi, sahifa aylanishi qulflanadi.
+ * Ochilganda tarixga belgi qo'yiladi (manzil o'zgarmaydi), yopilganda olib tashlanadi.
+ */
+export function useBackClose(open: boolean, onClose: () => void) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
-  const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const entry = { close: () => closeRef.current() };
@@ -95,12 +89,6 @@ export function Sheet({ open, onClose, children, label }: { open: boolean; onClo
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && stack[stack.length - 1] === entry && entry.close();
     window.addEventListener('keydown', onKey);
     lockScroll();
-    // ekran o'quvchi va klaviatura uchun: fokus oynaga, yopilganda — avvalgi joyiga
-    const before = document.activeElement as HTMLElement | null;
-    const t = setTimeout(() => {
-      // oyna ichidagi maydon o'zi fokus olgan bo'lsa (autoFocus) — tegmaymiz
-      if (panel.current && !panel.current.contains(document.activeElement)) panel.current.focus({ preventScroll: true });
-    }, 50);
     // brauzer/telefon "orqaga"si avval oynani yopsin: ochilganda tarixga belgi qo'yiladi (manzil o'zgarmaydi)
     const token = Math.random().toString(36).slice(2);
     let popped = false;
@@ -135,12 +123,37 @@ export function Sheet({ open, onClose, children, label }: { open: boolean; onClo
           }, 0),
         };
       }
-      clearTimeout(t);
       const i = stack.indexOf(entry);
       if (i >= 0) stack.splice(i, 1);
       emit();
       window.removeEventListener('keydown', onKey);
       unlockScroll();
+    };
+  }, [open]);
+}
+
+/** Yopilish animatsiyasi davomida oyna bosilmaydi — ikki marta bosilganda ovqat/mashq ikki marta qo'shilmasin */
+function PresenceGuard({ children }: { children: React.ReactNode }) {
+  const present = useIsPresent();
+  return <div style={{ display: 'contents', pointerEvents: present ? undefined : 'none' }}>{children}</div>;
+}
+
+export function Sheet({ open, onClose, children, label }: { open: boolean; onClose: () => void; children: React.ReactNode; label?: string }) {
+  // pastga tortib yopish faqat tutqichdan: butun oynada drag bo'lsa framer `touch-action: pan-x` qo'yadi
+  // va oynaning o'zini barmoq bilan aylantirib bo'lmay qoladi (pastdagi "Saqlash" tugmalariga yetib bo'lmaydi)
+  const drag = useDragControls();
+  const panel = useRef<HTMLDivElement>(null);
+  useBackClose(open, onClose);
+  useEffect(() => {
+    if (!open) return;
+    // ekran o'quvchi va klaviatura uchun: fokus oynaga, yopilganda — avvalgi joyiga
+    const before = document.activeElement as HTMLElement | null;
+    const t = setTimeout(() => {
+      // oyna ichidagi maydon o'zi fokus olgan bo'lsa (autoFocus) — tegmaymiz
+      if (panel.current && !panel.current.contains(document.activeElement)) panel.current.focus({ preventScroll: true });
+    }, 50);
+    return () => {
+      clearTimeout(t);
       // fokus avvalgi joyiga — faqat u hech qayerda bo'lmasa (yangi ochilgan maydon, masalan eslatma, fokusni yo'qotmasin)
       const ae = document.activeElement;
       if (!ae || ae === document.body || panel.current?.contains(ae)) before?.focus?.({ preventScroll: true });

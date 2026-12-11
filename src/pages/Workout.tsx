@@ -44,6 +44,19 @@ import { NetNeeded, OfflineBanner } from '../components/States';
 /** shundan ko'p vaqt oldin tugagan dam (ilova qayta ochilganda) — signalsiz yopiladi */
 const STALE_REST_MS = 60 * 1000;
 
+/** belgi qo'yishdan oldingi qiymatlar — mashg'ulot bo'yicha, komponentdan tashqarida: mashg'ulot kichraytirilib qayta ochilsa ham
+ *  belgi qaytarilganda kulrang tavsiya «yozilgan» bo'lib qolmaydi (aks holda yakunda bajarilgan deb saqlanardi) */
+const PRE_DONE = new Map<string, Map<string, { kg: number; reps: number; kgSet?: boolean }>>();
+function preDoneFor(id: string) {
+  let m = PRE_DONE.get(id);
+  if (!m) {
+    PRE_DONE.clear();
+    m = new Map();
+    PRE_DONE.set(id, m);
+  }
+  return m;
+}
+
 export default function Workout() {
   const nav = useNavigate();
   const active = useStore((s) => s.active);
@@ -60,7 +73,7 @@ export default function Workout() {
   /** jadval: hozirgina bajarilgan set (5 s «Bekor qilish») va shu bilan tugagan mashq (rasm ustida ✓, keyin keyingisi) */
   const [undo, setUndo] = useState<{ ex: number; set: number } | null>(null);
   /** bajarilgan setning bajarishdan oldingi qiymatlari («mashq-set» kaliti) — belgi qaytarilganda tiklanadi */
-  const preDone = useRef(new Map<string, { kg: number; reps: number; kgSet?: boolean }>());
+  const preDone = { current: preDoneFor(active?.log.id ?? '') };
   const [exDone, setExDone] = useState<number | null>(null);
   const autoNext = useRef(false);
   const [typeFor, setTypeFor] = useState<number | null>(null);
@@ -1557,9 +1570,21 @@ function FinishSheet({
         <button className="btn btn-success btn-block" onClick={() => onFinish({ muscles: {}, pain }, false, true)}>
           <Icon name="check" size={18} stroke={3} /> {filledSets} ta setni saqlash
         </button>
-        <button className="btn btn-ghost btn-block" onClick={onDiscard}>
-          Saqlamasdan chiqish
-        </button>
+        {/* yozilgan setlar bor — bitta tasodifiy bosish ularni o'chirib yubormasin */}
+        {discardAsk ? (
+          <div className="row gap-8">
+            <button className="btn btn-secondary grow" onClick={() => setDiscardAsk(false)}>
+              Qaytish
+            </button>
+            <button className="btn btn-danger grow" onClick={onDiscard}>
+              Ha, o‘chirish
+            </button>
+          </div>
+        ) : (
+          <button className="btn btn-ghost btn-block" onClick={() => setDiscardAsk(true)}>
+            Saqlamasdan chiqish
+          </button>
+        )}
       </div>
     );
   if (doneSets === 0)

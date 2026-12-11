@@ -1,7 +1,7 @@
 // Katalog matnlari uchun React hooklari. Data: RepDB (repdb.co)
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { Exercise } from '../../types';
-import { catText, getVersion, isLibLoaded, loadLib, subscribe } from './store';
+import { catText, getVersion, isLibFailed, isLibLoaded, loadLib, subscribe } from './store';
 
 /** katalog mashqiga yuklangan matnlarni qo‘shadi (asosiy mashq o‘zgarishsiz qaytadi) */
 export function withText(ex: Exercise): Exercise {
@@ -17,15 +17,20 @@ export function useCatTexts(libs: (string | undefined)[]): number {
   const v = useSyncExternalStore(subscribe, getVersion, getVersion);
   const key = [...new Set(libs.filter(Boolean))].sort().join(',');
   useEffect(() => {
-    if (key) key.split(',').forEach((l) => void loadLib(l));
+    if (!key) return;
+    const load = () => key.split(',').forEach((l) => void loadLib(l));
+    load();
+    // internet qaytganda yuklanmagan guruhlar qayta so'raladi
+    window.addEventListener('online', load);
+    return () => window.removeEventListener('online', load);
   }, [key]);
   return v;
 }
 
-/** to‘liq mashq (matnlari bilan) va «matn hali yuklanmoqda» belgisi */
-export function useFullExercise(ex: Exercise | undefined): [Exercise | undefined, boolean] {
+/** to‘liq mashq (matnlari bilan), «matn hali yuklanmoqda» va «yuklab bo‘lmadi» belgilari */
+export function useFullExercise(ex: Exercise | undefined): [Exercise | undefined, boolean, boolean] {
   const v = useCatTexts([ex?.lib]);
   const full = useMemo(() => (ex ? withText(ex) : undefined), [ex, v]);
   const loading = !!ex?.lib && !isLibLoaded(ex.lib);
-  return [full, loading];
+  return [full, loading, loading && isLibFailed(ex!.lib!)];
 }

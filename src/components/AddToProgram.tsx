@@ -12,11 +12,14 @@ export function AddToProgram({ ex }: { ex: Exercise }) {
   const active = useStore((s) => s.active);
   const addPlanned = useStore((s) => s.addPlanned);
   const addActiveExercise = useStore((s) => s.addActiveExercise);
+  const setActiveIndex = useStore((s) => s.setActiveIndex);
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
   if (!program) return null;
   const days = [...program.days].sort((a, b) => a.weekday - b.weekday);
+  // joriy mashg'ulotda allaqachon bor — ikkinchi marta qo'shilmaydi, o'shanga o'tiladi
+  const inActive = active ? active.log.exercises.findIndex((e) => e.exerciseId === ex.id) : -1;
   return (
     <>
       {/* mashq sahifasining yagona lime tugmasi — pastda qotgan */}
@@ -41,7 +44,8 @@ export function AddToProgram({ ex }: { ex: Exercise }) {
             <button
               className="choice"
               onClick={() => {
-                addActiveExercise(ex.id);
+                if (inActive >= 0) setActiveIndex(inActive);
+                else addActiveExercise(ex.id);
                 nav('/workout');
               }}
             >
@@ -50,20 +54,23 @@ export function AddToProgram({ ex }: { ex: Exercise }) {
               </span>
               <div className="grow">
                 <div className="ch-title">Joriy mashg‘ulotga</div>
-                <div className="ch-desc">{active.log.title} — hozir bajarish</div>
+                <div className="ch-desc">{inActive >= 0 ? 'Mashg‘ulotda bor — o‘shanga o‘tish' : `${active.log.title} — hozir bajarish`}</div>
               </div>
             </button>
           )}
           {days.map((d) => {
             const has = d.exercises.some((pe) => pe.exerciseId === ex.id);
+            // kunda ko'pi bilan 12 ta mashq (store shu chegarada qo'shmaydi) — «Qo‘shildi» deb aldamaslik uchun oldindan aytiladi
+            const full = !has && d.exercises.length >= 12;
+            const off = (has || full) && added !== d.id;
             return (
               <button
                 key={d.id}
                 className={`choice ${added === d.id ? 'on' : ''}`}
-                disabled={has && added !== d.id}
-                style={has && added !== d.id ? { opacity: 0.5 } : undefined}
+                disabled={off}
+                style={off ? { opacity: 0.5 } : undefined}
                 onClick={() => {
-                  if (has) return;
+                  if (has || full) return;
                   addPlanned(d.id, ex.id);
                   setAdded(d.id);
                 }}
@@ -78,6 +85,8 @@ export function AddToProgram({ ex }: { ex: Exercise }) {
                       </span>
                     ) : has ? (
                       'Bu kunda bor'
+                    ) : full ? (
+                      'Kun to‘la: 12 ta mashq'
                     ) : (
                       `${d.exercises.length} ta mashq`
                     )}

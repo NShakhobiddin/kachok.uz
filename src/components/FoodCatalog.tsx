@@ -101,7 +101,9 @@ export function FoodCatalog({
   }, [toast]);
 
   const eaten = useMemo(() => new Set<number>(food.filter((e) => e.date === today).map((e) => e.meal)), [food, today]);
-  const meal = nextMealIndex(new Date().getHours(), eaten);
+  // «+» bilan yaqinda qo'shilgan bo'lsa — o'sha ovqatlanish: nonushtaga ikkinchi taom qo'shilganda u tushlikka o'tib ketmasin
+  const [lastAdd, setLastAdd] = useState<{ meal: 0 | 1 | 2 | 3; at: number } | null>(null);
+  const meal = lastAdd && Date.now() - lastAdd.at < 30 * 60_000 ? lastAdd.meal : nextMealIndex(new Date().getHours(), eaten);
 
   const open = (it: CatalogItem) => (it.kind === 'dish' ? setDish(DISH_MAP[it.id] ?? null) : setRecipe(RECIPE_MAP[it.id] ? { r: RECIPE_MAP[it.id], servings: 1 } : null));
   const quickAdd = (it: CatalogItem) => {
@@ -116,6 +118,7 @@ export function FoodCatalog({
       addFood({ id, date: isoDate(), meal, foodId: it.foodId, name: r.name, label: '1 porsiya', kcal: r.kcal, p: r.p, f: r.f, c: r.c });
     }
     fx('add');
+    setLastAdd({ meal, at: Date.now() });
     setToast({ id, text: `${MEALS_TO[meal]} qo‘shildi: ${it.name} · ${it.kcal} kkal` });
   };
   const card = (it: CatalogItem) => <FoodCard key={`${it.kind}:${it.id}`} it={it} meal={meal} onOpen={() => open(it)} onAdd={() => quickAdd(it)} />;

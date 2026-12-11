@@ -1,6 +1,6 @@
 // Ilova bo'yicha xatolik ushlagichi: buzilgan holat (masalan, noto'g'ri zaxira fayli) ilovani "oq ekran"ga aylantirmasin.
 // Foydalanuvchi qayta yuklashi, ma'lumotni tuzatishi, zaxira olishi yoki tozalab boshidan boshlashi mumkin.
-import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
+import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
 import { saveFile } from '../lib/download';
 import { memoryOnly, memoryStorage } from '../lib/tgStorage';
 import { readStored as unpackStored } from '../lib/packStorage';
@@ -17,6 +17,60 @@ function readStored(): { state: unknown; version?: number } | null {
   } catch {
     return null;
   }
+}
+
+/** sahifa fayli yuklanmadi: internet yo'q (fayl hali telefonga tushmagan) yoki yangi versiya chiqib, eski fayl serverda qolmagan */
+export const isChunkError = (e: unknown) => /dynamically imported module|Importing a module script failed|error loading dynamically|Loading (CSS )?chunk/i.test(String((e as Error)?.message ?? e));
+const RELOAD_KEY = 'kachok-chunk-reload';
+
+/** Bo'lim fayli yuklanmadi — ma'lumot buzilmagan: internet bo'lsa bir marta o'zi qayta yuklanadi, bo'lmasa internet kutiladi */
+function ChunkFallback() {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const reload = () => window.location.reload();
+    if (navigator.onLine) {
+      // yangi versiya: bir marta qayta yuklash yetadi (takroran aylanib qolmasin — 30 soniyada bir marta)
+      let last = 0;
+      try {
+        last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+        if (Date.now() - last > 30_000) {
+          sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+          reload();
+        }
+      } catch {
+        /* saqlash yopiq */
+      }
+    }
+    const on = () => {
+      setOnline(true);
+      reload();
+    };
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+  return (
+    <div className="page no-tab" role="alert" style={{ paddingTop: 'calc(var(--safe-t, 0px) + 48px)', maxWidth: 480, margin: '0 auto' }}>
+      <h1 className="display display-m">{online ? 'Bo‘lim ochilmadi' : 'Internet kerak'}</h1>
+      <p className="muted mt-8">
+        {online
+          ? 'Ilovaning yangi versiyasi chiqqan bo‘lishi mumkin. Qayta yuklang — ma’lumotlaringiz joyida.'
+          : 'Bu bo‘lim hali telefonga yuklanmagan. Internetga ulaning — sahifa o‘zi ochiladi. Ma’lumotlaringiz joyida.'}
+      </p>
+      <div className="stack gap-8 mt-24">
+        <button className="btn btn-primary btn-block" onClick={() => window.location.reload()}>
+          Qayta yuklash
+        </button>
+        <button className="btn btn-secondary btn-block" onClick={() => (window.location.href = import.meta.env.BASE_URL || '/')}>
+          Bosh sahifaga qaytish
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function Fallback({ error }: { error: Error }) {
@@ -128,6 +182,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
     console.error('GYMbos xatosi:', error, info.componentStack);
   }
   render() {
-    return this.state.error ? <Fallback error={this.state.error} /> : this.props.children;
+    const e = this.state.error;
+    return e ? isChunkError(e) ? <ChunkFallback /> : <Fallback error={e} /> : this.props.children;
   }
 }

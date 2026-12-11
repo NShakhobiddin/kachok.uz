@@ -261,7 +261,7 @@ export default function Profile() {
           {panel === 'body' && (
             <>
               <h3 className="title">Tana ko‘rsatkichlari</h3>
-              <input className="input" placeholder="Ism" maxLength={40} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+              <input className="input" placeholder="Ism" aria-label="Ism" autoComplete="given-name" maxLength={40} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               <div className="grid-2">
                 <Choice on={draft.sex === 'male'} onClick={() => setDraft({ ...draft, sex: 'male' })} title="Erkak" />
                 <Choice on={draft.sex === 'female'} onClick={() => setDraft({ ...draft, sex: 'female' })} title="Ayol" />

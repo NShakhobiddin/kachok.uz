@@ -17,7 +17,7 @@ import { ExercisePicker } from './DayEditor';
 import { ExerciseThumb } from './ExerciseThumb';
 import { Fold } from './ui/Fold';
 import { Icon, type IconName } from './ui/Icon';
-import { afterSheetClosed, Sheet } from './ui/Sheet';
+import { afterSheetClosed, Sheet, useBackClose } from './ui/Sheet';
 import { Segmented, Stepper } from './ui/controls';
 import { fx } from '../lib/fx';
 
@@ -74,12 +74,8 @@ const FACES = [
 
 /** Kayfiyat — butun ekran: rasm ustida bitta savol va 3 ta yuz (bosish = javob) */
 export function ReadyStep({ open, img, starting, current, onClose, onPick }: { open: boolean; img?: string | null; starting?: boolean; current?: number; onClose: () => void; onPick: (v: number) => void }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  // pastki oynalar bilan bir xil: Escape, Telegram/telefon «Orqaga»si avval shu ekranni yopadi (ilovadan chiqib ketmasin)
+  useBackClose(open, onClose);
   if (!open) return null;
   const chosen = current === undefined ? null : FACES.reduce((a, o) => (Math.abs(o.v - current) < Math.abs(a.v - current) ? o : a));
   return (
@@ -137,7 +133,7 @@ export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems, o: { ful
     begin();
   }, [pending, plan]); // eslint-disable-line react-hooks/exhaustive-deps
   const start = () => (asked ? begin() : setAsk(true));
-  // butun ekran savol: tarixga yozilmaydi — javobdan keyin darhol boshlanadi
+  // butun ekran savol: «Orqaga» uni yopadi; javobdan keyin darhol boshlanadi (yangi sahifa savolning tarixdagi belgisi o'rnini oladi)
   if (o.full)
     return {
       start,

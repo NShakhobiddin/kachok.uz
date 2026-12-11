@@ -45,7 +45,10 @@ export default function ProgramPage() {
   const freq = useMemo(() => groupFrequency(program ?? { days: [] }), [program]);
   const meso = useMeso();
   // chiziqli dasturda A/B navbati: shu hafta har kuni aslida qaysi mashg'ulot (id va hafta kuni o'zgarmaydi)
-  const rotKeys = useToday().rotKeys;
+  const today = useToday();
+  const rotKeys = today.rotKeys;
+  // shu haftaga boshqa kunga ko'chirilgan bo'lsa — havola o'sha kunni ochadi (Haftada asl kun bo'sh turadi)
+  const movedTo = new Map(today.days.map((d) => [d.id, d.weekday]));
   const thisWeek = useMemo(() => new Map(weekDays(program, meso, rotKeys).map((d) => [d.id, d])), [program, meso, rotKeys]);
   const nut = useNutrition();
   if (!program) return null;
@@ -81,7 +84,7 @@ export default function ProgramPage() {
             const shown = thisWeek.get(d.id) ?? d;
             return (
               <div key={d.id} className="row gap-8" style={{ padding: '6px 6px 6px 12px', borderBottom: i < days.length - 1 ? '1px solid var(--line)' : 0 }}>
-                <Link to={`/plan?tab=hafta&day=${d.weekday}`} className="row gap-12 grow" style={{ color: 'inherit', minWidth: 0, padding: '6px 0' }}>
+                <Link to={`/plan?tab=hafta&day=${movedTo.get(d.id) ?? d.weekday}`} className="row gap-12 grow" style={{ color: 'inherit', minWidth: 0, padding: '6px 0' }}>
                   <span className="pill-num">{DAYS_SHORT[d.weekday]}</span>
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span className="strong" style={{ display: 'block' }}>

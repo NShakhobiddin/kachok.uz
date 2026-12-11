@@ -14,6 +14,7 @@ import { repdbMotion } from '../data/repdb';
 import { GENERAL_WARMUP_MIN } from '../engine/program';
 import { fmtKg } from '../engine/progression';
 import { planTotals } from '../engine/today';
+import { logVolume } from '../engine/stats';
 import { DAYS, fmtDate, isoDate, startOfWeek } from '../lib/date';
 import { plainTitle } from '../lib/plainTitle';
 import { useBack } from '../lib/useBack';
@@ -145,7 +146,8 @@ export default function DayView() {
 
   // o'tgan safar: jami ko'tarilgan vazn va bugun vazni oshadigan mashqlar
   const work = (l: NonNullable<typeof prev>, id?: string) => l.exercises.filter((e) => !id || e.exerciseId === id).flatMap((e) => e.sets.filter((s) => s.done && !s.warmup));
-  const volume = prev ? work(prev).reduce((a, s) => a + (s.kg > 0 ? s.kg * s.reps : 0), 0) : 0;
+  // Natija va hisobot bilan bir xil hisob: yordamchi trenajyor va vaqtli mashqlar (kg × soniya) hajmga kirmaydi
+  const volume = prev ? logVolume(prev) : 0;
   // yordamchi trenajyorda kg — yordam (ko'pi yengilroq), «oshdi/kamaydi» deb ko'rsatilmaydi
   const deltas = prev
     ? plan.flatMap(({ pe, sug }) => {

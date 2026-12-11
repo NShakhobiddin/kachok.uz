@@ -110,7 +110,7 @@ export default function Nutrition() {
     // (aks holda qo'shilgan taom «yo'qolgandek» ko'rinadi)
     if (top !== 'diary') setPicked(null);
   }, [top]);
-  const setTab = (t: Tab) => {
+  const setTab = (t: Tab, o?: { replace?: boolean; state?: unknown }) => {
     if (t === tab) return;
     setParams((p) => {
       const n = new URLSearchParams(p);
@@ -118,7 +118,7 @@ export default function Nutrition() {
       n.delete('r');
       n.delete('c');
       return n;
-    });
+    }, o);
     try {
       localStorage.setItem('kachok-ntab', t);
     } catch {
@@ -226,7 +226,8 @@ export default function Nutrition() {
       {top === 'foods' &&
         (tab === 'products' ? (
           <div className="stack gap-12">
-            <button className="row gap-6 small strong fc-back" onClick={() => (loc.key !== 'default' ? nav(-1) : setTab('foods'))}>
+            {/* «Taomlar»dan ochilgan bo'lsa — orqaga; eslab qolingan yorliq sifatida ochilgan bo'lsa (pastki menyudan) — sahifadan chiqib ketmasin */}
+            <button className="row gap-6 small strong fc-back" onClick={() => ((loc.state as { fromFoods?: boolean } | null)?.fromFoods ? nav(-1) : setTab('foods', { replace: true }))}>
               <Icon name="left" size={16} /> Taomlar
             </button>
             <h2 className="fc-h">Mahsulotlar tarkibi</h2>
@@ -235,7 +236,7 @@ export default function Nutrition() {
         ) : (
           <FoodCatalog np={np} deepRecipe={deepRecipe} category={category} setCategory={setCategory} onProducts={() => {
               window.scrollTo({ top: 0 });
-              setTab('products');
+              setTab('products', { state: { fromFoods: true } });
             }} />
         ))}
 
