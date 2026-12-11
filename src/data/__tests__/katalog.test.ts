@@ -150,6 +150,12 @@ describe('Katalog dasturni o‘zgartirmaydi', () => {
       const firstLib = alts.findIndex((a) => a.lib);
       if (firstLib >= 0) expect(alts.slice(firstLib).some((a) => !a.lib), `${core.id}: katalog asosiylardan oldin`).toBe(false);
     }
+    // katalog ichida shu harakat turidagi mashqlar boshqa turdagilardan oldin (yonga ko‘tarishga muqobil — jim emas)
+    for (const e of kat.CATALOG.filter((c) => c.kind !== 'stretch')) {
+      const lib = alternatives(e.id, p).filter((a) => a.lib);
+      const firstOther = lib.findIndex((a) => a.pattern !== e.pattern);
+      if (firstOther >= 0) expect(lib.slice(firstOther).some((a) => a.pattern === e.pattern), `${e.id}: boshqa turdagi muqobil oldinda`).toBe(false);
+    }
     vi.unstubAllEnvs();
     vi.resetModules();
   });

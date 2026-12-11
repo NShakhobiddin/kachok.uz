@@ -411,3 +411,61 @@ export const DB_OH_BAIL = 'Gantellarni yelkaga tushiring va yonga, sonlarga qo�
 export const LANDMINE_FIX = 'Shtanganing bir uchi landmayn tayanchida yoki burchakda mahkam turibdi — sirg‘alib chiqmaydi.';
 export const LANDMINE_WHY = 'Yuk yoy bo‘ylab harakatlanadi, bosh ustidan o‘tmaydi — yelka uchun eng xavfsiz jimlardan.';
 export const LANDMINE_BEN: Benefit = { id: 'joints', text: 'Yoy bo‘ylab itarish yelkaga tik jimdan yengilroq — yelka og‘rig‘ida yaxshi muqobil.' };
+
+/* ---------- Yelka: gantel jimlari va turtki ---------- */
+export const DB_OH_WHY = 'Gantellar bosh ustida: ushlash yoki muvozanat yo‘qolsa, gantel boshga tushishi mumkin; yelka qisilishiga moyil.';
+export const DB_OH_TAKE = 'Gantellarni sonlarga qo‘yib, tizza turtkisi bilan yelka sathiga oling.';
+export const SHOULDER_DB_OH: JointRisk = {
+  at: 'shoulder',
+  how: 'Tirsaklar to‘liq yonga yoyilib, gantellar chuqur tushsa yelka tepasi qisiladi.',
+  mod: 'Neytral ushlash, tirsaklar biroz oldinda (kurak tekisligida), pastda gantel quloq sathida to‘xtasin.',
+};
+export const M_OH_FLARE: Mistake = { title: 'Tirsaklarni yonga yoyish', why: 'Yelka tepasi qisiladi.', fix: 'Tirsaklarni yelkadan biroz oldinda tuting.' };
+export const M_SIDE_LEAN: Mistake = { title: 'Yonga qiyshayish', why: 'Bel yon tomonga egilib, yuk yelka ustidan chiqadi.', fix: 'Gavdani tik tuting, yengilroq yuk oling.' };
+export const M_PP_DEEP: Mistake = { title: 'Chuqur cho‘kish', why: 'Turtki kuchsizlanib, gavda oldinga egiladi.', fix: 'Qisqa cho‘king — 5–10 sm, gavda tik.' };
+export const M_PP_LEAN: Mistake = { title: 'Oldinga egilib cho‘kish', why: 'Yuk oldinga ketadi, bel va yelka zo‘riqadi.', fix: 'Tizzalar oldinga, gavda tik, og‘irlik tovonda.' };
+export const M_Z_LEAN: Mistake = { title: 'Orqaga og‘ish', why: 'Muvozanat buziladi, bel egilib zo‘riqadi.', fix: 'Vaznni kamaytiring, gavdani tik tuting.' };
+export const M_Z_ROUND: Mistake = { title: 'Bel dumaloqlanishi', why: 'Son orqasi tarang bo‘lsa, tos orqaga ag‘darilib bel bukiladi.', fix: 'Dumba ostiga yupqa mat yoki disk qo‘ying.' };
+export const Z_BACK: JointRisk = {
+  at: 'lowerBack',
+  how: 'Son orqasi tarang bo‘lsa tos orqaga ag‘dariladi va bel bukilgan holda yuk oladi.',
+  mod: 'Dumba ostiga yupqa mat qo‘ying, yengil vazn; og‘riq bo‘lsa — suyanchiqli o‘rindiqda jim.',
+};
+export const Z_BEN: Benefit = { id: 'core', text: 'Suyanchiq va oyoq yordamisiz itarish gavda mushaklarini kuchli ishlatadi.' };
+export const UNI_CORE_BEN: Benefit = { id: 'core', text: 'Bir tomonlama yuk gavdani yonga egilishga qarshi ishlatadi.' };
+export const BREATH_CARRY = 'Qorinni tarang tutib, qisqa va bir maromda nafas oling — yurish davomida nafasni ushlab turmang.';
+
+/* ---------- Yelka: yonga ko‘tarish va orqa delta ---------- */
+export const LATERAL_WHY = 'Yengil vazn, xavf past. Asosiy xato — silkitish va qo‘lni ichkariga burab ko‘tarish.';
+export const SHOULDER_LATERAL: JointRisk = {
+  at: 'shoulder',
+  how: 'Qo‘l yelka sathidan baland ko‘tarilsa va bosh barmoq pastga «ag‘darilsa», yelka tepasidagi pay qisiladi.',
+  mod: 'Yelka sathigacha, biroz oldinda (30°) ko‘taring; og‘riqli oraliqni qisqartiring.',
+};
+export const M_LAT_POUR: Mistake = { title: 'Bosh barmoqni pastga burish', why: 'Yelka ichkariga burilib, tepadagi pay qisiladi.', fix: 'Kaftlar polga, bosh barmoq biroz yuqoriga qaragan.' };
+export const LATERAL_BEN: Benefit = { id: 'joints', text: 'Yelkaning yon mushagini alohida kuchaytirib, yelka bo‘g‘imini barqaror qiladi.' };
+export const REAR_BEN: Benefit = { id: 'posture', text: 'Yelka orqasi va kuraklarni kuchaytirib, oldinga egilgan yelkalarni to‘g‘rilaydi.' };
+export const M_REAR_TUCK: Mistake = { title: 'Tirsaklarni tanaga yaqin tortish', why: 'Yuk yelka orqasidan keng mushakka o‘tadi.', fix: 'Tirsaklarni yelka chizig‘i bo‘ylab yonga oling.' };
+export const REAR_HINGE_BACK: JointRisk = {
+  at: 'lowerBack',
+  how: 'Engashgan holatda yuk silkitilsa yoki bel dumaloqlansa, bel bo‘g‘imchalari va disklar yuklanadi.',
+  mod: 'Peshonani qiya skameykaga qo‘yib bajaring yoki trenajyorda orqa delta; vaznni kamaytiring.',
+};
+
+/* ---------- Girya: klin, jim, jerk ---------- */
+export const KB_SPACE = 'Atrofda 2–3 m bo‘sh joy — hech kim yaqin o‘tmasin.';
+export const KB_HANDLE = 'Kaftlar quruq, girya dastasi sirpanchiq emas.';
+export const KB_DROP = 'To‘xtatish: giryani oyoqlar orasiga qaytarib, polga qo‘ying. Qo‘ldan chiqib ketayotgan bo‘lsa — qo‘yib yuboring va chetga o‘ting.';
+export const KB_OH_BAIL = 'Ko‘tara olmasangiz giryani yelka oldidagi tayanch holatiga tushiring; tepada muvozanat yo‘qolsa — yon tomonga qo‘yib yuborib chetga chiqing, ushlashga urinmang.';
+export const KB_BACK: JointRisk = {
+  at: 'lowerBack',
+  how: 'Girya beldan bukilib tortilsa yoki tepada bel orqaga egilsa, bel disklari va bo‘g‘imchalari zo‘riqadi.',
+  mod: 'Yengil girya; avval girya silkitish va rumincha tortishni o‘zlashtiring. Og‘riq bo‘lsa — ko‘prikcha.',
+};
+export const KB_CLEAN_WRIST: JointRisk = {
+  at: 'wrist',
+  how: 'Girya qabulda bilak ustiga «ag‘darilib» urilsa yoki musht bukilsa, bilak lat yeydi va zo‘riqadi.',
+  mod: 'Qo‘lni dasta atrofidan erta «o‘tkazing», musht to‘g‘ri; og‘risa — gantel bilan bajaring.',
+};
+export const M_KB_BANG: Mistake = { title: 'Girya bilakka urilishi', why: 'Girya ag‘darilib bilakka lat yetkazadi.', fix: 'Qo‘lni dasta atrofidan erta va tez o‘tkazing.' };
+export const M_KB_ARMS: Mistake = { title: 'Qo‘l bilan tortish', why: 'Tos kuchi ishlatilmay, yelka va bel zo‘riqadi.', fix: 'Harakatni oyoq va tosning keskin itarishi bilan boshlang.' };

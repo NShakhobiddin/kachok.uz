@@ -3,6 +3,7 @@ import { BREATH_PRESS, BREATH_PULL } from '../exerciseText';
 import { C, S } from '../safetyText';
 import {
   BACK_ROW,
+  BREATH_CARRY,
   BREATH_OHP,
   BREATH_RAISE,
   BREATH_ROW,
@@ -29,17 +30,23 @@ import {
   M_FRONT_HIGH,
   M_FRONT_SWING,
   M_HEAD_FWD,
+  M_PP_DEEP,
+  M_PP_LEAN,
   M_PRESS_HALF,
+  M_REAR_TUCK,
   M_ROW_SWING,
   M_SEAT_ARCH,
   M_SHRUG,
   M_SHRUG_ELBOW,
   M_SHRUG_ROLL,
+  M_SIDE_LEAN,
   M_STAND_SWING,
   M_TWIST,
   M_UPRIGHT_HANDS,
   M_UPRIGHT_HIGH,
   M_WRIST_BACK,
+  M_Z_LEAN,
+  M_Z_ROUND,
   NECK_SHRUG,
   OHP_BAIL,
   OHP_BEN,
@@ -48,6 +55,7 @@ import {
   OHP_RACK,
   OHP_WHY,
   OVERHEAD_OK,
+  REAR_BEN,
   ROW_BAIL,
   ROW_LIFT,
   ROW_WHY,
@@ -65,6 +73,8 @@ import {
   UPRIGHT_WHY,
   WRIST_BAR,
   WRIST_UPRIGHT,
+  Z_BACK,
+  Z_BEN,
 } from './common';
 import type { CatText } from './types';
 
@@ -78,7 +88,6 @@ const SHRUG_STEPS = [
   'Tepada 1 soniya qisib turing.',
   'Yelkalar to‘liq tushguncha nazorat bilan pastga qayting.',
 ];
-const CARRY_BREATH = 'Qorinni tarang tutib, qisqa va bir maromda nafas oling — yurish davomida nafasni ushlab turmang.';
 const M_FLARE = { title: 'Tirsaklarni yoyish', why: 'Yelka oldi qisiladi, yuk ko‘krakdan chiqib ketadi.', fix: 'Tirsaklar tanaga 45° atrofida.' };
 
 export const TEXT: Record<string, CatText> = {
@@ -110,10 +119,10 @@ export const TEXT: Record<string, CatText> = {
     breathing: BREATH_ROW,
     mistakes: [
       M_ROW_SWING,
-      { title: 'Tirsaklarni tanaga yaqin tortish', why: 'Yuk yelka orqasidan keng mushakka o‘tadi.', fix: 'Tirsaklarni yelka chizig‘i bo‘ylab yonga oling.' },
+      M_REAR_TUCK,
       M_SHRUG,
     ],
-    benefits: [{ id: 'posture', text: 'Yelka orqasi va kuraklarni kuchaytirib, oldinga egilgan yelkalarni to‘g‘rilaydi.' }],
+    benefits: [REAR_BEN],
     safety: { risk: 2, why: ROW_WHY, joints: [BACK_ROW], check: [ROW_LIFT], bail: ROW_BAIL, stop: [S.back, S.shoulder] },
   },
 
@@ -190,7 +199,7 @@ export const TEXT: Record<string, CatText> = {
     breathing: BREATH_PRESS,
     mistakes: [
       M_TWIST,
-      { title: 'Yonga qiyshayish', why: 'Bel yonga egilib, yuk yelkadan chiqadi.', fix: 'Tos va yelkalar bir tekisda, qorin qotgan.' },
+      M_SIDE_LEAN,
       M_SHRUG,
     ],
     benefits: [UNI_BEN, LANDMINE_BEN],
@@ -238,8 +247,8 @@ export const TEXT: Record<string, CatText> = {
     cues: ['Cho‘kish tik — tovonlar polda, tizzalar oldinga', 'Oyoqlar boshlaydi, qo‘llar tugatadi', 'Tepada shtanga quloq ustida'],
     breathing: BREATH_OHP,
     mistakes: [
-      { title: 'Chuqur cho‘kish', why: 'Turtki kuchsizlanib, gavda oldinga egiladi.', fix: 'Qisqa cho‘king — 5–10 sm, gavda tik.' },
-      { title: 'Oldinga egilib cho‘kish', why: 'Shtanga oldinga ketadi, bel va yelka zo‘riqadi.', fix: 'Tizzalar oldinga, gavda tik, og‘irlik tovonda.' },
+      M_PP_DEEP,
+      M_PP_LEAN,
       M_ARCH,
     ],
     benefits: [{ id: 'longevity', text: 'Oyoq va yelka kuchini birlashtiradi — oddiy jimdan og‘irroq vazn ko‘tarish imkonini beradi.' }, OHP_BONE],
@@ -356,21 +365,17 @@ export const TEXT: Record<string, CatText> = {
     cues: ['Yengil boshlang — oyoq va suyanchiq yordami yo‘q', 'Qovurg‘alar pastda, bel tekis', 'Orqaga og‘sangiz — vazn og‘ir'],
     breathing: BREATH_OHP,
     mistakes: [
-      { title: 'Orqaga og‘ish', why: 'Muvozanat buziladi, bel egilib zo‘riqadi.', fix: 'Vaznni kamaytiring, gavdani tik tuting.' },
-      { title: 'Bel dumaloqlanishi', why: 'Son orqasi tarang bo‘lsa, tos orqaga ag‘darilib bel bukiladi.', fix: 'Dumba ostiga yupqa mat yoki disk qo‘ying.' },
+      M_Z_LEAN,
+      M_Z_ROUND,
       M_BAR_FWD,
     ],
-    benefits: [{ id: 'core', text: 'Suyanchiq va oyoq yordamisiz itarish gavda mushaklarini kuchli ishlatadi.' }],
+    benefits: [Z_BEN],
     safety: {
       risk: 3,
       why: 'Polda o‘tirib qochib bo‘lmaydi: shtanga yuz ustidan o‘tadi, muvozanat yo‘qolsa uni tashlash qiyin.',
       joints: [
         SHOULDER_OHP,
-        {
-          at: 'lowerBack',
-          how: 'Son orqasi tarang bo‘lsa tos orqaga ag‘dariladi va bel bukilgan holda yuk oladi.',
-          mod: 'Dumba ostiga yupqa mat qo‘ying, yengil vazn; og‘riq bo‘lsa — suyanchiqli o‘rindiqda jim.',
-        },
+        Z_BACK,
       ],
       check: [C.collars, 'To‘sinlar o‘tirgandagi yelka sathida — ko‘tara olmasangiz shtangani ularga qo‘yasiz.', 'Yengil vazn bilan boshlang — bu tik turib jimdan ancha qiyin.'],
       bail: 'Shtangani nazorat bilan ko‘krak yuqorisiga va to‘sinlarga tushiring; tepada muvozanat yo‘qolsa — oldinga itarib yuboring.',
@@ -536,11 +541,11 @@ export const TEXT: Record<string, CatText> = {
       'Masofa yoki vaqt tugagach, gantelni nazorat bilan tushiring va qo‘lni almashtiring.',
     ],
     cues: ['Tirsak qulflangan — yuk suyakda', 'Gavda yonga qiyshaymaydi', 'Ikki tomonda bir xil masofa'],
-    breathing: CARRY_BREATH,
+    breathing: BREATH_CARRY,
     mistakes: [
       M_CARRY_ELBOW,
       M_CARRY_ARCH,
-      { title: 'Yonga qiyshayish', why: 'Bel yonga egilib, yuk yelka ustidan chiqadi.', fix: 'Tosni tekis tuting, yengilroq gantel oling.' },
+      M_SIDE_LEAN,
     ],
     benefits: [CARRY_BEN, UNI_BEN],
     safety: {
@@ -561,7 +566,7 @@ export const TEXT: Record<string, CatText> = {
       'Masofa yoki vaqt tugagach, gantellarni nazorat bilan yelkaga, so‘ng sonlarga tushiring.',
     ],
     cues: ['Bir qo‘ldagi vazndan yengilroq boshlang', 'Bel egila boshlasa — set tugadi', 'Qisqa va bir maromda nafas'],
-    breathing: CARRY_BREATH,
+    breathing: BREATH_CARRY,
     mistakes: [
       M_CARRY_ARCH,
       M_CARRY_ELBOW,

@@ -728,8 +728,15 @@ export function alternatives(exId: string, p: Profile): Exercise[] {
   const prim = new Set(ex.primary);
   const similar = EXERCISES.filter((e) => e.id !== exId && e.pattern !== ex.pattern && e.primary.some((m) => prim.has(m)) && ok(e));
   const ordered = [...same, ...similar];
-  // avval jihozi borlari, ular ichida — asosiy mashqlar, keyin katalogdagilar
-  return ordered.sort((a, b) => Number(hasEquipment(b, p.equipment)) - Number(hasEquipment(a, p.equipment)) || Number(!!a.lib) - Number(!!b.lib) || b.score - a.score);
+  // avval jihozi borlari, ular ichida — asosiy mashqlar, keyin katalogdagilar; katalog ichida — avval shu harakat turidagilar
+  const samePat = (e: Exercise) => Number(e.pattern === ex.pattern);
+  return ordered.sort(
+    (a, b) =>
+      Number(hasEquipment(b, p.equipment)) - Number(hasEquipment(a, p.equipment)) ||
+      Number(!!a.lib) - Number(!!b.lib) ||
+      (a.lib && b.lib ? samePat(b) - samePat(a) : 0) ||
+      b.score - a.score,
+  );
 }
 
 /** Har mushak guruhi haftasiga necha kun mashq qilinadi (asosiy mushak sifatida) */
