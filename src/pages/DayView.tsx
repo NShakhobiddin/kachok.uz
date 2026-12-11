@@ -7,7 +7,7 @@ import { BodyMap2D } from '../components/BodyMap2D';
 import { DayList, MoveSheet, rx, srcIdFor, useStartDay } from '../components/DayPlan';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { Icon } from '../components/ui/Icon';
-import { EQUIPMENT } from '../data/catalog';
+import { EQUIPMENT, shownMuscles } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { GENERAL_WARMUP_MIN } from '../engine/program';
@@ -42,7 +42,7 @@ const SHORT: Record<MuscleId, string> = {
 };
 /** «Son, dumba» — asosiy mushaklardan ikkitasi */
 const musText = (ex: Exercise) => {
-  const xs = [...new Set(ex.primary.map((m) => SHORT[m]))].slice(0, 2);
+  const xs = [...new Set(shownMuscles(ex).map((m) => SHORT[m]))].slice(0, 2);
   return xs.map((x, i) => (i ? x.toLowerCase() : x)).join(', ');
 };
 const LEVEL: Record<string, string> = { beginner: 'Boshlovchi', intermediate: 'O‘rta', advanced: 'Tajribali' };

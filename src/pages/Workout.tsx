@@ -10,7 +10,7 @@ import { PlateRing } from '../components/PlateRing';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
 import { Sheet, sheetStack } from '../components/ui/Sheet';
-import { GROUPS, MUSCLES } from '../data/catalog';
+import { GROUPS, MUSCLES, shownMuscles } from '../data/catalog';
 import { FB_TEXT, type MuscleFeedback } from '../engine/meso';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
 import { alternatives, hasEquipment } from '../engine/program';
@@ -587,7 +587,7 @@ export default function Workout() {
             <div className="grow stack gap-6" style={{ minWidth: 0 }}>
               <div className="row between gap-8">
                 <span className="eyebrow accent" style={{ minWidth: 0 }}>
-                  {ex.primary.map((m) => MUSCLES[m].name).join(', ')}
+                  {shownMuscles(ex).map((m) => MUSCLES[m].name).join(', ')}
                 </span>
                 <button className="icon-btn wo-more" onClick={() => setMenuOpen(true)} aria-label={`${ex.name}: texnika, almashtirish, tarix, eslatma, og‘riq`}>
                   <Icon name="more" size={22} stroke={3} />

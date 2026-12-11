@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { EXERCISE_MAP } from '../data/exercises';
-import { MUSCLES } from '../data/catalog';
+import { primaryGroup } from '../data/catalog';
 import { mesoPerWeek, mesoState, type MesoState } from '../engine/meso';
 import { rotateLinear } from '../engine/program';
 import { suggest, type Suggestion } from '../engine/progression';
@@ -195,10 +195,11 @@ export function useDayPlan(day: WorkoutDay | null, readinessOverride?: number | 
       .filter((pe) => EXERCISE_MAP[pe.exerciseId])
       .map((pe) => {
         const ex = EXERCISE_MAP[pe.exerciseId];
-        const g = MUSCLES[ex.primary[0]].group;
+        // kardioda asosiy mushak yo‘q — mushak fikri unga tegishli emas
+        const g = primaryGroup(ex);
         // %1RM / chiziqli sxemadagi asosiy mashqlarning seti blok rejasi bo'yicha — fikr yordamchi mashqqa tushadi
-        const delta = pe.scheme || used.has(g) ? 0 : (setDelta[g] ?? 0);
-        if (!pe.scheme) used.add(g);
+        const delta = pe.scheme || !g || used.has(g) ? 0 : (setDelta[g] ?? 0);
+        if (!pe.scheme && g) used.add(g);
         const sug = suggest(ex, pe, logs, {
           bodyKg: profile.weightKg,
           sex: profile.sex,

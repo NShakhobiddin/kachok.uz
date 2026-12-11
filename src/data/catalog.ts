@@ -1,6 +1,11 @@
 // Mushaklar, jihozlar, jarohatlar va sog‘liq foydalari katalogi.
 import type { BenefitId, EquipmentId, Injury, MuscleGroup, MuscleId } from '../types';
 
+/** asosiy mushak guruhi — hajm va set mantig‘i uchun; kardioda asosiy mushak yo‘q (undefined) */
+export const primaryGroup = (ex: { primary: MuscleId[] }): MuscleGroup | undefined => (ex.primary.length ? MUSCLES[ex.primary[0]].group : undefined);
+/** ko‘rsatish uchun mushaklar: kardioda asosiy mushak yo‘q — ishlaydiganlari (secondary) */
+export const shownMuscles = (ex: { primary: MuscleId[]; secondary: MuscleId[] }): MuscleId[] => (ex.primary.length ? ex.primary : ex.secondary);
+
 export const MUSCLES: Record<MuscleId, { name: string; group: MuscleGroup; view: 'front' | 'back' }> = {
   chest: { name: "Ko‘krak", group: 'chest', view: 'front' },
   frontDelts: { name: 'Old delta', group: 'shoulders', view: 'front' },

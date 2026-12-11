@@ -145,7 +145,11 @@ export default function ExerciseDetail() {
   const lift = liftByExercise(ex.id);
   const best = series.length ? series.reduce((a, b) => (b.e1rm > a.e1rm ? b : a)) : null;
   const care = riskOf(ex) === 3 ? (safety?.failure === 'spot' ? ' Texnika muhim, sherik bilan qiling.' : ' Texnika muhim.') : '';
-  const sub = `${muscleList(ex.primary)} ${stretch ? 'cho‘ziladi' : 'uchun'}.${care}`;
+  // kardioda asosiy mushak yo‘q: maqsad — yurak va chidamlilik, ishlaydigan mushaklar alohida aytiladi
+  const sub =
+    ex.pattern === 'cardio'
+      ? `Yurak va chidamlilik uchun. Ko‘proq ishlaydi: ${muscleList(ex.secondary.slice(0, 3)).toLowerCase()}.${care}`
+      : `${muscleList(ex.primary)} ${stretch ? 'cho‘ziladi' : 'uchun'}.${care}`;
   const meta = [
     eqNames.length ? eqNames.map((n, i) => (i ? n!.charAt(0).toLowerCase() + n!.slice(1) : n)).join(', ') : stretch ? 'Gilamcha yoki pol' : 'O‘z vazni',
     stretch ? `${ex.hold ?? 30} soniya ushlang${ex.perSide ? ', keyin ikkinchi tomon' : ''}` : `${['', 'oson', 'o‘rta', 'murakkab'][ex.level]} daraja`,

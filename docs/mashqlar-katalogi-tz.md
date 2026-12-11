@@ -324,7 +324,7 @@ Videolar orqa fonda tayyorlanadi.
 | 21 | Qorin va kor 2/2 | 20 | tayyor |
 | 22 | Butun tana | 13 | tayyor |
 | 23 | Olimpik va sakrash | 23 | tayyor |
-| 24 | Kardio | 18 | |
+| 24 | Kardio | 18 | tayyor |
 | 25 | Cho‘zilish | 15 | |
 | | **Jami** | **467** | |
 

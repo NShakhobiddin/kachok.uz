@@ -4,7 +4,7 @@
 import { isoDate } from '../lib/date';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
 import { riskOf } from '../data/safety';
-import { GROUP_ORDER, GROUPS, MUSCLES, WEEKLY_TARGET } from '../data/catalog';
+import { GROUP_ORDER, GROUPS, MUSCLES, primaryGroup, WEEKLY_TARGET } from '../data/catalog';
 import type { EquipmentId, Exercise, Goal, Level, MuscleGroup, Pattern, PlannedExercise, Profile, Program, WorkoutDay } from '../types';
 import { blockWeek, METHOD_INFO, methodMeso, resolveMethod, type ConcreteMethod } from './methods';
 import { personalSafety } from './safety';
@@ -532,7 +532,7 @@ function fitsVolume(vol: Record<MuscleGroup, number>, exId: string, bound: (g: M
  */
 function balanceVolume(days: WorkoutDay[], built: Built[][], minutes: number, maxSets: number, bound: (g: MuscleGroup) => number, focus: MuscleGroup[], add = true) {
   const exs = EX_BY_ID;
-  const groupOf = (id: string) => MUSCLES[exs[id].primary[0]].group;
+  const groupOf = (id: string) => primaryGroup(exs[id]);
   for (let guard = 0; add && guard < 24; guard++) {
     const vol = weeklyVolume({ days });
     const low = GROUP_ORDER.filter((g) => vol[g] > 0 && vol[g] < WEEKLY_TARGET[g][0]).sort((a, b) => vol[a] / WEEKLY_TARGET[a][0] - vol[b] / WEEKLY_TARGET[b][0]);
@@ -699,6 +699,8 @@ export function weeklyVolume(program: Pick<Program, 'days'>): Record<MuscleGroup
 }
 
 export function addVolume(out: Record<MuscleGroup, number>, ex: Exercise, sets: number) {
+  // kardio kuch hajmiga kirmaydi: yugurish yoki eshkak setlari mushak setlari emas
+  if (ex.pattern === 'cardio') return;
   const prim = new Set(ex.primary.map((m) => MUSCLES[m].group));
   // ushlash (bilak) ikkilamchi bo'lsa — bitseps hajmiga qo'shilmaydi: o'lik tortish va shrug bitsepsni o'stirmaydi
   const sec = new Set(
@@ -781,7 +783,7 @@ export function suggestExtra(day: Pick<WorkoutDay, 'exercises'>, program: Pick<P
   for (const d of program.days) for (const e of d.exercises) used.set(e.exerciseId, (used.get(e.exerciseId) ?? 0) + 1);
   // maqsadga nisbatan hajm: kichigi — ko'proq kerak; ustuvor mushaklar oldinroq
   // kunda shu guruhga mashq qancha ko'p bo'lsa — navbat keyinroq (bir mushakka ketma-ket qo'shilmasin)
-  const inDayCount = (g: MuscleGroup) => day.exercises.filter((e) => EX_BY_ID[e.exerciseId] && MUSCLES[EX_BY_ID[e.exerciseId].primary[0]].group === g).length;
+  const inDayCount = (g: MuscleGroup) => day.exercises.filter((e) => EX_BY_ID[e.exerciseId] && primaryGroup(EX_BY_ID[e.exerciseId]) === g).length;
   const need = (g: MuscleGroup) => (vol[g] / WEEKLY_TARGET[g][0]) * (p.focus.includes(g) ? 0.8 : 1) * (1 + 0.35 * inDayCount(g));
   const dayGroups = [...new Set(day.exercises.flatMap((e) => EX_BY_ID[e.exerciseId]?.primary.map((m) => MUSCLES[m].group) ?? []))];
   const order = [...dayGroups.sort((a, b) => need(a) - need(b)), ...GROUP_ORDER.filter((g) => !dayGroups.includes(g)).sort((a, b) => need(a) - need(b))];
@@ -789,7 +791,7 @@ export function suggestExtra(day: Pick<WorkoutDay, 'exercises'>, program: Pick<P
     let best: { ex: Exercise; sc: number } | null = null;
     GROUP_PATTERNS[g].forEach((pat, pi) => {
       for (const ex of candidates(pat, p)) {
-        if (inDay.has(ex.id) || MUSCLES[ex.primary[0]].group !== g) continue;
+        if (inDay.has(ex.id) || primaryGroup(ex) !== g) continue;
         const role: Role = ex.mechanics === 'compound' ? 'secondary' : 'accessory';
         const sc = rank(ex, role, p, used, method) - pi * 1.5 - (dayPatterns.has(ex.pattern) ? 3 : 0);
         if (!best || sc > best.sc) best = { ex, sc };

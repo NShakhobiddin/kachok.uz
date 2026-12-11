@@ -1,6 +1,6 @@
 // Progressiv yuklama: "ikki bosqichli progressiya" (avval takror, keyin vazn), yengillashtirish
 // haftasi va kunlik tayyorgarlikka moslash. Har bir tavsiya sababi bilan ko‘rsatiladi.
-import { MUSCLES } from '../data/catalog';
+import { primaryGroup } from '../data/catalog';
 import type { EquipmentId, Exercise, Level, PlannedExercise, Program, Sex, SetLog, WorkoutLog } from '../types';
 import { deloadLogIds } from './meso';
 import { blockWeek, LOWER_GROUPS } from './methods';
@@ -310,7 +310,8 @@ function capLone(ex: Exercise, last: History[number], repMin: number, rir: numbe
 /** Chiziqli progressiya: barcha takrorlar bajarilsa — har mashg'ulot +vazn (Rippetoe) */
 function suggestLinear(ex: Exercise, pe: PlannedExercise, hist: History, ctx: SuggestCtx, out: Suggestion): Suggestion {
   const bar = ctx.barKg;
-  const lower = LOWER_GROUPS.includes(MUSCLES[ex.primary[0]].group) || ex.pattern === 'hinge';
+  const g = primaryGroup(ex);
+  const lower = (!!g && LOWER_GROUPS.includes(g)) || ex.pattern === 'hinge';
   const step = ex.loadType === 'barbell' ? (lower ? 5 : 2.5) : Math.max(ex.increment, 1);
   const last = hist[0];
   out.reps = pe.repMin;

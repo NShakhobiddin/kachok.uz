@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
 import { normalize } from '../data/foods';
-import { GROUPS, GROUP_ORDER, MUSCLES } from '../data/catalog';
+import { GROUPS, GROUP_ORDER, MUSCLES, primaryGroup, shownMuscles } from '../data/catalog';
 import { alternatives, hasEquipment } from '../engine/program';
 import type { Exercise, MuscleGroup, PlannedExercise, Profile, WorkoutDay } from '../types';
 import { ExerciseThumb } from './ExerciseThumb';
@@ -183,7 +183,7 @@ export function ExercisePicker({
   const items = list.filter(
     (e) =>
       (!q || normalize(e.name + ' ' + e.en).includes(normalize(q))) &&
-      (!group || MUSCLES[e.primary[0]].group === group) &&
+      (!group || primaryGroup(e) === group) &&
       (!search || !equipment || !onlyMine || hasEquipment(e, equipment)),
   );
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -221,7 +221,7 @@ export function ExercisePicker({
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="strong small">{e.name}</div>
                 <div className="tiny faint ellipsis">
-                  {e.primary.map((m) => MUSCLES[m].name).join(', ')}
+                  {shownMuscles(e).map((m) => MUSCLES[m].name).join(', ')}
                   {!ok && ' · jihoz yo‘q'}
                 </div>
               </div>

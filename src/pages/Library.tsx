@@ -6,7 +6,7 @@ import { MusclePicker, PICKER_START } from '../components/MusclePicker';
 import { RiskTag } from '../components/Safety';
 import { Icon } from '../components/ui/Icon';
 import { Segmented, Toggle } from '../components/ui/controls';
-import { MUSCLES } from '../data/catalog';
+import { MUSCLES, shownMuscles } from '../data/catalog';
 import { EXERCISES, LIB_STRETCHES } from '../data/exercises';
 import { normalize } from '../data/foods';
 import { LESSONS } from '../data/lessons';
@@ -197,9 +197,9 @@ function Exercises() {
               </div>
               <div className="tiny faint">{e.en}</div>
               <div className="row wrap gap-4 mt-8">
-                {e.primary.slice(0, 2).map((m) => (
+                {shownMuscles(e).slice(0, 2).map((m) => (
                   <span key={m} className="tag">
-                    <i className="dot" style={{ background: 'var(--muscle-primary)', width: 6, height: 6 }} />
+                    <i className="dot" style={{ background: e.primary.length ? 'var(--muscle-primary)' : 'var(--muscle-secondary)', width: 6, height: 6 }} />
                     {MUSCLES[m].name}
                   </span>
                 ))}

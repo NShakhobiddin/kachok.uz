@@ -3,7 +3,7 @@
 // tayyorlik savoli bilan boshlash va mashg'ulotni boshqa kunga ko'chirish.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { MUSCLES } from '../data/catalog';
+import { MUSCLES, shownMuscles } from '../data/catalog';
 import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
 import type { MesoState } from '../engine/meso';
 import { alternatives, hasEquipment, rotationSource } from '../engine/program';
@@ -259,7 +259,7 @@ export function ExerciseMenu({ day, srcId, index, onClose }: { day: WorkoutDay; 
         <ExerciseThumb ex={ex} size={56} />
         <div className="grow" style={{ minWidth: 0 }}>
           <h3 className="title">{ex.name}</h3>
-          <span className="tiny muted">{ex.primary.map((m) => MUSCLES[m].name).join(', ')}</span>
+          <span className="tiny muted">{shownMuscles(ex).map((m) => MUSCLES[m].name).join(', ')}</span>
         </div>
       </div>
       <div className="field">
