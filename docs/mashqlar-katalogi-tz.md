@@ -164,6 +164,7 @@ Mavjud id’lar ishlatiladi:
 | incline_bench | inclineBench |
 | plyo_box | box |
 | dip_station | dipBars |
+| kapitan kursisi (captain's chair; RepDB’da jihozsiz «-») | dipBars (bilak tayanchli tizza ko‘tarish stansiyasi) |
 | back_extension_machine | hyperext |
 | chest_fly_machine | pecDeck |
 | preacher_curl_machine | preacher |
@@ -173,6 +174,7 @@ Mavjud id’lar ishlatiladi:
 | seated_row_machine | seatedRow |
 | lat_pulldown_machine | latPulldown |
 | hack_squat | hackSquat |
+| standing_calf_raise_machine, donkey_calf_raise_machine | machine |
 | leg_press | legPress |
 | wrist_roller | plates (arqonga disk ilinadi; arqon bog‘langan tayoq ham bo‘ladi) |
 | yugurish yo‘lakchasi, velo, eshkak, ellips va shu kabilar | cardio |
@@ -315,7 +317,7 @@ Videolar orqa fonda tayyorlanadi.
 | 17 | Son va dumba 3/4 | 24 | tayyor |
 | 18 | Son va dumba 4/4 | 22 | tayyor |
 | 19 | Boldir | 11 | tayyor |
-| 20 | Qorin va kor 1/2 | 21 | |
+| 20 | Qorin va kor 1/2 | 21 | tayyor |
 | 21 | Qorin va kor 2/2 | 20 | |
 | 22 | Butun tana | 13 | |
 | 23 | Olimpik va sakrash | 23 | |

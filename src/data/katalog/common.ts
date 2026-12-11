@@ -822,3 +822,49 @@ export const FITBALL_CHECK = 'Fitbol yaxshi damlangan, yoriqsiz; pol sirpanchiq 
 export const M_KNEES_IN_BAND: Mistake = { title: 'Tizzalarni ichkariga qulatish', why: 'Dumba yon mushagi ishlamaydi, tizza paylari zo‘riqadi.', fix: 'Tizzalarni rezinaga qarshi tashqariga iting.' };
 export const M_HIP_SWING: Mistake = { title: 'Tosni silkitish', why: 'Inersiya ishlaydi, son orqasi kam yuklanadi.', fix: 'Son va tos joyida; sekin buking.' };
 export const WALL_SUPPORT = 'Yonida devor yoki stul — muvozanat uchun.';
+
+/* ---------- Qorin va kor: tayanch holatlar (g10, g17, g20–21) ---------- */
+export const DOG_START = '«Pastga qaragan it» holatiga keling: tos baland, kaftlar yelka kengligida, barmoqlar keng yoyilgan.';
+export const DOG_MAT = 'Gilam yoki sirpanmaydigan yuzada bajaring.';
+export const DOG_WHY = 'O‘z vazni, sekin harakat — xavf past. Bilak va yelkaga tayanch yuklama tushadi.';
+export const SHOULDER_DOG: JointRisk = {
+  at: 'shoulder',
+  how: 'Yelkalar quloqqa «cho‘kib» qolsa, tana og‘irligi yelka tepasiga tushadi.',
+  mod: 'Polni itarib, yelkalarni quloqdan uzoq tuting; og‘risa tizzalarni bukib, tosni pastroq tuting.',
+};
+export const TABLE_WRIST: JointRisk = {
+  at: 'wrist',
+  how: 'Qo‘llar orqada bo‘lganda bilak keskin bukilib, gavda og‘irligini ushlaydi.',
+  mod: 'Barmoqlarni oyoq tomonga qarating yoki mushtga tayaning.',
+};
+export const TABLE_SHOULDER: JointRisk = {
+  at: 'shoulder',
+  how: 'Qo‘llar orqada bo‘lganda yelka oldi cho‘ziladi; yelkalar quloqqa ko‘tarilsa, bo‘g‘im siqiladi.',
+  mod: 'Yelkalarni pastga tushiring; og‘risa — polda ko‘prikcha.',
+};
+
+/* ---------- Qorin va kor: umumiy iboralar (g20–21) ---------- */
+export const CORE_MAT = 'Ostida yumshoq gilam.';
+export const BREATH_CRUNCH = 'Qisqarayotganda nafas chiqaring, qaytayotganda nafas oling.';
+export const NECK_CRUNCH: JointRisk = {
+  at: 'neck',
+  how: 'Boshni qo‘llar bilan oldinga tortish bo‘yin umurtqalarini bukadi.',
+  mod: 'Barmoq uchlarini chakkaga qo‘ying yoki qo‘llarni ko‘krakda chalishtiring, nigoh shiftda.',
+};
+export const BACK_FLEX: JointRisk = {
+  at: 'lowerBack',
+  how: 'Ko‘p marta takrorlanadigan umurtqa bukilishi disk bilan bog‘liq bel og‘rig‘ini kuchaytirishi mumkin.',
+  mod: 'Amplitudani qisqartiring (faqat kuraklar ko‘tariladi); og‘risa — «o‘lik qo‘ng‘iz» yoki planka.',
+};
+export const BACK_LEGS: JointRisk = {
+  at: 'lowerBack',
+  how: 'Oyoqlar pastga tushganda bel poldan uzilib egiladi — bel umurtqalari siqiladi.',
+  mod: 'Oyoqlarni balandroq ushlang yoki tizzalarni buking; og‘risa — «o‘lik qo‘ng‘iz».',
+};
+export const M_NECK_PULL: Mistake = { title: 'Boshni qo‘l bilan tortish', why: 'Bo‘yin bukilib zo‘riqadi, qorin kam ishlaydi.', fix: 'Barmoq uchlari chakkada, nigoh shiftga.' };
+export const M_BACK_LIFT: Mistake = { title: 'Belning poldan uzilishi', why: 'Yuk qorindan bel umurtqalariga o‘tadi.', fix: 'Belni polga bosing, oyoqlarni balandroq ushlang.' };
+export const M_LEG_SWING: Mistake = { title: 'Oyoqlarni silkitish', why: 'Inersiya ishlaydi, qorin kam yuklanadi.', fix: 'Sekin ko‘taring, yanada sekinroq tushiring.' };
+export const M_CORE_RUSH: Mistake = { title: 'Shoshilib bajarish', why: 'Harakat inersiya bilan bo‘ladi, nazorat yo‘qoladi.', fix: 'Har takrorni 2–3 soniyada, nazorat bilan bajaring.' };
+export const ABS_BEN: Benefit = { id: 'core', text: 'Qorin mushaklarini kuchaytiradi — tana barqarorligi oshadi.' };
+export const ABS_POSTURE_BEN: Benefit = { id: 'posture', text: 'Kuchli qorin tosni to‘g‘ri ushlab, qaddi-qomatni yaxshilaydi.' };
+export const OBL_BEN: Benefit = { id: 'core', text: 'Qiyshiq mushaklar tanani burilish va yonga egilishda barqaror ushlaydi.' };

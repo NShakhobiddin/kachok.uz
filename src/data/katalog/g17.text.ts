@@ -65,6 +65,8 @@ import {
   STEP_WHY,
   S_GROIN,
   S_HIP_OUT,
+  TABLE_SHOULDER,
+  TABLE_WRIST,
   THRUST_BACK,
   THRUST_BENCH,
   THRUST_CUE,
@@ -104,16 +106,6 @@ const SISSY_KNEE: JointRisk = {
   at: 'knee',
   how: 'Tizza oyoq uchidan ancha oldinga chiqadi — tizza qopqog‘i payiga juda katta yuklama.',
   mod: 'Amplitudani qisqartiring, tayanchni ushlang; tizza oldida og‘riq bo‘lsa — oyoq yozish trenajyori.',
-};
-const TABLE_WRIST: JointRisk = {
-  at: 'wrist',
-  how: 'Qo‘llar orqada bo‘lganda bilak keskin bukilib, gavda og‘irligini ushlaydi.',
-  mod: 'Barmoqlarni oyoq tomonga qarating yoki mushtga tayaning.',
-};
-const TABLE_SHOULDER: JointRisk = {
-  at: 'shoulder',
-  how: 'Qo‘llar orqada bo‘lganda yelka oldi cho‘ziladi; yelkalar quloqqa ko‘tarilsa, bo‘g‘im siqiladi.',
-  mod: 'Yelkalarni pastga tushiring; og‘risa — polda ko‘prikcha.',
 };
 const GHR_KNEE: JointRisk = {
   at: 'knee',

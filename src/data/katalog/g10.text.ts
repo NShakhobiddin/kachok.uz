@@ -6,6 +6,9 @@ import { C, S } from '../safetyText';
 import {
   BREATH_OHP,
   BREATH_RAISE,
+  DOG_MAT,
+  DOG_START,
+  DOG_WHY,
   FRONT_BEN,
   FRONT_WHY,
   KB_HANDLE,
@@ -32,6 +35,7 @@ import {
   OHP_BEN,
   OVERHEAD_OK,
   REAR_BEN,
+  SHOULDER_DOG,
   SHOULDER_FRONT,
   SHOULDER_OHP,
   SHOULDER_UPRIGHT,
@@ -80,15 +84,7 @@ const SHOULDER_LAT_MACH: JointRisk = {
 const LAT_MACH_WHY = 'Yo‘nalish trenajyorda qotirilgan, yuk kichik — xavf past. Asosiy xato — o‘rindiqni moslamaslik.';
 
 // yerdagi oqim mashqlari («it» holatlari)
-const DOG_START = '«Pastga qaragan it» holatiga keling: tos baland, kaftlar yelka kengligida, barmoqlar keng yoyilgan.';
 const DOG_HANDS = 'Kaftlar joyida — faqat tos harakatlanadi.';
-const DOG_MAT = 'Gilam yoki sirpanmaydigan yuzada bajaring.';
-const DOG_WHY = 'O‘z vazni, sekin harakat — xavf past. Bilak va yelkaga tayanch yuklama tushadi.';
-const SHOULDER_DOG: JointRisk = {
-  at: 'shoulder',
-  how: 'Yelkalar quloqqa «cho‘kib» qolsa, tana og‘irligi yelka tepasiga tushadi.',
-  mod: 'Polni itarib, yelkalarni quloqdan uzoq tuting; og‘risa tizzalarni bukib, tosni pastroq tuting.',
-};
 
 // qo‘lda tik turib otjimaniya
 const SHOULDER_HSPU: JointRisk = {
