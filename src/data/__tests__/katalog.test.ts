@@ -155,6 +155,8 @@ describe('Katalog dasturni o‘zgartirmaydi', () => {
       const lib = alternatives(e.id, p).filter((a) => a.lib);
       const firstOther = lib.findIndex((a) => a.pattern !== e.pattern);
       if (firstOther >= 0) expect(lib.slice(firstOther).some((a) => a.pattern === e.pattern), `${e.id}: boshqa turdagi muqobil oldinda`).toBe(false);
+      // harakatchanlik mashqiga faqat harakatchanlik mashqi muqobil (o‘lik tortish emas)
+      if (e.pattern === 'mobility') expect(alternatives(e.id, p).every((a) => a.pattern === 'mobility'), `${e.id}: og‘ir mashq muqobil`).toBe(true);
     }
     vi.unstubAllEnvs();
     vi.resetModules();

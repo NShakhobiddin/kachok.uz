@@ -726,15 +726,17 @@ export function alternatives(exId: string, p: Profile): Exercise[] {
   const ok = (e: Exercise) => isSafe(e, p) && (!cautious(p) || (e.level < 3 && (riskOf(e) ?? 1) < 3));
   const same = EXERCISES.filter((e) => e.id !== exId && e.pattern === ex.pattern && ok(e));
   const prim = new Set(ex.primary);
-  const similar = EXERCISES.filter((e) => e.id !== exId && e.pattern !== ex.pattern && e.primary.some((m) => prim.has(m)) && ok(e));
+  // harakatchanlik mashqiga og‘ir yuk mashqi muqobil emas — faqat shu turdagilar
+  const similar =
+    ex.pattern === 'mobility' ? [] : EXERCISES.filter((e) => e.id !== exId && e.pattern !== ex.pattern && e.primary.some((m) => prim.has(m)) && ok(e));
   const ordered = [...same, ...similar];
-  // avval jihozi borlari, ular ichida — asosiy mashqlar, keyin katalogdagilar; katalog ichida — avval shu harakat turidagilar
+  // avval jihozi borlari, ular ichida — asosiy mashqlar, keyin katalogdagilar; har birining ichida — avval shu harakat turidagilar
   const samePat = (e: Exercise) => Number(e.pattern === ex.pattern);
   return ordered.sort(
     (a, b) =>
       Number(hasEquipment(b, p.equipment)) - Number(hasEquipment(a, p.equipment)) ||
       Number(!!a.lib) - Number(!!b.lib) ||
-      (a.lib && b.lib ? samePat(b) - samePat(a) : 0) ||
+      samePat(b) - samePat(a) ||
       b.score - a.score,
   );
 }
