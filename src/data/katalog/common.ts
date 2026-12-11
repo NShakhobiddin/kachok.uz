@@ -137,3 +137,99 @@ export const M_DIP_DEEP: Mistake = {
   fix: 'Yelka tirsak sathidan biroz pastga tushganda to‘xtang.',
 };
 export const M_DIP_SHRUG: Mistake = { title: 'Yelkalarni ko‘tarish', why: 'Yelka bo‘g‘imi qisiladi, bo‘yin zo‘riqadi.', fix: 'Yelkalarni pastga, quloqlardan uzoq tuting.' };
+
+/* ---------- Pulover ---------- */
+export const BREATH_PULLOVER = 'Og‘irlikni bosh ortiga tushirayotganda chuqur nafas oling, ko‘krak ustiga qaytarayotganda chiqaring.';
+export const SHOULDER_PULLOVER: JointRisk = {
+  at: 'shoulder',
+  how: 'Bosh ortida yelka eng cho‘zilgan holatda: og‘ir vazn yoki chuqur tushirish yelka bo‘g‘imi va payini zo‘riqtiradi.',
+  mod: 'Qo‘llar bosh sathiga kelganda to‘xtang, vaznni kamaytiring yoki blokda to‘g‘ri qo‘l bilan tortishga o‘ting.',
+};
+export const LOWBACK_PULLOVER: JointRisk = {
+  at: 'lowerBack',
+  how: 'Pastki nuqtada bel ko‘prikdek egilsa, bel umurtqalari zo‘riqadi.',
+  mod: 'Qorinni qotiring, amplitudani kamaytiring; kerak bo‘lsa oyoqlarni skameykaga qo‘ying.',
+};
+export const M_PULLOVER_ARCH: Mistake = {
+  title: 'Belni ko‘prikdek egish',
+  why: 'Amplituda «aldov» bilan kattalashadi, bel zo‘riqadi.',
+  fix: 'Qorinni qotirib, qovurg‘alarni pastga tushiring; amplitudani kamaytiring.',
+};
+export const M_PULLOVER_HEAVY: Mistake = {
+  title: 'Juda og‘ir vazn',
+  why: 'Pastki nuqtada yelka haddan ortiq cho‘ziladi, og‘irlik qo‘ldan chiqishi mumkin.',
+  fix: 'O‘rtacha vazn bilan 10–15 takror bajaring.',
+};
+export const PULLOVER_BEN: Benefit = { id: 'posture', text: 'Ko‘krak qafasi va yelka harakatchanligini yaxshilaydi.' };
+
+/* ---------- O‘lik tortish (bel) ---------- */
+export const BREATH_DL = 'Har takrordan oldin chuqur nafas olib qorinni qotiring, tepada qulflagach nafas chiqaring.';
+export const BACK_DL: JointRisk = {
+  at: 'lowerBack',
+  how: 'Shtanga tanadan uzoqlashsa yoki bel dumaloqlansa, bel disklari va paylari ortiqcha yuklanadi; tepada orqaga «yotish» ham zararli.',
+  mod: 'Tavsiya etilmaydi: tos ko‘tarish, giperekstenziya yoki yengil gantel bilan rumincha tortish. Shifokor ruxsati bilan — balandlikdan tortish, yengil vazn.',
+};
+export const HIP_DL: JointRisk = {
+  at: 'hip',
+  how: 'Tosni haddan past tushirish yoki juda keng turish son bo‘g‘imini «qisadi».',
+  mod: 'Oyoq kengligini og‘riqsiz holatga moslang; harakat — o‘tirish emas, sondan bukilish.',
+};
+export const DL_SET = 'Shtanga oyoq kafti o‘rtasi ustida, boldirga yaqin; ko‘tarishdan oldin shtangani tortib, bo‘shliqni yo‘qoting.';
+export const DL_BRACE = 'Belbog‘ qorin taranglashuvining o‘rnini bosmaydi: avval chuqur nafas va 360° korset.';
+export const DL_BAIL = 'Shtangani shunchaki qo‘yib yuboring va oyoqlarni olib qoching. Dumaloq bel bilan «yulib» ko‘tarishga urinmang.';
+export const M_ROUND: Mistake = {
+  title: 'Belni dumaloqlash',
+  why: 'Bel disklariga bosim keskin oshadi — jarohatning asosiy sababi.',
+  fix: 'Ko‘krakni oldinga, kuraklarni orqaga; bel tekis qoladigan vazn oling.',
+};
+export const M_BAR_AWAY: Mistake = {
+  title: 'Shtangani tanadan uzoqlashtirish',
+  why: 'Richag uzayib, belga tushadigan yuk bir necha barobar oshadi.',
+  fix: 'Shtanga son va boldirga tegib harakatlansin.',
+};
+export const DL_BEN: Benefit = { id: 'bone', text: 'Son, tos va umurtqa suyaklariga kuchli yuklama — suyak zichligi oshadi.' };
+export const BACK_BEN: Benefit = { id: 'backHealth', text: 'Bel va dumba mushaklarini mustahkamlab, kundalik ko‘tarishlarni xavfsizroq qiladi.' };
+
+/* ---------- Engashib tortish ---------- */
+export const BREATH_ROW = 'Har takrordan oldin nafas olib qorinni qotiring (bel tekis qolsin), og‘irlik pastga tushgach nafas chiqaring.';
+export const SMITH_RACK = 'To‘xtatgichlarni eng past nuqtadan biroz pastga o‘rnating; setdan keyin shtangani burab ilgaklarga iling.';
+export const EZ_BEN: Benefit = { id: 'joints', text: 'Egik dastak bilak va tirsakni to‘g‘ri shtangaga qaraganda kamroq zo‘riqtiradi.' };
+export const BACK_ROW: JointRisk = {
+  at: 'lowerBack',
+  how: 'Engashgan holatda bel paylariga statik yuklama tushadi; silkitish va dumaloqlanish disklarga xavfli.',
+  mod: 'Tavsiya etilmaydi: ko‘krak tayanchli tortish, o‘tirib blok tortish yoki skameykaga tayanib bir qo‘llab gantel tortish.',
+};
+export const ELBOW_UNDER: JointRisk = {
+  at: 'elbow',
+  how: 'Ostdan ushlab og‘ir tortishda bitseps payi zo‘riqadi, ayniqsa pastda tirsak keskin to‘g‘rilansa.',
+  mod: 'Vaznni kamaytiring, pastda tirsakni yumshoq to‘g‘rilang yoki ustdan ushlab bajaring.',
+};
+export const ROW_LIFT = 'Shtangani poldan rumincha tortish texnikasida ko‘taring — bukilgan bel bilan emas.';
+export const ROW_BAIL = 'Shtangani nazorat bilan polga qo‘ying. Charchoqdan gavda silkitila boshlasa — set tugadi.';
+export const M_ROW_SWING: Mistake = {
+  title: 'Gavdani silkitish',
+  why: 'Inersiya ishni bajaradi, bel yuk ostida silkinadi.',
+  fix: 'Gavda burchagini qotiring, vaznni kamaytiring.',
+};
+export const M_ROW_ARMS: Mistake = {
+  title: 'Qo‘l bilan tortish',
+  why: 'Bitseps charchab, orqa mushaklari to‘liq ishlamaydi.',
+  fix: 'Harakatni tirsaklardan boshlang: tirsaklarni orqaga va yuqoriga olib boring.',
+};
+export const ROW_BEN: Benefit = { id: 'posture', text: 'Kuraklarni yig‘uvchi mushaklarni kuchaytirib, qaddi-qomatni tuzatadi.' };
+
+/* ---------- Yelka qisish ---------- */
+export const BREATH_SHRUG = 'Yelkalarni ko‘targanda nafas chiqaring, tushirganda nafas oling.';
+export const NECK_SHRUG: JointRisk = {
+  at: 'neck',
+  how: 'Yelkalarni aylantirish va boshni oldinga cho‘zish bo‘yin mushaklari va bo‘g‘imlarini zo‘riqtiradi.',
+  mod: 'Tavsiya etilmaydi: bo‘yin og‘rig‘ida yelka qisish bo‘yinni zo‘riqtiradi — o‘rniga arqonni yuzga tortish yoki ko‘krak tayanchli tortish.',
+};
+export const M_SHRUG_ROLL: Mistake = {
+  title: 'Yelkalarni aylantirish',
+  why: 'Bo‘yin va yelka bo‘g‘imi zo‘riqadi, trapetsiyaga foyda qo‘shmaydi.',
+  fix: 'Faqat tik yuqoriga va pastga harakatlantiring.',
+};
+export const M_SHRUG_ELBOW: Mistake = { title: 'Tirsaklarni bukish', why: 'Bitseps ishga qo‘shilib, trapetsiya kam ishlaydi.', fix: 'Qo‘llar to‘g‘ri — ilmoq kabi osilib tursin.' };
+export const M_HEAD_FWD: Mistake = { title: 'Boshni oldinga cho‘zish', why: 'Bo‘yin mushaklari va bo‘g‘imlari zo‘riqadi.', fix: 'Nigoh oldinga, iyak biroz ichkariga.' };
+export const SHRUG_BEN: Benefit = { id: 'grip', text: 'Og‘irlikni ushlab turish ushlash kuchini oshiradi, yelka kamarini mustahkamlaydi.' };
