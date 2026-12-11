@@ -29,6 +29,7 @@ import { HistorySheet } from '../components/HistorySheet';
 import { FAILURE_TEXT, PreSetCheck } from '../components/Safety';
 import { PainCheck } from '../components/PainCheck';
 import { ILLUSTRATIONS } from '../data/illustrations';
+import { RepThumb, useRepMotion } from '../components/RepMotion';
 import { safetyFor } from '../data/safety';
 import { loadJump, needsPreSetCheck, reducedLoad } from '../engine/safety';
 import { fx } from '../lib/fx';
@@ -231,6 +232,8 @@ export default function Workout() {
     st.setActiveIndex(exDone + 1);
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   }, [undo, exDone, active, st, reduceMotion]);
+  // hozirgi mashq videosi (RepDB): rasm o‘rnida aylanib turadi
+  const [rep, repFail] = useRepMotion(active?.log.exercises[Math.min(active.index, active.log.exercises.length - 1)]?.exerciseId);
 
   if (!active || !profile) return leaving.current ? null : <Navigate to="/" replace />;
   const idx = Math.min(active.index, active.log.exercises.length - 1);
@@ -589,7 +592,9 @@ export default function Workout() {
               <h2 className="display wo-title">{ex.name}</h2>
             </div>
             <button className="stage wo-fig thumb-img" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: texnika${allDoneHere ? ' (bajarildi)' : ''}`}>
-              {ILLUSTRATIONS[ex.id] ? (
+              {rep ? (
+                <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+              ) : ILLUSTRATIONS[ex.id] ? (
                 <img src={ILLUSTRATIONS[ex.id]!.src} alt="" decoding="async" />
               ) : (
                 <Figure spec={ex.anim} primary={ex.primary} secondary={ex.secondary} title={ex.name} hero={1} />
@@ -696,7 +701,9 @@ export default function Workout() {
         <motion.div inert={restFull} key={idx} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-12 stack gap-12">
           <div className="wo2-ex">
             <button className="wo2-ex-img" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: qanday bajariladi`}>
-              {ILLUSTRATIONS[ex.id] ? (
+              {rep ? (
+                <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+              ) : ILLUSTRATIONS[ex.id] ? (
                 <img src={ILLUSTRATIONS[ex.id]!.src} alt="" decoding="async" />
               ) : (
                 <Figure spec={ex.anim} primary={ex.primary} secondary={ex.secondary} title={ex.name} hero={1} />
@@ -1436,10 +1443,15 @@ function TargetCard({ ex, sug, repMax, barKg }: { ex: Exercise; sug: Suggestion;
 
 function TechniqueSheet({ ex }: { ex: Exercise }) {
   const ill = ILLUSTRATIONS[ex.id];
+  const [rep, repFail] = useRepMotion(ex.id);
   return (
     <div className="stack gap-12">
       <h3 className="title">{ex.name}</h3>
-      {ill?.pair ? (
+      {rep ? (
+        <div className="stage" style={{ aspectRatio: '1 / 1' }}>
+          <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+        </div>
+      ) : ill?.pair ? (
         <ExerciseMotion ex={ex} ill={ill} compact />
       ) : ill ? (
         <ExerciseIllustration ex={ex} ill={ill} layer="form" />

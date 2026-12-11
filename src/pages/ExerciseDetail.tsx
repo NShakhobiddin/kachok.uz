@@ -14,6 +14,7 @@ import { M3_INFO } from '../data/muscles3d';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { ExerciseIllustration } from '../components/ExerciseIllustration';
 import { ExerciseHero } from '../components/ExerciseMotion';
+import { RepHero, useRepMotion } from '../components/RepMotion';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { Figure } from '../components/figure/Figure';
 import { StandardsTable } from '../components/StrengthLevels';
@@ -76,6 +77,7 @@ export default function ExerciseDetail() {
   const ex = exById(id ?? '');
   const profile = useStore((s) => s.profile);
   const logs = useStore((s) => s.logs);
+  const [rep, repFail] = useRepMotion(ex?.id);
   const series = useMemo(() => (ex ? exerciseSeries(ex.id, logs) : []), [ex, logs]);
   const [tab, setTab] = useState<Tab>('Qanday');
   const { hash } = useLocation();
@@ -133,7 +135,13 @@ export default function ExerciseDetail() {
   return (
     <div className="page mx">
       <div className="mx-hero">
-        {ill ? <ExerciseHero key={ex.id} ex={ex} ill={ill} /> : <FigureHero key={ex.id} ex={ex} />}
+        {rep ? (
+          <RepHero key={rep.mp4} motion={rep} label={`${ex.name}: harakat`} onFail={repFail} />
+        ) : ill ? (
+          <ExerciseHero key={ex.id} ex={ex} ill={ill} />
+        ) : (
+          <FigureHero key={ex.id} ex={ex} />
+        )}
         <button className="mx-back" onClick={back} aria-label="Orqaga">
           <Icon name="left" size={22} />
         </button>

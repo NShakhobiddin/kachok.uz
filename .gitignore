@@ -16,3 +16,7 @@ scripts/images/out/
 dist-site
 dist-site-ssr
 _site
+
+# RepDB videolari (litsenziyali) — faqat yopiq repoda (NShakhobiddin/kachok-media); bu ochiq repoga qo‘shilmasin
+public/media
+.media/

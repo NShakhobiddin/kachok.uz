@@ -8700,3 +8700,18 @@ ol.steps li::before {
     animation: none;
   }
 }
+
+/* RepDB mashq videosi (src/components/RepMotion.tsx): kvadrat video, foni sahna gradienti — chetlari var(--bg) bilan bir xil */
+.mx-media.mx-rep {
+  top: var(--safe-t);
+  height: calc(100% - var(--safe-t));
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+.rep-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+}

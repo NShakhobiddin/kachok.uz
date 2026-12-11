@@ -84,6 +84,18 @@ export default defineConfig({
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'kachok-illustrations', expiration: { maxEntries: 300 } },
           },
+          // RepDB mashq videolari (media/v/<m|f>/<id>.mp4; Telegram Serverless ilovasida — GitHub Pages'dan): funksiya — boshqa domenda ham ishlaydi
+          {
+            urlPattern: ({ url }) => /\/media\/v\/[mf]\/[^/]+\.mp4$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'kachok-videos', rangeRequests: true, cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 150 } },
+          },
+          // birinchi kadr rasmi: faqat to'liq (200) javob — boshqa domendan kelgan «shaffof» javoblar keshni to'ldirib yubormasin
+          {
+            urlPattern: ({ url }) => /\/media\/p\/[mf]\/[^/]+\.webp$/.test(url.pathname),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'kachok-illustrations', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 300 } },
+          },
         ],
       },
     }),

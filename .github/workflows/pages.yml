@@ -27,9 +27,33 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # RepDB mashq videolari (litsenziyali) — yopiq repoda NShakhobiddin/kachok-media, ochiq repoga qo'shilmaydi.
+      # Bir martalik: kachok-media ga faqat o'qish huquqli deploy key, uning maxfiy qismi — shu repoda secret MEDIA_DEPLOY_KEY.
+      # Kalit bo'lmasa — ilova videosiz yig'iladi (hozirgi rasmlar).
+      - name: Mashq videolari kalitini tekshirish
+        id: media
+        env:
+          KEY: ${{ secrets.MEDIA_DEPLOY_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning::MEDIA_DEPLOY_KEY secret yo'q — mashq videolarisiz yig'iladi"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.media.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: NShakhobiddin/kachok-media
+          ssh-key: ${{ secrets.MEDIA_DEPLOY_KEY }}
+          path: .media
+          sparse-checkout: |
+            v
+            p
       - run: npm run build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_MEDIA_URL: ${{ steps.media.outputs.ok == 'true' && format('/{0}/media/', github.event.repository.name) || '' }}
           # Settings → Secrets and variables → Actions → Variables: API_URL (masalan https://gymbos-api.onrender.com),
           # TG_BOT (bot nomi, @siz), TG_APP (Mini App qisqa nomi, bo'lsa). Bo'sh bo'lsa — ilova serversiz ishlaydi
           VITE_API_URL: ${{ vars.API_URL }}
@@ -37,6 +61,12 @@ jobs:
           VITE_TG_APP: ${{ vars.TG_APP }}
       # ichki sahifaga to'g'ridan-to'g'ri kirilganda ham ilova ochilsin
       - run: cp dist/index.html dist/404.html
+      # videolar yig'madan keyin qo'shiladi: xizmat ishchisi ularni oldindan yuklamaydi — mashq ochilganda bittadan
+      - if: steps.media.outputs.ok == 'true'
+        run: |
+          mkdir -p dist/media
+          cp -r .media/v .media/p dist/media/
+          echo "Mashq videolari: $(find dist/media/v -name '*.mp4' | wc -l) ta, $(du -sh dist/media | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
       # 26-noyabrda ilova qisqa vaqt app/ manzilida turdi: o'sha yerda ro'yxatdan o'tgan xizmat ishchisi keshini tozalab, o'zini o'chiradi
       - run: |
           mkdir -p dist/app

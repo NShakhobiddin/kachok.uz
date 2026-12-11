@@ -61,7 +61,7 @@ function savedStyle(): VideoStyle {
 }
 
 /** video to‘liq faylini keshga qo‘yish (bir marta, o‘ynay boshlagandan keyin): keyingi ochilishda darhol va internetsiz */
-function warmCache(url: string) {
+export function warmCache(url: string) {
   if (!url || !('caches' in window)) return;
   window.setTimeout(() => {
     caches

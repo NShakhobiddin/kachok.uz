@@ -52,6 +52,8 @@ jobs:
         env:
           VITE_BASE: /
           VITE_TGCLOUD: '1'
+          # mashq videolari GitHub Pages'dan olinadi (pages.yml joylaydi; Telegram Serverless'ga yuklanmaydi)
+          VITE_MEDIA_URL: ${{ secrets.MEDIA_DEPLOY_KEY != '' && format('https://{0}.github.io/{1}/media/', github.repository_owner, github.event.repository.name) || '' }}
           VITE_TG_BOT: ${{ vars.TG_BOT || 'gym_bosbot' }}
       # avval baza sxemasi (--local: joylashtirilgani emas, repodagi schema bilan solishtiriladi), keyin kod:
       # yangi kod yangi ustunlarni o'qiydi — aksincha bo'lsa migratsiya tugaguncha endpointlar xato beradi
