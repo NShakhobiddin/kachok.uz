@@ -294,7 +294,7 @@ Videolar orqa fonda tayyorlanadi.
 | № | Guruh | Soni | Holat |
 |---|---|---|---|
 | 0 | Ilova asosi, validator, videolar | — | tayyor (videolar render qilinmoqda) |
-| 1 | Ko‘krak 1/3 | 17 | |
+| 1 | Ko‘krak 1/3 | 17 | tayyor |
 | 2 | Ko‘krak 2/3 | 17 | |
 | 3 | Ko‘krak 3/3 | 15 | |
 | 4 | Orqa 1/4 | 19 | |
