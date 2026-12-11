@@ -312,7 +312,7 @@ Videolar orqa fonda tayyorlanadi.
 | 14 | Bilak | 10 | tayyor |
 | 15 | Son va dumba 1/4 | 24 | tayyor |
 | 16 | Son va dumba 2/4 | 24 | tayyor |
-| 17 | Son va dumba 3/4 | 24 | |
+| 17 | Son va dumba 3/4 | 24 | tayyor |
 | 18 | Son va dumba 4/4 | 22 | |
 | 19 | Boldir | 11 | |
 | 20 | Qorin va kor 1/2 | 21 | |

@@ -58,7 +58,9 @@ import {
   M_THRUST_FEET,
   M_THRUST_HALF,
   PISTOL_BEN,
+  PISTOL_ANKLE,
   PISTOL_CHECK,
+  PISTOL_STEPS,
   PISTOL_WHY,
   REV_LUNGE_BEN,
   S_GROIN,
@@ -90,14 +92,6 @@ const GOBLET = 'Giryani dastasining ikki yonidan («shoxlaridan») ushlab, ko‘
 const GOBLET_BAIL = 'Giryani oyoqlar orasiga, polga qo‘ying — oyoq ustiga emas.';
 const KB_FALL_BAIL = 'Muvozanat yo‘qolsa giryani oldinga, polga qo‘yib yuboring va ikki oyoqda turing — ushlab qolishga urinmang.';
 const KB_FROM_FLOOR = 'Giryani poldan bel tekis holda, o‘tirib oling.';
-
-const PISTOL_STEPS = [
-  'Tosni orqaga olib, tayanch tizzani sekin buking; erkin oyoq oldinga cho‘zilgan, poldan yuqorida.',
-  'Dumba tovonga yaqinlashguncha yoki son polga parallel bo‘lguncha tushing.',
-  'Tovon bilan itarib, oyoqni to‘liq yozib turing.',
-  'Bir tomonni tugatib, oyoqni almashtiring.',
-];
-const PISTOL_ANKLE = 'To‘piq qattiq bo‘lsa, tovon ostiga yupqa disk qo‘ying.';
 
 const SLRDL_STEPS = [
   'Tayanch son bo‘g‘imidan bukiling: tos orqaga ketadi, erkin oyoq orqaga cho‘ziladi.',
