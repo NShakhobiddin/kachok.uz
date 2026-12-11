@@ -194,6 +194,7 @@ export const META: CatMeta[] = [
     level: 1,
     score: 6,
     loadType: 'machine',
+    assisted: true,
     caution: ['shoulder', 'wrist'],
     risk: 1,
   },

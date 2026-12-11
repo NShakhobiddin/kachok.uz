@@ -86,6 +86,8 @@ describe('RepDB katalogi', () => {
       expect(e.primary.some((m) => e.secondary.includes(m)), `${at}: mushak ham primary, ham secondary`).toBe(false);
       if (e.risk === 3) expect(e.level, `${at}: yuqori xavfli mashq — kamida o‘rta daraja`).toBeGreaterThanOrEqual(2);
       if (e.loadType === 'bodyweight' || e.loadType === 'band') expect(e.increment, at).toBe(0);
+      // gravitron: kg — yordam (ko'pi yengilroq) — progressiya teskari yo'nalishda ishlashi uchun belgi kerak
+      if (e.equipment.includes('assistedPullup')) expect(e.assisted, `${at}: gravitron mashqi — assisted: true`).toBe(true);
       expect(e.aka, `${at}: aka asosiy to‘plamda emas — katalog/aka.ts da`).toBeUndefined();
       for (const a of AKA[at] ?? []) expect(spell(a, true), `${at} aka`).toBeNull();
     }

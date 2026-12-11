@@ -387,7 +387,10 @@ export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], 
   const noAdded = !last || last.sets.every((s) => !s.kg);
   // yordamchi trenajyorda vazn — yordam: progressiya takror bilan, keyin yordam kamaytiriladi
   const bodyweight = (ex.loadType === 'bodyweight' && (ex.increment === 0 || noAdded)) || unloaded || !!ex.assisted;
-  const unit = ex.timed ? 'soniya' : 'takror';
+  // kardioda soniya emas, daqiqa (600–1800 soniya emas — 10–30 daqiqa)
+  const mins = !!ex.timed && ex.pattern === 'cardio';
+  const q = (n: number) => (mins ? `${Math.round(n / 60)}` : `${n}`);
+  const unit = mins ? 'daqiqa' : ex.timed ? 'soniya' : 'takror';
 
   if (pe.scheme === 'block' && !bodyweight && ex.loadType !== 'band') return suggestBlock(ex, pe, hist, ctx, out);
   const linear = pe.scheme === 'linear' && !bodyweight && ex.loadType !== 'band';
@@ -401,7 +404,7 @@ export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], 
     out.reason = ex.assisted
       ? `Birinchi marta: yordam og‘irligini shunday tanlangki, ${pe.repMin}–${pe.repMax} takror toza chiqsin. Keyin uni asta kamaytirasiz.`
       : bodyweight
-      ? `Birinchi marta: ${pe.repMin}–${pe.repMax} ${unit}. Texnikaga e’tibor bering.`
+      ? `Birinchi marta: ${q(pe.repMin)}–${q(pe.repMax)} ${unit}. Texnikaga e’tibor bering.`
       : est
         ? 'Taxminiy boshlang‘ich vazn. Birinchi setdan so‘ng moslang: yana 2–3 marta bemalol qila olsangiz — to‘g‘ri tanlov.'
         : 'Birinchi marta: yengil vazn bilan texnikani sinang, 2–3 takror zaxira qoldiring.';
@@ -430,15 +433,15 @@ export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], 
       }
     } else if (bodyweight || ex.loadType === 'band') {
       out.kg = null;
-      const stepR = ex.timed ? 5 : 1;
+      const stepR = ex.timed ? (ex.pattern === 'cardio' ? 60 : 5) : 1;
       if (allTop) {
         out.reps = pe.repMax;
         out.kind = 'up';
-        out.reason = `Barcha setlarda ${pe.repMax}+ ${unit} — qiyinroq variantga o‘ting${ex.timed ? '' : ' yoki og‘irlik qo‘shing'}.`;
+        out.reason = `Barcha setlarda ${q(pe.repMax)}+ ${unit} — qiyinroq variantga o‘ting${ex.timed ? '' : ' yoki og‘irlik qo‘shing'}.`;
       } else {
         out.reps = Math.min(pe.repMax, minReps + stepR);
         out.kind = 'reps';
-        out.reason = `O‘tgan safar ${minReps} ${unit}. Bugun har setda +${stepR} ${unit}ga harakat qiling.`;
+        out.reason = `O‘tgan safar ${q(minReps)} ${unit}. Bugun${mins ? '' : ' har setda'} +${q(stepR)} ${unit}ga harakat qiling.`;
       }
     } else if (allTop) {
       const kg = nextLoad(ex, w, Math.max(ex.increment, w * 0.025), bar);
@@ -462,7 +465,7 @@ export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], 
       if (out.kg >= w) {
         out.kg = w;
         out.kind = 'same';
-        out.reason = `Bu eng yengil yuk (${fmtKg(w)} kg) — kamaytirib bo‘lmaydi. ${pe.repMin} ${unit}ga yetishga harakat qiling yoki yengilroq variantni tanlang.`;
+        out.reason = `Bu eng yengil yuk (${fmtKg(w)} kg) — kamaytirib bo‘lmaydi. ${q(pe.repMin)} ${unit}ga yetishga harakat qiling yoki yengilroq variantni tanlang.`;
       }
     } else if (anyMiss) {
       out.kg = w;
@@ -472,11 +475,11 @@ export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], 
       capLone(ex, last, pe.repMin, rir, out, w, bar);
     } else {
       // vaqtli mashq (masalan, fermer yurishi): qadam — 5 soniya, takror emas
-      const stepR = ex.timed ? 5 : 1;
+      const stepR = ex.timed ? (ex.pattern === 'cardio' ? 60 : 5) : 1;
       out.kg = w;
       out.reps = Math.min(pe.repMax, minReps + stepR);
       out.kind = 'reps';
-      out.reason = `Vazn o‘sha — har setda +${stepR} ${unit} (maqsad ${pe.repMax}). Shunda keyingi safar vazn oshadi.`;
+      out.reason = `Vazn o‘sha — har setda +${q(stepR)} ${unit} (maqsad ${q(pe.repMax)}). Shunda keyingi safar vazn oshadi.`;
     }
   }
 

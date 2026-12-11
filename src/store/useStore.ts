@@ -9,7 +9,7 @@ import { detectPRs } from '../engine/stats';
 import { isoDate, startOfWeek, weekdayIdx } from '../lib/date';
 import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
 import { applyWeekMoves, type WeekMoves } from '../engine/today';
-import { MUSCLES, mrvAt } from '../data/catalog';
+import { MUSCLES, mrvAt, upgradeFullGym } from '../data/catalog';
 import type { PR } from '../engine/stats';
 import { DEFAULT_SETTINGS, sanitizeData } from './sanitize';
 import { memoryOnly, memoryStorage, STATE_KEY } from '../lib/tgStorage';
@@ -831,9 +831,9 @@ export const useStore = create<State>()(
           program: mapDay(get().program, dayId, (d) => {
             let exercises = d.exercises.map((slot) => {
               const sw = edits.swaps.find((x) => x.from === slot.exerciseId);
-              if (!sw) return slot;
-              const keepScheme = slot.scheme && exById(slot.exerciseId)?.pattern === exById(sw.to)?.pattern;
-              return { ...slot, exerciseId: sw.to, scheme: keepScheme ? slot.scheme : undefined };
+              const to = sw && exById(sw.to);
+              // mashg'ulotdagi almashtirish bilan bir xil qoida: vaqtli ↔ takrorli, o'z takror chegarasi yoki sxemaga mos emas — reja yangi mashqdan
+              return to ? swapPlanned(slot, to, get().profile) : slot;
             });
             for (const p of edits.added) if (!exercises.some((x) => x.exerciseId === p.exerciseId)) exercises = [...exercises, { ...p }];
             return { ...d, exercises };
@@ -843,11 +843,15 @@ export const useStore = create<State>()(
     },
     {
       name: STATE_KEY,
-      version: 1,
+      version: 2,
       // umumiy telefonda joy yetmasa (tgStorage) — faqat xotirada; aks holda joy tugashi amallarni buzmaydigan localStorage
       storage: createJSONStorage(() => (memoryOnly ? memoryStorage : safeLocal)),
-      // kelajakda versiya oshirilsa ma'lumot yo'qolmasin: hozircha o'zgarishsiz o'tkaziladi
-      migrate: (persisted) => persisted as State,
+      // ma'lumot yo'qolmaydi; 1 → 2: «To‘liq zal» tanlagan eski profilga katalog bilan qo'shilgan jihozlar ham beriladi (bir marta)
+      migrate: (persisted, version) => {
+        const s = persisted as State;
+        if (version < 2 && s?.profile && Array.isArray(s.profile.equipment)) s.profile = { ...s.profile, equipment: upgradeFullGym(s.profile.equipment) };
+        return s;
+      },
       // eski versiyada saqlangan haddan tashqari tuzatish chegaraga keltiriladi
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>;

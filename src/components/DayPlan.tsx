@@ -84,7 +84,7 @@ export function ReadyStep({ open, img, starting, current, onClose, onPick }: { o
   const chosen = current === undefined ? null : FACES.reduce((a, o) => (Math.abs(o.v - current) < Math.abs(a.v - current) ? o : a));
   return (
     <div className="hx-ready" role="dialog" aria-modal="true" aria-label="Bugun o‘zingizni qanday his qilyapsiz?">
-      {img && <img key={img} className="hx-ready-bg" src={img} alt="" decoding="async" onError={(e) => (e.currentTarget.style.display = 'none')} />}
+      {img && <img key={img} className="hx-ready-bg" src={img} alt="" crossOrigin="anonymous" decoding="async" onError={(e) => (e.currentTarget.style.display = 'none')} />}
       <button className="hx-x" onClick={onClose} aria-label="Yopish">
         <Icon name="x" size={22} />
       </button>

@@ -48,12 +48,18 @@ jobs:
         run: npm test
       - name: Mini App yig'ish
         if: steps.token.outputs.ok == 'true'
-        run: npm run build
+        run: |
+          if [ -z "$VITE_MEDIA_URL" ]; then
+            echo "::warning::MEDIA_DEPLOY_KEY ham, MEDIA_TOKEN ham yo'q — Mini App mashq videolari va katalogsiz yig'iladi"
+            echo "- ⚠️ Mashq videolari va katalog o'chiq (MEDIA_DEPLOY_KEY / MEDIA_TOKEN yo'q)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          npm run build
         env:
           VITE_BASE: /
           VITE_TGCLOUD: '1'
           # mashq videolari GitHub Pages'dan olinadi (pages.yml joylaydi; Telegram Serverless'ga yuklanmaydi)
-          VITE_MEDIA_URL: ${{ secrets.MEDIA_DEPLOY_KEY != '' && format('https://{0}.github.io/{1}/media/', github.repository_owner, github.event.repository.name) || '' }}
+          # (pages.yml media'ni MEDIA_DEPLOY_KEY yoki MEDIA_TOKEN bilan oladi — shu ikkisidan biri bo'lsa, videolar Pages'da bor)
+          VITE_MEDIA_URL: ${{ (secrets.MEDIA_DEPLOY_KEY != '' || secrets.MEDIA_TOKEN != '') && format('https://{0}.github.io/{1}/media/', github.repository_owner, github.event.repository.name) || '' }}
           VITE_TG_BOT: ${{ vars.TG_BOT || 'gym_bosbot' }}
       # avval baza sxemasi (--local: joylashtirilgani emas, repodagi schema bilan solishtiriladi), keyin kod:
       # yangi kod yangi ustunlarni o'qiydi — aksincha bo'lsa migratsiya tugaguncha endpointlar xato beradi

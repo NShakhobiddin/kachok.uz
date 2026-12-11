@@ -30,7 +30,7 @@ export const ExerciseThumb = memo(function ExerciseThumb({ ex, size = 64, playin
   if (src && bad !== src)
     return (
       <div className={`stage thumb-img${poster ? ' thumb-rep' : ''}`} style={box}>
-        <img key={src} src={src} alt="" loading="lazy" decoding="async" width={size} height={size} onError={() => setBad(src)} />
+        <img key={src} src={src} alt="" crossOrigin="anonymous" loading="lazy" decoding="async" width={size} height={size} onError={() => setBad(src)} />
       </div>
     );
   return (

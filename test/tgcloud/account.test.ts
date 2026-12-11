@@ -223,6 +223,27 @@ describe('tgcloud: audit tuzatishlari', () => {
     }
   });
 
+  it('serverda yo‘q hujjatlarga o‘chirilganlik belgisi qatorlar chegarasidan oshmaydi; mavjudini o‘chirish doim ishlaydi', async () => {
+    const { LIMITS } = await import('../../tgcloud/lib/sync.js');
+    const keep = { ...LIMITS };
+    LIMITS.maxDocs = 300;
+    try {
+      await register({}, A);
+      const t = Date.now();
+      await sync({ since: 0, changes: [doc('log', 'L1', {}, t)] }, A);
+      // 1 000 ta hech qachon bo'lmagan id — xato bermaydi, lekin ko'pi bilan maxDocs × 2 qator saqlanadi
+      for (let r = 0; r < 3; r++)
+        expect(await errCode(sync({ since: 0, changes: Array.from({ length: 400 }, (_, i) => ({ kind: 'log', id: `x${r}-${i}`, updatedAt: t, deleted: true })) }, A))).toBeNull();
+      const n = Number((await db.get(sql`SELECT COUNT(*) AS n FROM docs`))?.n);
+      expect(n).toBe(600);
+      // chegara to'lgan bo'lsa ham mavjud hujjatni o'chirish yoziladi
+      await sync({ since: 0, changes: [{ kind: 'log', id: 'L1', updatedAt: t + 1, deleted: true }] }, A);
+      expect(Number((await db.get(sql`SELECT deleted FROM docs WHERE doc_id = 'L1'`))?.deleted)).toBe(1);
+    } finally {
+      Object.assign(LIMITS, keep);
+    }
+  });
+
   it('so‘rov cheklovi Telegram id bo‘yicha — ma’lumotlarni o‘chirib qayta kirish uni nolga tushirmaydi', async () => {
     const socialDelete = (await import('../../tgcloud/endpoints/socialDelete.js')).default;
     for (let i = 0; i < 30; i++) await errCode(friendAdd({ code: 'ZZZZZZZ' + (i % 10) }, B));

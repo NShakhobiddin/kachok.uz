@@ -14,6 +14,7 @@ const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter(isStr) : [])
 const optNum = (v: unknown) => (isNum(v) ? v : undefined);
 const optStr = (v: unknown) => (isStr(v) ? v : undefined);
 const isDate = (v: unknown): v is string => isStr(v) && !Number.isNaN(Date.parse(v));
+const pick = <T extends string>(v: unknown, ok: readonly T[], def: T): T => (ok as readonly unknown[]).includes(v) ? (v as T) : def;
 
 /** Zaxirada saqlanadigan (exportData yozadigan) kalitlar */
 export const BACKUP_KEYS = [
@@ -51,7 +52,11 @@ export function sanitizeProfile(v: unknown): Profile | undefined {
     injuries: strs(v.injuries) as Profile['injuries'],
     focus: strs(v.focus) as Profile['focus'],
     healthFlags: strs(v.healthFlags),
-    activity: (isStr(v.activity) ? v.activity : 'light') as Profile['activity'],
+    // ro'yxatdan tashqari qiymat (qo'lda tahrirlangan yoki eski zaxira) hisob-kitobni NaN/undefined qilmasin
+    sex: pick(v.sex, ['male', 'female'], 'male'),
+    goal: pick(v.goal, ['fatLoss', 'muscle', 'strength', 'recomp', 'health'], 'health'),
+    level: pick(v.level, ['beginner', 'intermediate', 'advanced'], 'beginner'),
+    activity: pick(v.activity, ['sedentary', 'light', 'moderate', 'active', 'veryActive'], 'light'),
     dietPrefs: { noPork: diet.noPork !== false, lactoseFree: diet.lactoseFree === true, vegetarian: diet.vegetarian === true },
     bodyFat: optNum(v.bodyFat),
     split: sanitizeSplit(v.split),

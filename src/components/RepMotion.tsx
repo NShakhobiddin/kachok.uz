@@ -97,7 +97,7 @@ export function RepThumb({ motion, onFail }: { motion: RepMotion; onFail: () => 
   const still = reduced || saveData();
   const ref = useRef<HTMLVideoElement & HTMLImageElement>(null);
   useLoadFail(ref, still ? motion.poster : motion.mp4, onFail);
-  if (still) return <img ref={ref} className="rep-thumb" src={motion.poster} alt="" decoding="async" />;
+  if (still) return <img ref={ref} className="rep-thumb" src={motion.poster} alt="" crossOrigin="anonymous" decoding="async" />;
   return (
     <video
       ref={ref}

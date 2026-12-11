@@ -364,6 +364,11 @@ export function prescription(goal: Goal, level: Level, role: Role, ex: Exercise)
     repMax = level === 'beginner' ? 40 : 60;
   }
   if (ex.repRange) [repMin, repMax] = ex.repRange;
+  // kardio: bitta uzluksiz set (yugurish, velosiped) — kuch mashqidagidek 3 set emas; keyin qisqa dam
+  if (ex.pattern === 'cardio') {
+    sets = 1;
+    restSec = 60;
+  }
   let note: string | undefined;
   if (ex.unilateral) note = 'Har tomonga alohida';
   if (ex.timed) note = 'Takror o‘rniga soniya';
@@ -386,11 +391,19 @@ export function exerciseMinutes(pe: PlannedExercise, ex?: Exercise): number {
 
 const EX_BY_ID: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
-/** Mashqni almashtirish: vaqtli ↔ takrorli (planka ↔ krunch) bo'lsa takror, dam va izoh yangi mashqdan (setlar soni qoladi), aks holda reja o'zgarmaydi */
+/** Mashqni almashtirish. Reja yangi mashqdan olinadi (setlar soni qoladi), agar: vaqtli ↔ takrorli (planka ↔ krunch); mashqlardan birining
+ *  o'z takror chegarasi bor (olimpiya ko'tarishi, plyometrika, kardio — dasturdagi 10–15 takror ularga to'g'ri kelmaydi); kuch sxemasi
+ *  (chiziqli / blok) yangi mashqqa mos emas. Aks holda takror, dam va sxema o'zgarmaydi — faqat mashq almashadi */
 export function swapPlanned(pe: PlannedExercise, ex: Exercise, p?: Pick<Profile, 'goal' | 'level'> | null): PlannedExercise {
-  const old = EX_BY_ID[pe.exerciseId];
-  if (!old || !!old.timed === !!ex.timed) return { ...pe, exerciseId: ex.id };
-  return { ...manualPlanned(ex, p), sets: pe.sets };
+  const old = EX_BY_ID[pe.exerciseId] ?? EXERCISE_MAP[pe.exerciseId];
+  const fresh = !old || !!old.timed !== !!ex.timed || !!ex.repRange || !!old.repRange || (!!pe.scheme && (!schemeable(ex) || old.pattern !== ex.pattern));
+  if (fresh) {
+    const np = manualPlanned(ex, p);
+    return { ...np, sets: ex.pattern === 'cardio' ? np.sets : pe.sets };
+  }
+  // «har tomonga alohida» izohi — yangi mashq bir tomonlama bo'lsa
+  const note = ex.unilateral ? 'Har tomonga alohida' : pe.note === 'Har tomonga alohida' ? undefined : pe.note;
+  return { ...pe, exerciseId: ex.id, note };
 }
 
 /** taxminiy vaqtga qo'shiladigan umumiy isinish (daqiqa) */
@@ -699,8 +712,9 @@ export function weeklyVolume(program: Pick<Program, 'days'>): Record<MuscleGroup
 }
 
 export function addVolume(out: Record<MuscleGroup, number>, ex: Exercise, sets: number) {
-  // kardio kuch hajmiga kirmaydi: yugurish yoki eshkak setlari mushak setlari emas
-  if (ex.pattern === 'cardio') return;
+  // kardio, harakatchanlik mashqlari va bilak (ushlash) mashqlari kuch hajmiga kirmaydi: yugurish, «inchworm» yoki bilak bukish
+  // setlari mushak o'stiradigan setlar emas (bilak — bitseps guruhida, uni sun'iy oshirib yubormasin)
+  if (ex.pattern === 'cardio' || ex.pattern === 'mobility' || ex.pattern === 'forearm') return;
   const prim = new Set(ex.primary.map((m) => MUSCLES[m].group));
   // ushlash (bilak) ikkilamchi bo'lsa — bitseps hajmiga qo'shilmaydi: o'lik tortish va shrug bitsepsni o'stirmaydi
   const sec = new Set(
@@ -729,14 +743,20 @@ export function alternatives(exId: string, p: Profile): Exercise[] {
   const same = EXERCISES.filter((e) => e.id !== exId && e.pattern === ex.pattern && ok(e));
   const prim = new Set(ex.primary);
   // harakatchanlik mashqiga og‘ir yuk mashqi muqobil emas — faqat shu turdagilar
+  // kuch mashqiga harakatchanlik mashqi ham muqobil emas (yelka ko'tarish o'rniga «kettlebell halo» emas)
   const similar =
-    ex.pattern === 'mobility' ? [] : EXERCISES.filter((e) => e.id !== exId && e.pattern !== ex.pattern && e.primary.some((m) => prim.has(m)) && ok(e));
+    ex.pattern === 'mobility'
+      ? []
+      : EXERCISES.filter((e) => e.id !== exId && e.pattern !== ex.pattern && e.pattern !== 'mobility' && e.primary.some((m) => prim.has(m)) && ok(e));
   const ordered = [...same, ...similar];
+  // boshlovchiga katalogdagi murakkab yoki xavfli mashqlar (snatch, kuch bilan chiqish…) — ro'yxat oxirida
+  const hard = (e: Exercise) => Number(p.level === 'beginner' && !!e.lib && (e.level >= 3 || (riskOf(e) ?? 1) >= 3));
   // avval jihozi borlari, ular ichida — asosiy mashqlar, keyin katalogdagilar; har birining ichida — avval shu harakat turidagilar
   const samePat = (e: Exercise) => Number(e.pattern === ex.pattern);
   return ordered.sort(
     (a, b) =>
       Number(hasEquipment(b, p.equipment)) - Number(hasEquipment(a, p.equipment)) ||
+      hard(a) - hard(b) ||
       Number(!!a.lib) - Number(!!b.lib) ||
       samePat(b) - samePat(a) ||
       b.score - a.score,

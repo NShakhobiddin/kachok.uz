@@ -91,10 +91,11 @@ export default defineConfig({
             options: { cacheName: 'kachok-videos', rangeRequests: true, cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 150 } },
           },
           // birinchi kadr rasmi: faqat to'liq (200) javob — boshqa domendan kelgan «shaffof» javoblar keshni to'ldirib yubormasin
+          // (shuning uchun <img crossOrigin="anonymous">: GitHub Pages CORS javob beradi). O'z keshi: 571 mashq × 2 jins
           {
             urlPattern: ({ url }) => /\/media\/p\/[mf]\/[^/]+\.webp$/.test(url.pathname),
             handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'kachok-illustrations', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 300 } },
+            options: { cacheName: 'kachok-posters', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 1200 } },
           },
         ],
       },

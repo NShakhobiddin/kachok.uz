@@ -77,8 +77,10 @@ export async function sync(user, input) {
     // Yig'indi bazaning o'zida — barcha qatorlarni o'qib kelmaymiz (mashg'ulot davomida har set yuboriladi)
     const touched = JSON.stringify([...new Set(prepared.map((p) => `${p.kind}:${p.id}`))]);
     const rest = await db.get(
-      sql`SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes FROM docs
-          WHERE user_id = ${uid} AND deleted = 0 AND (kind || ':' || doc_id) NOT IN (SELECT value FROM json_each(${touched}))`,
+      sql`SELECT COALESCE(SUM(CASE WHEN deleted = 0 AND (kind || ':' || doc_id) NOT IN (SELECT value FROM json_each(${touched})) THEN 1 ELSE 0 END), 0) AS n,
+                 COALESCE(SUM(CASE WHEN deleted = 0 AND (kind || ':' || doc_id) NOT IN (SELECT value FROM json_each(${touched})) THEN size ELSE 0 END), 0) AS bytes,
+                 COUNT(*) AS all_rows
+          FROM docs WHERE user_id = ${uid}`,
     );
     // o'chirilganlik belgilari (tombstone) son chegarasiga kirmaydi — eski yozuvlarni o'chirish joy bo'shatishi kerak; paketdagi o'chirishlar ham
     const live = prepared.filter((p) => !p.deleted).length;
@@ -86,9 +88,29 @@ export async function sync(user, input) {
     const total = Number(rest?.bytes ?? 0) + incoming + count * ROW_BYTES;
     const quota = `Bulutdagi joy tugadi (${LIMITS.quotaBytes / 1024 / 1024} MB). Eski mashg‘ulot yoki ovqat yozuvlarini o‘chirib, qayta urinib ko‘ring.`;
     if (count > LIMITS.maxDocs || (incoming > 0 && total > LIMITS.quotaBytes)) bad(quota, 'QUOTA');
+
+    // serverda yo'q hujjatga o'chirilganlik belgisi yangi qator yozadi va kvotaga kirmaydi — bunday belgilar faqat qatorlarning
+    // umumiy chegarasigacha saqlanadi (aks holda mavjud bo'lmagan id lar bilan bazani cheksiz to'ldirish mumkin edi)
+    if (prepared.some((p) => p.deleted)) {
+      const have = new Set(
+        (await db.all(sql`SELECT kind || ':' || doc_id AS k FROM docs WHERE user_id = ${uid} AND (kind || ':' || doc_id) IN (SELECT value FROM json_each(${touched}))`)).map((r) => r.k),
+      );
+      let room = LIMITS.maxDocs * 2 - Number(rest?.all_rows ?? 0);
+      for (const p of prepared) {
+        const key = `${p.kind}:${p.id}`;
+        if (have.has(key)) continue;
+        if (p.deleted && room <= 0) {
+          p.skip = true;
+          continue;
+        }
+        room--;
+        have.add(key);
+      }
+    }
   }
 
   for (const p of prepared) {
+    if (p.skip) continue;
     await db.run(
       sql`INSERT INTO docs (user_id, kind, doc_id, data, updated_at, deleted, seq, size)
           VALUES (${uid}, ${p.kind}, ${p.id}, ${p.json}, ${p.updatedAt}, ${p.deleted}, (SELECT COALESCE(max(seq), 0) + 1 FROM docs WHERE user_id = ${uid}), ${p.size})

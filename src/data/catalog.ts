@@ -140,6 +140,13 @@ export const EQUIPMENT: EquipmentInfo[] = [
   { id: 'machine', name: 'Boshqa trenajyorlar', hint: 'Belt-squat, GHD, bitseps, triseps, boldir, yelka qisish va boshqa trenajyorlar' },
 ];
 
+/** Katalogdan oldingi «To‘liq jihozlangan zal» (32 jihoz): shu ro'yxat to'liq bo'lgan eski profilga keyin qo'shilgan jihozlar ham beriladi */
+const LEGACY_FULL_GYM: EquipmentId[] = ['barbell', 'rack', 'bench', 'inclineBench', 'dumbbells', 'ezBar', 'kettlebell', 'cable', 'latPulldown', 'seatedRow', 'smith', 'legPress', 'hackSquat', 'legExtension', 'legCurl', 'chestPress', 'pecDeck', 'shoulderPress', 'hyperext', 'pullupBar', 'dipBars', 'bands', 'box', 'cardio', 'hipAbAd', 'seatedCalf', 'assistedPullup', 'preacher', 'tbar', 'abWheel', 'fitball', 'miniBand'];
+export function upgradeFullGym(eq: EquipmentId[]): EquipmentId[] {
+  if (!LEGACY_FULL_GYM.every((id) => eq.includes(id))) return eq;
+  return [...new Set([...eq, ...EQUIPMENT.map((e) => e.id)])];
+}
+
 export const EQUIPMENT_PRESETS: { id: string; name: string; desc: string; items: EquipmentId[] }[] = [
   {
     id: 'full',

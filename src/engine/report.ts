@@ -83,7 +83,7 @@ export function weekReport(
   const lifts: LiftTrend[] = ids
     .flatMap((id) => {
       const ex = EXERCISE_MAP[id];
-      if (!ex || ex.loadType === 'bodyweight' || ex.loadType === 'band' || ex.assisted) return [];
+      if (!ex || ex.loadType === 'bodyweight' || ex.loadType === 'band' || ex.assisted || ex.timed) return [];
       const now = setsOf(inWeek, id);
       const was = setsOf(before, id);
       if (!now.length || !was.length) return [];

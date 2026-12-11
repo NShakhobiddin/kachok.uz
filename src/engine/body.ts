@@ -162,7 +162,7 @@ export function bestSet(exId: string, logs: WorkoutLog[], days?: number, now = D
  */
 export function nextRecord(exId: string, logs: WorkoutLog[], barKg?: number): { weight?: { kg: number; reps: number }; reps?: { kg: number; reps: number } } | null {
   const ex = EXERCISE_MAP[exId];
-  if (!ex || ex.loadType === 'bodyweight' || ex.loadType === 'band' || ex.assisted) return null;
+  if (!ex || ex.loadType === 'bodyweight' || ex.loadType === 'band' || ex.assisted || ex.timed) return null;
   const best = bestSet(exId, logs);
   if (!best) return null;
   const heaviest = Math.max(
@@ -206,7 +206,7 @@ export function progressHeadline(logs: WorkoutLog[], body: { date: string; weigh
   for (const l of inWin)
     for (const id of new Set(l.exercises.filter((e) => e.sets.some((s) => s.done && !s.warmup && s.kg > 0)).map((e) => e.exerciseId))) {
       const ex = EXERCISE_MAP[id];
-      if (ex && ex.loadType !== 'bodyweight' && ex.loadType !== 'band' && !ex.assisted) count.set(id, (count.get(id) ?? 0) + 1);
+      if (ex && ex.loadType !== 'bodyweight' && ex.loadType !== 'band' && !ex.assisted && !ex.timed) count.set(id, (count.get(id) ?? 0) + 1);
     }
   const main = [...count.entries()].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1])[0]?.[0];
   const out: Headline = { weeks, workouts: inWin.length };

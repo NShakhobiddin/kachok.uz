@@ -83,7 +83,7 @@ function StillHero({ ex }: { ex: Exercise }) {
   return (
     <div className="mx-media mx-fig">
       {poster && !bad ? (
-        <img className="mx-media mx-rep" src={poster} alt={`${ex.name}: harakat`} onError={() => setBad(true)} />
+        <img className="mx-media mx-rep" src={poster} alt={`${ex.name}: harakat`} crossOrigin="anonymous" onError={() => setBad(true)} />
       ) : (
         <Figure primary={ex.primary} secondary={ex.secondary} title={ex.name} />
       )}
@@ -297,11 +297,11 @@ export default function ExerciseDetail() {
         </div>
       </section>
 
-      {series.length > 0 && (
+      {best && best.e1rm > 0 && (
         <section className="section">
           <div className="section-head">
             <h2>Sizning natijangiz</h2>
-            {best && <span className="small muted">Eng og‘ir: {fmtKg(Math.round(best.e1rm * 10) / 10)} kg (1 marta)</span>}
+            <span className="small muted">Eng og‘ir: {fmtKg(Math.round(best.e1rm * 10) / 10)} kg (1 marta)</span>
           </div>
           <div className="card">
             <LineChart label="1 marta ko‘tara oladigan vazn" series={series.map((s) => ({ t: new Date(s.date).getTime(), v: s.e1rm }))} unit="kg" fmtX={(t) => fmtDate(new Date(t))} />
