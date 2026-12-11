@@ -298,7 +298,7 @@ Videolar orqa fonda tayyorlanadi.
 | 2 | Ko‘krak 2/3 | 17 | tayyor |
 | 3 | Ko‘krak 3/3 | 15 | tayyor |
 | 4 | Orqa 1/4 | 19 | tayyor |
-| 5 | Orqa 2/4 | 19 | |
+| 5 | Orqa 2/4 | 19 | tayyor |
 | 6 | Orqa 3/4 | 19 | |
 | 7 | Orqa 4/4 | 16 | |
 | 8 | Yelka 1/3 | 21 | |

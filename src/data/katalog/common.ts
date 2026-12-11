@@ -233,3 +233,43 @@ export const M_SHRUG_ROLL: Mistake = {
 export const M_SHRUG_ELBOW: Mistake = { title: 'Tirsaklarni bukish', why: 'Bitseps ishga qo‘shilib, trapetsiya kam ishlaydi.', fix: 'Qo‘llar to‘g‘ri — ilmoq kabi osilib tursin.' };
 export const M_HEAD_FWD: Mistake = { title: 'Boshni oldinga cho‘zish', why: 'Bo‘yin mushaklari va bo‘g‘imlari zo‘riqadi.', fix: 'Nigoh oldinga, iyak biroz ichkariga.' };
 export const SHRUG_BEN: Benefit = { id: 'grip', text: 'Og‘irlikni ushlab turish ushlash kuchini oshiradi, yelka kamarini mustahkamlaydi.' };
+
+/* ---------- Orqa: tayanchli va bir tomonlama ---------- */
+export const ROW_WHY = 'Engashgan holatda bel butun set davomida statik yuklama ostida: gavda silkitilsa yoki bel dumaloqlansa — bel jarohati xavfi.';
+export const M_CHEST_OFF: Mistake = {
+  title: 'Ko‘krakni tayanchdan uzish',
+  why: 'Gavda silkinib, inersiya ishni bajaradi va bel yuklanadi.',
+  fix: 'Vaznni kamaytiring, ko‘krak va qorinni tayanchga bosib turing.',
+};
+export const M_TWIST: Mistake = {
+  title: 'Gavdani burish',
+  why: 'Gavda buralib, inersiya ishni bajaradi va bel zo‘riqadi.',
+  fix: 'Yelkalar polga parallel qolsin, vaznni kamaytiring.',
+};
+export const M_ELBOW_ANGLE: Mistake = {
+  title: 'Tirsak burchagini o‘zgartirish',
+  why: 'Tirsak bukilib-yozilsa mashq triseps mashqiga aylanadi, keng mushak kam ishlaydi.',
+  fix: 'Tirsak burchagini butun takror davomida bir xil tuting.',
+};
+export const M_LEAN_BACK: Mistake = {
+  title: 'Tepada orqaga «yotish»',
+  why: 'Bel umurtqalari ortiqcha bukilib, disklarga bosim oshadi.',
+  fix: 'Dumbani qisib, tik holatda to‘xtang.',
+};
+export const CHEST_SUP_BEN: Benefit = { id: 'backHealth', text: 'Ko‘krak tayanchli: orqa mushaklari belga yuklama tushmasdan ishlaydi.' };
+export const UNI_BEN: Benefit = { id: 'balance', text: 'Har tomon alohida ishlaydi — kuch nomutanosibligi yashirinmaydi.' };
+export const BACK_HINGE_LIGHT: JointRisk = {
+  at: 'lowerBack',
+  how: 'Bel dumaloqlansa yoki og‘irlik tanadan uzoqlashsa, bel disklari va paylari zo‘riqadi.',
+  mod: 'Yengil vazn, bel tekis qoladigan amplituda; og‘riq bo‘lsa — tos ko‘tarish yoki ko‘prikcha.',
+};
+export const BACK_UNI: JointRisk = {
+  at: 'lowerBack',
+  how: 'Muvozanat uchun bel dumaloqlansa yoki tos burilsa, bel bo‘g‘imchalariga notekis yuklama tushadi.',
+  mod: 'Bo‘sh qo‘l bilan tayaning, amplitudani kamaytiring; og‘riq bo‘lsa — ko‘prikcha yoki tos ko‘tarish.',
+};
+export const BACK_BENCH_ROW: JointRisk = {
+  at: 'lowerBack',
+  how: 'Tayanchsiz engashsangiz yoki gavda buralsa, bel yuklanadi.',
+  mod: 'Bir qo‘l va bir tizza bilan skameykaga tayaning, bel tekis, gavda burilmasin.',
+};

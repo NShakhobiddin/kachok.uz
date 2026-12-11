@@ -9,6 +9,7 @@ import {
   BREATH_PULLOVER,
   BREATH_ROW,
   BREATH_SHRUG,
+  CHEST_SUP_BEN,
   DL_BAIL,
   DL_BEN,
   DL_BRACE,
@@ -17,7 +18,10 @@ import {
   HIP_DL,
   LOWBACK_PULLOVER,
   M_BAR_AWAY,
+  M_CHEST_OFF,
+  M_ELBOW_ANGLE,
   M_HEAD_FWD,
+  M_LEAN_BACK,
   M_PULLOVER_ARCH,
   M_PULLOVER_HEAVY,
   M_ROUND,
@@ -31,6 +35,7 @@ import {
   ROW_BAIL,
   ROW_BEN,
   ROW_LIFT,
+  ROW_WHY,
   SHOULDER_PULLOVER,
   SHRUG_BEN,
   SMITH_BAIL,
@@ -40,23 +45,12 @@ import type { CatText } from './types';
 
 const PULLOVER_BAIL = 'Ushlay olmasangiz shtangani ko‘krak ustiga qaytarib, ko‘krak va sonlarga tushiring — bosh ortida qo‘yib yubormang.';
 const PULLOVER_LIGHT = 'Yengil vazndan boshlang: harakat cho‘zilishga qurilgan, og‘ir vazn shart emas.';
-const M_ELBOW_ANGLE = {
-  title: 'Tirsak burchagini o‘zgartirish',
-  why: 'Tirsak bukilib-yozilsa mashq triseps mashqiga aylanadi, keng mushak kam ishlaydi.',
-  fix: 'Tirsak burchagini butun takror davomida bir xil tuting.',
-};
 const M_WRIST_UNDER = {
   title: 'Bilakni bukish',
   why: 'Ostdan ushlashda bilak orqaga bukilsa, bilak va tirsak zo‘riqadi.',
   fix: 'Bilaklar to‘g‘ri, shtanga kaftning pastki qismida yotsin.',
 };
-const CHEST_OFF = {
-  title: 'Ko‘krakni tayanchdan uzish',
-  why: 'Gavda silkinib, inersiya ishni bajaradi va bel yuklanadi.',
-  fix: 'Vaznni kamaytiring, ko‘krak va qorinni tayanchga bosib turing.',
-};
 const PULL_WHY = 'Shtanga yuz ustida yoy bo‘ylab harakatlanadi: ushlash bo‘shasa yuzga tushadi; pastki nuqtada yelka kuchli cho‘ziladi.';
-const ROW_WHY = 'Engashgan holatda bel butun set davomida statik yuklama ostida: gavda silkitilsa yoki bel dumaloqlansa — bel jarohati xavfi.';
 
 export const TEXT: Record<string, CatText> = {
   'barbell-pullover': {
@@ -120,11 +114,11 @@ export const TEXT: Record<string, CatText> = {
     cues: ['Ko‘krak skameykadan ko‘tarilmaydi', 'Tirsaklar orqaga va yuqoriga — bilak bilan bukmang', 'Pastda to‘liq cho‘zilish'],
     breathing: BREATH_PULL,
     mistakes: [
-      CHEST_OFF,
+      M_CHEST_OFF,
       M_ROW_ARMS,
       { title: 'Qisqa amplituda', why: 'Pastda cho‘zilmasa, orqa mushaklari to‘liq ishlamaydi.', fix: 'Har takrorda qo‘llarni to‘liq to‘g‘rilang.' },
     ],
-    benefits: [ROW_BEN, { id: 'backHealth', text: 'Ko‘krak tayanchli: orqa mushaklari belga yuklama tushmasdan ishlaydi.' }],
+    benefits: [ROW_BEN, CHEST_SUP_BEN],
     safety: {
       risk: 1,
       why: 'Ko‘krak tayanchli — bel yuklanmaydi. Asosiy xavf — baland skameykaga chiqish-tushish va shtangani polga qo‘yish.',
@@ -269,7 +263,7 @@ export const TEXT: Record<string, CatText> = {
     breathing: BREATH_DL,
     mistakes: [
       { title: 'Juda og‘ir vazn', why: 'Qisqa amplituda katta vaznga yo‘l ochadi — bel va bitseps payi zo‘riqadi.', fix: 'O‘lik tortish vazniga yaqin vazndan boshlang, texnikani saqlang.' },
-      { title: 'Tepada orqaga «yotish»', why: 'Bel umurtqalari ortiqcha bukilib, disklarga bosim oshadi.', fix: 'Dumbani qisib, tik holatda to‘xtang.' },
+      M_LEAN_BACK,
       M_ROUND,
     ],
     benefits: [{ id: 'grip', text: 'Og‘ir vaznni ushlab turish ushlash kuchi va trapetsiyani rivojlantiradi.' }, BACK_BEN],
@@ -363,7 +357,7 @@ export const TEXT: Record<string, CatText> = {
     cues: ['Ko‘krak har takrorda tayanchda', 'Tirsaklar tanadan o‘tganda to‘xtang', 'Vaznni orqa kuchiga moslang'],
     breathing: BREATH_PULL,
     mistakes: [
-      CHEST_OFF,
+      M_CHEST_OFF,
       M_ROW_ARMS,
       { title: 'Yelkalarni oldinga burish', why: 'Tepada haddan ortiq tortilsa, yelka oldinga «yumalaydi».', fix: 'Tirsaklar tana chizig‘idan o‘tganda to‘xtang.' },
     ],
