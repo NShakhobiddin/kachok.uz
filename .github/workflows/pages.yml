@@ -28,15 +28,17 @@ jobs:
       - run: npm ci
       - run: npm test
       # RepDB mashq videolari (litsenziyali) — yopiq repoda NShakhobiddin/kachok-media, ochiq repoga qo'shilmaydi.
-      # Bir martalik: kachok-media ga faqat o'qish huquqli deploy key, uning maxfiy qismi — shu repoda secret MEDIA_DEPLOY_KEY.
-      # Kalit bo'lmasa — ilova videosiz yig'iladi (hozirgi rasmlar).
+      # Bir martalik: kachok-media ga faqat o'qish huquqli deploy key (maxfiy qismi — shu repoda secret MEDIA_DEPLOY_KEY)
+      # yoki faqat kachok-media ga Contents: Read-only huquqli fine-grained token (secret MEDIA_TOKEN) — telefondan ham qo'shiladi.
+      # Ikkalasi ham bo'lmasa — ilova videosiz yig'iladi (hozirgi rasmlar).
       - name: Mashq videolari kalitini tekshirish
         id: media
         env:
           KEY: ${{ secrets.MEDIA_DEPLOY_KEY }}
+          TOKEN: ${{ secrets.MEDIA_TOKEN }}
         run: |
-          if [ -z "$KEY" ]; then
-            echo "::warning::MEDIA_DEPLOY_KEY secret yo'q — mashq videolarisiz yig'iladi"
+          if [ -z "$KEY" ] && [ -z "$TOKEN" ]; then
+            echo "::warning::MEDIA_DEPLOY_KEY ham, MEDIA_TOKEN ham yo'q — mashq videolarisiz yig'iladi"
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -45,7 +47,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: NShakhobiddin/kachok-media
+          # deploy key bo'lsa — SSH orqali, bo'lmasa — MEDIA_TOKEN bilan HTTPS orqali
           ssh-key: ${{ secrets.MEDIA_DEPLOY_KEY }}
+          token: ${{ secrets.MEDIA_TOKEN || github.token }}
           path: .media
           sparse-checkout: |
             v
