@@ -30,6 +30,7 @@ import {
   M_SHRUG,
   M_SHRUG_ELBOW,
   M_SHRUG_ROLL,
+  M_WRIST_UNDER,
   NECK_SHRUG,
   PULLOVER_BEN,
   ROW_BAIL,
@@ -45,11 +46,6 @@ import type { CatText } from './types';
 
 const PULLOVER_BAIL = 'Ushlay olmasangiz shtangani ko‘krak ustiga qaytarib, ko‘krak va sonlarga tushiring — bosh ortida qo‘yib yubormang.';
 const PULLOVER_LIGHT = 'Yengil vazndan boshlang: harakat cho‘zilishga qurilgan, og‘ir vazn shart emas.';
-const M_WRIST_UNDER = {
-  title: 'Bilakni bukish',
-  why: 'Ostdan ushlashda bilak orqaga bukilsa, bilak va tirsak zo‘riqadi.',
-  fix: 'Bilaklar to‘g‘ri, shtanga kaftning pastki qismida yotsin.',
-};
 const PULL_WHY = 'Shtanga yuz ustida yoy bo‘ylab harakatlanadi: ushlash bo‘shasa yuzga tushadi; pastki nuqtada yelka kuchli cho‘ziladi.';
 
 export const TEXT: Record<string, CatText> = {

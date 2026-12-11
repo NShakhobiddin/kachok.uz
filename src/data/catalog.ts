@@ -131,6 +131,7 @@ export const EQUIPMENT: EquipmentInfo[] = [
   { id: 'sled', name: 'Chana (sled)', hint: 'Itariladigan yoki tortiladigan yuk aravasi' },
   { id: 'sandbag', name: 'Qum qop', hint: 'Tutqichli og‘ir qop' },
   { id: 'jumpRope', name: 'Arg‘amchi', hint: 'Sakrash arqoni' },
+  { id: 'climbRope', name: 'Tirmashish arqoni', hint: 'Shiftga osilgan yo‘g‘on arqon' },
   { id: 'machine', name: 'Boshqa trenajyorlar', hint: 'Belt-squat, GHD, bitseps, triseps, boldir, yelka qisish va boshqa trenajyorlar' },
 ];
 

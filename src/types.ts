@@ -79,6 +79,7 @@ export type EquipmentId =
   | 'sled'
   | 'sandbag'
   | 'jumpRope'
+  | 'climbRope'
   /** boshqa (kam uchraydigan) trenajyor: belt-squat, GHD, bitseps/triseps/boldir trenajyorlari va h.k. */
   | 'machine';
 

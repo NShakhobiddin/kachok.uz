@@ -273,3 +273,43 @@ export const BACK_BENCH_ROW: JointRisk = {
   how: 'Tayanchsiz engashsangiz yoki gavda buralsa, bel yuklanadi.',
   mod: 'Bir qo‘l va bir tizza bilan skameykaga tayaning, bel tekis, gavda burilmasin.',
 };
+
+/* ---------- Yuqori blok va o‘tirib tortish ---------- */
+export const PD_SEAT = 'Son yostig‘ini sonlarni mahkam bosib turadigan qilib sozlang.';
+export const LAT_BEN: Benefit = { id: 'posture', text: 'Keng mushakni kuchaytirib, yelka kamarini to‘g‘ri holatda ushlashga yordam beradi.' };
+export const CABLE_ROW_BACK: JointRisk = {
+  at: 'lowerBack',
+  how: 'Tana oldinga-orqaga silkitilsa, bel takror-takror bukilib-yoziladi.',
+  mod: 'Gavda deyarli qimirlamasin, tizzalar yengil bukilgan, bel tekis.',
+};
+export const M_PD_LEAN: Mistake = { title: 'Haddan orqaga og‘ish', why: 'Mashq o‘tirib tortishga aylanib, keng mushak kam ishlaydi.', fix: 'Gavdani 10–20° dan ortiq og‘dirmang.' };
+export const M_PD_SWING: Mistake = { title: 'Silkitib tortish', why: 'Gavda inersiyasi ishni bajaradi, bel va yelka zo‘riqadi.', fix: 'Vaznni kamaytiring, gavdani qotiring.' };
+export const M_PD_ARMS: Mistake = {
+  title: 'Qo‘l bilan tortish',
+  why: 'Bitseps charchab, keng mushak to‘liq ishlamaydi.',
+  fix: 'Harakatni tirsakdan boshlang: tirsakni pastga, biqinga olib boring.',
+};
+export const M_PD_HALF: Mistake = { title: 'Tepada cho‘zilmaslik', why: 'Keng mushak qisqa amplitudada ishlaydi.', fix: 'Har takrorda qo‘llarni tepada to‘liq cho‘zing.' };
+export const M_WRIST_UNDER: Mistake = {
+  title: 'Bilakni bukish',
+  why: 'Ostdan ushlashda bilak orqaga bukilsa, bilak va tirsak zo‘riqadi.',
+  fix: 'Bilaklar to‘g‘ri, og‘irlik kaftning pastki qismida yotsin.',
+};
+
+/* ---------- Turnikda tortilish ---------- */
+export const PU_WHY = 'Butun tana vazni yelka va tirsakda: silkitib bajarish va turnikdan sakrab tushish — asosiy xavf.';
+export const PU_BAR = 'Turnik mahkam, kaftlar quruq.';
+export const PU_BOX = 'Balandga sakrab yetmaslik uchun ostiga platforma qo‘ying.';
+export const PU_SHOULDER: JointRisk = {
+  at: 'shoulder',
+  how: 'Pastda yelka to‘liq bo‘shatilgan holda silkitish yelka kapsulasini zo‘riqtiradi; juda keng ushlash — qisilish.',
+  mod: 'Yelka kengligida yoki neytral ushlang, pastda yelkalarni biroz «faol» tuting; og‘riq bo‘lsa — yuqori blokni tortish.',
+};
+export const PU_ELBOW: JointRisk = {
+  at: 'elbow',
+  how: 'Takror soni keskin oshsa, tirsak ichki qismidagi pay yallig‘lanadi («golfchi tirsagi»).',
+  mod: 'Neytral ushlang, haftalik takror sonini asta oshiring, rezina bilan yengillashtiring.',
+};
+export const M_KIP: Mistake = { title: 'Silkinib tortilish', why: 'Inersiya ishni bajaradi, yelka keskin zo‘riqadi.', fix: 'Oyoqlarni biroz oldinga chiqarib, qorinni qotirib tortiling.' };
+export const M_PU_HALF: Mistake = { title: 'Yarim amplituda', why: 'Pastda to‘liq osilmaslik keng mushakni to‘liq ishlatmaydi.', fix: 'Har takrorni to‘liq to‘g‘ri qo‘ldan boshlang.' };
+export const M_PU_DROP: Mistake = { title: 'Pastga «tashlanish»', why: 'Tez tushish yelka va tirsakka zarba beradi.', fix: 'Tushishni 2–3 soniyada nazorat bilan bajaring.' };

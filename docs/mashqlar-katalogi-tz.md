@@ -192,6 +192,7 @@ Yangi id’lar (katalog va profil sozlamalariga qo‘shiladi):
 | `sled` | Chana (sled) |
 | `sandbag` | Qum qop |
 | `jumpRope` | Arg‘amchi |
+| `climbRope` | Tirmashish arqoni |
 | `machine` | Boshqa trenajyor: belt-squat, GHD, bitseps, triseps, boldir, tos ko‘tarish, yelka qisish, brusya trenajyorlari, reverse-hyper va boshqalar |
 
 `additional_required_equipment` (skameyka va boshqalar) `equipment`ga qo‘shiladi. `equipment_alternatives` hisobga olinmaydi, chunki video aniq bitta jihoz bilan.
@@ -299,7 +300,7 @@ Videolar orqa fonda tayyorlanadi.
 | 3 | Ko‘krak 3/3 | 15 | tayyor |
 | 4 | Orqa 1/4 | 19 | tayyor |
 | 5 | Orqa 2/4 | 19 | tayyor |
-| 6 | Orqa 3/4 | 19 | |
+| 6 | Orqa 3/4 | 19 | tayyor |
 | 7 | Orqa 4/4 | 16 | |
 | 8 | Yelka 1/3 | 21 | |
 | 9 | Yelka 2/3 | 21 | |
