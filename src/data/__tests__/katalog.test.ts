@@ -10,13 +10,14 @@ const textLib: Record<string, string> = {};
 for (const [p, m] of Object.entries(TEXTS)) for (const id of Object.keys(m.TEXT)) textLib[id] = p.replace(/^.*\/|\.text\.ts$/g, '');
 
 /** o‘zbekcha matn imlosi: o‘/g‘ — U+2018, tutuq — U+2019; ASCII apostrof, emoji, ortiqcha bo‘sh joy, inglizcha qoldiq yo‘q */
-function spell(s: string): string | null {
+/** en — qidiruv sinonimi (aka): inglizcha nomlar ruxsat, faqat belgilar tekshiriladi */
+function spell(s: string, en = false): string | null {
   if (/[`ʻʼ]/.test(s)) return 'noto‘g‘ri apostrof belgisi';
   if (/[A-Za-z]'[A-Za-z]/.test(s)) return 'ASCII apostrof (o‘, g‘ yoki tutuq belgisi kerak)';
   if (/[oOgG]’/.test(s)) return 'o’/g’ — U+2018 (‘) bo‘lishi kerak';
   if (/\p{Extended_Pictographic}/u.test(s)) return 'emoji';
   if (/ {2}|^\s|\s$/.test(s)) return 'ortiqcha bo‘sh joy';
-  if (/\b(the|and|with|your|keep|until|slowly|weight|knees|back to)\b/i.test(s)) return 'inglizcha qoldiq';
+  if (!en && /\b(the|and|with|your|keep|until|slowly|weight|knees|back to)\b/i.test(s)) return 'inglizcha qoldiq';
   if (/\d-\d/.test(s.replace(/\b\d-\d-\d\b/g, ''))) return 'oraliq qisqa chiziq (–) bilan yoziladi';
   if (/\d\.\d/.test(s)) return 'o‘nli kasr vergul bilan yoziladi';
   return null;
@@ -78,7 +79,7 @@ describe('RepDB katalogi', () => {
       expect(e.primary.some((m) => e.secondary.includes(m)), `${at}: mushak ham primary, ham secondary`).toBe(false);
       if (e.risk === 3) expect(e.level, `${at}: yuqori xavfli mashq — kamida o‘rta daraja`).toBeGreaterThanOrEqual(2);
       if (e.loadType === 'bodyweight' || e.loadType === 'band') expect(e.increment, at).toBe(0);
-      for (const a of e.aka ?? []) expect(spell(a), `${at} aka`).toBeNull();
+      for (const a of e.aka ?? []) expect(spell(a, true), `${at} aka`).toBeNull();
     }
   });
 

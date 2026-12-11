@@ -114,3 +114,26 @@ export const M_KB_WRIST: Mistake = {
   why: 'Girya og‘irligi bilakni bukib, bo‘g‘imni zo‘riqtiradi.',
   fix: 'Dastani kaftning chuqur qismiga qo‘ying, mushtni to‘g‘ri tuting.',
 };
+
+/* ---------- Brusya va tor otjimaniya ---------- */
+export const ELBOW_PUSH: JointRisk = {
+  at: 'elbow',
+  how: 'Tor holatda tirsak to‘liq bukiladi — triseps payi zo‘riqishi mumkin.',
+  mod: 'Amplitudani biroz qisqartiring yoki skameykaga tayanib bajaring.',
+};
+export const SHOULDER_DIP: JointRisk = {
+  at: 'shoulder',
+  how: 'Pastki nuqtada yelka chuqur orqaga cho‘zilgan — yelka oldi kapsulasi, bitseps uzun boshi payi va o‘mrov uchi bo‘g‘imi yuklanadi.',
+  mod: 'Yelka tirsak sathiga kelganda to‘xtang, yukni kamaytiring yoki tor ushlab yotib jimga o‘ting.',
+};
+export const WRIST_DIP: JointRisk = {
+  at: 'wrist',
+  how: 'Butun tana vazni yozilgan bilakka tushadi — bilak orqaga egilsa, bo‘g‘im zo‘riqadi.',
+  mod: 'Kaftni dasta ustida bilak bilan bir chiziqda tuting; og‘risa gravitronda bajaring.',
+};
+export const M_DIP_DEEP: Mistake = {
+  title: 'Juda chuqur tushish',
+  why: 'Yelka oldi kapsulasi va ko‘krak payi tana vazni ostida haddan ortiq cho‘ziladi.',
+  fix: 'Yelka tirsak sathidan biroz pastga tushganda to‘xtang.',
+};
+export const M_DIP_SHRUG: Mistake = { title: 'Yelkalarni ko‘tarish', why: 'Yelka bo‘g‘imi qisiladi, bo‘yin zo‘riqadi.', fix: 'Yelkalarni pastga, quloqlardan uzoq tuting.' };
