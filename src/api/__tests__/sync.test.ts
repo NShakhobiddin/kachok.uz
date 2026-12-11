@@ -225,6 +225,8 @@ describe('sinxronlash', () => {
     S().updateProfile({ name: 'Yangi ism' });
     await syncNow();
     expect(rows.has('log:new')).toBe(true);
+    // tiklash serverdagi yozuvdan keyinroq bo‘lsin: bir millisekundga tushsa, vaqtlar teng chiqib test tasodifan yiqilardi
+    await tick();
     expect(S().importData(backup)).toBe(true);
     expect(S().account?.user.id).toBe('u1');
     expect(S().profile?.name).toBe('A');
