@@ -675,3 +675,95 @@ export const GLUTE_POSTURE: Benefit = { id: 'posture', text: 'Tosning to‘g‘r
 /* ---------- Oyoq: Smit mashinasi ---------- */
 export const SMITH_FEET = 'Oyoq holatini avval bo‘sh shtanga bilan toping — yo‘l qotirilgan, yuk bilan tuzatib bo‘lmaydi.';
 export const SMITH_LEG_WHY = 'Yo‘nalish qotirilgan va to‘xtatgichlar bor — erkin shtangadan xavfsizroq; noto‘g‘ri oyoq holati tizza va belni zo‘riqtiradi.';
+
+/* ---------- Oyoq: bir oyoqda o‘tirish («pistolet») ---------- */
+export const PISTOL_WHY = 'Bir oyoqda chuqur o‘tirish: muvozanat yo‘qolishi va tizzaning zo‘riqishi asosiy xavf.';
+export const PISTOL_CHECK = 'Avval yuksiz, quti yoki skameykaga o‘tirib bajarib ko‘ring; yonida tayanch bo‘lsin.';
+export const KNEE_PISTOL: JointRisk = {
+  at: 'knee',
+  how: 'Bir oyoqda chuqur o‘tirishda butun og‘irlik bitta tizzaga tushadi; tizza ichkariga qulasa — yonlama bosim.',
+  mod: 'Quti yoki skameykaga o‘tirib, amplitudani qisqartiring; avval tayanchni ushlab bajaring.',
+};
+export const M_PISTOL_DROP: Mistake = { title: 'Pastga «tushib» ketish', why: 'Pastda nazorat yo‘qolib, tizza va bel zarba oladi.', fix: 'Sekin, 3 soniyada tushing; kerak bo‘lsa quti qo‘ying.' };
+export const PISTOL_BEN: Benefit = { id: 'balance', text: 'Bir oyoqda kuch, muvozanat va to‘piq harakatchanligini oshiradi.' };
+
+/* ---------- Oyoq: platformaga chiqib muvozanat ---------- */
+export const STEP_WHY = 'Balandlikka chiqib bir oyoqda muvozanat: platforma qimirlasa yoki oyoq sirpansa — yiqilish.';
+export const STEP_FOOT = 'Bir oyoqni to‘liq kaft bilan platforma ustiga qo‘ying.';
+export const STEP_STEPS = [
+  'Oldingi oyoq kafti bilan itarib, oyoqni yozing va platformaga ko‘tariling.',
+  'Ko‘tarilayotganda ikkinchi tizzani son tos sathiga yetguncha oldinga ko‘taring.',
+  'Ishlayotgan oyoqda tik turib, bir lahza muvozanatni ushlang.',
+  'Erkin oyoqni, so‘ng ishlayotgan oyoqni nazorat bilan polga tushiring; takrorlardan so‘ng almashtiring.',
+];
+export const BREATH_STEP = 'Ko‘tarilayotganda nafas chiqaring, tushayotganda nafas oling.';
+export const STEP_KNEE: JointRisk = {
+  at: 'knee',
+  how: 'Platforma juda baland bo‘lsa, tizza chuqur bukilgan holda yuklanadi; tushishda «sakrash» tizzaga zarba.',
+  mod: 'Pastroq platforma, sekin va nazorat bilan tushing.',
+};
+export const STEP_CHECK = ['Platforma qimirlamaydi, sirpanmaydi; balandligi tizza sathidan past.', 'Oyoq kafti platformaga to‘liq qo‘yiladi.'];
+export const M_STEP_PUSH: Mistake = { title: 'Pastdagi oyoq bilan sakrash', why: 'Ish ishlayotgan oyoqdan pastdagi oyoqqa o‘tadi.', fix: 'Pastdagi oyoq faqat polni tark etadi — itarmaydi.' };
+export const M_STEP_LEAN: Mistake = { title: 'Muvozanatda orqaga og‘ish', why: 'Yiqilish xavfi, bel egiladi.', fix: 'Gavdani tik, tosni to‘g‘ri tuting; yuk bo‘lsa — yengilroq oling.' };
+export const STEP_BAL_BEN: Benefit = { id: 'balance', text: 'Bir oyoqda muvozanat va tos barqarorligini yaxshilaydi.' };
+export const STEP_BAIL = 'Muvozanat yo‘qolsa yukni yonga qo‘yib yuboring va orqaga, polga tushing.';
+
+/* ---------- Oyoq: bir oyoqda rumincha tortish ---------- */
+export const SLRDL_WHY = 'Bir oyoqda engashish: muvozanat va bel holatini bir vaqtda nazorat qilish kerak.';
+export const SLRDL_CHECK = 'Yonida devor yoki tayanch bo‘lsin; avval yuksiz 5–6 takror bilan muvozanatni sinang.';
+export const SLRDL_BACK: JointRisk = {
+  at: 'lowerBack',
+  how: 'Muvozanat uchun bel dumaloqlansa yoki tos burilsa, bel bo‘g‘imchalariga notekis yuklama tushadi.',
+  mod: 'Bo‘sh qo‘l bilan devorga tayaning, amplitudani kamaytiring; og‘riq bo‘lsa — ko‘prikcha yoki tos ko‘tarish.',
+};
+export const M_SLRDL_HIP: Mistake = {
+  title: 'Tosni yonga ochish',
+  why: 'Gavda buriladi, bel notekis yuklanadi va son orqasi kam ishlaydi.',
+  fix: 'Ikkala son suyagi polga qaragan; burilsangiz — to‘xtab, amplitudani qisqartiring.',
+};
+
+/* ---------- Oyoq: son yon va ichki mushaklari ---------- */
+export const HIP_ABD: JointRisk = {
+  at: 'hip',
+  how: 'Son tashqi qismida paylar og‘riyotgan bo‘lsa, og‘ir yuk va keskin harakat ularni ta’sirlantiradi.',
+  mod: 'Yengil yuk, sekin sur’at va og‘riqsiz amplituda.',
+};
+export const HIP_ADD: JointRisk = {
+  at: 'hip',
+  how: 'Keng nuqtada «sakrash» chov paylari va son ichki mushaklarini tortadi.',
+  mod: 'Kenglikni og‘riqsiz oraliqqa cheklang, yengil yuk va sekin harakat.',
+};
+export const M_ABD_LEAN: Mistake = { title: 'Gavdani yonga egish', why: 'Harakat sondan emas, beldan bo‘ladi — dumba yon mushagi kam ishlaydi.', fix: 'Gavda tik; oyoqni egilmasdan chiqadigan balandlikkacha ko‘taring.' };
+export const M_ABD_TOE: Mistake = { title: 'Oyoq uchini tashqariga burish', why: 'Son oldi mushaklari ishga qo‘shilib, dumba yon mushagi kam ishlaydi.', fix: 'Oyoq uchi oldinga qaragan.' };
+export const M_ADD_TWIST: Mistake = { title: 'Tosni burish', why: 'Burilish yukni son ichki mushaklaridan oladi.', fix: 'Tos va ko‘krak oldinga qaragan.' };
+export const M_SWING: Mistake = { title: 'Oyoqni silkitish', why: 'Inersiya ishlaydi, mushak emas; chov va son paylari keskin tortiladi.', fix: 'Sekin, 1 soniya to‘xtab bajaring; yukni kamaytiring.' };
+export const ABD_BEN: Benefit = { id: 'joints', text: 'Dumba yon mushagi tos va tizzani barqaror ushlaydi — tizzaning ichkariga qulashini kamaytiradi.' };
+export const ADD_BEN: Benefit = { id: 'joints', text: 'Son ichki mushaklarini kuchaytirib, chov jarohati xavfini kamaytiradi.' };
+export const S_GROIN = 'Chovda yoki son ichki tomonida o‘tkir «tortilish» yoki «chirt» etish — mushak cho‘zilishi, davom etmang';
+export const S_HIP_OUT = 'Son tashqi tomonida o‘tkir, sanchiqli og‘riq';
+
+/* ---------- Oyoq: oyoq press ---------- */
+export const LP_WHY = 'Juda og‘ir vazn ko‘tariladi: pastda tos o‘rindiqdan uzilsa bel bukiladi, tepada tizzani qulflash xavfli.';
+export const LP_STOPS = 'Yon to‘xtatgichlarni pastki nuqtangizdan biroz pastroqqa o‘rnating.';
+export const LP_SEAT = 'Bel va dumba o‘rindiqqa to‘liq tegib tursin.';
+export const LP_BAIL = 'Platformani to‘xtatgichlarga tushiring va ostidan chiqing. To‘xtatgichi yo‘q trenajyorda og‘ir setlarni faqat sug‘urtachi bilan bajaring.';
+export const LP_KNEE: JointRisk = {
+  at: 'knee',
+  how: 'Tepada tizzani to‘liq qulflash og‘ir vaznda tizzani orqaga bukib yuborishi mumkin; chuqur pastda tizzaga bosim ortadi.',
+  mod: 'Oyoqlarni platformada balandroq qo‘ying, amplituda og‘riqsiz, tepada tizza yengil bukilgan qolsin.',
+};
+export const LP_HIP: JointRisk = {
+  at: 'hip',
+  how: 'Platforma juda past tushsa, son qoringa yaqinlashib tos-son bo‘g‘imining old qismi qisiladi.',
+  mod: 'Amplitudani tos o‘rindiqdan uzilmaydigan nuqtagacha cheklang; oyoqlarni kengroq qo‘ying.',
+};
+export const LP_BACK: JointRisk = {
+  at: 'lowerBack',
+  how: 'Juda pastga tushganda tos va bel o‘rindiqdan ko‘tarilib dumaloqlanadi — og‘ir vaznda diskka xavfli.',
+  mod: 'Amplitudani tos o‘rindiqdan uzilmaydigan nuqtagacha cheklang; bel va dumba tayanchga yopishgan bo‘lsin.',
+};
+export const M_LP_LOCK: Mistake = { title: 'Tizzani qulflash', why: 'Og‘ir vaznda tizza orqaga bukilib ketishi mumkin.', fix: 'Tepada tizzani yengil bukik qoldiring.' };
+export const M_LP_BUTT: Mistake = { title: 'Tosni o‘rindiqdan uzish', why: 'Pastda bel dumaloqlanib, disklarga og‘ir yuk tushadi.', fix: 'Amplitudani tos uzilmaydigan nuqtagacha cheklang.' };
+export const LP_JOINT_BEN: Benefit = { id: 'joints', text: 'Bel tayanchda — umurtqaga o‘q yuklamasisiz oyoqlarni og‘ir vazn bilan kuchaytiradi.' };
+export const M_KNEE_FLOOR: Mistake = { title: 'Orqa tizzani polga urish', why: 'Tizza qopqog‘i zarba oladi.', fix: 'Tizzani poldan 2–3 sm yuqorida to‘xtating.' };
+export const REV_LUNGE_BEN: Benefit = { id: 'joints', text: 'Orqaga qadam old tizzaga oldinga hamladan kamroq yuklama beradi.' };

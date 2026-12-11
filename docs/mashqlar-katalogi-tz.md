@@ -311,7 +311,7 @@ Videolar orqa fonda tayyorlanadi.
 | 13 | Qo‘l 3/3 | 19 | tayyor |
 | 14 | Bilak | 10 | tayyor |
 | 15 | Son va dumba 1/4 | 24 | tayyor |
-| 16 | Son va dumba 2/4 | 24 | |
+| 16 | Son va dumba 2/4 | 24 | tayyor |
 | 17 | Son va dumba 3/4 | 24 | |
 | 18 | Son va dumba 4/4 | 22 | |
 | 19 | Boldir | 11 | |
