@@ -1770,15 +1770,26 @@ function WoHead({ pos, what, pct, onMin, onList, inert }: { pos: string; what: s
   );
 }
 
-/** Keyingi mashq kartasi: rasm, nomi, shtangaga qancha, isinish soni */
+/** Keyingi mashq kartasi: video (bo‘lsa) yoki rasm, nomi, shtangaga qancha, isinish soni */
 function NextCard({ ex, sug, sets, pe }: { ex: Exercise; sug?: Suggestion; sets: number; pe?: { repMin: number; repMax: number; scheme?: 'block' | 'linear' } }) {
   const ill = ILLUSTRATIONS[ex.id];
+  const [rep, repFail] = useRepMotion(ex.id);
   // kuch blokida takror haftaga qarab belgilangan (masalan, 5) — dasturdagi oraliq emas
   const reps = pe && !(pe.scheme === 'block' && sug) ? (pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`) : String(sug?.reps ?? '');
   const k = (x: number) => fmtKg(x).replace('.', ',');
   return (
     <div className="wo2-next">
-      {ill ? <img src={ill.src} alt="" decoding="async" /> : <div className="wo2-next-fig"><Figure spec={ex.anim} primary={ex.primary} secondary={ex.secondary} title={ex.name} hero={1.6} /></div>}
+      {rep ? (
+        <div className="wo2-next-fig">
+          <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+        </div>
+      ) : ill ? (
+        <img src={ill.src} alt="" decoding="async" />
+      ) : (
+        <div className="wo2-next-fig">
+          <Figure spec={ex.anim} primary={ex.primary} secondary={ex.secondary} title={ex.name} hero={1.6} />
+        </div>
+      )}
       <div className="wo2-next-in">
         <span className="wo2-next-k">KEYINGI</span>
         <h2 className="display">{ex.name}</h2>

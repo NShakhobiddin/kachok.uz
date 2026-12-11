@@ -13,6 +13,7 @@ import { Icon } from '../components/ui/Icon';
 import { afterSheetClosed, Sheet } from '../components/ui/Sheet';
 import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
+import { repdbMotion } from '../data/repdb';
 import { LESSONS } from '../data/lessons';
 import { dailyPick } from '../data/motivation';
 import { holdSec, ROUTINE_MAP, routineExercises, routineMinutes } from '../data/routines';
@@ -72,9 +73,9 @@ export default function Home() {
   const streak = useMemo(() => weekStreak(logs, profile.daysPerWeek), [logs, profile.daysPerWeek]);
   const estMin = useMemo(() => (plan.length ? estimateMinutes(plan.map(({ pe, sug }) => ({ ...pe, sets: sug.sets }))) : 0), [plan]);
 
-  // rasm: faol / tanlangan kun mashqlaridan birinchisi
+  // rasm: faol / tanlangan kun mashqlaridan birinchisi — videosi bo‘lsa uning kadri (mashq sahifasidagi personaj), bo‘lmasa eski rasm
   const exIds = active ? active.log.exercises.map((e) => e.exerciseId) : (day?.exercises.map((pe) => pe.exerciseId) ?? []);
-  const exImg = exIds.map((id) => ILLUSTRATIONS[id]?.src).find(Boolean) ?? null;
+  const exImg = exIds.map((id) => repdbMotion(id, profile.sex)?.poster ?? ILLUSTRATIONS[id]?.src).find(Boolean) ?? null;
   const title = plainTitle(exIds);
 
   // boshlash: tayyorlik bugun so'ralmagan bo'lsa — avval butun ekranda bitta savol (3 ta yuz)

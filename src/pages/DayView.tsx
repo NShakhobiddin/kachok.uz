@@ -10,6 +10,7 @@ import { Icon } from '../components/ui/Icon';
 import { EQUIPMENT, shownMuscles } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
+import { repdbMotion } from '../data/repdb';
 import { GENERAL_WARMUP_MIN } from '../engine/program';
 import { fmtKg } from '../engine/progression';
 import { planTotals } from '../engine/today';
@@ -92,7 +93,8 @@ export default function DayView() {
   const day = t.days.find((d) => d.id === dayId) ?? null;
   const plan = useDayPlan(day);
   const exIds = useMemo(() => day?.exercises.map((e) => e.exerciseId) ?? [], [day]);
-  const img = exIds.map((id) => ILLUSTRATIONS[id]?.src).find(Boolean) ?? null;
+  // tayyorlik oynasi foni: videosi bor birinchi mashq kadri, bo‘lmasa eski rasm
+  const img = exIds.map((id) => repdbMotion(id, profile.sex)?.poster ?? ILLUSTRATIONS[id]?.src).find(Boolean) ?? null;
   const { start, sheet } = useStartDay(day, plan, { full: true, img });
   const [editing, setEditing] = useState(false);
   const [showSets, setShowSets] = useState(false);
