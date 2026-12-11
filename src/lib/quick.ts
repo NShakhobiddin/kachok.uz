@@ -62,7 +62,8 @@ export function quickPick(o: { focus: Focus; minutes: number; equipment: Equipme
   const pools = ORDER[o.focus]
     .map((slot) => ({
       slot,
-      list: (o.list ?? EXERCISES)
+      // o‘zi tanlaganda RepDB katalogi (lib) olinmaydi; foydalanuvchi bergan ro‘yxat (o.list) — o‘zgarishsiz
+      list: (o.list ?? EXERCISES.filter((e) => !e.lib))
         .filter((ex) => ex.kind !== 'stretch' && ex.primary.length > 0 && SLOT_OF[ex.primary[0]] === slot)
         .filter((ex) => hasEquipment(ex, o.equipment) && isSafe(ex, { injuries: o.injuries ?? [] }))
         .sort((a, b) => b.score - a.score || a.level - b.level)

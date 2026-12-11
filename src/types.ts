@@ -65,7 +65,22 @@ export type EquipmentId =
   | 'tbar'
   | 'abWheel'
   | 'fitball'
-  | 'miniBand';
+  | 'miniBand'
+  /* RepDB katalogi bilan qo'shilgan jihozlar (docs/mashqlar-katalogi-tz.md, 7-bo'lim) */
+  | 'declineBench'
+  | 'trapBar'
+  | 'landmine'
+  | 'plates'
+  | 'trx'
+  | 'rings'
+  | 'bosu'
+  | 'medBall'
+  | 'battleRope'
+  | 'sled'
+  | 'sandbag'
+  | 'jumpRope'
+  /** boshqa (kam uchraydigan) trenajyor: belt-squat, GHD, bitseps/triseps/boldir trenajyorlari va h.k. */
+  | 'machine';
 
 export type Injury = 'knee' | 'lowerBack' | 'shoulder' | 'wrist' | 'elbow' | 'neck' | 'hip';
 
@@ -92,7 +107,9 @@ export type Pattern =
   /** son ichki mushaklari (trenajyor) — dastur avtomatik tanlamaydi, faqat qo'lda */
   | 'adduction'
   /** cho'zilish va harakatchanlik */
-  | 'mobility';
+  | 'mobility'
+  /** kardio (katalog): dastur avtomatik tanlamaydi */
+  | 'cardio';
 
 export type Goal = 'fatLoss' | 'muscle' | 'strength' | 'recomp' | 'health';
 /** Dastur uslubi (metodika) */
@@ -291,7 +308,8 @@ export interface Exercise {
   breathing: string;
   mistakes: Mistake[];
   benefits: { id: BenefitId; text: string }[];
-  anim: AnimSpec;
+  /** figura animatsiyasi; RepDB katalogi mashqlarida yo'q — ular faqat video bilan */
+  anim?: AnimSpec;
   /** tavsiya etilgan sur’at, masalan "3-1-1" (pastga-pauza-yuqoriga) */
   tempo?: string;
   /** vaqtga asoslangan (planka) */
@@ -306,6 +324,12 @@ export interface Exercise {
   hold?: number;
   /** har tomonga alohida (o'ng va chap) */
   perSide?: boolean;
+  /** RepDB katalogi mashqi: matnlar guruhi (src/data/katalog/<lib>.text.ts, kerak bo'lganda yuklanadi). Dastur avtomatik tanlamaydi */
+  lib?: string;
+  /** katalog mashqining xavf darajasi (asosiy mashqlarda — data/safety.ts) */
+  risk?: 1 | 2 | 3;
+  /** qidiruv uchun qo'shimcha nomlar */
+  aka?: string[];
 }
 
 /* ---------- Foydalanuvchi va dastur ---------- */

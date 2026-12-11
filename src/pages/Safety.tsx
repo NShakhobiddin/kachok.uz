@@ -5,14 +5,15 @@ import { ExerciseThumb } from '../components/ExerciseThumb';
 import { injuryName, RiskMeter, RiskTag } from '../components/Safety';
 import { Fold, Note } from '../components/ui/Fold';
 import { Icon } from '../components/ui/Icon';
-import { EXERCISES } from '../data/exercises';
+import { CORE_EXERCISES } from '../data/exercises';
 import { GOLDEN_RULES, PAIN_ZONES, RED_FLAGS, RISK_INFO, SAFETY_SOURCES, safetyFor, type Risk } from '../data/safety';
 import { sourceById } from '../data/sources';
 import { personalSafety } from '../engine/safety';
 import { useStore } from '../store/useStore';
 import { useBack } from '../lib/useBack';
 
-const byRisk = (r: Risk) => EXERCISES.filter((e) => safetyFor(e.id)?.risk === r).sort((a, b) => b.score - a.score);
+// faqat asosiy mashqlar: katalog mashqlarining xavfsizligi o‘z sahifasida (yuzlab nom ro‘yxatni ko‘mib yubormasin)
+const byRisk = (r: Risk) => CORE_EXERCISES.filter((e) => safetyFor(e.id)?.risk === r).sort((a, b) => b.score - a.score);
 
 export default function Safety() {
   const back = useBack();
@@ -58,8 +59,8 @@ export default function Safety() {
         ) : (
           <div className="stack gap-8">
             {injuries.map((inj) => {
-              const avoid = EXERCISES.filter((e) => personalSafety(e, [inj]).avoid.length);
-              const caution = EXERCISES.filter((e) => !avoid.includes(e) && personalSafety(e, [inj]).caution.length);
+              const avoid = CORE_EXERCISES.filter((e) => personalSafety(e, [inj]).avoid.length);
+              const caution = CORE_EXERCISES.filter((e) => !avoid.includes(e) && personalSafety(e, [inj]).caution.length);
               return (
                 <div key={inj} className="card tight stack gap-8">
                   <div className="row gap-8">

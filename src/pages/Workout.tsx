@@ -30,6 +30,7 @@ import { FAILURE_TEXT, PreSetCheck } from '../components/Safety';
 import { PainCheck } from '../components/PainCheck';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { RepThumb, useRepMotion } from '../components/RepMotion';
+import { useCatTexts, useFullExercise, withText } from '../data/katalog/hooks';
 import { safetyFor } from '../data/safety';
 import { loadJump, needsPreSetCheck, reducedLoad } from '../engine/safety';
 import { fx } from '../lib/fx';
@@ -234,11 +235,14 @@ export default function Workout() {
   }, [undo, exDone, active, st, reduceMotion]);
   // hozirgi mashq videosi (RepDB): rasm o‘rnida aylanib turadi
   const [rep, repFail] = useRepMotion(active?.log.exercises[Math.min(active.index, active.log.exercises.length - 1)]?.exerciseId);
+  // katalog mashqlari matnlari (maslahat, texnika, xavfsizlik) mashg‘ulot boshida yuklanadi — internetsiz ham kerak bo‘ladi
+  useCatTexts(active?.log.exercises.map((e) => EXERCISE_MAP[e.exerciseId]?.lib) ?? []);
 
   if (!active || !profile) return leaving.current ? null : <Navigate to="/" replace />;
   const idx = Math.min(active.index, active.log.exercises.length - 1);
   const exLog = active.log.exercises[idx];
-  const ex = EXERCISE_MAP[exLog?.exerciseId];
+  const ex0 = EXERCISE_MAP[exLog?.exerciseId];
+  const ex = ex0 && withText(ex0);
   const pe = active.plan[idx];
   const sug = sugs[idx];
   const elapsed = (now - new Date(active.log.startedAt).getTime()) / 1000;
@@ -1441,7 +1445,8 @@ function TargetCard({ ex, sug, repMax, barKg }: { ex: Exercise; sug: Suggestion;
   );
 }
 
-function TechniqueSheet({ ex }: { ex: Exercise }) {
+function TechniqueSheet({ ex: ex0 }: { ex: Exercise }) {
+  const ex = useFullExercise(ex0)[0] ?? ex0;
   const ill = ILLUSTRATIONS[ex.id];
   const [rep, repFail] = useRepMotion(ex.id);
   return (

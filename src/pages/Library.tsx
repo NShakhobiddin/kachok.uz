@@ -7,16 +7,16 @@ import { RiskTag } from '../components/Safety';
 import { Icon } from '../components/ui/Icon';
 import { Segmented, Toggle } from '../components/ui/controls';
 import { MUSCLES } from '../data/catalog';
-import { EXERCISES, STRETCHES } from '../data/exercises';
+import { EXERCISES, LIB_STRETCHES } from '../data/exercises';
 import { normalize } from '../data/foods';
 import { LESSONS } from '../data/lessons';
 import type { M3 } from '../data/muscles3d';
 import { isHomeExercise } from '../data/routines';
-import { safetyFor } from '../data/safety';
+import { riskOf } from '../data/safety';
 import { hasEquipment } from '../engine/program';
 import { personalSafety } from '../engine/safety';
 import { useStore } from '../store/useStore';
-import type { MuscleId } from '../types';
+import type { Exercise, MuscleId } from '../types';
 
 const AREAS: { k: string; label: string; muscles: MuscleId[] }[] = [
   { k: 'all', label: 'Hammasi', muscles: [] },
@@ -64,7 +64,10 @@ const CATS = [
   { value: 'gym', label: 'Zal' },
   { value: 'home', label: 'Uyda' },
   { value: 'stretch', label: 'Cho‘zilish' },
+  { value: 'cardio', label: 'Kardio' },
 ] as const;
+/** ro‘yxat bo‘lib ko‘rsatiladi: 570+ mashq birdaniga chizilmasin */
+const PAGE = 40;
 type Cat = (typeof CATS)[number]['value'];
 
 function Exercises() {
@@ -96,16 +99,22 @@ function Exercises() {
   const setSafeOnly = (v: boolean) => patch({ safe: v ? '1' : null });
   const list = useMemo(() => {
     const filterM = AREAS.find((a) => a.k === area)?.muscles ?? [];
-    const base = cat === 'stretch' ? STRETCHES : EXERCISES.filter((e) => (cat === 'home' ? isHomeExercise(e) : cat === 'gym' ? !isHomeExercise(e) : true));
+    const base =
+      cat === 'stretch'
+        ? LIB_STRETCHES
+        : EXERCISES.filter((e) => (cat === 'cardio' ? e.pattern === 'cardio' : cat === 'home' ? isHomeExercise(e) : cat === 'gym' ? !isHomeExercise(e) : true));
+    const nq = normalize(q);
     return base.filter((e) => {
-      // telefon klaviaturasidagi har xil apostrof (o', oʻ, o`) ham topilsin
-      if (q && !normalize(e.name + ' ' + e.en).includes(normalize(q))) return false;
+      // telefon klaviaturasidagi har xil apostrof (o', oʻ, o`) ham topilsin; inglizcha va boshqa nomlari bo‘yicha ham
+      if (q && !normalize(e.name + ' ' + e.en + ' ' + (e.aka ?? []).join(' ')).includes(nq)) return false;
       if (filterM.length && !e.primary.some((m) => filterM.includes(m))) return false;
       if (mine && profile && cat !== 'stretch' && !hasEquipment(e, profile.equipment)) return false;
       if (safeOnly && personalSafety(e, injuries).avoid.length) return false;
       return true;
     }).sort((a, b) => b.score - a.score);
   }, [q, area, mine, profile, safeOnly, injuries, cat]);
+  // nechtasi ko‘rsatilgan — URL’da: mashqdan «orqaga» qaytilganda ro‘yxat va joy saqlanadi
+  const shown = Math.max(PAGE, Number(params.get('n')) || PAGE);
 
   if (byMuscle) return <MusclePicker m={muscle} onPick={(m) => patch({ mm: m === PICKER_START ? null : m })} onList={() => patch({ view: null, mm: null })} />;
 
@@ -179,7 +188,7 @@ function Exercises() {
         {list.length} ta {cat === 'stretch' ? 'cho‘zilish' : 'mashq'}
       </div>
       <div className="stack gap-8">
-        {list.map((e) => (
+        {list.slice(0, shown).map((e) => (
           <Link key={e.id} to={`/exercise/${e.id}`} className="card tight row gap-12" style={{ color: 'inherit' }}>
             <ExerciseThumb ex={e} size={72} />
             <div className="grow" style={{ minWidth: 0 }}>
@@ -201,12 +210,17 @@ function Exercises() {
                 ) : (
                   <span className="tag">{['', 'Oson', 'O‘rta', 'Murakkab'][e.level]}</span>
                 )}
-                <SafetyTag id={e.id} level={personalSafety(e, injuries).level} />
+                <SafetyTag ex={e} level={personalSafety(e, injuries).level} />
               </div>
             </div>
             <Icon name="right" size={18} style={{ color: 'var(--text-3)' }} />
           </Link>
         ))}
+        {list.length > shown && (
+          <button className="btn btn-secondary btn-block" onClick={() => patch({ n: String(shown + PAGE) })}>
+            Yana ko‘rsatish ({list.length - shown})
+          </button>
+        )}
         {list.length === 0 && <div className="empty">Bu filtrga mos mashq yo‘q. Filtrlarni o‘zgartiring.</div>}
       </div>
     </div>
@@ -214,8 +228,8 @@ function Exercises() {
 }
 
 /** xavf darajasi (o'rta/yuqori) va foydalanuvchi cheklovi bo'yicha belgi */
-function SafetyTag({ id, level }: { id: string; level: 'avoid' | 'caution' | null }) {
-  const risk = safetyFor(id)?.risk;
+function SafetyTag({ ex, level }: { ex: Exercise; level: 'avoid' | 'caution' | null }) {
+  const risk = riskOf(ex);
   return (
     <>
       {risk && risk >= 2 && <RiskTag risk={risk} />}

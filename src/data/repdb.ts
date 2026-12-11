@@ -3,6 +3,7 @@
 // (NShakhobiddin/kachok-media), ilova yig‘ilganda (.github/workflows/pages.yml) media/ papkasiga ko‘chiriladi.
 // VITE_MEDIA_URL bo‘sh bo‘lsa (lokal yoki kalitsiz yig‘ma) — hamma joyda hozirgi rasmlar qoladi.
 import type { Sex } from '../types';
+import { CATALOG_IDS } from './katalog';
 
 /** RepDB videosi bor mashqlar (ilovadagi id) */
 export const REPDB_IDS: ReadonlySet<string> = new Set([
@@ -31,7 +32,8 @@ const BASE: string = import.meta.env.VITE_MEDIA_URL ?? '';
 
 /** mashq videosi: ayol foydalanuvchiga — ayol personaj, qolganlarga — erkak */
 export function repdbMotion(id: string, sex: Sex | null | undefined, base: string = BASE): RepMotion | null {
-  if (!base || !REPDB_IDS.has(id)) return null;
+  // asosiy mashqlardan videosi borlari va RepDB katalogining hammasi (docs/mashqlar-katalogi-tz.md)
+  if (!base || !(REPDB_IDS.has(id) || CATALOG_IDS.has(id))) return null;
   const s = sex === 'female' ? 'f' : 'm';
   return { mp4: `${base}v/${s}/${id}.mp4`, poster: `${base}p/${s}/${id}.webp` };
 }

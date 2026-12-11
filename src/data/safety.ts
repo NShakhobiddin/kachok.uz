@@ -2,7 +2,8 @@
 // og‘irlikni xavfsiz tashlash, darhol to‘xtash belgilari va cheklov bo‘lganda mashqni moslashtirish.
 // Asos: NSCA xavfsizlik va sug‘urta qoidalari (haff2016), og‘ir atletika jarohatlari epidemiologiyasi (keogh2017, kerr2010),
 // og‘riq nazorati modeli (silbernagel2007), ko‘krak mushagi uzilishlari (elmaraghy2012).
-import type { Injury } from '../types';
+import type { Exercise, Injury } from '../types';
+import { catText } from './katalog/store';
 import { BAR_DOWN, BENCH_BAIL, C, DB_PRESS_BAIL, FALL_BAIL, S } from './safetyText';
 import { SAFETY_HOME } from './safetyHome';
 import { EXTRA_EXERCISES } from './exercisesExtra';
@@ -1074,7 +1075,10 @@ const SAFETY: Record<string, ExerciseSafety> = {
   ...Object.fromEntries(Object.entries(SAFETY_EXTRA).filter(([id]) => EXTRA_IDS.has(id))),
 };
 
-export const safetyFor = (id: string): ExerciseSafety | undefined => SAFETY[id];
+/** asosiy mashqlar — shu fayldan; RepDB katalogi mashqlari — yuklangan matnlaridan (katalog/store.ts, mashq ochilganda yuklanadi) */
+export const safetyFor = (id: string): ExerciseSafety | undefined => SAFETY[id] ?? catText(id)?.safety;
+/** xavf darajasi: katalog mashqida indeksda ham bor — matnlar yuklanmagan bo‘lsa ham ma’lum */
+export const riskOf = (ex: Pick<Exercise, 'id' | 'risk'>): Risk | undefined => SAFETY[ex.id]?.risk ?? ex.risk;
 export const SAFETY_IDS = Object.keys(SAFETY);
 
 /* ---------- Umumiy qoidalar ---------- */

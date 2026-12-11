@@ -8,7 +8,9 @@ import { BodyMap2D, litFromActivation } from '../components/BodyMap2D';
 import { LineChart } from '../components/charts';
 import { MuscleActivation } from '../components/MuscleActivation';
 import { PersonalSafetyNotice, SafetySection } from '../components/Safety';
-import { safetyFor } from '../data/safety';
+import { riskOf, safetyFor } from '../data/safety';
+import { useFullExercise } from '../data/katalog/hooks';
+import { repdbMotion } from '../data/repdb';
 import { ACTIVATION } from '../data/activation';
 import { M3_INFO } from '../data/muscles3d';
 import { ExerciseThumb } from '../components/ExerciseThumb';
@@ -23,7 +25,7 @@ import { activationFor } from '../engine/activation';
 import { Fold } from '../components/ui/Fold';
 import { Icon } from '../components/ui/Icon';
 import { EQUIPMENT, MUSCLES } from '../data/catalog';
-import { STRETCHES, exById } from '../data/exercises';
+import { LIB_STRETCHES, exById } from '../data/exercises';
 import { ROUTINES, routineMinutes } from '../data/routines';
 import { alternatives } from '../engine/program';
 import { fmtKg } from '../engine/progression';
@@ -56,6 +58,7 @@ function FigureHero({ ex }: { ex: Exercise }) {
   const reduced = usePrefersReducedMotion();
   const [playing, setPlaying] = useState(!reduced);
   const [slow, setSlow] = useState(false);
+  if (!ex.anim) return <StillHero ex={ex} />;
   return (
     <>
       <div className="mx-media mx-fig">
@@ -71,10 +74,27 @@ function FigureHero({ ex }: { ex: Exercise }) {
   );
 }
 
+/** figurasi yo‘q katalog mashqi, video ochilmadi: videoning birinchi kadri; u ham ochilmasa — neytral belgi */
+function StillHero({ ex }: { ex: Exercise }) {
+  const sex = useStore((s) => s.profile?.sex);
+  const poster = repdbMotion(ex.id, sex)?.poster;
+  const [bad, setBad] = useState(false);
+  return (
+    <div className="mx-media mx-fig">
+      {poster && !bad ? (
+        <img className="mx-media mx-rep" src={poster} alt={`${ex.name}: harakat`} onError={() => setBad(true)} />
+      ) : (
+        <Figure primary={ex.primary} secondary={ex.secondary} title={ex.name} />
+      )}
+    </div>
+  );
+}
+
 export default function ExerciseDetail() {
   const { id } = useParams();
   const back = useBack('/library');
-  const ex = exById(id ?? '');
+  // katalog mashqining matnlari shu yerda yuklanadi (bir guruh — bir kichik fayl)
+  const [ex, textLoading] = useFullExercise(exById(id ?? ''));
   const profile = useStore((s) => s.profile);
   const logs = useStore((s) => s.logs);
   const [rep, repFail] = useRepMotion(ex?.id);
@@ -121,10 +141,10 @@ export default function ExerciseDetail() {
     ...ex.equipment.map((e) => EQUIPMENT.find((x) => x.id === e)?.name),
     ex.equipmentAny ? ex.equipmentAny.map((e) => EQUIPMENT.find((x) => x.id === e)?.name).join(' yoki ') : null,
   ].filter(Boolean);
-  const alts = stretch ? STRETCHES.filter((s) => s.id !== ex.id && s.primary.some((m) => ex.primary.includes(m))).slice(0, 6) : profile ? alternatives(ex.id, profile).slice(0, 6) : [];
+  const alts = stretch ? LIB_STRETCHES.filter((s) => s.id !== ex.id && s.primary.some((m) => ex.primary.includes(m))).slice(0, 6) : profile ? alternatives(ex.id, profile).slice(0, 6) : [];
   const lift = liftByExercise(ex.id);
   const best = series.length ? series.reduce((a, b) => (b.e1rm > a.e1rm ? b : a)) : null;
-  const care = safety?.risk === 3 ? (safety.failure === 'spot' ? ' Texnika muhim, sherik bilan qiling.' : ' Texnika muhim.') : '';
+  const care = riskOf(ex) === 3 ? (safety?.failure === 'spot' ? ' Texnika muhim, sherik bilan qiling.' : ' Texnika muhim.') : '';
   const sub = `${muscleList(ex.primary)} ${stretch ? 'cho‘ziladi' : 'uchun'}.${care}`;
   const meta = [
     eqNames.length ? eqNames.map((n, i) => (i ? n!.charAt(0).toLowerCase() + n!.slice(1) : n)).join(', ') : stretch ? 'Gilamcha yoki pol' : 'O‘z vazni',
@@ -166,6 +186,7 @@ export default function ExerciseDetail() {
         {tab === 'Qanday' && (
           <>
             <p className="mx-meta">{meta}</p>
+            {textLoading && !steps.length && <p className="small muted">Yuklanmoqda…</p>}
             <ol className="mx-steps">
               {steps.map((s, i) => (
                 <li key={i}>
@@ -174,12 +195,14 @@ export default function ExerciseDetail() {
                 </li>
               ))}
             </ol>
-            <p className="mx-tip">
-              <Icon name="drop" size={18} />
-              <span>
-                <b>Nafas.</b> {ex.breathing}
-              </span>
-            </p>
+            {ex.breathing && (
+              <p className="mx-tip">
+                <Icon name="drop" size={18} />
+                <span>
+                  <b>Nafas.</b> {ex.breathing}
+                </span>
+              </p>
+            )}
             {ex.cues.map((c) => (
               <p key={c} className="mx-tip">
                 <Icon name="bolt" size={18} />

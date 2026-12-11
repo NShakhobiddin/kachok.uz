@@ -21,7 +21,7 @@ export function motionFrames(ex: Exercise, ill: Illustration): Frame[] {
   const START = 'Boshlang‘ich holat';
   if (main.phase === START) return [main, pair];
   if (pair.phase === START) return [pair, main];
-  const first = ex.anim.frames.find((f) => f.phase === 'down' || f.phase === 'up')?.phase;
+  const first = (ex.anim?.frames ?? []).find((f) => f.phase === 'down' || f.phase === 'up')?.phase;
   const isBottom = (f: Frame) => f.phase === 'Pastki nuqta';
   // avval tushiriladigan mashqda (o'tirish, jim) boshlanish — yuqori holat; avval ko'tariladiganda (tortish, bukish) — pastki
   const startIsBottom = first === 'up';
@@ -31,7 +31,7 @@ export function motionFrames(ex: Exercise, ill: Illustration): Frame[] {
 /** mashq tempidan: birinchi va ikkinchi harakat davomiyligi (ms) va qaysi biri kuch fazasi */
 function tempo(ex: Exercise) {
   const segs: { phase: Phase; dur: number }[] = [];
-  for (const f of ex.anim.frames) {
+  for (const f of (ex.anim?.frames ?? [])) {
     const last = segs[segs.length - 1];
     if (last && last.phase === f.phase) last.dur += f.dur;
     else segs.push({ phase: f.phase, dur: f.dur });

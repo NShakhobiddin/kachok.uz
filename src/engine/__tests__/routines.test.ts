@@ -38,7 +38,7 @@ describe('Cho‘zilishlar', () => {
       expect(s.pattern, s.id).toBe('mobility');
       expect(s.timed, s.id).toBe(true);
       expect(s.hold, s.id).toBeGreaterThanOrEqual(15);
-      expect(s.anim.frames.length, s.id).toBeGreaterThan(1);
+      expect(s.anim?.frames.length ?? 0, s.id).toBeGreaterThan(1);
       expect(s.steps.length && s.mistakes.length && s.benefits.length && s.primary.length, s.id).toBeTruthy();
     }
   });

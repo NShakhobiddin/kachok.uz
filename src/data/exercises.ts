@@ -6,6 +6,7 @@ import { EXTRA_EXERCISES } from './exercisesExtra';
 import { HOME_EXERCISES } from './exercisesHome';
 import { MACHINE_EXERCISES } from './exercisesMachines';
 import { STRETCHES } from './stretches';
+import { CATALOG, CATALOG_ON } from './katalog';
 
 
 const BASE: Exercise[] = [
@@ -1839,12 +1840,18 @@ const BASE: Exercise[] = [
   },
 ];
 
-/** kuch mashqlari: dastur, mashg'ulot va statistika shu ro'yxatdan */
-export const EXERCISES: Exercise[] = [...BASE, ...HOME_EXERCISES, ...MACHINE_EXERCISES, ...EXTRA_EXERCISES];
+/** asosiy kuch mashqlari (rasm, figura va to‘liq matnlari ilovada) */
+export const CORE_EXERCISES: Exercise[] = [...BASE, ...HOME_EXERCISES, ...MACHINE_EXERCISES, ...EXTRA_EXERCISES];
+
+/** kuch mashqlari: dastur, mashg'ulot va statistika shu ro'yxatdan. RepDB katalogi (lib) — videolar ulangan bo‘lsa qo‘shiladi;
+ *  dastur tuzish va «Tez mashg‘ulot» katalogni avtomatik tanlamaydi (engine/program.ts candidates, lib/quick.ts) */
+export const EXERCISES: Exercise[] = [...CORE_EXERCISES, ...(CATALOG_ON ? CATALOG.filter((e) => e.kind !== 'stretch') : [])];
 
 export { STRETCHES };
+/** kutubxonadagi cho‘zilishlar: asosiylari va katalogdagilari */
+export const LIB_STRETCHES: Exercise[] = [...STRETCHES, ...(CATALOG_ON ? CATALOG.filter((e) => e.kind === 'stretch') : [])];
 
-/** barcha mashqlar, cho'zilishlar ham (mashq sahifasi uchun) */
+/** barcha mashqlar, cho'zilishlar ham (mashq sahifasi uchun). Katalog doim shu yerda — videolar ulanmagan yig‘ilishda ham tarixdagi nomlar ochiladi */
 // prototipsiz obyekt: «constructor», «toString» kabi kalitlar (buzuq havola) topilmagan deb qaytadi, ilovani yiqitmaydi
-export const EXERCISE_MAP: Record<string, Exercise> = Object.assign(Object.create(null), Object.fromEntries([...EXERCISES, ...STRETCHES].map((e) => [e.id, e])));
+export const EXERCISE_MAP: Record<string, Exercise> = Object.assign(Object.create(null), Object.fromEntries([...CATALOG, ...CORE_EXERCISES, ...STRETCHES].map((e) => [e.id, e])));
 export const exById = (id: string): Exercise | undefined => EXERCISE_MAP[id];

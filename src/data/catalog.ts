@@ -118,6 +118,20 @@ export const EQUIPMENT: EquipmentInfo[] = [
   { id: 'abWheel', name: 'Press roligi', hint: 'Tutqichli g‘ildirak' },
   { id: 'fitball', name: 'Fitbol', hint: 'Katta gimnastik to‘p (55–75 sm)' },
   { id: 'miniBand', name: 'Mini-lenta', hint: 'Oyoqqa kiyiladigan halqa lenta' },
+  // RepDB katalogi mashqlari uchun (dastur bu jihozlarni avtomatik tanlamaydi — faqat kutubxona va qo‘lda qo‘shish)
+  { id: 'declineBench', name: 'Teskari qiya skameyka', hint: 'Bosh tomoni pastroq, oyoq qotiriladigan skameyka' },
+  { id: 'trapBar', name: 'Trap-bar', hint: 'Olti burchakli shtanga — ichida turib ko‘tariladi' },
+  { id: 'landmine', name: 'Landmayn', hint: 'Bir uchi polga qotirilgan shtanga' },
+  { id: 'plates', name: 'Disk (blin)', hint: 'Shtanga diski qo‘lda ushlab ishlatiladi' },
+  { id: 'trx', name: 'TRX (osma lentalar)', hint: 'Tepaga ilinadigan tutqichli lentalar' },
+  { id: 'rings', name: 'Gimnastika halqalari', hint: 'Osma halqalar' },
+  { id: 'bosu', name: 'BOSU', hint: 'Muvozanat uchun yarim shar' },
+  { id: 'medBall', name: 'Tibbiy to‘p', hint: 'Og‘ir to‘p: slem-bol, uol-bol' },
+  { id: 'battleRope', name: 'Jang arqoni', hint: 'Yo‘g‘on og‘ir arqon' },
+  { id: 'sled', name: 'Chana (sled)', hint: 'Itariladigan yoki tortiladigan yuk aravasi' },
+  { id: 'sandbag', name: 'Qum qop', hint: 'Tutqichli og‘ir qop' },
+  { id: 'jumpRope', name: 'Arg‘amchi', hint: 'Sakrash arqoni' },
+  { id: 'machine', name: 'Boshqa trenajyorlar', hint: 'Belt-squat, GHD, bitseps, triseps, boldir, yelka qisish va boshqa trenajyorlar' },
 ];
 
 export const EQUIPMENT_PRESETS: { id: string; name: string; desc: string; items: EquipmentId[] }[] = [

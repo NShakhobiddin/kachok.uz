@@ -3,7 +3,7 @@
 // Refalo 2023 (1–3 takror zaxira), Schoenfeld 2016 (murakkab mashqlarda uzunroq dam).
 import { isoDate } from '../lib/date';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
-import { safetyFor } from '../data/safety';
+import { riskOf } from '../data/safety';
 import { GROUP_ORDER, GROUPS, MUSCLES, WEEKLY_TARGET } from '../data/catalog';
 import type { EquipmentId, Exercise, Goal, Level, MuscleGroup, Pattern, PlannedExercise, Profile, Program, WorkoutDay } from '../types';
 import { blockWeek, METHOD_INFO, methodMeso, resolveMethod, type ConcreteMethod } from './methods';
@@ -283,8 +283,9 @@ export const cautious = (p: Pick<Profile, 'healthFlags'>) => (p.healthFlags?.len
 
 export function candidates(pattern: Pattern, p: Profile): Exercise[] {
   // ehtiyotkor rejimda murakkab (3-daraja) va yuqori xavfli (og'ir shtanga tana ustida) mashqlar tanlanmaydi
+  // RepDB katalogi (lib) avtomatik tanlanmaydi — faqat qo‘lda qo‘shish va almashtirishda
   return EXERCISES.filter(
-    (e) => e.pattern === pattern && hasEquipment(e, p.equipment) && isSafe(e, p) && (!cautious(p) || (e.level < 3 && (safetyFor(e.id)?.risk ?? 1) < 3)),
+    (e) => !e.lib && e.pattern === pattern && hasEquipment(e, p.equipment) && isSafe(e, p) && (!cautious(p) || (e.level < 3 && (riskOf(e) ?? 1) < 3)),
   );
 }
 
@@ -722,12 +723,13 @@ export function alternatives(exId: string, p: Profile): Exercise[] {
   const ex = EXERCISES.find((e) => e.id === exId);
   if (!ex) return [];
   // ehtiyotkor rejim (sog'liq so'rovnomasi): dastur tuzishdagi bilan bir xil — murakkab va yuqori xavfli mashqlarsiz
-  const ok = (e: Exercise) => isSafe(e, p) && (!cautious(p) || (e.level < 3 && (safetyFor(e.id)?.risk ?? 1) < 3));
+  const ok = (e: Exercise) => isSafe(e, p) && (!cautious(p) || (e.level < 3 && (riskOf(e) ?? 1) < 3));
   const same = EXERCISES.filter((e) => e.id !== exId && e.pattern === ex.pattern && ok(e));
   const prim = new Set(ex.primary);
   const similar = EXERCISES.filter((e) => e.id !== exId && e.pattern !== ex.pattern && e.primary.some((m) => prim.has(m)) && ok(e));
   const ordered = [...same, ...similar];
-  return ordered.sort((a, b) => Number(hasEquipment(b, p.equipment)) - Number(hasEquipment(a, p.equipment)) || b.score - a.score);
+  // avval jihozi borlari, ular ichida — asosiy mashqlar, keyin katalogdagilar
+  return ordered.sort((a, b) => Number(hasEquipment(b, p.equipment)) - Number(hasEquipment(a, p.equipment)) || Number(!!a.lib) - Number(!!b.lib) || b.score - a.score);
 }
 
 /** Har mushak guruhi haftasiga necha kun mashq qilinadi (asosiy mushak sifatida) */

@@ -8715,3 +8715,17 @@ ol.steps li::before {
   object-position: 50% 50%;
   display: block;
 }
+
+/* figura yo'q (katalog mashqi, video ham ochilmadi): neytral belgi */
+.fig-blank {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+
+/* katalog mashqi kichik rasmi: videoning birinchi kadri (kvadrat, figura o‘rtada) — biroz yaqinlashtiriladi */
+.thumb-rep img {
+  transform: scale(1.18);
+}

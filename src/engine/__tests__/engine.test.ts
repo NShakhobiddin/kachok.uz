@@ -38,7 +38,7 @@ describe('ma’lumotlar yaxlitligi', () => {
       expect(e.steps.length).toBeGreaterThan(0);
       expect(e.mistakes.length).toBeGreaterThan(0);
       expect(e.benefits.length).toBeGreaterThan(0);
-      expect(e.anim.frames.length).toBeGreaterThan(1);
+      expect(e.anim?.frames.length ?? 0).toBeGreaterThan(1);
       expect(e.primary.length).toBeGreaterThan(0);
     }
     expect(EXERCISES.length).toBeGreaterThanOrEqual(60);

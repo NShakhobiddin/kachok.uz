@@ -5,6 +5,7 @@ import { usePrefersReducedMotion } from '../../lib/hooks';
 import type { MuscleGeo } from './anatomy';
 import { frontBody, sideBody, type Part, type Pump } from './body';
 import { HeldFront, HeldSide, PropShape } from './props';
+import { Icon } from '../ui/Icon';
 
 /* ---------- umumiy animatsiya sikli: barcha figuralar bitta requestAnimationFrame bilan ---------- */
 
@@ -357,7 +358,17 @@ function FigureInner({ spec, primary = [], secondary = [], playing = true, at, s
   );
 }
 
-export const Figure = memo(FigureInner);
+/** figura yo'q (RepDB katalogi mashqlari faqat video bilan): boshqa mashqning figurasi emas — neytral belgi */
+function FigureOrBlank(p: Omit<FigureProps, 'spec'> & { spec?: AnimSpec }) {
+  if (p.spec) return <FigureInner {...p} spec={p.spec} />;
+  return (
+    <div className={`fig-blank ${p.className ?? ''}`} role="img" aria-label={p.title ?? 'Mashq'}>
+      <Icon name="dumbbell" size={p.fit ? 22 : 40} />
+    </div>
+  );
+}
+
+export const Figure = memo(FigureOrBlank);
 
 /** Shtanga/qo'l yo'li: bir sikl davomida yaqin qo'l qayerdan o'tadi (yon ko'rinish) */
 function useBarPath(spec: AnimSpec, on?: boolean) {
@@ -474,7 +485,8 @@ function squareBox(pts: { x: number; y: number; r: number }[]): Box {
 }
 
 /** Ikki asosiy holat vaqtlari: boshlang‘ich va qarama-qarshi (statik ko‘rinish uchun) */
-export function poseTimes(spec: AnimSpec): [number, number] {
+export function poseTimes(spec: AnimSpec | undefined): [number, number] {
+  if (!spec) return [0, 0];
   const f = spec.frames;
   if (f.length < 3) return [0, f[0].dur * 0.99];
   return [1, f[0].dur + f[1].dur + 1];
