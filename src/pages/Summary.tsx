@@ -29,7 +29,8 @@ const PLATE_VAR: Record<string, string> = { red: 'var(--plate-red)', blue: 'var(
 
 export default function Summary() {
   const { id } = useParams();
-  const fresh = !!(useLocation().state as { fresh?: boolean } | null)?.fresh;
+  const loc = useLocation();
+  const fresh = !!(loc.state as { fresh?: boolean } | null)?.fresh;
   const logs = useStore((s) => s.logs);
   const profile = useStore((s) => s.profile)!;
   const seen = useStore((s) => s.seenAchievements);
@@ -275,8 +276,9 @@ export default function Summary() {
       {fresh && <AutoPost logId={log.id} card={card} />}
 
       <div className="qk-go">
-        <button className="qk-start" onClick={() => (up ? setStep(2) : nav('/', { replace: true }))}>
-          Davom etish
+        {/* tarixdan ochilgan eski mashg'ulot: kelgan sahifaga qaytadi (daraja oynasi faqat hozirgina tugatilganda) */}
+        <button className="qk-start" onClick={() => (!fresh ? (loc.key !== 'default' ? nav(-1) : nav('/', { replace: true })) : up ? setStep(2) : nav('/', { replace: true }))}>
+          {fresh ? 'Davom etish' : 'Orqaga'}
         </button>
       </div>
       <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} card={card} text={shareText} filename={`gymbos-${log.startedAt.slice(0, 10)}.png`} feedId={log.id} />
