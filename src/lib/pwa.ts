@@ -24,14 +24,25 @@ export function registerPwa() {
 
 export const APP_VERSION = `${__BUILD_TIME__.slice(0, 16).replace('T', ' ')} UTC · ${__APP_VERSION__}`;
 
-/** Majburiy yangilash: keshlangan fayllar va service worker o'chiriladi, sahifa qayta yuklanadi (ma'lumotlar saqlanib qoladi) */
-export async function forceUpdate() {
+// yuklab olingan mashq videolari va rasmlar: yangilanishda o'chirilmaydi (internetsiz ham ko'rinib tursin)
+const MEDIA_CACHES = new Set(['kachok-videos', 'kachok-posters', 'kachok-illustrations', 'kachok-food']);
+
+/** Majburiy yangilash: ilova fayllari keshi va service worker o'chiriladi, sahifa qayta yuklanadi (ma'lumotlar saqlanib qoladi).
+ *  Internet bo'lmasa hech narsa o'chirilmaydi — aks holda ilova keyingi ochilishda yuklanmay qoladi. */
+export async function forceUpdate(): Promise<'offline' | undefined> {
+  try {
+    // so'rov parametri bilan: service worker keshidan emas, tarmoqdan javob kelishi kerak (har qanday javob = internet bor)
+    await fetch(`${import.meta.env.BASE_URL}?_u=${Date.now()}`, { cache: 'no-store' });
+  } catch {
+    return 'offline';
+  }
   try {
     await registration?.update();
     const regs = (await navigator.serviceWorker?.getRegistrations()) ?? [];
     await Promise.all(regs.map((r) => r.unregister()));
-    if ('caches' in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+    if ('caches' in window) await Promise.all((await caches.keys()).filter((k) => !MEDIA_CACHES.has(k)).map((k) => caches.delete(k)));
   } finally {
     location.reload();
   }
+  return undefined;
 }

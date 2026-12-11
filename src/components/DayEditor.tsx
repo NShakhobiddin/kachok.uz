@@ -204,8 +204,8 @@ export function ExercisePicker({
             ))}
           </div>
           {equipment && (
-            <label className="row gap-8 small muted" style={{ cursor: 'pointer' }}>
-              <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />
+            <label className="row gap-8 small muted" style={{ cursor: 'pointer', minHeight: 44 }}>
+              <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--accent)' }} />
               Faqat zalimdagi jihozlar bilan
             </label>
           )}

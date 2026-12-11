@@ -42,6 +42,8 @@ export default function Profile() {
   const [panel, setPanel] = useState<Panel>(null);
   const [draft, setDraft] = useState<P>(profile);
   const [importMsg, setImportMsg] = useState<string | null>(null);
+  const [updBusy, setUpdBusy] = useState(false);
+  const [updMsg, setUpdMsg] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   /** tanlangan zaxira fayli: tiklashdan oldin nima almashishini ko'rsatib so'raymiz */
   const [pending, setPending] = useState<{ text: string; logs: number; last: string | null } | null>(null);
@@ -213,10 +215,28 @@ export default function Profile() {
 
       <div className="row center gap-8 mt-24 tiny faint" style={{ flexWrap: 'wrap' }}>
         <span className="num">Versiya: {APP_VERSION}</span>
-        <button className="tiny strong" style={{ color: 'var(--blue-2)', minHeight: 32 }} onClick={() => void forceUpdate()}>
-          Yangilanishni tekshirish
+        <button
+          className="tiny strong"
+          style={{ color: 'var(--blue-2)', minHeight: 44, padding: '0 8px' }}
+          disabled={updBusy}
+          onClick={() => {
+            setUpdBusy(true);
+            setUpdMsg(null);
+            void forceUpdate().then((r) => {
+              if (r !== 'offline') return;
+              setUpdBusy(false);
+              setUpdMsg('Internet kerak. Ulanib, qayta urinib ko‘ring.');
+            });
+          }}
+        >
+          {updBusy ? 'Tekshirilmoqda…' : 'Yangilanishni tekshirish'}
         </button>
       </div>
+      {updMsg && (
+        <p className="tiny mt-4" role="status" style={{ textAlign: 'center', color: 'var(--danger)' }}>
+          {updMsg}
+        </p>
+      )}
       <div className="stack gap-8 mt-12" style={{ alignItems: 'center' }}>
         <Logo size={16} flat />
         <p className="tiny faint" style={{ textAlign: 'center' }}>
