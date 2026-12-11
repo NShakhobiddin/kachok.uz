@@ -8729,3 +8729,31 @@ ol.steps li::before {
 .thumb-rep img {
   transform: scale(1.18);
 }
+
+/* mashq videosi yoki rasmi internetsiz ochilmadi (States.tsx, NetNeeded): o‘rnida «Internet kerak» */
+.net-need {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+  color: var(--text-2);
+  background: var(--bg-2);
+}
+.net-need b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.net-need.sm {
+  gap: 0;
+  padding: 0;
+  color: var(--text-3);
+}
+/* Mashqlar ro‘yxati: internet yo‘q bo‘lsa — sarlavha ostida, bo‘limlar ustida */
+.lib-off {
+  margin-bottom: 12px;
+}

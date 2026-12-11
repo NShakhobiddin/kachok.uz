@@ -38,7 +38,7 @@ import { restAlertOnce } from '../components/AppNotices';
 import { confirmDialog } from '../lib/telegram';
 import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
 import { ActiveSetBg } from '../components/ActiveSetBg';
-import { OfflineBanner } from '../components/States';
+import { NetNeeded, OfflineBanner } from '../components/States';
 
 
 /** shundan ko'p vaqt oldin tugagan dam (ilova qayta ochilganda) — signalsiz yopiladi */
@@ -234,7 +234,7 @@ export default function Workout() {
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   }, [undo, exDone, active, st, reduceMotion]);
   // hozirgi mashq videosi (RepDB): rasm o‘rnida aylanib turadi
-  const [rep, repFail] = useRepMotion(active?.log.exercises[Math.min(active.index, active.log.exercises.length - 1)]?.exerciseId);
+  const [rep, repFail, repOff] = useRepMotion(active?.log.exercises[Math.min(active.index, active.log.exercises.length - 1)]?.exerciseId);
   // katalog mashqlari matnlari (maslahat, texnika, xavfsizlik) mashg‘ulot boshida yuklanadi — internetsiz ham kerak bo‘ladi
   useCatTexts(active?.log.exercises.map((e) => EXERCISE_MAP[e.exerciseId]?.lib) ?? []);
 
@@ -598,6 +598,8 @@ export default function Workout() {
             <button className="stage wo-fig thumb-img" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: texnika${allDoneHere ? ' (bajarildi)' : ''}`}>
               {rep ? (
                 <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+              ) : repOff ? (
+                <NetNeeded />
               ) : ILLUSTRATIONS[ex.id] ? (
                 <img src={ILLUSTRATIONS[ex.id]!.src} alt="" decoding="async" />
               ) : (
@@ -707,6 +709,8 @@ export default function Workout() {
             <button className="wo2-ex-img" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: qanday bajariladi`}>
               {rep ? (
                 <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+              ) : repOff ? (
+                <NetNeeded small />
               ) : ILLUSTRATIONS[ex.id] ? (
                 <img src={ILLUSTRATIONS[ex.id]!.src} alt="" decoding="async" />
               ) : (
@@ -1448,13 +1452,17 @@ function TargetCard({ ex, sug, repMax, barKg }: { ex: Exercise; sug: Suggestion;
 function TechniqueSheet({ ex: ex0 }: { ex: Exercise }) {
   const ex = useFullExercise(ex0)[0] ?? ex0;
   const ill = ILLUSTRATIONS[ex.id];
-  const [rep, repFail] = useRepMotion(ex.id);
+  const [rep, repFail, repOff] = useRepMotion(ex.id);
   return (
     <div className="stack gap-12">
       <h3 className="title">{ex.name}</h3>
       {rep ? (
         <div className="stage" style={{ aspectRatio: '1 / 1' }}>
           <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+        </div>
+      ) : repOff ? (
+        <div className="stage" style={{ aspectRatio: '1 / 1' }}>
+          <NetNeeded />
         </div>
       ) : ill?.pair ? (
         <ExerciseMotion ex={ex} ill={ill} compact />
@@ -1773,7 +1781,7 @@ function WoHead({ pos, what, pct, onMin, onList, inert }: { pos: string; what: s
 /** Keyingi mashq kartasi: video (bo‘lsa) yoki rasm, nomi, shtangaga qancha, isinish soni */
 function NextCard({ ex, sug, sets, pe }: { ex: Exercise; sug?: Suggestion; sets: number; pe?: { repMin: number; repMax: number; scheme?: 'block' | 'linear' } }) {
   const ill = ILLUSTRATIONS[ex.id];
-  const [rep, repFail] = useRepMotion(ex.id);
+  const [rep, repFail, repOff] = useRepMotion(ex.id);
   // kuch blokida takror haftaga qarab belgilangan (masalan, 5) — dasturdagi oraliq emas
   const reps = pe && !(pe.scheme === 'block' && sug) ? (pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`) : String(sug?.reps ?? '');
   const k = (x: number) => fmtKg(x).replace('.', ',');
@@ -1782,6 +1790,10 @@ function NextCard({ ex, sug, sets, pe }: { ex: Exercise; sug?: Suggestion; sets:
       {rep ? (
         <div className="wo2-next-fig">
           <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+        </div>
+      ) : repOff ? (
+        <div className="wo2-next-fig">
+          <NetNeeded />
         </div>
       ) : ill ? (
         <img src={ill.src} alt="" decoding="async" />

@@ -1,13 +1,12 @@
 // RepDB mashq videosi (src/data/repdb.ts): mashq sahifasining tepasida katta, mashg‘ulot ekranida kichik — ovozsiz, aylanib turadi.
-// Video ochilmasa (internetsiz va keshda yo‘q, fayl hali joylanmagan) — o‘sha joyda hozirgi rasm ko‘rsatiladi.
+// Video ochilmasa (internet yo‘q va keshda yo‘q) — o‘sha joyda «Internet kerak» (States.tsx, NetNeeded); internet qaytsa, o‘zi qayta yuklanadi.
 // «Harakatni kamaytirish» yoki «trafikni tejash» yoqilgan bo‘lsa — o‘zi o‘ynamaydi: birinchi kadr turadi.
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { repdbMotion, type RepMotion } from '../data/repdb';
 import { usePrefersReducedMotion } from '../lib/hooks';
 import { useStore } from '../store/useStore';
 import { warmCache } from './ExerciseMotion';
-
-const failed = new Set<string>();
+import { useOnline } from './States';
 
 function saveData(): boolean {
   try {
@@ -17,17 +16,20 @@ function saveData(): boolean {
   }
 }
 
-/** mashq videosi (bo‘lsa va avval ochilmay qolmagan bo‘lsa) va «ochilmadi» belgisi — keyin shu sessiyada o‘sha fayl qayta so‘ralmaydi */
-export function useRepMotion(id: string | undefined): [RepMotion | null, () => void] {
+/** mashq videosi, «ochilmadi» belgisi va «internet kerak» holati (video bor, lekin ochilmadi) — internet qaytganda yana urinadi */
+export function useRepMotion(id: string | undefined): [RepMotion | null, () => void, boolean] {
   const sex = useStore((s) => s.profile?.sex);
-  const [, bump] = useState(0);
+  const online = useOnline();
+  const [bad, setBad] = useState<string | null>(null);
+  useEffect(() => {
+    if (online) setBad(null);
+  }, [online]);
   const m = id ? repdbMotion(id, sex) : null;
+  const off = !!m && bad === m.mp4;
   const fail = () => {
-    if (!m || failed.has(m.mp4)) return;
-    failed.add(m.mp4);
-    bump((n) => n + 1);
+    if (m) setBad(m.mp4);
   };
-  return [m && !failed.has(m.mp4) ? m : null, fail];
+  return [off ? null : m, fail, off];
 }
 
 /** fayl ochilmasa — onFail. React element sahifaga qo‘shilmasdan oldin kelgan «error»ni o‘tkazib yuboradi

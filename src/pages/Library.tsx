@@ -4,6 +4,7 @@ import { ExerciseThumb } from '../components/ExerciseThumb';
 import { MuscleAtlas } from '../components/MuscleAtlas';
 import { MusclePicker, PICKER_START } from '../components/MusclePicker';
 import { RiskTag } from '../components/Safety';
+import { OfflineBanner } from '../components/States';
 import { Icon } from '../components/ui/Icon';
 import { Segmented, Toggle } from '../components/ui/controls';
 import { MUSCLES, shownMuscles } from '../data/catalog';
@@ -43,6 +44,7 @@ export default function Library() {
           <div className="page-head">
             <h1 className="display">{tab === 'lessons' ? 'Darslar' : tab === 'muscles' ? 'Mushaklar' : 'Mashqlar'}</h1>
           </div>
+          {tab === 'exercises' && <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />}
           <Segmented
             label="Bo‘lim"
             value={tab}

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Figure } from '../components/figure/Figure';
 import { NotFound } from '../components/NotFound';
 import { RepThumb, useRepMotion } from '../components/RepMotion';
+import { NetNeeded } from '../components/States';
 import { Icon } from '../components/ui/Icon';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { ROUTINE_MAP, TRANSITION_SEC, stretchSteps } from '../data/routines';
@@ -29,7 +30,7 @@ export default function StretchPlayer() {
   const logged = useRef(false);
   const counted = useRef(0);
   // mashq videosi (bo‘lsa) — rasm o‘rnida o‘zi aylanib turadi
-  const [rep, repFail] = useRepMotion(steps[idx]?.ex.id);
+  const [rep, repFail, repOff] = useRepMotion(steps[idx]?.ex.id);
 
   const go = useCallback((i: number, p: Phase, sec: number) => {
     setIdx(i);
@@ -170,6 +171,10 @@ export default function StretchPlayer() {
         {rep ? (
           <div className="stage">
             <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+          </div>
+        ) : repOff ? (
+          <div className="stage">
+            <NetNeeded />
           </div>
         ) : ill ? (
           <img src={ill.src} alt={st.ex.name} />

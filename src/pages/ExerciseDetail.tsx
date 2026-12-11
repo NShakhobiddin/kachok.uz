@@ -17,6 +17,7 @@ import { ExerciseThumb } from '../components/ExerciseThumb';
 import { ExerciseIllustration } from '../components/ExerciseIllustration';
 import { ExerciseHero } from '../components/ExerciseMotion';
 import { RepHero, useRepMotion } from '../components/RepMotion';
+import { NetNeeded } from '../components/States';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { Figure } from '../components/figure/Figure';
 import { StandardsTable } from '../components/StrengthLevels';
@@ -97,7 +98,7 @@ export default function ExerciseDetail() {
   const [ex, textLoading] = useFullExercise(exById(id ?? ''));
   const profile = useStore((s) => s.profile);
   const logs = useStore((s) => s.logs);
-  const [rep, repFail] = useRepMotion(ex?.id);
+  const [rep, repFail, repOff] = useRepMotion(ex?.id);
   const series = useMemo(() => (ex ? exerciseSeries(ex.id, logs) : []), [ex, logs]);
   const [tab, setTab] = useState<Tab>('Qanday');
   const { hash } = useLocation();
@@ -161,6 +162,10 @@ export default function ExerciseDetail() {
       <div className="mx-hero">
         {rep ? (
           <RepHero key={rep.mp4} motion={rep} label={`${ex.name}: harakat`} onFail={repFail} />
+        ) : repOff ? (
+          <div className="mx-media mx-fig">
+            <NetNeeded />
+          </div>
         ) : ill ? (
           <ExerciseHero key={ex.id} ex={ex} ill={ill} />
         ) : (

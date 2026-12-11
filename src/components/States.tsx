@@ -22,16 +22,26 @@ export function useOnline() {
   return on;
 }
 
-/** Internet yo'q: sariq chegarali banner */
-export function OfflineBanner({ className = '' }: { className?: string }) {
+/** Internet yo'q: sariq chegarali banner (text — ikkinchi qator) */
+export function OfflineBanner({ className = '', text = 'Mashq qilavering, hammasi telefonda saqlanadi.' }: { className?: string; text?: string }) {
   if (useOnline()) return null;
   return (
     <div className={`st-off ${className}`} role="status">
       <Icon name="wifiOff" size={24} />
       <span className="st-off-t">
         <b>Internet yo‘q</b>
-        <span>Mashq qilavering, hammasi telefonda saqlanadi.</span>
+        <span>{text}</span>
       </span>
+    </div>
+  );
+}
+
+/** mashq videosi yoki rasmi ochilmadi (internet yo‘q, telefonda saqlanmagan): o‘rnida «Internet kerak». small — faqat belgi (kichik rasm) */
+export function NetNeeded({ small = false }: { small?: boolean }) {
+  return (
+    <div className={`net-need${small ? ' sm' : ''}`} role="img" aria-label="Internet kerak: video internet bilan ochiladi">
+      <Icon name="wifiOff" size={small ? 20 : 30} />
+      {!small && <b>Internet kerak</b>}
     </div>
   );
 }
