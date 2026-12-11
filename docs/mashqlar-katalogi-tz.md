@@ -177,7 +177,7 @@ Mavjud id’lar ishlatiladi:
 | standing_calf_raise_machine, donkey_calf_raise_machine | machine |
 | ab_crunch_machine | machine |
 | bosu_ball | bosu |
-| medicine_ball, slam_ball | medBall (loadType kettlebell, qadam 2 kg: to‘plar 4, 6, 8, 10 kg) |
+| medicine_ball, slam_ball, wall_ball | medBall (loadType kettlebell, qadam 2 kg: to‘plar 4, 6, 8, 10 kg) |
 | leg_press | legPress |
 | wrist_roller | plates (arqonga disk ilinadi; arqon bog‘langan tayoq ham bo‘ladi) |
 | yugurish yo‘lakchasi, velo, eshkak, ellips va shu kabilar | cardio |
@@ -322,7 +322,7 @@ Videolar orqa fonda tayyorlanadi.
 | 19 | Boldir | 11 | tayyor |
 | 20 | Qorin va kor 1/2 | 21 | tayyor |
 | 21 | Qorin va kor 2/2 | 20 | tayyor |
-| 22 | Butun tana | 13 | |
+| 22 | Butun tana | 13 | tayyor |
 | 23 | Olimpik va sakrash | 23 | |
 | 24 | Kardio | 18 | |
 | 25 | Cho‘zilish | 15 | |

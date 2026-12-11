@@ -868,3 +868,7 @@ export const M_CORE_RUSH: Mistake = { title: 'Shoshilib bajarish', why: 'Harakat
 export const ABS_BEN: Benefit = { id: 'core', text: 'Qorin mushaklarini kuchaytiradi — tana barqarorligi oshadi.' };
 export const ABS_POSTURE_BEN: Benefit = { id: 'posture', text: 'Kuchli qorin tosni to‘g‘ri ushlab, qaddi-qomatni yaxshilaydi.' };
 export const OBL_BEN: Benefit = { id: 'core', text: 'Qiyshiq mushaklar tanani burilish va yonga egilishda barqaror ushlaydi.' };
+
+/* ---------- Butun tana va kardio (g22–24) ---------- */
+export const S_CARDIO = 'Ko‘krakda og‘riq yoki siqilish, kuchli nafas qisishi yoki bosh aylanishi — darhol to‘xtang, o‘tiring';
+export const SWING_BREATH = 'Yuk orqaga ketganda nafas oling, tos oldinga otilganda keskin nafas chiqaring.';
