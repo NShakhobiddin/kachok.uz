@@ -327,6 +327,8 @@ export interface Exercise {
   hold?: number;
   /** har tomonga alohida (o'ng va chap) */
   perSide?: boolean;
+  /** dinamik cho'zilish: holat ushlab turilmaydi, hold soniya davomida ritmik takrorlanadi */
+  flow?: boolean;
   /** RepDB katalogi mashqi: matnlar guruhi (src/data/katalog/<lib>.text.ts, kerak bo'lganda yuklanadi). Dastur avtomatik tanlamaydi */
   lib?: string;
   /** katalog mashqining xavf darajasi (asosiy mashqlarda — data/safety.ts) */

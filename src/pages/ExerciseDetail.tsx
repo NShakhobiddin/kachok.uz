@@ -152,7 +152,7 @@ export default function ExerciseDetail() {
       : `${muscleList(ex.primary)} ${stretch ? 'cho‘ziladi' : 'uchun'}.${care}`;
   const meta = [
     eqNames.length ? eqNames.map((n, i) => (i ? n!.charAt(0).toLowerCase() + n!.slice(1) : n)).join(', ') : stretch ? 'Gilamcha yoki pol' : 'O‘z vazni',
-    stretch ? `${ex.hold ?? 30} soniya ushlang${ex.perSide ? ', keyin ikkinchi tomon' : ''}` : `${['', 'oson', 'o‘rta', 'murakkab'][ex.level]} daraja`,
+    stretch ? `${ex.hold ?? 30} soniya ${ex.flow ? 'ritmik bajaring' : 'ushlang'}${ex.perSide ? ', keyin ikkinchi tomon' : ''}` : `${['', 'oson', 'o‘rta', 'murakkab'][ex.level]} daraja`,
   ].join(' · ');
   const steps = [...ex.setup, ...ex.steps];
 

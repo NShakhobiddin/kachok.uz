@@ -279,6 +279,7 @@ export const STRETCHES: Exercise[] = [
     increment: 0,
     timed: true,
     hold: 60,
+    flow: true,
     caution: ['wrist'],
     setup: [
       'Gilamchada to‘rt oyoqlab turing: kaftlar yelka ostida, tizzalar tos ostida.',

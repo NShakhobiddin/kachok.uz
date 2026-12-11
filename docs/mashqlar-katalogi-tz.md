@@ -325,7 +325,7 @@ Videolar orqa fonda tayyorlanadi.
 | 22 | Butun tana | 13 | tayyor |
 | 23 | Olimpik va sakrash | 23 | tayyor |
 | 24 | Kardio | 18 | tayyor |
-| 25 | Cho‘zilish | 15 | |
+| 25 | Cho‘zilish | 15 | tayyor |
 | | **Jami** | **467** | |
 
 ## 13. Qabul mezonlari
