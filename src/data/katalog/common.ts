@@ -469,3 +469,70 @@ export const KB_CLEAN_WRIST: JointRisk = {
 };
 export const M_KB_BANG: Mistake = { title: 'Girya bilakka urilishi', why: 'Girya ag‘darilib bilakka lat yetkazadi.', fix: 'Qo‘lni dasta atrofidan erta va tez o‘tkazing.' };
 export const M_KB_ARMS: Mistake = { title: 'Qo‘l bilan tortish', why: 'Tos kuchi ishlatilmay, yelka va bel zo‘riqadi.', fix: 'Harakatni oyoq va tosning keskin itarishi bilan boshlang.' };
+
+/* ---------- Qo‘l: bitseps ---------- */
+export const CURL_PIN = 'Tirsaklar tana yonida qotirilgan — faqat bilak harakatlanadi.';
+export const CURL_CHECK = 'Tirsaklar tana yonida, belni orqaga egmasdan.';
+export const CURL_WHY = 'Xavf past. Asosiy xato — og‘ir vaznni tana bilan silkitib «otish».';
+export const ELBOW_CURL: JointRisk = {
+  at: 'elbow',
+  how: 'Pastda tirsak keskin «tashlansa», bitseps payi cho‘zilib zo‘riqadi.',
+  mod: 'Pastda nazorat bilan to‘xtang; og‘riq bo‘lsa — «bolg‘a» ushlash.',
+};
+export const WRIST_STRAIGHT_BAR: JointRisk = {
+  at: 'wrist',
+  how: 'To‘g‘ri shtanga bilaklarni tashqariga buraydi — bilak va tirsak tashqi qismi zo‘riqadi.',
+  mod: 'EZ-shtanga yoki gantel bilan bajaring — bilak tabiiy burchakda qoladi.',
+};
+export const M_CURL_SWING: Mistake = { title: 'Gavdani silkitish', why: 'Bel ishlaydi, bitseps emas — bel jarohati xavfi.', fix: 'Vaznni kamaytiring, devorga suyanib bajarib ko‘ring.' };
+export const M_CURL_ELBOW: Mistake = { title: 'Tirsaklarni oldinga chiqarish', why: 'Yelka oldi ishga qo‘shilib, bitseps yuki kamayadi.', fix: 'Tirsaklarni tana yonida qotiring.' };
+export const M_CURL_HALF: Mistake = { title: 'Yarim amplituda', why: 'Bitseps to‘liq cho‘zilmaydi va qisqa oraliqda ishlaydi.', fix: 'Pastda qo‘lni deyarli to‘liq yozing.' };
+export const M_CURL_DROP: Mistake = { title: 'Pastga «tashlab» yuborish', why: 'Pastda tirsak keskin to‘g‘rilanib, bitseps payi zo‘riqadi.', fix: '2–3 soniyada nazorat bilan tushiring.' };
+export const CURL_BEN: Benefit = { id: 'grip', text: 'Qo‘l va bilak kuchini oshiradi — tortish mashqlarida ushlash mustahkamlanadi.' };
+export const CURL_JOINT_BEN: Benefit = { id: 'joints', text: 'Bitseps va tirsak paylarini mustahkamlab, tortish mashqlarida tirsakni himoya qiladi.' };
+export const REVERSE_BEN: Benefit = { id: 'grip', text: 'Bilak orqa mushaklarini kuchaytiradi — ushlash va bilak barqarorligi oshadi.' };
+export const WRIST_REVERSE: JointRisk = {
+  at: 'wrist',
+  how: 'Ustdan ushlashda bilak orqaga bukilsa, bilak orqa mushaklari payi zo‘riqadi.',
+  mod: 'Yengil vazn, bilak to‘g‘ri; og‘risa EZ-shtanga yoki «bolg‘a» ushlash.',
+};
+export const M_REVERSE_WRIST: Mistake = { title: 'Bilakni orqaga bukish', why: 'Yuk bilak payiga tushib, bilak og‘riydi.', fix: 'Bilakni qo‘l bilan bir chiziqda tuting, vaznni kamaytiring.' };
+export const PREACHER_SEAT = 'qo‘ltiq tayanch tepasida, qo‘lning orqa qismi yostiqqa to‘liq yotadi';
+export const PREACHER_ELBOW: JointRisk = {
+  at: 'elbow',
+  how: 'Skott tayanchida pastda tirsak to‘liq yoziladi — bitseps payi eng zaif holatda yuklanadi.',
+  mod: 'Pastda tirsakni oxirigacha yozmang, sekin tushiring; og‘risa — oddiy gantel bilan bitseps.',
+};
+export const PREACHER_WHY = 'Tayanch silkitishga yo‘l qo‘ymaydi — xavf past. Asosiy xavf — pastda tirsakni keskin yozish.';
+export const M_PREACHER_LIFT: Mistake = { title: 'Tirsakni yostiqdan uzish', why: 'Yelka va tana ishga qo‘shiladi — vazn juda og‘ir.', fix: 'Vaznni kamaytiring, qo‘lning orqa qismi yostiqqa yopishgan.' };
+
+/* ---------- Qo‘l: triseps ---------- */
+export const ELBOW_EXT: JointRisk = {
+  at: 'elbow',
+  how: 'Pastda tirsak chuqur bukilgan holda og‘ir vazn — triseps payi va tirsak bo‘g‘imiga katta yuklama.',
+  mod: 'Yengil vazn, sekin tushirish, qisqaroq amplituda; og‘risa — arqon bilan blokda triseps.',
+};
+export const SHOULDER_OH_EXT: JointRisk = {
+  at: 'shoulder',
+  how: 'Qo‘l bosh ustida — yelka harakatchanligi yetmasa, bel egiladi va yelka qisiladi.',
+  mod: 'Tavsiya etilmaydi: o‘rniga blokda triseps (pushdown) — qo‘l bosh ustiga ko‘tarilmaydi.',
+};
+export const OH_EXT_WHY = 'Yuk bosh ustida va ortida: ushlash bo‘shasa boshga yoki bo‘yinga tushadi; yelka va tirsak chuqur bukilgan holda yuklanadi.';
+export const OH_EXT_SEAT = 'Imkon bo‘lsa suyanchiqli o‘rindiqda o‘tiring; tik turganda qorin va dumbani qotiring.';
+export const M_EXT_FLARE: Mistake = { title: 'Tirsaklarni yonga yoyish', why: 'Yuk trisepsdan yelka va tirsak bo‘g‘imiga o‘tadi.', fix: 'Tirsaklarni yelka kengligida, oldinga qaratib qotiring.' };
+export const M_EXT_ARM: Mistake = { title: 'Qo‘lning yuqori qismini qimirlatish', why: 'Yelka ishga qo‘shilib, triseps yuki kamayadi.', fix: 'Faqat bilak harakatlansin, vaznni kamaytiring.' };
+export const M_EXT_FAST: Mistake = { title: 'Tez tushirish', why: 'Pastda tirsak payi keskin cho‘ziladi.', fix: '2–3 soniyada sekin tushiring.' };
+export const TRI_BEN: Benefit = { id: 'joints', text: 'Trisepsni kuchaytirib, jim mashqlarida tirsakni qulflashni yaxshilaydi.' };
+export const SHOULDER_CG: JointRisk = {
+  at: 'shoulder',
+  how: 'Pastki nuqtada yelka oldi cho‘ziladi; tirsaklar yonga yoyilsa, yelka bo‘g‘imi qisiladi.',
+  mod: 'Tirsaklar tanaga yaqin (30–45°), amplituda og‘riqsiz nuqtagacha; og‘risa — blokda triseps.',
+};
+export const WRIST_CG: JointRisk = {
+  at: 'wrist',
+  how: 'Juda tor ushlashda bilak ichkariga va orqaga bukilib zo‘riqadi.',
+  mod: 'Ushlash yelka kengligida (juda tor emas), shtanga kaft asosida.',
+};
+export const M_CG_NARROW: Mistake = { title: 'Juda tor ushlash', why: 'Bilak bo‘g‘imi buraladi.', fix: 'Yelka kengligidagi ushlash yetarli.' };
+export const M_CG_FLARE: Mistake = { title: 'Tirsaklar yonga yoyiladi', why: 'Yuk trisepsdan yelka va ko‘krakka o‘tadi, yelka oldi qisiladi.', fix: 'Tirsaklarni tanaga 30–45° burchakda, yaqin tushiring.' };
+export const CG_BEN: Benefit = { id: 'bone', text: 'Qo‘l va yelka suyaklariga yuklama beradi.' };
