@@ -549,3 +549,35 @@ export const M_SPIDER_FWD: Mistake = { title: 'Qo‘lni oldinga chiqarish', why:
 export const M_CONC_BODY: Mistake = { title: 'Gavda bilan tortish', why: 'Bel va yelka ishga qo‘shilib, bitseps yuki kamayadi.', fix: 'Gavda qimirlamasin, vaznni kamaytiring.' };
 export const CONC_WHY = 'Tayanch bilan, yengil vazn — xavf past.';
 export const CONC_CHECK = 'Tirsak songa mahkam tiralgan.';
+export const PUSHDOWN_WHY = 'Blokda yuklama bir tekis — triseps uchun eng xavfsiz mashq.';
+export const PUSHDOWN_ROPE = 'Tros uzilsa yuzga urilmasligi uchun boshni tros yo‘lidan biroz chetroq tuting.';
+export const PUSHDOWN_PIN = 'Tirsaklar tana yonida qotirilgan — faqat bilak harakatlanadi.';
+export const M_PUSHDOWN_ELBOW: Mistake = { title: 'Tirsaklarni oldinga chiqarish', why: 'Yelka va ko‘krak ishga qo‘shilib, triseps yuki kamayadi.', fix: 'Tirsaklarni tana yonida qotiring, vaznni kamaytiring.' };
+export const M_PUSHDOWN_LEAN: Mistake = { title: 'Gavda bilan bosish', why: 'Tana og‘irligi ishni bajaradi, triseps kam ishlaydi.', fix: 'Gavdani biroz oldinga egib qotiring, faqat qo‘l harakatlansin.' };
+export const SHOULDER_FLOOR_DIP: JointRisk = {
+  at: 'shoulder',
+  how: 'Qo‘llar tanadan orqada — chuqur tushilsa yelka oldi cho‘zilib qisiladi.',
+  mod: 'Qisqa amplituda: tirsak 90° dan ko‘p bukilmasin; og‘risa — blokda triseps.',
+};
+export const WRIST_FLOOR_DIP: JointRisk = {
+  at: 'wrist',
+  how: 'Kaftlar orqada polga tiralgan — bilak keskin orqaga bukilib zo‘riqadi.',
+  mod: 'Barmoqlarni biroz yon tomonga buring yoki mushtda bajaring.',
+};
+export const SHOULDER_DIP_MACH: JointRisk = {
+  at: 'shoulder',
+  how: 'Tutqichlar yuqorida juda baland bo‘lsa, yelka oldinga «tushib» qisiladi.',
+  mod: 'O‘rindiqni moslang, tirsak 90° da to‘xtang; yelkalar pastda, ko‘krak ochiq.',
+};
+export const MACH_ARM_SEAT = 'qo‘lning orqa qismi yostiqqa to‘liq yotadi, tirsak trenajyor o‘qi bilan bir chiziqda';
+export const BREATH_KICK = 'Qo‘lni yozganda nafas chiqaring, qaytarganda nafas oling.';
+export const KICK_WHY = 'Yengil vazn — xavf past. Engashgan holatda bel tekis turishi kerak.';
+export const KICK_CHECK = 'Bel tekis — tos bilan engashing.';
+export const KICK_BACK: JointRisk = {
+  at: 'lowerBack',
+  how: 'Engashgan holatda bel bukilsa, bel bo‘g‘imlari zo‘riqadi.',
+  mod: 'Bo‘sh qo‘l va tizzani skameykaga tirab, bir qo‘lda bajaring.',
+};
+export const M_DIP_FLARE: Mistake = { title: 'Tirsaklarni yonga yoyish', why: 'Yuk trisepsdan yelka bo‘g‘imiga o‘tadi.', fix: 'Tirsaklarni to‘g‘ri orqaga buking.' };
+export const M_BODY_SAG: Mistake = { title: 'Tosning osilib qolishi', why: 'Tana bir chiziqdan chiqib, bel zo‘riqadi.', fix: 'Dumba va qorinni qotirib, tanani bir chiziqda tuting.' };
+export const PLANK_CORE_BEN: Benefit = { id: 'core', text: 'Tana butun set davomida planka holatida — qorin va dumba ham ishlaydi.' };

@@ -3,6 +3,7 @@ import { BREATH_PRESS, BREATH_PULL } from '../exerciseText';
 import type { JointRisk } from '../safety';
 import { C, S } from '../safetyText';
 import {
+  BREATH_KICK,
   CONC_CHECK,
   CONC_WHY,
   CUP_GRIP,
@@ -19,6 +20,9 @@ import {
   HAMMER_CUE,
   HAMMER_WHY,
   KB_HANDLE,
+  KICK_BACK,
+  KICK_CHECK,
+  KICK_WHY,
   M_ARCH,
   M_CG_FLARE,
   M_CONC_BODY,
@@ -293,14 +297,14 @@ export const TEXT: Record<string, CatText> = {
     setup: ['Tos bilan engashing: bel tekis, tizzalar yumshoq, gantellar qo‘lda.', 'Qo‘lning yuqori qismi tanaga parallel, tirsaklar 90° bukilgan.'],
     steps: ['Qo‘lning yuqori qismini qimirlatmay, qo‘llarni orqaga to‘liq yozing.', 'Oxirgi nuqtada trisepsni bir lahza qising.', 'Nazorat bilan 90° holatga qaytaring.'],
     cues: ['Faqat bilak harakatlanadi — yelka qotgan.', 'Bel tekis, bosh umurtqa chizig‘ida.', 'Yengil vazn — silkitmasdan.'],
-    breathing: 'Qo‘lni yozganda nafas chiqaring, qaytarganda nafas oling.',
+    breathing: BREATH_KICK,
     mistakes: [M_KICK_DROP, { title: 'Gantelni silkitish', why: 'Inersiya ishni bajaradi, triseps kam ishlaydi.', fix: 'Vaznni kamaytiring, oxirida 1 soniya ushlang.' }, M_ROUND],
     benefits: [TRI_BEN],
     safety: {
       risk: 1,
-      why: 'Yengil vazn — xavf past. Engashgan holatda bel tekis turishi kerak.',
-      joints: [{ at: 'lowerBack', how: 'Engashgan holatda bel bukilsa, bel bo‘g‘imlari zo‘riqadi.', mod: 'Bo‘sh qo‘l va tizzani skameykaga tirab, bir qo‘lda bajaring.' }],
-      check: ['Bel tekis — tos bilan engashing.'],
+      why: KICK_WHY,
+      joints: [KICK_BACK],
+      check: [KICK_CHECK],
       stop: [S.back, S.elbow],
     },
   },
