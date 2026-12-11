@@ -800,3 +800,24 @@ export const KNEE_KNEEL: JointRisk = {
 export const M_PELVIS_ROLL: Mistake = { title: 'Tosni orqaga ag‘darish', why: 'Harakat beldan bo‘ladi — dumba yon mushagi kam ishlaydi.', fix: 'Sonlar ustma-ust; amplitudani kichraytiring.' };
 export const M_HIP_TWIST: Mistake = { title: 'Tosni bir tomonga og‘dirish', why: 'Bir tomon ko‘proq ishlaydi, bel buraladi.', fix: 'Tos ikki tomonda bir sathda; sekinroq bajaring.' };
 export const QUAD_LONG_BEN: Benefit = { id: 'joints', text: 'Son oldi va tizza payini cho‘zilgan holatda kuchaytiradi.' };
+
+/* ---------- Oyoq: rezina, fitbol, umumiy iboralar ---------- */
+export const BREATH_LEG_LIFT = 'Oyoqni ko‘tarayotganda nafas chiqaring, qaytarayotganda nafas oling.';
+export const M_BOX_DROP: Mistake = { title: 'Qutiga «yiqilib» o‘tirish', why: 'Qorin tarangligi yo‘qoladi, umurtqa zarba oladi.', fix: 'Qutiga faqat yengil teging va darhol turing.' };
+export const M_TOP_LEAN: Mistake = { title: 'Tepada orqaga og‘ish', why: 'Dumba qisilishi o‘rniga bel egiladi, bo‘g‘imchalar siqiladi.', fix: 'Tepada tik turing: tos oldinga, qovurg‘alar pastda.' };
+export const STACK_BAIL = 'Oyoqni sekin qaytaring — yuk blokka tushadi.';
+export const M_BAND_FAST: Mistake = { title: 'Tez va silkitib bajarish', why: 'Rezina keskin qaytadi, dumba yon mushagi kam ishlaydi.', fix: 'Sekin oching, tepada to‘xtang.' };
+export const M_ARM_PULL: Mistake = { title: 'Qo‘l bilan tortib turish', why: 'Yuk oyoqlardan qo‘llarga o‘tadi.', fix: 'Tutqichni yengil ushlang, oyoq bilan iting.' };
+export const WRIST_PALM: JointRisk = {
+  at: 'wrist',
+  how: 'Tayanch bilak 90° bukilgan holda gavda og‘irligini ushlaydi.',
+  mod: 'Mushtga yoki tirsakka tayaning.',
+};
+export const BREATH_KNEE_OPEN = 'Tizzani ochayotganda nafas chiqaring, yopayotganda nafas oling.';
+export const BREATH_STEADY = 'Bir maromda nafas oling — nafasni ushlab turmang.';
+export const UNSTABLE_CORE_BEN: Benefit = { id: 'core', text: 'Beqaror tayanch dumba va qorinni tosni barqaror ushlashga majbur qiladi.' };
+export const BAND_FOOT = 'Rezina oyoq ostida mahkam: oyoqlarni uning o‘rtasiga qo‘ying.';
+export const MINI_KNEES = 'Mini-rezinani ikkala oyoqqa tizzadan biroz yuqoriroq taqing.';
+export const FITBALL_CHECK = 'Fitbol yaxshi damlangan, yoriqsiz; pol sirpanchiq emas.';
+export const M_KNEES_IN_BAND: Mistake = { title: 'Tizzalarni ichkariga qulatish', why: 'Dumba yon mushagi ishlamaydi, tizza paylari zo‘riqadi.', fix: 'Tizzalarni rezinaga qarshi tashqariga iting.' };
+export const M_HIP_SWING: Mistake = { title: 'Tosni silkitish', why: 'Inersiya ishlaydi, son orqasi kam yuklanadi.', fix: 'Son va tos joyida; sekin buking.' };

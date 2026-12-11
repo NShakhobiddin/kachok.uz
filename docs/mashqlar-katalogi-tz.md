@@ -157,7 +157,7 @@ Mavjud id’lar ishlatiladi:
 | ez_bar | ezBar |
 | smith_machine | smith |
 | pull_up_bar | pullupBar |
-| loop_band | miniBand |
+| loop_band | miniBand (oyoqqa taqiladigan halqa); oyoq ostiga bosiladigan yoki tayanchga bog‘lanadigan uzun halqa rezina — bands |
 | resistance_band | bands |
 | stability_ball | fitball |
 | flat_bench | bench |
@@ -313,7 +313,7 @@ Videolar orqa fonda tayyorlanadi.
 | 15 | Son va dumba 1/4 | 24 | tayyor |
 | 16 | Son va dumba 2/4 | 24 | tayyor |
 | 17 | Son va dumba 3/4 | 24 | tayyor |
-| 18 | Son va dumba 4/4 | 22 | |
+| 18 | Son va dumba 4/4 | 22 | tayyor |
 | 19 | Boldir | 11 | |
 | 20 | Qorin va kor 1/2 | 21 | |
 | 21 | Qorin va kor 2/2 | 20 | |

@@ -9,6 +9,9 @@ import {
   BOSU_BAIL,
   BOSU_CHECK,
   BOSU_WHY,
+  BREATH_KNEE_OPEN,
+  BREATH_LEG_LIFT,
+  BREATH_STEADY,
   BREATH_STEP,
   GLUTE_BACK_BEN,
   GLUTE_POSTURE,
@@ -27,6 +30,8 @@ import {
   LUNGE_SPACE,
   M_ABD_LEAN,
   M_ABD_TOE,
+  M_ARM_PULL,
+  M_BAND_FAST,
   M_CURL_HIPS,
   M_CURL_JERK,
   M_HIP_TWIST,
@@ -49,28 +54,30 @@ import {
   PISTOL_STEPS,
   PISTOL_WHY,
   QUAD_LONG_BEN,
-  S_GROIN,
-  S_HIP_OUT,
   SPLIT_BAL_BEN,
   SQUAT_KNEES,
+  STACK_BAIL,
   STEP_BAL_BEN,
   STEP_CHECK,
   STEP_FOOT,
   STEP_KNEE,
   STEP_STEPS,
   STEP_WHY,
+  S_GROIN,
+  S_HIP_OUT,
   THRUST_BACK,
   THRUST_BENCH,
   THRUST_CUE,
   UNI_BEN,
   UNI_WEAK_FIRST,
+  UNSTABLE_CORE_BEN,
+  WRIST_PALM,
 } from './common';
 import type { CatText } from './types';
 
 /* ---------- shu guruh uchun umumiy bo‘laklar ---------- */
 const BW_LUNGE_BAIL = 'Muvozanat yo‘qolsa oyoqlarni yaqinlashtirib, ikki oyoqda turing.';
 const LOW_WHY = 'Polda yotib, o‘z vazni bilan — xavf juda past.';
-const STACK_BAIL = 'Oyoqni sekin qaytaring — yuk blokka tushadi.';
 
 const M_SLOW_DROP: Mistake = { title: 'Pastga «tushib» ketish', why: 'Tizza va son oldi payi keskin yuklanadi.', fix: 'Sekin tushing, amplitudani qisqartiring.' };
 const M_FROG_KNEES: Mistake = { title: 'Tizzalarni yaqinlashtirish', why: 'Oyoq holati buziladi, son orqasi ishga qo‘shiladi.', fix: 'Tizzalarni yonga ochiq ushlang.' };
@@ -80,7 +87,6 @@ const M_ELBOW_BEND: Mistake = { title: 'Tirsaklarni bukish', why: 'Yuk dumbadan 
 const M_PULSE_UP: Mistake = { title: 'Har safar to‘liq turish', why: 'Mushak taranglikdan chiqadi — mashqning maqsadi yo‘qoladi.', fix: 'Harakatning pastki yarmida qoling.' };
 const M_SISSY_SIT: Mistake = { title: 'Tosni orqaga chiqarish', why: 'Mashq oddiy o‘tirishga aylanib, son oldi kam ishlaydi.', fix: 'Dumbani qisib, tosni oldinda ushlang.' };
 const M_RNC_FOLD: Mistake = { title: 'Tosni bukish', why: 'Yuk son oldidan ketadi, bel egiladi.', fix: 'Dumbani qisib, tosni yozilgan holda ushlang.' };
-const M_BELT_PULL: Mistake = { title: 'Qo‘l bilan tortib turish', why: 'Yuk oyoqlardan qo‘llarga o‘tadi.', fix: 'Tutqichni yengil ushlang, oyoq bilan iting.' };
 const M_BOSU_JUMP: Mistake = { title: 'BOSUdan sakrab tushish', why: 'Beqaror sirtdan sakrash to‘piqni qayiradi.', fix: 'Bir oyoqlab, sekin tushing.' };
 const M_BOSU_EDGE: Mistake = { title: 'Oyoqni chetga qo‘yish', why: 'BOSU qiyshayib, to‘piq qayriladi.', fix: 'Oyoqni gumbaz o‘rtasiga qo‘ying.' };
 const M_GHR_FOLD: Mistake = { title: 'Tosdan bukilish', why: 'Mashq giperekstenziyaga aylanib, son orqasi kam ishlaydi.', fix: 'Tizzadan boshgacha bir chiziq saqlang.' };
@@ -88,7 +94,6 @@ const M_KICK_ARCH: Mistake = { title: 'Belni egib ko‘tarish', why: 'Dumbaga am
 const M_PAD_BELLY: Mistake = { title: 'Yostiq qoringa tushadi', why: 'Noqulay, qoringa bosim tushadi va tos to‘liq yozilmaydi.', fix: 'Yostiqni son bukimiga suring.' };
 const M_EXT_KICK: Mistake = { title: 'Oyoqni silkitib otish', why: 'Inersiya ishlaydi, tizza bo‘g‘imi zarba oladi.', fix: 'Sekin ko‘taring, tepada 1 soniya to‘xtang.' };
 const M_STACK_DROP: Mistake = { title: 'Yukni tashlab yuborish', why: 'Blok urilib, bo‘g‘imga zarba tushadi.', fix: 'Tushirishni 2–3 soniyada bajaring.' };
-const M_CLAM_FAST: Mistake = { title: 'Tez va silkitib bajarish', why: 'Rezina keskin qaytadi, dumba yon mushagi kam ishlaydi.', fix: 'Sekin oching, tepada to‘xtang.' };
 
 const RNC_KNEE: JointRisk = {
   at: 'knee',
@@ -99,11 +104,6 @@ const SISSY_KNEE: JointRisk = {
   at: 'knee',
   how: 'Tizza oyoq uchidan ancha oldinga chiqadi — tizza qopqog‘i payiga juda katta yuklama.',
   mod: 'Amplitudani qisqartiring, tayanchni ushlang; tizza oldida og‘riq bo‘lsa — oyoq yozish trenajyori.',
-};
-const KNEEL_WRIST: JointRisk = {
-  at: 'wrist',
-  how: 'Tayanch bilak 90° bukilgan holda gavda og‘irligini ushlaydi.',
-  mod: 'Mushtga yoki tirsakka tayaning.',
 };
 const TABLE_WRIST: JointRisk = {
   at: 'wrist',
@@ -194,13 +194,13 @@ export const TEXT: Record<string, CatText> = {
       'Takrorlardan so‘ng tomonni almashtiring.',
     ],
     cues: ['Gavda oyoq bilan birga tebransa — amplitudani kichraytiring.', 'Tayanch yelkani quloqdan uzoqlashtiring.', 'Oyoqni otmang — sekin sur’at.'],
-    breathing: 'Oyoqni ko‘tarayotganda nafas chiqaring, tushirayotganda nafas oling.',
+    breathing: BREATH_LEG_LIFT,
     mistakes: [M_TRUNK_ROCK, M_SWING, M_SHOULDER_SINK],
     benefits: [ABD_BEN, { id: 'core', text: 'Gavdani qimirlatmay ushlash qorin yon mushaklarini ishlatadi.' }],
     safety: {
       risk: 1,
       why: 'O‘z vazni bilan — xavf past; tayanch bilak va tizza yuklanadi.',
-      joints: [KNEE_KNEEL, KNEEL_WRIST],
+      joints: [KNEE_KNEEL, WRIST_PALM],
       check: [KNEE_PAD],
       stop: [S.wrist, S_HIP_OUT],
     },
@@ -300,7 +300,7 @@ export const TEXT: Record<string, CatText> = {
     ],
     steps: ['Pastki oyoqni tik holda shiftga tomon ko‘taring.', 'Tepada bir lahza to‘xtang.', 'Oyoqni nazorat bilan tushiring; bir tomonni tugatib, almashtiring.'],
     cues: ['Tos ustma-ust — orqaga ag‘darilmang.', 'Amplituda kichik — sekin va aniq bajaring.'],
-    breathing: 'Oyoqni ko‘tarayotganda nafas chiqaring, tushirayotganda nafas oling.',
+    breathing: BREATH_LEG_LIFT,
     mistakes: [M_PELVIS_ROLL, M_SWING],
     benefits: [ADD_BEN, { id: 'balance', text: 'Son ichki mushaklari tosni ikki tomondan barqaror ushlaydi.' }],
     safety: {
@@ -344,7 +344,7 @@ export const TEXT: Record<string, CatText> = {
       'Set oxirida to‘liq turing.',
     ],
     cues: [SQUAT_KNEES, 'Harakat kichik va tez, lekin nazoratli — pastda sakramang.'],
-    breathing: 'Bir maromda nafas oling — nafasni ushlab turmang.',
+    breathing: BREATH_STEADY,
     mistakes: [M_SQ_KNEES, M_PULSE_UP, M_SQ_HEELS],
     benefits: [LEG_MET, LEG_JOINTS],
     safety: {
@@ -365,7 +365,7 @@ export const TEXT: Record<string, CatText> = {
       'Oyoqni sekin tushiring; bir tomonni tugatib, almashtiring.',
     ],
     cues: ['Muvozanat qiyin bo‘lsa — devor yoki stulni ushlang.', 'Oson bo‘lsa — sonlarga mini-rezina taqing.'],
-    breathing: 'Oyoqni ko‘tarayotganda nafas chiqaring, tushirayotganda nafas oling.',
+    breathing: BREATH_LEG_LIFT,
     mistakes: [M_ABD_LEAN, M_ABD_TOE, M_SWING],
     benefits: [ABD_BEN, STEP_BAL_BEN],
     safety: {
@@ -429,7 +429,7 @@ export const TEXT: Record<string, CatText> = {
     ],
     cues: ['Og‘irlik oyoq kafti o‘rtasida, ko‘krak tik.', 'Tutqich faqat muvozanat uchun — qo‘l bilan tortmang.'],
     breathing: BREATH_BRACE,
-    mistakes: [M_SQ_KNEES, M_SQ_HEELS, M_BELT_PULL],
+    mistakes: [M_SQ_KNEES, M_SQ_HEELS, M_ARM_PULL],
     benefits: [{ id: 'backHealth', text: 'Yuk tosga osiladi — umurtqaga og‘irlik tushmasdan oyoqlar kuchayadi.' }, LEG_MET],
     safety: {
       risk: 1,
@@ -451,7 +451,7 @@ export const TEXT: Record<string, CatText> = {
     cues: ['Faqat tovon emas, butun oyoq kafti bilan iting — sirt barqarorroq.', 'Avval polda ko‘prikchani o‘zlashtiring.'],
     breathing: BREATH_PRESS,
     mistakes: [M_THRUST_ARCH, M_HIP_TWIST],
-    benefits: [GLUTE_BACK_BEN, { id: 'core', text: 'Beqaror sirt dumba va qorinni tosni barqaror ushlashga majbur qiladi.' }],
+    benefits: [GLUTE_BACK_BEN, UNSTABLE_CORE_BEN],
     safety: {
       risk: 1,
       why: 'Polda yotib — yiqilish xavfi yo‘q; asosiy xato — tepada belni egish.',
@@ -660,8 +660,8 @@ export const TEXT: Record<string, CatText> = {
       'Tepada bir lahza to‘xtab, sekin qaytaring; bir tomonni tugatib, almashtiring.',
     ],
     cues: ['Sonlar ustma-ust — orqaga ag‘darilmang.', 'Og‘ir rezinadan ko‘ra sekin sur’at muhim.', 'Son yonida «yonish» — to‘g‘ri mushak ishlayapti.'],
-    breathing: 'Tizzani ochayotganda nafas chiqaring, yopayotganda nafas oling.',
-    mistakes: [M_PELVIS_ROLL, M_CLAM_FAST],
+    breathing: BREATH_KNEE_OPEN,
+    mistakes: [M_PELVIS_ROLL, M_BAND_FAST],
     benefits: [ABD_BEN, GLUTE_POSTURE],
     safety: {
       risk: 1,

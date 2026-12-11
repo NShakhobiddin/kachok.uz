@@ -8,6 +8,7 @@ import {
   ADD_BEN,
   BACK_BEN,
   BACK_HINGE_LIGHT,
+  BREATH_LEG_LIFT,
   BREATH_STEP,
   BULG_CHECK,
   GLUTE_BACK_BEN,
@@ -37,6 +38,7 @@ import {
   M_ABD_LEAN,
   M_ABD_TOE,
   M_ADD_TWIST,
+  M_BOX_DROP,
   M_HINGE_SQUAT,
   M_KNEE_FLOOR,
   M_LP_BUTT,
@@ -57,14 +59,13 @@ import {
   M_THRUST_ARCH,
   M_THRUST_FEET,
   M_THRUST_HALF,
-  PISTOL_BEN,
+  M_TOP_LEAN,
   PISTOL_ANKLE,
+  PISTOL_BEN,
   PISTOL_CHECK,
   PISTOL_STEPS,
   PISTOL_WHY,
   REV_LUNGE_BEN,
-  S_GROIN,
-  S_HIP_OUT,
   SLRDL_BACK,
   SLRDL_CHECK,
   SLRDL_WHY,
@@ -78,6 +79,8 @@ import {
   STEP_KNEE,
   STEP_STEPS,
   STEP_WHY,
+  S_GROIN,
+  S_HIP_OUT,
   THRUST_BACK,
   THRUST_BENCH,
   THRUST_CUE,
@@ -119,15 +122,12 @@ const LP_RACK = 'Oxirgi takrordan so‘ng to‘xtatgichlarni yopib, platformani 
 const CUFF = 'Manjet to‘piqqa mahkam taqilgan, karabin halqaga to‘liq kirgan.';
 const CABLE_HIP_WHY = 'Yengil yuk, bir oyoqda turib: asosiy xavf — sirpanish va silkitib chov yoki son paylarini tortib olish.';
 const CABLE_HIP_BAIL = 'Oyoqni sekin pastga qaytaring; muvozanat yo‘qolsa ramani mahkam ushlang.';
-const BREATH_LEG_LIFT = 'Oyoqni ko‘tarayotganda nafas chiqaring, qaytarayotganda nafas oling.';
 
 const M_GOBLET_AWAY: Mistake = { title: 'Giryani ko‘krakdan uzoqlashtirish', why: 'Yuk oldinga ketib, gavda egiladi va bel zo‘riqadi.', fix: 'Girya ko‘krakka tegib tursin.' };
 const M_ROT_KNEE: Mistake = { title: 'Tizza bilan burilish', why: 'Old tizza buralib, paylariga yonlama bosim tushadi.', fix: 'Old tizza joyida; burilish faqat ko‘krak va tosdan.' };
 const M_ROT_SWING: Mistake = { title: 'Giryani silkitib burish', why: 'Inersiya belni buraydi, muvozanat yo‘qoladi.', fix: 'Sekin, nazorat bilan buring; yengilroq girya oling.' };
-const M_TOP_LEAN: Mistake = { title: 'Tepada orqaga og‘ish', why: 'Dumba qisilishi o‘rniga bel egiladi, bo‘g‘imchalar siqiladi.', fix: 'Tepada tik turing: tos oldinga, qovurg‘alar pastda.' };
 const M_RACK_LOOSE: Mistake = { title: 'Girya yelkadan uzoqlashadi', why: 'Tirsak tushib, girya bilakni bukadi va gavdani oldinga tortadi.', fix: 'Tirsakni ko‘krakka yaqin, mushtni to‘g‘ri tuting.' };
 const M_LP_HEEL: Mistake = { title: 'Tovonni platformadan uzish', why: 'Itarish oyoq uchiga o‘tib, tizzaga bosim oshadi.', fix: 'Butun oyoq kafti platformada; tovon bilan iting.' };
-const M_BOX_DROP: Mistake = { title: 'Qutiga «yiqilib» o‘tirish', why: 'Qorin tarangligi yo‘qoladi, umurtqa zarba oladi.', fix: 'Qutiga faqat yengil teging va darhol turing.' };
 const M_BOX_ROCK: Mistake = { title: 'Turishda oldinga tebranish', why: 'Inersiya ishlaydi, og‘irlik oyoq uchiga o‘tib tizzaga bosim oshadi.', fix: 'Oyoq kafti o‘rtasi bilan iting, gavdani silkitmang.' };
 const M_COSSACK_DEEP: Mistake = { title: 'Haddan chuqur tushish', why: 'Pastda bel dumaloqlanib, son ichki paylari zo‘riqadi.', fix: 'Ko‘krak tik va tovon polda qoladigan chuqurlikkacha tushing.' };
 
