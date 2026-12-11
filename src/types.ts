@@ -107,6 +107,8 @@ export type Pattern =
   | 'traps'
   /** son ichki mushaklari (trenajyor) — dastur avtomatik tanlamaydi, faqat qo'lda */
   | 'adduction'
+  /** bilak bukish va ushlash (katalog): dastur avtomatik tanlamaydi */
+  | 'forearm'
   /** cho'zilish va harakatchanlik */
   | 'mobility'
   /** kardio (katalog): dastur avtomatik tanlamaydi */

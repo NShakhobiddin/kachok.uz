@@ -118,7 +118,7 @@ Mavjud turlar:
 - `hPush`, `iPush`, `vPush`, `hPull`, `vPull`;
 - `fly`, `lateral`, `rearDelt`, `biceps`, `triceps`, `core`, `traps`, `adduction`, `mobility`.
 
-Yangi tur: `cardio`. Uni dastur hech qachon o‘zi tanlamaydi.
+Yangi turlar: `cardio` va `forearm` (bilak bukish, diskni chimdish, bilak g‘altagi). Ularni dastur hech qachon o‘zi tanlamaydi. Bilak mashqlari `biceps` turiga qo‘shilmaydi, aks holda bitsepsga «muqobil» bo‘lib chiqadi.
 
 Olimpik ko‘tarishlar `hinge` (tortish) yoki `vPush` (silkitib itarish) bo‘ladi. Sakrash mashqlari harakatiga qarab `squat` yoki `lunge` bo‘ladi.
 
@@ -174,6 +174,7 @@ Mavjud id’lar ishlatiladi:
 | lat_pulldown_machine | latPulldown |
 | hack_squat | hackSquat |
 | leg_press | legPress |
+| wrist_roller | plates (arqonga disk ilinadi; arqon bog‘langan tayoq ham bo‘ladi) |
 | yugurish yo‘lakchasi, velo, eshkak, ellips va shu kabilar | cardio |
 
 Yangi id’lar (katalog va profil sozlamalariga qo‘shiladi):
@@ -308,7 +309,7 @@ Videolar orqa fonda tayyorlanadi.
 | 11 | Qo‘l (bitseps, triseps) 1/3 | 19 | tayyor |
 | 12 | Qo‘l 2/3 | 19 | tayyor |
 | 13 | Qo‘l 3/3 | 19 | tayyor |
-| 14 | Bilak | 10 | |
+| 14 | Bilak | 10 | tayyor |
 | 15 | Son va dumba 1/4 | 24 | |
 | 16 | Son va dumba 2/4 | 24 | |
 | 17 | Son va dumba 3/4 | 24 | |
