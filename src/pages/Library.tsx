@@ -229,7 +229,14 @@ function Exercises() {
             Yana ko‘rsatish ({list.length - shown})
           </button>
         )}
-        {list.length === 0 && <div className="empty">Bu filtrga mos mashq yo‘q. Filtrlarni o‘zgartiring.</div>}
+        {list.length === 0 && (
+          <div className="empty stack gap-12" style={{ alignItems: 'center' }}>
+            <span>Bu filtrga mos mashq yo‘q.</span>
+            <button className="btn btn-secondary" onClick={() => patch({ q: null, area: null, cat: null, mine: null, safe: null, n: null })}>
+              Filtrlarni tozalash
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

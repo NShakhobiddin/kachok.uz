@@ -173,10 +173,11 @@ export function RouteNotice() {
   }, [notice, loc.key]);
   if (!shown) return null;
   return (
-    <div className="notice small rest-alert" role="status">
+    // yuqorida: pastdagi asosiy tugmani («Boshlash») to'sib qo'ymasin
+    <div className="notice small rest-alert route-notice" role="status">
       <Icon name="info" />
       <span className="grow">{shown}</span>
-      <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => setShown(null)} aria-label="Yopish">
+      <button className="icon-btn" style={{ width: 44, height: 44, margin: -6 }} onClick={() => setShown(null)} aria-label="Yopish">
         <Icon name="x" size={16} />
       </button>
     </div>

@@ -383,6 +383,10 @@ p {
   border: 1px solid var(--line);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
+.rest-alert.route-notice {
+  top: calc(var(--safe-t, 0px) + 10px);
+  bottom: auto;
+}
 .rest-alert > svg {
   color: var(--accent);
   flex: none;

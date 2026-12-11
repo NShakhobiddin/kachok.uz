@@ -11,13 +11,14 @@ import { ACTIVITY } from '../engine/nutrition';
 import { DEFAULT_DAYS } from '../engine/program';
 import { fmtKg } from '../engine/progression';
 import { customSplitOf, resizeSplit } from '../engine/split';
-import { DAYS_SHORT } from '../lib/date';
+import { DAYS_SHORT, fmtDate } from '../lib/date';
 import { apiEnabled } from '../api/client';
 import { deleteCloud } from '../api/cloud';
 import { TGCLOUD } from '../api/serverless';
 import { saveFile } from '../lib/download';
 import { BILLING } from '../lib/features';
 import { APP_VERSION, forceUpdate } from '../lib/pwa';
+import { sanitizeData } from '../store/sanitize';
 import { exportData, useStore } from '../store/useStore';
 import type { ActivityLevel, Profile as P } from '../types';
 import { GOALS, LEVELS } from './Onboarding';
@@ -42,6 +43,10 @@ export default function Profile() {
   const [draft, setDraft] = useState<P>(profile);
   const [importMsg, setImportMsg] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
+  /** tanlangan zaxira fayli: tiklashdan oldin nima almashishini ko'rsatib so'raymiz */
+  const [pending, setPending] = useState<{ text: string; logs: number; last: string | null } | null>(null);
+  const myLogs = useStore((s) => s.logs.filter((l) => l.finishedAt).length);
+  const hasActive = useStore((s) => !!s.active);
   const fileRef = useRef<HTMLInputElement>(null);
   const open = (p: Panel) => {
     setDraft(profile);
@@ -177,9 +182,19 @@ export default function Profile() {
             const input = e.target;
             const f = input.files?.[0];
             if (!f) return;
-            const ok = importData(await f.text());
+            const text = await f.text();
             input.value = ''; // shu faylni yana tanlash mumkin bo'lsin
-            setImportMsg(ok ? 'Ma’lumotlar tiklandi.' : 'Fayl o‘qilmadi yoki buzilgan — ma’lumotlaringiz o‘zgarmadi. GYMbos’dan olingan .json zaxira faylini tanlang.');
+            // tiklash telefondagi (va bulutdagi) hamma narsani almashtiradi — avval faylni tekshirib, tasdiq so'raymiz
+            let res: ReturnType<typeof sanitizeData> = null;
+            try {
+              res = sanitizeData(JSON.parse(text), true);
+            } catch {
+              res = null;
+            }
+            if (!res) return setImportMsg('Fayl o‘qilmadi yoki buzilgan — ma’lumotlaringiz o‘zgarmadi. GYMbos’dan olingan .json zaxira faylini tanlang.');
+            const done = res.data.logs.filter((l) => l.finishedAt);
+            setImportMsg(null);
+            setPending({ text, logs: done.length, last: done.reduce<string | null>((m, l) => (!m || l.finishedAt! > m ? l.finishedAt! : m), null) });
           }}
         />
         {importMsg && (
@@ -210,6 +225,32 @@ export default function Profile() {
           <Link to="/sources">ACSM · ISSN · WHO · EFSA manbalari</Link>
         </p>
       </div>
+
+      <Sheet open={!!pending} onClose={() => setPending(null)} label="Zaxiradan tiklash">
+        <h3 className="title">Zaxiradan tiklaysizmi?</h3>
+        {pending && (
+          <p className="muted mt-8">
+            Zaxirada: <b className="num">{pending.logs}</b> ta mashg‘ulot{pending.last ? `, oxirgisi ${fmtDate(pending.last, true)}` : ''}. Hozir telefonda: <b className="num">{myLogs}</b> ta.{' '}
+            Telefondagi hozirgi ma’lumotlar zaxiradagi bilan almashtiriladi{account || cloud ? ', bulutdagi nusxa ham yangilanadi' : ''}.
+            {hasActive ? ' Boshlangan mashg‘ulot yopiladi.' : ''}
+          </p>
+        )}
+        <div className="row gap-8 mt-16">
+          <button className="btn btn-secondary grow" onClick={() => setPending(null)}>
+            Bekor qilish
+          </button>
+          <button
+            className="btn btn-primary grow"
+            onClick={() => {
+              const ok = !!pending && importData(pending.text);
+              setPending(null);
+              setImportMsg(ok ? 'Ma’lumotlar tiklandi.' : 'Fayl o‘qilmadi yoki buzilgan — ma’lumotlaringiz o‘zgarmadi. GYMbos’dan olingan .json zaxira faylini tanlang.');
+            }}
+          >
+            Tiklash
+          </button>
+        </div>
+      </Sheet>
 
       <Sheet open={resetOpen} onClose={() => setResetOpen(false)} label="Hammasini o‘chirish">
         <h3 className="title">Hammasini o‘chirasizmi?</h3>
