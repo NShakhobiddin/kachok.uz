@@ -429,8 +429,14 @@ function SplitSheet({ open, onClose, profile }: { open: boolean; onClose: () => 
                 style={{ flex: 1, justifyContent: 'center', padding: 0, height: 40 }}
                 aria-pressed={on}
                 onClick={() => {
-                  const next = on ? tDays.filter((x) => x !== i) : [...tDays, i].sort();
-                  if (next.length <= days) setTDays(next);
+                  // onboardingdagidek: belgilangan kunlar sonni o'zi belgilaydi (to'lganda bosish jim e'tiborsiz qolmasin)
+                  const next = on ? tDays.filter((x) => x !== i) : [...tDays, i].sort((a, b) => a - b);
+                  const n = next.length;
+                  setTDays(next);
+                  if (n >= 2 && n <= 6 && n !== days) {
+                    setDays(n);
+                    setSplit(resizeSplit(split, n));
+                  }
                 }}
               >
                 {d}
@@ -438,6 +444,11 @@ function SplitSheet({ open, onClose, profile }: { open: boolean; onClose: () => 
             );
           })}
         </div>
+        {tDays.length !== days && (
+          <p className="small muted" role="status">
+            {tDays.length < 2 ? 'Kamida 2 kun tanlang' : 'Bir kun dam oling — ko‘pi bilan 6 kun'}
+          </p>
+        )}
       </div>
       <div className="stack gap-8 mt-12" role="radiogroup" aria-label="Taqsimot">
         <button role="radio" aria-checked={!custom} className={`method-opt ${!custom ? 'on' : ''}`} onClick={() => setCustom(false)}>

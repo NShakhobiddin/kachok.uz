@@ -28,6 +28,7 @@ import { bmi, bmiZone, nextRecord, progressHeadline } from '../engine/body';
 import { latestBodyFat } from '../engine/bodycomp';
 import { fmtDay, weightCurrent } from '../engine/goals';
 import { groupFrequency } from '../engine/program';
+import { weightTrend } from '../engine/nutrition';
 import { fmtKg } from '../engine/progression';
 import { allPRs, finished, lastWeeks, logSets, logVolume, totals, volumeComparison, weekStreak, weekSummary, weeklyInsights } from '../engine/stats';
 import { addDays, fmtDate, fmtDuration, isoDate, startOfWeek } from '../lib/date';
@@ -130,6 +131,11 @@ export default function Progress() {
         .map((x) => x.weightKg!),
     [body],
   );
+  // «Vazn» oynasidagi bilan bir xil: 8 haftalik silliq trend o'zgarishi (bir ekranda −2 va −1,7 chiqmasin)
+  const wDelta = useMemo(() => {
+    const tr = weightTrend(body).filter((p) => Date.now() - new Date(p.date + 'T12:00:00').getTime() <= 56 * 86400000);
+    return tr.length >= 2 ? tr[tr.length - 1].trend - tr[0].trend : null;
+  }, [body]);
   const lift = h?.lift;
   const next = useMemo(() => (lift ? nextRecord(lift.exerciseId, logs, barKg) : null), [lift, logs, barKg]);
   const any = t.workouts > 0;
@@ -145,7 +151,6 @@ export default function Progress() {
     if (panel === 'maqsad') autoNew.current = false;
     setPanel(null);
   };
-  const wDelta = h?.weight ? h.weight.to - h.weight.from : weights.length >= 2 ? weights[weights.length - 1] - weights[0] : null;
   const zone = bmiZone(b);
   const zoneText = b >= 25 && b < 27 ? 'me’yordan biroz yuqori' : zone.name.toLowerCase();
 

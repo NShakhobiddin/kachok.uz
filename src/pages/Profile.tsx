@@ -323,9 +323,13 @@ export default function Profile() {
                       key={d}
                       className={`chip ${on ? 'on' : ''}`}
                       style={{ flex: 1, justifyContent: 'center', padding: 0, height: 42 }}
+                      aria-pressed={on}
                       onClick={() => {
-                        const next = on ? draft.trainingDays.filter((x) => x !== i) : [...draft.trainingDays, i].sort();
-                        if (next.length <= draft.daysPerWeek) setDraft({ ...draft, trainingDays: next });
+                        // onboardingdagidek: belgilangan kunlar sonni o'zi belgilaydi (to'lganda bosish jim e'tiborsiz qolmasin)
+                        const next = on ? draft.trainingDays.filter((x) => x !== i) : [...draft.trainingDays, i].sort((a, b) => a - b);
+                        const n = next.length;
+                        if (n >= 2 && n <= 6 && n !== draft.daysPerWeek) setDraft({ ...draft, trainingDays: next, daysPerWeek: n, split: draft.split ? resizeSplit(draft.split, n) : undefined });
+                        else setDraft({ ...draft, trainingDays: next });
                       }}
                     >
                       {d}
@@ -333,6 +337,11 @@ export default function Profile() {
                   );
                 })}
               </div>
+              {draft.trainingDays.length !== draft.daysPerWeek && (
+                <p className="small muted" role="status">
+                  {draft.trainingDays.length < 2 ? 'Kamida 2 kun tanlang' : 'Bir kun dam oling — ko‘pi bilan 6 kun'}
+                </p>
+              )}
               <div className="row wrap gap-6">
                 {[30, 45, 60, 75, 90].map((m) => (
                   <button key={m} className={`chip ${draft.sessionMin === m ? 'on' : ''}`} onClick={() => setDraft({ ...draft, sessionMin: m })}>
