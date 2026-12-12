@@ -25,6 +25,7 @@ import { fx } from '../lib/fx';
 const CAT_ICON: Record<Category, IconName> = { dish: 'plate', quick: 'clock', protein: 'dumbbell', light: 'moon' };
 
 type Meal = FoodEntry['meal'];
+const MEAL_SHORT = ['Nonushta', 'Tushlik', 'Kechki', 'Tamaddi'] as const;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const DISH_MAP: Record<string, DishView> = Object.fromEntries(DISH_VIEWS.map((d) => [d.id, d]));
 const BY_ID: Record<string, CatalogItem> = Object.fromEntries(CATALOG.map((it) => [`${it.kind}:${it.id}`, it]));
@@ -103,7 +104,9 @@ export function FoodCatalog({
   const eaten = useMemo(() => new Set<number>(food.filter((e) => e.date === today).map((e) => e.meal)), [food, today]);
   // «+» bilan yaqinda qo'shilgan bo'lsa — o'sha ovqatlanish: nonushtaga ikkinchi taom qo'shilganda u tushlikka o'tib ketmasin
   const [lastAdd, setLastAdd] = useState<{ meal: 0 | 1 | 2 | 3; at: number } | null>(null);
-  const meal = lastAdd && Date.now() - lastAdd.at < 30 * 60_000 ? lastAdd.meal : nextMealIndex(new Date().getHours(), eaten);
+  // foydalanuvchi o'zi tanlagan mahal (yuqoridagi tugmalar) — shu oynada o'zgarmaydi
+  const [picked, setPicked] = useState<Meal | null>(null);
+  const meal = picked ?? (lastAdd && Date.now() - lastAdd.at < 30 * 60_000 ? lastAdd.meal : nextMealIndex(new Date().getHours(), eaten));
 
   const open = (it: CatalogItem) => (it.kind === 'dish' ? setDish(DISH_MAP[it.id] ?? null) : setRecipe(RECIPE_MAP[it.id] ? { r: RECIPE_MAP[it.id], servings: 1 } : null));
   const quickAdd = (it: CatalogItem) => {
@@ -152,6 +155,20 @@ export function FoodCatalog({
             <Icon name="x" size={18} />
           </button>
         )}
+      </div>
+
+      {/* «+» qaysi mahalga yozishi ko'rinib tursin va o'zgartirsa bo'lsin */}
+      <div className="stack gap-6">
+        <span className="small muted" id="fc-meal-l">
+          «+» qaysi ovqatlanishga qo‘shadi
+        </span>
+        <div className="fc-seg fc-meal" role="radiogroup" aria-labelledby="fc-meal-l">
+          {MEAL_SHORT.map((n, i) => (
+            <button key={n} role="radio" aria-checked={meal === i} className={meal === i ? 'on' : ''} onClick={() => setPicked(i as Meal)}>
+              {n}
+            </button>
+          ))}
+        </div>
       </div>
 
       {query ? (

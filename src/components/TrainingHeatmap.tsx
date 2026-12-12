@@ -1,6 +1,6 @@
 // Mashg'ulot kalendari: so'nggi 20 hafta, har kun — bajarilgan ishchi setlar soniga qarab rang.
 // Ostida: rejaga rioya (boshlangandan beri, ko'pi bilan so'nggi 12 to'liq hafta), eng uzun haftalik seriya va faol kunlar.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { bestWeekRun, logSets } from '../engine/stats';
 import { DAYS_SHORT, fmtDate, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import type { WorkoutLog } from '../types';
@@ -11,6 +11,21 @@ const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt
 /** since — foydalanuvchi qachon boshlagan (profil yaratilgan yoki birinchi mashg'ulot): rioya shu vaqtdan hisoblanadi */
 export function TrainingHeatmap({ logs, perWeek, since }: { logs: WorkoutLog[]; perWeek: number; since?: string }) {
   const [sel, setSel] = useState<string | null>(null);
+  // kataklar 12 px — barmoq bilan aniq tegish qiyin: bosilgan joyga eng yaqin kun tanlanadi, barmoqni surib boshqa kunga o'tiladi
+  const grid = useRef<HTMLDivElement>(null);
+  const scrub = useRef(false);
+  const pickAt = (x: number, y: number) => {
+    let best: HTMLElement | null = null;
+    let bd = Infinity;
+    for (const c of Array.from(grid.current?.querySelectorAll<HTMLButtonElement>('.heat-cell:not(:disabled)') ?? [])) {
+      const r = c.getBoundingClientRect();
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      if (dx * dx + dy * dy < bd) [bd, best] = [dx * dx + dy * dy, c];
+    }
+    const d = best?.dataset.d;
+    if (d && bd <= 24 * 24) setSel(d);
+  };
   const data = useMemo(() => {
     const byDay = new Map<string, WorkoutLog[]>();
     for (const l of logs) {
@@ -54,7 +69,21 @@ export function TrainingHeatmap({ logs, perWeek, since }: { logs: WorkoutLog[]; 
 
   return (
     <div className="card stack gap-12">
-      <div className="heat" role="grid" aria-label={`So‘nggi ${WEEKS} haftadagi mashg‘ulotlar`}>
+      <div
+        className="heat"
+        ref={grid}
+        role="grid"
+        aria-label={`So‘nggi ${WEEKS} haftadagi mashg‘ulotlar`}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          scrub.current = true;
+          pickAt(e.clientX, e.clientY);
+        }}
+        onPointerMove={(e) => scrub.current && pickAt(e.clientX, e.clientY)}
+        onPointerUp={() => (scrub.current = false)}
+        onPointerCancel={() => (scrub.current = false)}
+        onPointerLeave={() => (scrub.current = false)}
+      >
         <span aria-hidden="true" />
         {data.cols.map((c, i) => {
           const d = new Date(c[0].date + 'T00:00:00');
@@ -77,15 +106,18 @@ export function TrainingHeatmap({ logs, perWeek, since }: { logs: WorkoutLog[]; 
                 role="gridcell"
                 className={`heat-cell l${level(c.sets)} ${c.date === isoDate() ? 'today' : ''} ${sel === c.date ? 'sel' : ''}`}
                 disabled={c.future}
+                data-d={c.date}
                 aria-label={`${fmtDate(c.date)}: ${c.sets ? `${c.sets} set` : 'dam olish'}`}
-                onClick={() => setSel(sel === c.date ? null : c.date)}
+                aria-selected={sel === c.date}
+                // barmoq/sichqoncha — yuqoridagi pointer orqali; bu yerda faqat klaviatura (Enter, bo'sh joy)
+                onClick={(e) => e.detail === 0 && setSel(sel === c.date ? null : c.date)}
               />
             ))}
           </div>
         ))}
       </div>
       <div className="row between tiny muted">
-        <span>{sel ? fmtDate(sel) : 'Katakni bosing'}</span>
+        <span>{sel ? fmtDate(sel) : 'Kunni bosing yoki barmoqni suring'}</span>
         <span className="row gap-4" aria-hidden="true">
           Kam{' '}
           {[0, 1, 2, 3, 4].map((l) => (

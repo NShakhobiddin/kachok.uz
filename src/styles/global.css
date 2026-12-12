@@ -1352,6 +1352,10 @@ ol.steps li::before {
 
 /* Mashg'ulot kalendari */
 .heat {
+  /* gorizontal surish — kun tanlash; vertikal — sahifa aylanadi */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   display: grid;
   grid-template-columns: 18px repeat(20, minmax(0, 1fr));
   grid-template-rows: 14px auto;
@@ -3821,6 +3825,13 @@ ol.steps li::before {
   color: var(--text-2);
 }
 @media (max-width: 360px) {
+  /* tor ekranda o'tgan natija «52,…» bo'lib kesilmasin — ikki qatorga bo'linadi */
+  .wo3-was {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.2;
+  }
   .wo3-grid {
     grid-template-columns: 32px minmax(0, 1fr) 70px 56px 44px;
     gap: 6px;
@@ -3933,7 +3944,7 @@ ol.steps li::before {
   display: flex;
   align-items: center;
   flex: none;
-  height: 40px;
+  height: 46px;
   padding: 0 2px;
   border-radius: 999px;
   background: var(--surface);
@@ -3941,8 +3952,8 @@ ol.steps li::before {
   font-size: 14px;
 }
 .day-pill .icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
 }
 .day-pill .icon-btn:disabled {
   opacity: 0.3;
@@ -4078,28 +4089,37 @@ ol.steps li::before {
   gap: 3px;
 }
 .ix-glass {
+  /* bosish maydoni 44px balandlik; stakan rasmi ichida (::before — idish, ::after — suv) */
   position: relative;
   min-width: 0;
-  height: 32px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ix-glass::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
   border-radius: 5px 5px 8px 8px;
   border: 1.5px solid var(--line-2);
-  overflow: hidden;
 }
 .ix-glass::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 1.5px;
+  right: 1.5px;
+  bottom: 7.5px;
   height: 0;
+  border-radius: 0 0 6.5px 6.5px;
   background: #5ab4ff;
   transition: height 0.25s var(--ease-out);
 }
-.ix-glass.on {
+.ix-glass.on::before {
   border-color: rgba(90, 180, 255, 0.6);
 }
 .ix-glass.on::after {
-  height: 72%;
+  height: 21px;
 }
 .ix-glass:disabled {
   opacity: 0.7;
@@ -4859,6 +4879,9 @@ ol.steps li::before {
   font-weight: 800;
   font-size: 13.5px;
   color: var(--text-2);
+}
+.fc-seg.fc-meal button {
+  font-size: 13px;
 }
 .fc-seg button.on {
   background: var(--text);

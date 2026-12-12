@@ -161,11 +161,11 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
       {r.tip && <p className="small muted">{r.tip}</p>}
 
       <section className="stack gap-8">
-        <div className="row between gap-8">
+        <div className="row between gap-8" style={{ flexWrap: 'wrap' }}>
           <b>Masalliqlar</b>
-          <div className="row gap-4" role="radiogroup" aria-label="Necha kishiga">
+          <div className="row" style={{ gap: 10 }} role="radiogroup" aria-label="Necha kishiga">
             {PEOPLE.map((n) => (
-              <button key={n} role="radio" aria-checked={people === n} className={`chip sm ${people === n ? 'on' : ''}`} style={{ minWidth: 34, padding: '0 8px' }} onClick={() => setPeople(n)}>
+              <button key={n} role="radio" aria-checked={people === n} className={`chip sm ${people === n ? 'on' : ''}`} style={{ minWidth: 36, justifyContent: 'center', padding: '0 8px' }} onClick={() => setPeople(n)}>
                 {n}
               </button>
             ))}
