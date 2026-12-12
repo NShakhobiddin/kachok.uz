@@ -3,7 +3,7 @@
 // Pastda bitta katta tugma va yonida «Yana»: suv, tez mashg'ulot, reja, cho'zilish, kayfiyat, dars.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { BodyMap2D } from '../components/BodyMap2D';
+import { BodyMap2DLazy as BodyMap2D } from '../components/BodyMap2DLazy';
 import { CoachBanner } from '../components/CoachBanner';
 import { ReadyStep, rx, srcIdFor, useStartDay } from '../components/DayPlan';
 import { ExerciseThumb } from '../components/ExerciseThumb';

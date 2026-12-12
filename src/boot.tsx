@@ -12,6 +12,7 @@ import { installAudioUnlock } from './lib/sound';
 import { initTelegram } from './lib/telegram';
 import { initMetrics } from './lib/metrics';
 import { applyPerfMode } from './lib/perfMode';
+import { preloadSheet } from './components/ui/Sheet';
 
 // kuchsiz Android'da oyna effekti o'chadi — birinchi chizishdan oldin
 applyPerfMode();
@@ -29,3 +30,8 @@ createRoot(document.getElementById('root')!).render(
 );
 
 registerPwa();
+// birinchi chizishdan keyin: oyna animatsiyasi bo'lagi oldindan yuklanadi (birinchi oyna kechikmasin)
+// (sahifa to'liq yuklangandan keyin — birinchi ekran rasmlari va shriftlar bilan tarmoq uchun talashmasin)
+const idle = (f: () => void) => ('requestIdleCallback' in window ? window.requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 1500));
+if (document.readyState === 'complete') idle(preloadSheet);
+else window.addEventListener('load', () => idle(preloadSheet), { once: true });

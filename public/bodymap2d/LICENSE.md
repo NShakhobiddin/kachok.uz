@@ -10,3 +10,5 @@ Tafsilotlar: `../models/LICENSE.md`.
 
 Bu rasm va `src/data/bodymap2d.ts` dagi chegaralar ham shu litsenziya (**CC BY-SA 4.0**) ostida tarqatiladi.
 Ilovada muallif yozuvi (masalan, «Manbalar» sahifasida) qolishi kerak.
+
+`tana-s.webp` — xuddi shu rasmning kichraytirilgan nusxasi (382×420), kichik xaritalar uchun (bosh sahifa).

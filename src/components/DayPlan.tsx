@@ -1,7 +1,7 @@
 // Kun rejasi: Bugun (Home) va Reja (Bugun · Hafta) sahifalari uchun umumiy qismlar —
 // mashqlar ro'yxati (bosilsa — set soni, almashtirish, olib tashlash), mashq qo'shish,
 // tayyorlik savoli bilan boshlash va mashg'ulotni boshqa kunga ko'chirish.
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MUSCLES, shownMuscles } from '../data/catalog';
 import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
@@ -13,13 +13,22 @@ import { DAYS, DAYS_SHORT } from '../lib/date';
 import { useDateKey } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import type { PlannedExercise, Program, WorkoutDay } from '../types';
-import { ExercisePicker } from './DayEditor';
 import { ExerciseThumb } from './ExerciseThumb';
 import { Fold } from './ui/Fold';
 import { Icon, type IconName } from './ui/Icon';
 import { afterSheetClosed, Sheet, useBackClose } from './ui/Sheet';
 import { Segmented, Stepper } from './ui/controls';
 import { fx } from '../lib/fx';
+
+// mashq tanlash oynasi (qidiruv, filtrlar) faqat «Mashq qo'shish» yoki «Almashtirish» bosilganda yuklanadi
+const PickerLazy = lazy(() => import('./DayEditor').then((m) => ({ default: m.ExercisePicker })));
+function ExercisePicker(props: ComponentProps<typeof PickerLazy>) {
+  return (
+    <Suspense fallback={<p className="small muted">Yuklanmoqda…</p>}>
+      <PickerLazy {...props} />
+    </Suspense>
+  );
+}
 
 export type DayPlanItems = { pe: PlannedExercise; sug: Suggestion }[];
 

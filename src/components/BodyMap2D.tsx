@@ -159,7 +159,8 @@ export function BodyMap2D({
         aria-label={label}
         onClick={onClick}
       >
-        <image href={`${import.meta.env.BASE_URL}${img}`} width={w} height={h} />
+        {/* kichik xarita (bosh sahifa, kartalar) — 3 baravar kichik rasm: 36 KB, katta xaritada — to'liq o'lcham */}
+        <image href={`${import.meta.env.BASE_URL}${!fluid && height <= 160 ? img.replace('.webp', '-s.webp') : img}`} width={w} height={h} />
         {views.map((v) =>
           (Object.entries(paths[v]) as [M3, string][]).map(([k, d]) => (
             <path
