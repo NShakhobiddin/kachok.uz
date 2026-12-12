@@ -134,7 +134,7 @@ export default function StretchPlayer() {
           «{r.title}» — {min} daqiqa cho‘zilish. Muntazam bajarilsa (haftasiga 3–5 marta), harakat erkinligi bir necha haftada sezilarli oshadi.
         </p>
         <div className="stack gap-8" style={{ width: '100%' }}>
-          <Link to="/routines?tab=stretch" className="btn btn-primary btn-block">
+          <Link to="/library?set=stretch" className="btn btn-primary btn-block">
             Boshqa cho‘zilishlar
           </Link>
           <Link to="/" className="btn btn-secondary btn-block">

@@ -34,6 +34,7 @@ export const EVENT_LABELS: Record<string, string> = {
   lesson_completed: 'Darsni tugatdi',
   goal_set: 'Maqsad qo‘ydi',
   goal_updated: 'Maqsadni o‘zgartirdi',
+  set_created: 'O‘z to‘plamini tuzdi',
   stretch_completed: 'Cho‘zilish qildi',
   account_registered: 'Akkaunt ochdi',
   friend_added: 'Do‘st qo‘shdi',

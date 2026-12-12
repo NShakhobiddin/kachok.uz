@@ -4,7 +4,7 @@ import { EXERCISES } from '../../data/exercises';
 import { clampKcalAdjust } from '../../engine/nutrition';
 import { alternatives, DEFAULT_DAYS } from '../../engine/program';
 import type { Profile } from '../../types';
-import { repairState, sanitizeSettings } from '../sanitize';
+import { MAX_MY_ROUTINES, repairState, sanitizeMyRoutines, sanitizeSettings } from '../sanitize';
 import { exportData, useStore, workoutEdits, workoutEnd } from '../useStore';
 
 const profile: Profile = {
@@ -422,5 +422,62 @@ describe('mashg‘ulot oynasi ko‘rinishi (2026-11-29)', () => {
     expect(useStore.getState().settings.woTable).toBe(true);
     useStore.getState().setSettings({ woTable: false });
     expect(useStore.getState().settings.woTable).toBe(false);
+  });
+});
+
+describe('o‘z to‘plamlari', () => {
+  const pe = { exerciseId: 'bw-squat', sets: 3, repMin: 10, repMax: 12, rir: 2, restSec: 60 };
+  const mk = (id: string, title = 'Oyoq') => ({ id, title, exercises: [pe], createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' });
+
+  it('saqlash: nom qirqiladi, katalogda yo‘q mashq tashlanadi, o‘zgartirilgan vaqt yangilanadi', () => {
+    expect(S().saveMyRoutine({ ...mk('m1', '  ' + 'x'.repeat(100)), exercises: [pe, { ...pe, exerciseId: 'yoq-mashq' }] })).toBe(true);
+    const m = S().myRoutines.m1;
+    expect(m.title.length).toBe(60);
+    expect(m.exercises.map((x) => x.exerciseId)).toEqual(['bw-squat']);
+    expect(m.updatedAt > m.createdAt).toBe(true);
+    // tahrir: o'sha id ustiga yoziladi
+    expect(S().saveMyRoutine({ ...m, title: 'Yangi nom', exercises: [] })).toBe(true);
+    expect(Object.keys(S().myRoutines)).toEqual(['m1']);
+    expect(S().myRoutines.m1).toMatchObject({ title: 'Yangi nom', exercises: [] });
+    // bo'sh nom — standart nom
+    S().saveMyRoutine({ ...m, title: '   ' });
+    expect(S().myRoutines.m1.title).toBe('Mening to‘plamim');
+  });
+
+  it('chegara: 50 tadan ortiq yangi to‘plam saqlanmaydi, mavjudini tahrirlash mumkin', () => {
+    for (let i = 0; i < MAX_MY_ROUTINES; i++) expect(S().saveMyRoutine(mk(`m${i}`))).toBe(true);
+    expect(S().saveMyRoutine(mk('ortiqcha'))).toBe(false);
+    expect(Object.keys(S().myRoutines)).toHaveLength(MAX_MY_ROUTINES);
+    expect(S().saveMyRoutine({ ...mk('m0'), title: 'Tahrir' })).toBe(true);
+    expect(S().myRoutines.m0.title).toBe('Tahrir');
+  });
+
+  it('o‘chirish, zaxira va reset', () => {
+    S().saveMyRoutine(mk('a'));
+    S().saveMyRoutine(mk('b', 'Qo‘l'));
+    S().removeMyRoutine('a');
+    expect(Object.keys(S().myRoutines)).toEqual(['b']);
+    const json = exportData();
+    expect(Object.keys(JSON.parse(json).myRoutines)).toEqual(['b']);
+    S().reset();
+    expect(S().myRoutines).toEqual({});
+    expect(S().importData(json)).toBe(true);
+    expect(S().myRoutines.b).toMatchObject({ id: 'b', title: 'Qo‘l', exercises: [pe] });
+  });
+
+  it('buzuq nusxa (bulut yoki zaxira) tozalanadi: noto‘g‘ri yozuv, buzuq mashq, ortiqcha maydon', () => {
+    const out = sanitizeMyRoutines({
+      ok: { id: 'boshqa', title: ' Yelka ', exercises: [pe, { exerciseId: 5 }, { ...pe, sets: 0 }, { ...pe, repMin: 12, repMax: 8 }, 'x'], createdAt: '2026-12-01', evil: 1 },
+      noTitle: { exercises: [] },
+      notObj: 5,
+      noList: { title: 'A', exercises: 'x' },
+    });
+    expect(Object.keys(out)).toEqual(['ok']);
+    // id — kalitdan; ortiqcha maydon tashlanadi
+    expect(out.ok).toEqual({ id: 'ok', title: 'Yelka', exercises: [pe], createdAt: '2026-12-01', updatedAt: '2026-12-01' });
+    expect(sanitizeMyRoutines(null)).toEqual({});
+    expect(sanitizeMyRoutines([mk('a')])).toEqual({});
+    const many = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`m${i}`, mk(`m${i}`)]));
+    expect(Object.keys(sanitizeMyRoutines(many))).toHaveLength(MAX_MY_ROUTINES);
   });
 });

@@ -7,11 +7,11 @@ import { mesoPerWeek, mesoState, setChange, type MuscleFeedback } from '../engin
 import { clampKcalAdjust } from '../engine/nutrition';
 import { detectPRs } from '../engine/stats';
 import { isoDate, startOfWeek, weekdayIdx } from '../lib/date';
-import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
+import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
 import { applyWeekMoves, type WeekMoves } from '../engine/today';
 import { MUSCLES, addPlates, mrvAt, upgradeFullGym } from '../data/catalog';
 import type { PR } from '../engine/stats';
-import { DEFAULT_SETTINGS, sanitizeData } from './sanitize';
+import { DEFAULT_SETTINGS, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, sanitizeData } from './sanitize';
 import { memoryOnly, memoryStorage, STATE_KEY } from '../lib/tgStorage';
 import { pack, readStored } from '../lib/packStorage';
 import { emit } from '../lib/metricsBus';
@@ -196,6 +196,8 @@ interface State {
   exNotes: Record<string, string>;
   /** maqsadlar (id bo'yicha — sinxronlashda har biri alohida birlashadi) */
   goals: Record<string, UserGoal>;
+  /** o'z to'plamlari (id bo'yicha — sinxronlashda har biri alohida birlashadi) */
+  myRoutines: Record<string, MyRoutine>;
 
   setProfile: (p: Profile, regenerate?: boolean) => void;
   updateProfile: (patch: Partial<Profile>) => void;
@@ -262,6 +264,9 @@ interface State {
   setExNote: (exId: string, text: string) => void;
   saveGoal: (g: UserGoal) => void;
   removeGoal: (id: string) => void;
+  /** o'z to'plamini saqlash (yangi yoki tahrir); chegaradan (50 ta) oshsa — false */
+  saveMyRoutine: (r: MyRoutine) => boolean;
+  removeMyRoutine: (id: string) => void;
   /** mashg'ulotdagi almashtirish/qo'shimchalarni dastur kuniga yozish */
   applyWorkoutToDay: (dayId: string, edits: WorkoutEdits) => void;
 }
@@ -294,6 +299,7 @@ const initial = {
   targets: undefined as DayTargets | undefined,
   exNotes: {} as Record<string, string>,
   goals: {} as Record<string, UserGoal>,
+  myRoutines: {} as Record<string, MyRoutine>,
 };
 
 /** jadvalda yozilgan, lekin ✓ bosilmagan set: takror bor va vazn yozilgan — o'z vazni/rezina mashqida vazn shart emas */
@@ -818,6 +824,23 @@ export const useStore = create<State>()(
         delete next[id];
         set({ goals: next });
       },
+      saveMyRoutine: (r) => {
+        const all = get().myRoutines;
+        const isNew = !all[r.id];
+        if (isNew && Object.keys(all).length >= MAX_MY_ROUTINES) return false;
+        // katalogda yo'q mashq saqlanmaydi; nom va mashqlar soni chegaralanadi
+        const exercises = r.exercises.filter((pe) => !!exById(pe.exerciseId)).slice(0, MAX_MY_EXERCISES);
+        const title = r.title.trim().slice(0, MY_TITLE_MAX) || 'Mening to‘plamim';
+        set({ myRoutines: { ...all, [r.id]: { ...r, title, exercises, updatedAt: new Date().toISOString() } } });
+        // har tahrirda emas — faqat yangi to'plam tuzilganda (tahrir bir necha bosishdan iborat, analitikani to'ldirib yuborardi)
+        if (isNew) emit('set_created', { exercises: exercises.length, ...(r.from ? { from: r.from } : {}) });
+        return true;
+      },
+      removeMyRoutine: (id) => {
+        const next = { ...get().myRoutines };
+        delete next[id];
+        set({ myRoutines: next });
+      },
       setExNote: (exId, text) => {
         const next = { ...get().exNotes };
         if (text.trim()) next[exId] = text.trim().slice(0, 200);
@@ -909,6 +932,7 @@ export function exportData(): string {
     settings: s.settings,
     exNotes: s.exNotes,
     goals: s.goals,
+    myRoutines: s.myRoutines,
   };
   return JSON.stringify(data, null, 1);
 }

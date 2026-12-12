@@ -93,7 +93,7 @@ function StillHero({ ex }: { ex: Exercise }) {
 
 export default function ExerciseDetail() {
   const { id } = useParams();
-  const back = useBack('/library');
+  const back = useBack('/library?tab=exercises');
   // katalog mashqining matnlari shu yerda yuklanadi (bir guruh — bir kichik fayl)
   const [ex, textLoading, textFailed] = useFullExercise(exById(id ?? ''));
   const profile = useStore((s) => s.profile);

@@ -29,3 +29,29 @@ describe('mergeMeta: hisoblagichlar', () => {
     expect(mergeMeta({ water: { [d]: 500 } }, { water: { [d]: 250 } }, undefined, false).water).toEqual({ [d]: 500 });
   });
 });
+
+// O'z to'plamlari — har to'plam alohida kalit: ikki qurilmadagi yangilari qo'shiladi, o'chirilgani qaytib kelmaydi
+describe('mergeMeta: o‘z to‘plamlari', () => {
+  const set = (title: string, n = 1) => ({ id: title, title, exercises: Array.from({ length: n }, () => ({ exerciseId: 'bw-squat', sets: 3, repMin: 10, repMax: 12, rir: 2, restSec: 60 })), createdAt: 'x', updatedAt: 'x' });
+  it('ikki qurilmada tuzilgan har xil to‘plamlar — ikkalasi ham qoladi', () => {
+    const out = mergeMeta({ myRoutines: { a: set('a'), b: set('b') } }, { myRoutines: { a: set('a'), c: set('c') } }, { myRoutines: { a: set('a') } }, false);
+    expect(Object.keys(out.myRoutines as object).sort()).toEqual(['a', 'b', 'c']);
+  });
+  it('bir qurilmada o‘chirilgan to‘plam boshqasidan qaytib kelmaydi', () => {
+    const base = { myRoutines: { a: set('a'), b: set('b') } };
+    // qurilmada «a» o'chirildi, serverda «c» qo'shildi
+    const out = mergeMeta({ myRoutines: { a: set('a'), b: set('b'), c: set('c') } }, { myRoutines: { b: set('b') } }, base, false);
+    expect(Object.keys(out.myRoutines as object).sort()).toEqual(['b', 'c']);
+  });
+  it('bir to‘plam bir tomonda tahrirlangan — tahrir qoladi; ikkala tomonda — tanlangan tomon', () => {
+    const base = { myRoutines: { a: set('a') } };
+    expect((mergeMeta(base, { myRoutines: { a: set('a', 3) } }, base, false).myRoutines as Record<string, { exercises: unknown[] }>).a.exercises).toHaveLength(3);
+    expect((mergeMeta({ myRoutines: { a: set('a', 2) } }, base, base, true).myRoutines as Record<string, { exercises: unknown[] }>).a.exercises).toHaveLength(2);
+    const both = (localWins: boolean) => (mergeMeta({ myRoutines: { a: set('a', 2) } }, { myRoutines: { a: set('a', 3) } }, base, localWins).myRoutines as Record<string, { exercises: unknown[] }>).a.exercises.length;
+    expect(both(true)).toBe(3);
+    expect(both(false)).toBe(2);
+  });
+  it('eski mijoz (serverda kalit yo‘q) — qurilmadagi to‘plamlar yo‘qolmaydi', () => {
+    expect(mergeMeta({ water: {} }, { myRoutines: { a: set('a') } }, { water: {} }, false).myRoutines).toEqual({ a: set('a') });
+  });
+});

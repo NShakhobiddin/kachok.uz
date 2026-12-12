@@ -99,7 +99,7 @@ export async function flush(keepalive = false): Promise<void> {
 const SCREENS: Record<string, string> = {
   '': 'Bugun', onboarding: 'Boshlash (anketa)', program: 'Dastur', library: 'Mashqlar', exercise: 'Mashq',
   workout: 'Mashg‘ulot', summary: 'Mashg‘ulot xulosasi', nutrition: 'Ovqat', progress: 'Natija', profile: 'Profil',
-  lesson: 'Dars', sources: 'Ilmiy manbalar', safety: 'Xavfsizlik', routines: 'Tayyor dasturlar', routine: 'Tayyor dastur',
+  lesson: 'Dars', sources: 'Ilmiy manbalar', safety: 'Xavfsizlik', routines: 'Tayyor dasturlar', routine: 'To‘plam',
   stretch: 'Cho‘zilish', report: 'Haftalik hisobot', friends: 'Do‘stlar', muscle: 'Mushak', account: 'Akkaunt',
   premium: 'Pro', coach: 'Murabbiy', admin: 'Admin',
 };

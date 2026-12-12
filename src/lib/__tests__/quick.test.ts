@@ -48,4 +48,39 @@ describe('quickPick', () => {
     const p = quickPick({ focus: 'full', minutes: 60, equipment: GYM, injuries: ['knee'] });
     expect(p.items.some((x) => (x.ex.avoid ?? []).includes('knee'))).toBe(false);
   });
+  it('dumba: ko‘prik/itarish, egilish, o‘tirish yoki hamla — navbat bilan; yuqori tana mashqi yo‘q', () => {
+    const p = quickPick({ focus: 'glutes', minutes: 30, equipment: GYM });
+    expect(p.items.map((x) => x.group)).toEqual(['Dumba', 'Son orqasi', 'Oyoq', 'Dumba']);
+    expect(p.items[0].ex.pattern).toBe('glute');
+    expect(p.items[1].ex.pattern).toBe('hinge');
+    const all = quickPick({ focus: 'glutes', minutes: 60, equipment: GYM });
+    expect(new Set(all.items.map((x) => x.ex.id)).size).toBe(all.items.length);
+    expect(all.items.every((x) => ['glutes', 'hamstrings', 'quads'].includes(x.ex.primary[0]))).toBe(true);
+    // jihozsiz ham chiqadi (ko'prikcha, hamla…)
+    expect(quickPick({ focus: 'glutes', minutes: 30, equipment: [] }).items.length).toBeGreaterThanOrEqual(3);
+  });
+  it('qo‘l: biseps va triseps navbat bilan; qorin: qorin, yon qorin, bel', () => {
+    const arms = quickPick({ focus: 'arms', minutes: 30, equipment: GYM });
+    expect(arms.items.map((x) => x.group)).toEqual(['Biseps', 'Triseps', 'Biseps', 'Triseps']);
+    expect(arms.items.every((x) => x.ex.primary[0] === 'biceps' || x.ex.primary[0] === 'triceps')).toBe(true);
+    const core = quickPick({ focus: 'core', minutes: 30, equipment: [] });
+    expect(core.items.map((x) => x.group)).toEqual(['Qorin', 'Yon qorin', 'Qorin', 'Bel']);
+    expect(new Set(core.items.map((x) => x.ex.id)).size).toBe(4);
+  });
+  it('ayol profilida butun tana pastki qismdan boshlanadi; hajm bir xil', () => {
+    const f = quickPick({ focus: 'full', minutes: 30, equipment: GYM, sex: 'female' });
+    const m = quickPick({ focus: 'full', minutes: 30, equipment: GYM, sex: 'male' });
+    expect(f.items.map((x) => x.group)).toEqual(['Oyoq', 'Dumba', 'Orqa', 'Ko‘krak']);
+    expect(m.items.map((x) => x.group)).toEqual(['Oyoq', 'Ko‘krak', 'Orqa', 'Dumba']);
+    expect([f.items.length, f.sets, f.minutes]).toEqual([m.items.length, m.sets, m.minutes]);
+    // boshqa fokuslarga ta'sir qilmaydi
+    expect(quickPick({ focus: 'upper', minutes: 30, equipment: GYM, sex: 'female' })).toEqual(quickPick({ focus: 'upper', minutes: 30, equipment: GYM }));
+  });
+  it('jihozsiz: faqat o‘z vazni bilan bajariladigan mashqlar', () => {
+    for (const focus of ['full', 'upper', 'lower', 'glutes', 'core'] as const) {
+      const p = quickPick({ focus, minutes: 30, equipment: [] });
+      expect(p.items.length, focus).toBeGreaterThan(0);
+      expect(p.items.every((x) => x.ex.equipment.length === 0 && !x.ex.equipmentAny), focus).toBe(true);
+    }
+  });
 });

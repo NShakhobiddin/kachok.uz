@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { MuscleAtlas } from '../components/MuscleAtlas';
 import { MusclePicker, PICKER_START } from '../components/MusclePicker';
+import { SetsHub } from '../components/SetsHub';
 import { RiskTag } from '../components/Safety';
 import { OfflineBanner } from '../components/States';
 import { Icon } from '../components/ui/Icon';
@@ -30,9 +31,16 @@ const AREAS: { k: string; label: string; muscles: MuscleId[] }[] = [
   { k: 'core', label: 'Press', muscles: ['abs', 'obliques'] },
 ];
 
+/** Mashqlar ro'yxati filtrlari — URL'da shulardan biri bo'lsa, bo'lim ko'rsatilmagan eski havola ham ro'yxatni ochadi */
+const EX_PARAMS = ['q', 'cat', 'area', 'view', 'mm', 'mine', 'safe', 'n'];
+type Tab = 'sets' | 'exercises' | 'muscles' | 'lessons';
+const TAB_TITLE: Record<Tab, string> = { sets: 'To‘plamlar', exercises: 'Mashqlar', muscles: 'Mushaklar', lessons: 'Darslar' };
+
 export default function Library() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'lessons' ? 'lessons' : params.get('tab') === 'muscles' ? 'muscles' : 'exercises';
+  const raw = params.get('tab');
+  // birinchi oyna — tayyor to'plamlar; mashqlar ro'yxati — ?tab=exercises
+  const tab: Tab = raw === 'lessons' || raw === 'muscles' || raw === 'exercises' ? raw : EX_PARAMS.some((k) => params.has(k)) ? 'exercises' : 'sets';
   // «Mushakka bosing» o'z sarlavhasi bilan (guruh nomi) — ekranga sig'ishi uchun sahifa sarlavhasi va bo'limlar yashiriladi
   const picker = tab === 'exercises' && params.get('view') === 'mushak';
   return (
@@ -42,22 +50,18 @@ export default function Library() {
       ) : (
         <>
           <div className="page-head">
-            <h1 className="display">{tab === 'lessons' ? 'Darslar' : tab === 'muscles' ? 'Mushaklar' : 'Mashqlar'}</h1>
+            <h1 className="display">{TAB_TITLE[tab]}</h1>
           </div>
-          {tab === 'exercises' && <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />}
+          {tab !== 'lessons' && tab !== 'muscles' && <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />}
           <Segmented
             label="Bo‘lim"
             value={tab}
-            onChange={(v) => setParams(v === 'exercises' ? {} : { tab: v })}
-            options={[
-              { value: 'exercises', label: 'Mashqlar' },
-              { value: 'muscles', label: 'Mushaklar' },
-              { value: 'lessons', label: 'Darsliklar' },
-            ]}
+            onChange={(v) => setParams(v === 'sets' ? {} : { tab: v })}
+            options={(Object.keys(TAB_TITLE) as Tab[]).map((value) => ({ value, label: TAB_TITLE[value] }))}
           />
         </>
       )}
-      <div className={picker ? undefined : 'mt-16'}>{tab === 'lessons' ? <Lessons /> : tab === 'muscles' ? <MuscleAtlas /> : <Exercises />}</div>
+      <div className={picker ? undefined : 'mt-16'}>{tab === 'lessons' ? <Lessons /> : tab === 'muscles' ? <MuscleAtlas /> : tab === 'sets' ? <SetsHub /> : <Exercises />}</div>
     </div>
   );
 }
@@ -83,6 +87,8 @@ function Exercises() {
         const n = new URLSearchParams(prev);
         for (const [k, v] of Object.entries(next)) if (v === null) n.delete(k);
         else n.set(k, v);
+        // bo'lim URL'da qolsin: filtr tozalanganda «To‘plamlar»ga sakrab ketmasin
+        n.set('tab', 'exercises');
         return n;
       },
       { replace: true },
@@ -128,18 +134,6 @@ function Exercises() {
 
   return (
     <div className="stack gap-12">
-      <Link to="/routines" className="card tight row gap-12" style={{ color: 'inherit' }}>
-        <span className="lib-safety-ico" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-          <Icon name="home" />
-        </span>
-        <span className="grow" style={{ minWidth: 0 }}>
-          <b className="small" style={{ display: 'block' }}>
-            Uyda mashq va cho‘zilish
-          </b>
-          <span className="tiny muted">Tayyor mashg‘ulotlar: dumba, qorin, qomat · taymerli cho‘zilish</span>
-        </span>
-        <Icon name="right" size={18} style={{ color: 'var(--text-3)' }} />
-      </Link>
       <Link to="/safety" className="card tight row gap-12" style={{ color: 'inherit' }}>
         <span className="lib-safety-ico">
           <Icon name="shield" />

@@ -1,84 +1,44 @@
+// Tayyor to'plam sahifasi (/routine/:id): mashqlar foydalanuvchining jihozi va cheklovlariga moslab ko'rsatiladi, «Boshlash» —
+// oddiy mashg'ulot (cho'zilish — taymerli rejim). Foydalanuvchining o'z to'plami ham shu manzilda ochiladi: nomi, mashqlari
+// va tartibi tahrirlanadi. /routines — endi faqat haftalik tayyor dasturlar; to'plamlar «Mashqlar → To‘plamlar»da.
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { DayEditor } from '../components/DayEditor';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { NotFound } from '../components/NotFound';
+import { NeedTags, SET_LEVEL, eqName } from '../components/SetsHub';
 import { Icon } from '../components/ui/Icon';
-import { Segmented } from '../components/ui/controls';
 import { Sheet } from '../components/ui/Sheet';
+import { EXERCISE_MAP } from '../data/exercises';
 import { PROGRAM_TEMPLATES, isCurrentTemplate, recommendTemplates, templatePatch, type ProgramTemplate } from '../data/programTemplates';
-import { EQUIPMENT } from '../data/catalog';
-import { ROUTINES, ROUTINE_MAP, holdSec, routineExercises, routineMinutes, type Routine, type RoutineItem } from '../data/routines';
+import { ROUTINE_MAP, holdSec, routineMinutes, type Routine } from '../data/routines';
+import { manualPlanned, swapPlanned } from '../engine/program';
+import { fmtDose, inMinutes } from '../engine/progression';
+import { personalSafety } from '../engine/safety';
 import { isoDate } from '../lib/date';
+import { fx } from '../lib/fx';
+import { CAT_INFO, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, copyOfRoutine, isSetCat, myRoutineExercises, myRoutineMinutes, routineRows } from '../lib/sets';
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
-import type { Exercise, PlannedExercise } from '../types';
-import { fx } from '../lib/fx';
+import type { Exercise, MyRoutine, PlannedExercise } from '../types';
 
-const LEVEL = ['', 'Oson', 'O‘rta'];
-const eqName = (id: string) => EQUIPMENT.find((e) => e.id === id)?.name ?? id;
-
-type Tab = 'home' | 'health' | 'stretch' | 'programs';
-const TAB_INFO: Record<Tab, { title: string; text: string }> = {
-  home: { title: 'Uyda mashq', text: 'Kam jihoz bilan: dumba, son, qorin va qaddi-qomat uchun. Setlar odatdagi mashg‘ulot kabi yoziladi va natijalaringizda ko‘rinadi.' },
-  health: {
-    title: 'Sog‘liq uchun',
-    text: 'Shifokor va fizioterapevtlar tavsiyasiga asoslangan to‘plamlar. Har birida manba, kimga mumkin emasligi va qachon to‘xtash kerakligi yozilgan. Ular davolash o‘rnini bosmaydi — shifokoringiz bilan kelishing.',
-  },
-  stretch: { title: 'Cho‘zilish', text: 'Taymer bilan, gilamcha ustida. Har pozada sekin nafas oling: og‘riq emas, yoqimli tortilish (10 balldan 4–6).' },
-  programs: { title: 'Tayyor dasturlar', text: 'Mashhur murabbiy va tadqiqotchilar uslubidagi haftalik rejalar. Tanlasangiz, mashqlar jihozingiz, darajangiz va cheklovlaringizga qarab tuziladi.' },
-};
-
-/** Tayyor mashg'ulotlar: uyda, sog'liq uchun, cho'zilish va haftalik dasturlar */
+/** Haftalik tayyor dasturlar. Avvalgi bo'limlar (uyda, sog'liq, cho'zilish) «To‘plamlar»ga ko'chgan — eski havolalar o'sha yerga yo'naltiriladi */
 export default function Routines() {
-  const [params, setParams] = useSearchParams();
-  const raw = params.get('tab');
-  const tab: Tab = raw === 'stretch' || raw === 'health' || raw === 'programs' ? raw : 'home';
-  const back = useBack('/');
-  const stretchLog = useStore((s) => s.stretchLog);
-  const weekMin = useMemo(() => {
-    const from = new Date();
-    from.setDate(from.getDate() - 6);
-    const f = isoDate(from);
-    return Math.round(Object.entries(stretchLog).reduce((a, [d, m]) => (d >= f ? a + m : a), 0));
-  }, [stretchLog]);
-  const list = ROUTINES.filter((r) => r.kind === tab);
+  const [params] = useSearchParams();
+  const tab = params.get('tab');
+  const back = useBack('/library');
+  if (tab !== 'programs') return <Navigate to={isSetCat(tab) ? `/library?set=${tab}` : '/library'} replace />;
   return (
     <div className="page">
       <div className="back-bar">
         <button className="icon-btn" onClick={back} aria-label="Orqaga">
           <Icon name="left" />
         </button>
-        <span className="eyebrow">Tayyor mashg‘ulotlar</span>
+        <span className="eyebrow">Haftalik reja</span>
       </div>
-      <h1 className="display">{TAB_INFO[tab].title}</h1>
-      <div className="mt-12" />
-      <Segmented
-        label="Bo‘lim"
-        value={tab}
-        onChange={(v) => setParams(v === 'home' ? {} : { tab: v }, { replace: true })}
-        options={[
-          { value: 'home', label: 'Uyda' },
-          { value: 'health', label: 'Sog‘liq' },
-          { value: 'stretch', label: 'Cho‘zilish' },
-          { value: 'programs', label: 'Dasturlar' },
-        ]}
-      />
-      <p className="small muted mt-12">{TAB_INFO[tab].text}</p>
-      {tab === 'stretch' && weekMin > 0 && (
-        <div className="notice info mt-12">
-          <Icon name="check" />
-          <span>Shu hafta cho‘zilish: {weekMin} daqiqa</span>
-        </div>
-      )}
-      {tab === 'programs' ? (
-        <ProgramList />
-      ) : (
-        <div className="stack gap-12 mt-16">
-          {list.map((r) => (
-            <RoutineCard key={r.id} r={r} />
-          ))}
-        </div>
-      )}
+      <h1 className="display">Tayyor dasturlar</h1>
+      <p className="small muted mt-12">Mashhur murabbiy va tadqiqotchilar uslubidagi haftalik rejalar. Tanlasangiz, mashqlar jihozingiz, darajangiz va cheklovlaringizga qarab tuziladi.</p>
+      <ProgramList />
     </div>
   );
 }
@@ -168,81 +128,65 @@ function ProgramList() {
   );
 }
 
-function RoutineCard({ r }: { r: Routine }) {
-  const equipment = useStore((s) => s.profile?.equipment);
-  const items = routineExercises(r);
-  const missing = equipment ? r.needs.filter((n) => !equipment.includes(n)) : [];
-  return (
-    <Link to={`/routine/${r.id}`} className="card stack gap-10" style={{ color: 'inherit' }}>
-      <div className="row between gap-8" style={{ alignItems: 'flex-start' }}>
-        <b style={{ lineHeight: 1.25 }}>{r.title}</b>
-        <span className="tag num" style={{ flex: 'none' }}>
-          <Icon name="clock" size={12} /> {routineMinutes(r)} daq
-        </span>
-      </div>
-      {r.health && <span className="small strong" style={{ color: 'var(--accent)' }}>{r.health.condition}</span>}
-      <p className="small muted clamp-2">{r.about}</p>
-      {r.health && <span className="tiny faint clamp-2">Asos: {r.health.source}</span>}
-      <div className="row gap-6" style={{ overflow: 'hidden' }}>
-        {items.slice(0, 6).map(({ ex }) => (
-          <ExerciseThumb key={ex.id} ex={ex} size={44} />
-        ))}
-      </div>
-      <div className="row wrap gap-6">
-        <span className="tag">{items.length} ta {r.kind === 'stretch' ? 'poza' : 'mashq'}</span>
-        <span className="tag">{LEVEL[r.level]}</span>
-        {r.needs.length === 0 && <span className="tag">Jihozsiz</span>}
-        {r.needs.map((n) => (
-          <span key={n} className="tag" style={missing.includes(n) ? { color: 'var(--yellow)', background: 'var(--yellow-soft)', borderColor: 'transparent' } : undefined}>
-            {eqName(n)}
-          </span>
-        ))}
-      </div>
-    </Link>
-  );
+const range = (a: number, b: number) => (a === b ? `${a}` : `${a}–${b}`);
+/** Dam: «45 s», «1,5 daq», «2 daq» */
+const restLabel = (s: number) => (s < 60 ? `${s} s` : `${String(Math.round(s / 6) / 10).replace('.', ',')} daq`);
+/** Mashqning me'yori: «3 × 10–12», «2 × 30–45 s», «30 daqiqa», «3 × 12 · har tomonga» */
+function dose(pe: PlannedExercise, ex: Exercise) {
+  if (inMinutes(ex)) return `${pe.sets > 1 ? `${pe.sets} × ` : ''}${fmtDose(ex, pe.repMin, pe.repMax)}`;
+  return `${pe.sets} × ${range(pe.repMin, pe.repMax)}${ex.timed ? ' s' : ''}${ex.unilateral ? ' · har tomonga' : ''}`;
 }
 
-/** Mashqning shu mashg'ulotdagi me'yori: "3 × 10–12", "2 × 30–45 s", "30 s · har tomonga" */
-function dose(r: Routine, item: RoutineItem, ex: Exercise) {
-  if (r.kind === 'stretch') return `${holdSec(item, ex)} s${ex.perSide ? ' · har tomonga' : ''}`;
-  const [a, b] = item.reps ?? [10, 12];
-  return `${item.sets ?? 3} × ${a === b ? a : `${a}–${b}`}${ex.timed ? ' s' : ''}${ex.unilateral ? ' · har tomonga' : ''}`;
-}
-
-/** Bitta tayyor mashg'ulot: mashqlar ro'yxati va boshlash */
+/** /routine/:id — tayyor to'plam yoki foydalanuvchining o'z to'plami */
 export function RoutineView() {
   const { id = '' } = useParams();
+  const mine = useStore((s) => (Object.prototype.hasOwnProperty.call(s.myRoutines, id) ? s.myRoutines[id] : undefined));
   const r = ROUTINE_MAP[id];
+  if (r) return <PresetView r={r} />;
+  if (mine) return <MyView m={mine} />;
+  return <NotFound text="To‘plam topilmadi" />;
+}
+
+/** Tayyor to'plam: mashqlar ro'yxati va boshlash */
+function PresetView({ r }: { r: Routine }) {
   const nav = useNavigate();
-  const back = useBack(`/routines${r && r.kind !== 'home' ? `?tab=${r.kind}` : ''}`);
+  const back = useBack(`/library?set=${r.kind}`);
   const seenNotes = useStore((s) => s.seenNotes);
   const markNote = useStore((s) => s.markNote);
   const [ack, setAck] = useState(false);
   const active = useStore((s) => s.active);
-  const equipment = useStore((s) => s.profile?.equipment);
+  const profile = useStore((s) => s.profile);
+  const myRoutines = useStore((s) => s.myRoutines);
+  const saveMyRoutine = useStore((s) => s.saveMyRoutine);
   const startWorkout = useStore((s) => s.startWorkout);
   const readiness = useStore((s) => s.readiness[isoDate()]);
-  if (!r) return <NotFound text="Mashg‘ulot topilmadi" />;
-  const items = routineExercises(r);
-  const missing = equipment ? r.needs.filter((n) => !equipment.includes(n)) : [];
-  const busy = r.kind !== 'stretch' && !!active;
+  const rows = useMemo(() => routineRows(r, profile), [r, profile]);
+  const stretch = r.kind === 'stretch';
+  const missing = profile && r.kind !== 'gym' ? r.needs.filter((n) => !profile.equipment.includes(n)) : [];
+  const swapped = rows.filter((x) => x.from).length;
+  const noGear = rows.filter((x) => x.blocked === 'equipment').length;
+  const injuries = profile?.injuries ?? [];
+  const plan = rows.filter((x) => x.blocked !== 'injury').map((x) => x.pe);
+  // dam hamma mashqda bir xil bo'lsa — sarlavhada, aks holda har qatorda
+  const rests = new Set(plan.map((pe) => pe.restSec));
+  const oneRest = rests.size === 1 ? plan[0].restSec : null;
+  const busy = !stretch && !!active;
   const h = r.health;
   // sog'liq to'plamida: birinchi marta ogohlantirishlar o'qilganini tasdiqlash
   const acked = !h || ack || seenNotes.includes(`health-ack:${r.id}`);
+  // cho'zilish (taymerli) va sog'liq (shifokor tavsiyasi) to'plamlaridan nusxa olinmaydi
+  const copyable = !stretch && !h && !!profile;
+  const full = Object.keys(myRoutines).length >= MAX_MY_ROUTINES;
 
   const start = () => {
-    if (r.kind === 'stretch') return nav(`/stretch/${r.id}`);
-    const plan: PlannedExercise[] = items.map(({ item, ex }) => ({
-      exerciseId: ex.id,
-      sets: item.sets ?? 3,
-      repMin: item.reps?.[0] ?? 10,
-      repMax: item.reps?.[1] ?? 12,
-      rir: 2,
-      restSec: r.rest ?? 45,
-    }));
+    if (stretch) return nav(`/stretch/${r.id}`);
     fx('start');
     startWorkout(null, plan, readiness, undefined, r.title);
     nav('/workout');
+  };
+  const copy = () => {
+    const m = copyOfRoutine(r, profile, Object.values(myRoutines));
+    if (saveMyRoutine(m)) nav(`/routine/${m.id}`);
   };
 
   return (
@@ -251,7 +195,7 @@ export function RoutineView() {
         <button className="icon-btn" onClick={back} aria-label="Orqaga">
           <Icon name="left" />
         </button>
-        <span className="eyebrow">{TAB_INFO[r.kind].title}</span>
+        <span className="eyebrow">{CAT_INFO[r.kind].title}</span>
       </div>
       <h1 className="display display-l">{r.title}</h1>
       <p className="muted mt-8">{r.about}</p>
@@ -259,9 +203,10 @@ export function RoutineView() {
         <span className="tag num">
           <Icon name="clock" size={12} /> ~{routineMinutes(r)} daqiqa
         </span>
-        <span className="tag">{LEVEL[r.level]}</span>
-        {r.needs.length === 0 ? <span className="tag">Jihozsiz</span> : r.needs.map((n) => <span key={n} className="tag">{eqName(n)}</span>)}
+        <span className="tag">{SET_LEVEL[r.level]}</span>
+        <NeedTags r={r} />
       </div>
+      {r.basis && <p className="tiny faint mt-12">Asos: {r.basis}</p>}
 
       {h && <HealthBlock h={h} />}
 
@@ -273,21 +218,56 @@ export function RoutineView() {
           </span>
         </div>
       )}
+      {swapped > 0 && (
+        <div className="notice info mt-12">
+          <Icon name="swap" />
+          <span>{swapped} ta mashq {r.kind === 'gym' ? 'zalingizdagi jihoz va cheklovlaringizga' : 'cheklovlaringizga'} qarab eng yaqin muqobiliga almashtirildi.</span>
+        </div>
+      )}
+      {noGear > 0 && (
+        <div className="notice warn mt-12">
+          <Icon name="info" />
+          <span>
+            {noGear} ta mashq uchun jihozingiz yo‘q va o‘xshash muqobili topilmadi. Zalda bajaring yoki nusxa olib, o‘sha mashqlarni o‘zingiz almashtiring.{' '}
+            <Link to="/library?set=home">Uyda bajariladigan to‘plamlar</Link>
+          </span>
+        </div>
+      )}
 
       <section className="section">
         <div className="section-head">
-          <h2>{r.kind === 'stretch' ? 'Pozalar' : 'Mashqlar'}</h2>
-          {r.kind !== 'stretch' && <span className="small muted">setlar orasida {r.rest ?? 45} s dam</span>}
+          <h2>{stretch ? 'Pozalar' : 'Mashqlar'}</h2>
+          {!stretch && oneRest !== null && <span className="small muted">setlar orasida {restLabel(oneRest)} dam</span>}
         </div>
         <div className="stack gap-8">
-          {items.map(({ item, ex }, i) => (
-            <Link key={`${ex.id}-${i}`} to={`/exercise/${ex.id}`} className="card tight row gap-12" style={{ color: 'inherit' }}>
+          {rows.map(({ item, ex, from, blocked, pe }, i) => (
+            <Link key={`${ex.id}-${i}`} to={`/exercise/${ex.id}`} className="card tight row gap-12" style={{ color: 'inherit', opacity: blocked === 'injury' ? 0.6 : 1 }}>
               <ExerciseThumb ex={ex} size={60} />
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="strong" style={{ lineHeight: 1.25 }}>
                   {i + 1}. {ex.name}
                 </div>
-                <div className="small muted num mt-4">{dose(r, item, ex)}</div>
+                <div className="small muted num mt-4">
+                  {stretch ? `${holdSec(item, ex)} s${ex.perSide ? ' · har tomonga' : ''}` : dose(pe, ex)}
+                  {!stretch && oneRest === null && ` · dam ${restLabel(pe.restSec)}`}
+                  {pe.scheme === 'linear' && ' · har safar vazn qo‘shiladi'}
+                </div>
+                {from && <div className="tiny faint mt-4">«{from.name}» o‘rniga</div>}
+                {blocked === 'equipment' && (
+                  <div className="tiny mt-4" style={{ color: 'var(--yellow)' }}>
+                    Jihozlaringiz ro‘yxatida yo‘q
+                  </div>
+                )}
+                {blocked === 'injury' && (
+                  <div className="tiny mt-4" style={{ color: 'var(--red)' }}>
+                    Cheklovingizga mos emas — o‘tkazib yuboriladi
+                  </div>
+                )}
+                {!blocked && injuries.length > 0 && personalSafety(ex, injuries).level === 'caution' && (
+                  <div className="tiny mt-4" style={{ color: 'var(--yellow)' }}>
+                    Cheklovingiz bor — ehtiyotkorlik bilan
+                  </div>
+                )}
               </div>
               <Icon name="right" size={18} style={{ color: 'var(--text-3)' }} />
             </Link>
@@ -323,11 +303,22 @@ export function RoutineView() {
 
       {h ? (
         <p className="tiny faint mt-12">Bu to‘plam ma’lumot uchun va davolash o‘rnini bosmaydi. Og‘riq kuchaysa yoki yangi belgi paydo bo‘lsa — to‘xtating va shifokorga murojaat qiling.</p>
-      ) : r.kind === 'stretch' ? (
+      ) : stretch ? (
         <p className="tiny faint mt-12">Og‘riq, uvishish yoki karaxtlik sezsangiz — pozadan chiqing. Jarohat yoki homiladorlikda shifokor bilan maslahatlashing.</p>
+      ) : r.kind === 'cardio' ? (
+        <p className="tiny faint mt-12">Avval 3–5 daqiqa yengil isining. Bosh aylansa, ko‘krakda og‘riq yoki noodatiy hansirash bo‘lsa — darhol to‘xtating.</p>
       ) : (
         <p className="tiny faint mt-12">Har setni texnika buzilmaguncha bajaring: oxirgi 1–2 takror og‘ir, lekin toza bo‘lsin. Osonlashsa — takrorni yoki og‘irlikni oshiring.</p>
       )}
+
+      {copyable &&
+        (full ? (
+          <p className="tiny faint mt-12">O‘z to‘plamlaringiz soni chegaraga yetgan ({MAX_MY_ROUTINES} ta) — nusxa olish uchun keraksizini o‘chiring.</p>
+        ) : (
+          <button className="btn btn-ghost btn-block mt-12" onClick={copy}>
+            <Icon name="edit" size={18} /> Nusxa olib o‘zgartirish
+          </button>
+        ))}
 
       <div className="sticky-cta">
         {busy ? (
@@ -348,11 +339,170 @@ export function RoutineView() {
             <span className="small">«Avval shifokor bilan» bandidagi holatlar menda yo‘q yoki shifokor ruxsat bergan; «Darhol to‘xtating» belgilarini o‘qidim.</span>
           </label>
         ) : (
-          <button className="btn btn-primary btn-xl btn-block" onClick={start}>
+          <button className="btn btn-primary btn-xl btn-block" onClick={start} disabled={!stretch && plan.length === 0}>
             <Icon name="play" size={18} /> Boshlash
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Foydalanuvchining o'z to'plami: nom, mashqlar (almashtirish, set va takror, tartib, o'chirish, qo'shish) va boshlash */
+function MyView({ m }: { m: MyRoutine }) {
+  const nav = useNavigate();
+  const back = useBack('/library?set=mine');
+  const profile = useStore((s) => s.profile);
+  const active = useStore((s) => s.active);
+  const saveMyRoutine = useStore((s) => s.saveMyRoutine);
+  const removeMyRoutine = useStore((s) => s.removeMyRoutine);
+  const startWorkout = useStore((s) => s.startWorkout);
+  const readiness = useStore((s) => s.readiness[isoDate()]);
+  const [renaming, setRenaming] = useState(false);
+  const [name, setName] = useState(m.title);
+  const [removing, setRemoving] = useState(false);
+  const items = myRoutineExercises(m);
+  const from = m.from ? ROUTINE_MAP[m.from] : undefined;
+  // bir bosishda bir nechta mashq qo'shilganda har biri oxirgi saqlangan holat ustiga yoziladi
+  const update = (fn: (list: PlannedExercise[]) => PlannedExercise[]) => {
+    const cur = useStore.getState().myRoutines[m.id];
+    if (cur) saveMyRoutine({ ...cur, exercises: fn(cur.exercises) });
+  };
+
+  const start = () => {
+    fx('start');
+    startWorkout(null, items.map((x) => x.pe), readiness, undefined, m.title);
+    nav('/workout');
+  };
+
+  return (
+    <div className="page">
+      <div className="back-bar">
+        <button className="icon-btn" onClick={back} aria-label="Orqaga">
+          <Icon name="left" />
+        </button>
+        <span className="eyebrow grow">Mening to‘plamim</span>
+        <button className="icon-btn" onClick={() => (setName(m.title), setRenaming(true))} aria-label="Nomini o‘zgartirish">
+          <Icon name="edit" size={20} />
+        </button>
+        <button className="icon-btn" onClick={() => setRemoving(true)} aria-label="To‘plamni o‘chirish">
+          <Icon name="trash" size={20} />
+        </button>
+      </div>
+      <h1 className="display display-l">{m.title}</h1>
+      <div className="row wrap gap-6 mt-12">
+        {items.length > 0 && (
+          <span className="tag num">
+            <Icon name="clock" size={12} /> ~{myRoutineMinutes(m)} daqiqa
+          </span>
+        )}
+        <span className="tag num">{items.length} ta mashq</span>
+      </div>
+      {from && (
+        <p className="tiny faint mt-12">
+          Asosi: <Link to={`/routine/${from.id}`}>{from.title}</Link>
+        </p>
+      )}
+
+      <section className="section">
+        <div className="section-head">
+          <h2>Mashqlar</h2>
+          {m.exercises.length >= MAX_MY_EXERCISES && <span className="small muted">eng ko‘pi {MAX_MY_EXERCISES} ta</span>}
+        </div>
+        {profile ? (
+          <DayEditor
+            day={{ id: m.id, title: m.title, focus: '', weekday: 0, exercises: m.exercises, estMin: 0 }}
+            profile={profile}
+            emptyText="To‘plam hali bo‘sh — mashqlarni tanlang."
+            canAdd={m.exercises.length < MAX_MY_EXERCISES}
+            onSwap={(i, exId) => update((list) => list.map((pe, k) => (k === i && EXERCISE_MAP[exId] ? swapPlanned(pe, EXERCISE_MAP[exId], profile) : pe)))}
+            onUpdate={(i, patch) => update((list) => list.map((pe, k) => (k === i ? { ...pe, ...patch } : pe)))}
+            onRemove={(i) => update((list) => list.filter((_, k) => k !== i))}
+            onAdd={(exId) => update((list) => (EXERCISE_MAP[exId] ? [...list, manualPlanned(EXERCISE_MAP[exId], profile)] : list))}
+            onMove={(i, d) =>
+              update((list) => {
+                const j = i + d;
+                if (j < 0 || j >= list.length) return list;
+                const next = [...list];
+                [next[i], next[j]] = [next[j], next[i]];
+                return next;
+              })
+            }
+          />
+        ) : (
+          <div className="stack gap-8">
+            {items.map(({ pe, ex }, i) => (
+              <Link key={`${ex.id}-${i}`} to={`/exercise/${ex.id}`} className="card tight row gap-12" style={{ color: 'inherit' }}>
+                <ExerciseThumb ex={ex} size={60} />
+                <div className="grow" style={{ minWidth: 0 }}>
+                  <div className="strong" style={{ lineHeight: 1.25 }}>
+                    {i + 1}. {ex.name}
+                  </div>
+                  <div className="small muted num mt-4">{dose(pe, ex)}</div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+      <p className="tiny faint mt-12">Qalamcha — set, takror, dam va ro‘yxatdagi o‘rni; ikki tomonlama strelka — mashqni muqobiliga almashtirish. O‘zgarishlar darhol saqlanadi.</p>
+
+      {items.length > 0 && (
+        <div className="sticky-cta">
+          {active ? (
+            <Link to="/workout" className="btn btn-primary btn-xl btn-block">
+              Tugallanmagan mashg‘ulotni davom ettirish
+            </Link>
+          ) : (
+            <button className="btn btn-primary btn-xl btn-block" onClick={start}>
+              <Icon name="play" size={18} /> Boshlash
+            </button>
+          )}
+        </div>
+      )}
+
+      <Sheet open={renaming} onClose={() => setRenaming(false)} label="To‘plam nomi">
+        {renaming && (
+          <form
+            className="stack gap-12"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (name.trim()) saveMyRoutine({ ...m, title: name });
+              setRenaming(false);
+            }}
+          >
+            <h3 className="title">To‘plam nomi</h3>
+            <input className="input" value={name} maxLength={MY_TITLE_MAX} onChange={(e) => setName(e.target.value)} aria-label="To‘plam nomi" autoFocus />
+            <button className="btn btn-primary btn-block" disabled={!name.trim()}>
+              Saqlash
+            </button>
+          </form>
+        )}
+      </Sheet>
+
+      <Sheet open={removing} onClose={() => setRemoving(false)} label="To‘plamni o‘chirish">
+        {removing && (
+          <div className="stack gap-12">
+            <h3 className="title">«{m.title}» o‘chirilsinmi?</h3>
+            <p className="small muted">To‘plam ro‘yxatdan olib tashlanadi. Shu to‘plam bilan qilingan mashg‘ulotlar tarixda qoladi.</p>
+            <div className="row gap-8">
+              <button className="btn btn-secondary grow" onClick={() => setRemoving(false)}>
+                Bekor qilish
+              </button>
+              <button
+                className="btn btn-danger grow"
+                onClick={() => {
+                  setRemoving(false);
+                  removeMyRoutine(m.id);
+                  nav('/library?set=mine', { replace: true });
+                }}
+              >
+                O‘chirish
+              </button>
+            </div>
+          </div>
+        )}
+      </Sheet>
     </div>
   );
 }

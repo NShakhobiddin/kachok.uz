@@ -7801,6 +7801,16 @@ ol.steps li::before {
   font-weight: 700;
   color: var(--text-2);
 }
+.qk-acts {
+  display: flex;
+  justify-content: center;
+}
+.qk-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+}
 .qk-go {
   position: fixed;
   left: 50%;
@@ -8847,4 +8857,100 @@ ol.steps li::before {
   content: '';
   position: absolute;
   inset: -7px 0;
+}
+
+/* ---------- To‘plamlar (Mashqlar → To‘plamlar): javon sarlavhasi, plitka, bo‘sh holat ---------- */
+.set-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+.set-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.set-head h2 {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.set-more {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-left: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.set-tile {
+  width: 236px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: inherit;
+  text-align: left;
+  transition: transform 0.12s var(--ease-out);
+}
+.set-tile:active {
+  transform: scale(0.98);
+}
+.set-tile b {
+  font-size: 15px;
+  line-height: 1.25;
+  min-height: 2.5em;
+}
+.set-thumbs {
+  display: flex;
+  gap: 6px;
+  min-height: 46px;
+}
+.set-meta {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.set-tile.set-new {
+  width: 132px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  background: transparent;
+  border: 1px dashed var(--line-2);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+.set-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px dashed var(--line-2);
+}
+/* to‘rt bo‘limli tanlagich (To‘plamlar · Mashqlar · Mushaklar · Darslar) tor ekranda ham sig‘sin */
+.segmented button {
+  min-width: 0;
+  padding: 0 2px;
+}
+@media (max-width: 360px) {
+  .segmented:has(> :nth-child(4)) button {
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
 }

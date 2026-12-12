@@ -4,7 +4,7 @@ import { clampKcalAdjust } from '../engine/nutrition';
 import { GROUP_ORDER } from '../data/catalog';
 import type { WeekMoves } from '../engine/today';
 import type { ActiveWorkout, DayTargets } from './useStore';
-import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
+import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
 
 type Obj = Record<string, unknown>;
 export const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -35,6 +35,7 @@ export const BACKUP_KEYS = [
   'settings',
   'exNotes',
   'goals',
+  'myRoutines',
 ] as const;
 
 export const DEFAULT_SETTINGS = { sound: true, vibrate: true, showRir: true, barKg: 20 };
@@ -197,6 +198,39 @@ const goalRecord = (v: Obj) =>
     }),
   ) as Record<string, UserGoal>;
 
+/** o'z to'plamlari chegarasi: bulutdagi meta hujjati 256 KB dan oshmasin (50 × 30 mashq ≈ 150 KB dan kam) */
+export const MAX_MY_ROUTINES = 50;
+export const MAX_MY_EXERCISES = 30;
+export const MY_TITLE_MAX = 60;
+
+/** O'z to'plamlari: faqat to'g'ri tuzilganlari; nom, to'plamlar va mashqlar soni chegaralanadi (bulutdagi buzuq nusxa sahifani yiqitmasin) */
+export function sanitizeMyRoutines(v: unknown): Record<string, MyRoutine> {
+  if (!isObj(v)) return {};
+  return Object.fromEntries(
+    Object.entries(v)
+      .flatMap(([id, r]): [string, MyRoutine][] => {
+        if (!isObj(r) || !isStr(r.title) || !Array.isArray(r.exercises)) return [];
+        const exercises = r.exercises
+          .map(sanitizePlanned)
+          .filter((x): x is PlannedExercise => !!x && x.sets >= 1 && x.repMin >= 1 && x.repMax >= x.repMin)
+          .slice(0, MAX_MY_EXERCISES)
+          .map(({ exerciseId, sets, repMin, repMax, rir, restSec, note, scheme }) => ({
+            exerciseId,
+            sets: Math.min(20, Math.round(sets)),
+            repMin,
+            repMax,
+            rir,
+            restSec,
+            ...(isStr(note) ? { note } : {}),
+            ...(scheme ? { scheme } : {}),
+          }));
+        const createdAt = isStr(r.createdAt) ? r.createdAt : new Date().toISOString();
+        return [[id, { id, title: r.title.trim().slice(0, MY_TITLE_MAX) || 'Mening to‘plamim', exercises, createdAt, updatedAt: isStr(r.updatedAt) ? r.updatedAt : createdAt, ...(isStr(r.from) ? { from: r.from } : {}) }]];
+      })
+      .slice(0, MAX_MY_ROUTINES),
+  );
+}
+
 export function sanitizeSettings(v: unknown) {
   const s = isObj(v) ? v : {};
   return {
@@ -228,6 +262,7 @@ export interface BackupData {
   settings: ReturnType<typeof sanitizeSettings>;
   exNotes: Record<string, string>;
   goals: Record<string, UserGoal>;
+  myRoutines: Record<string, MyRoutine>;
 }
 
 /**
@@ -290,6 +325,7 @@ export function sanitizeData(d: unknown, strict = true): { data: BackupData; dro
       settings: sanitizeSettings(d.settings),
       exNotes: rec('exNotes', strRecord, {}),
       goals: rec('goals', goalRecord, {}),
+      myRoutines: rec('myRoutines', sanitizeMyRoutines, {}),
     };
     return { data, dropped };
   } catch {

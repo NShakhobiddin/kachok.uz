@@ -1,8 +1,9 @@
 // Tez mashg'ulot (GYMbos 09): fokus, vaqt va jihoz tanlanadi — ro'yxat darhol yangilanadi, «Boshqasi» aralashtiradi,
 // pastda bitta lime «Boshlash». Uzoq tanaffusdan keyin (?light=1&min=15) — yengil: har mashqdan 2 set, «charchagan» tayyorlik.
 // «O‘zim tanlayman» — erkin mashg‘ulot: mashqlarni ro‘yxatdan o‘zi belgilaydi (avval Bugun → «Hammasi» ichida edi).
-import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+// «To‘plam sifatida saqlash» — tanlangan ro'yxat «Mening to‘plamlarim»ga yoziladi (keyin tahrirlab, qayta ishlatish uchun).
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ExercisePicker } from '../components/DayEditor';
 import { READY } from '../components/DayPlan';
 import { ExerciseThumb } from '../components/ExerciseThumb';
@@ -11,13 +12,14 @@ import { Sheet } from '../components/ui/Sheet';
 import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
 import { manualPlanned } from '../engine/program';
 import { useBack } from '../lib/useBack';
-import { DUMBBELL_ONLY, FOCUS_NAME, QUICK_MINUTES, quickPick, type Focus } from '../lib/quick';
+import { DUMBBELL_ONLY, FOCI, FOCUS_NAME, QUICK_MINUTES, quickPick, type Focus } from '../lib/quick';
+import { MAX_MY_ROUTINES, hasGym, newMyRoutine, nextMyTitle } from '../lib/sets';
 import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import { fx } from '../lib/fx';
 
-const FOCI: Focus[] = ['full', 'upper', 'lower'];
-type Gear = 'gym' | 'db';
+/** jihoz: profildagi ro'yxat (zal yoki uydagi jihozlar), faqat gantel yoki jihozsiz (o'z vazni) */
+type Gear = 'mine' | 'db' | 'none';
 
 export default function Quick() {
   const nav = useNavigate();
@@ -33,15 +35,20 @@ export default function Quick() {
     const q = Number(params.get('min'));
     return (QUICK_MINUTES as readonly number[]).includes(q) ? q : 30;
   });
-  // zalda gantel bo'lmasa — faqat zal jihozlari
-  const hasDb = profile.equipment.includes('dumbbells');
-  const [gear, setGear] = useState<Gear>('gym');
+  // profilda jihoz yo'q bo'lsa — «Jihozlarim» «Jihozsiz» bilan bir xil, ko'rsatilmaydi
+  const gears: Gear[] = profile.equipment.length ? ['mine', 'db', 'none'] : ['db', 'none'];
+  const [gear, setGear] = useState<Gear>(profile.equipment.length ? 'mine' : 'none');
   const [shift, setShift] = useState(0);
   const [freeOpen, setFreeOpen] = useState(false);
+  const myRoutines = useStore((s) => s.myRoutines);
+  const saveMyRoutine = useStore((s) => s.saveMyRoutine);
+  const [savedId, setSavedId] = useState<string | null>(null);
   const pick = useMemo(
-    () => quickPick({ focus, minutes, equipment: gear === 'db' ? DUMBBELL_ONLY : profile.equipment, injuries: profile.injuries, shift }),
-    [focus, minutes, gear, profile.equipment, profile.injuries, shift],
+    () => quickPick({ focus, minutes, equipment: gear === 'db' ? DUMBBELL_ONLY : gear === 'none' ? [] : profile.equipment, injuries: profile.injuries, shift, sex: profile.sex }),
+    [focus, minutes, gear, profile.equipment, profile.injuries, profile.sex, shift],
   );
+  // ro'yxat o'zgarsa — «saqlandi» belgisi olinadi (yangi ro'yxat hali saqlanmagan)
+  useEffect(() => setSavedId(null), [pick]);
   // yengil rejim — doim 2 set; 15 daqiqada ham 2 set (3 ta mashq sig'sin)
   const sets = light ? 2 : pick.sets;
 
@@ -51,6 +58,13 @@ export default function Quick() {
     fx('start');
     startWorkout(null, items, light ? READY[0].v : t.readinessToday, undefined, light ? 'Yengil boshlash' : `Tez mashg‘ulot · ${FOCUS_NAME[focus].toLowerCase()}`);
     nav('/workout', { replace: true });
+  };
+  const save = () => {
+    const m = newMyRoutine(
+      nextMyTitle(Object.values(myRoutines), `${FOCUS_NAME[focus]} — ${pick.minutes} daq`),
+      pick.items.map(({ ex }) => ({ ...manualPlanned(ex, profile), sets })),
+    );
+    if (saveMyRoutine(m)) setSavedId(m.id);
   };
   const startFree = (ids: string[]) => {
     setFreeOpen(false);
@@ -79,12 +93,9 @@ export default function Quick() {
       <div className="qk-row c4" role="group" aria-label="Qancha vaqt">
         {QUICK_MINUTES.map((m) => seg<number>(m, minutes, setMinutes, `${m} daq`))}
       </div>
-      {hasDb && (
-        <div className="qk-row c2" role="group" aria-label="Jihoz">
-          {seg<Gear>('gym', gear, (v) => (setGear(v), setShift(0)), 'To‘liq zal')}
-          {seg<Gear>('db', gear, (v) => (setGear(v), setShift(0)), 'Faqat gantel')}
-        </div>
-      )}
+      <div className={`qk-row c${gears.length}`} role="group" aria-label="Jihoz">
+        {gears.map((g) => seg<Gear>(g, gear, (v) => (setGear(v), setShift(0)), g === 'mine' ? (hasGym(profile) ? 'To‘liq zal' : 'Jihozlarim') : g === 'db' ? 'Gantel' : 'Jihozsiz'))}
+      </div>
 
       <div className="qk-sum" aria-live="polite">
         <div>
@@ -113,7 +124,22 @@ export default function Quick() {
           </li>
         ))}
       </ul>
-      {pick.items.length === 0 && <p className="qk-none">Bu jihoz bilan mos mashq topilmadi. Boshqa qismni yoki «To‘liq zal»ni tanlang.</p>}
+      {pick.items.length === 0 && <p className="qk-none">Bu jihoz bilan mos mashq topilmadi. Boshqa qismni yoki boshqa jihozni tanlang.</p>}
+      {!light && pick.items.length > 0 && (
+        <div className="qk-acts">
+          {savedId ? (
+            <Link className="qk-own qk-saved" to={`/routine/${savedId}`}>
+              <Icon name="check" size={18} stroke={2.5} /> Saqlandi — to‘plamni ochish
+            </Link>
+          ) : (
+            Object.keys(myRoutines).length < MAX_MY_ROUTINES && (
+              <button className="qk-own" onClick={save}>
+                To‘plam sifatida saqlash
+              </button>
+            )
+          )}
+        </div>
+      )}
       {!active && !light && (
         <button className="qk-own" onClick={() => setFreeOpen(true)}>
           Mashqlarni o‘zim tanlayman

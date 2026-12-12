@@ -444,6 +444,18 @@ export interface WorkoutLog {
   deload?: boolean;
 }
 
+/** Foydalanuvchining o'z to'plami («Mashqlar» → «To‘plamlar» → «Mening to‘plamlarim»): mashqlar set/takror/dam bilan.
+ *  Bulutda id bo'yicha alohida birlashadi (maqsadlar kabi) */
+export interface MyRoutine {
+  id: string;
+  title: string;
+  exercises: PlannedExercise[];
+  createdAt: string;
+  updatedAt: string;
+  /** qaysi tayyor to'plamdan nusxa olingan (id) */
+  from?: string;
+}
+
 /** Foydalanuvchi maqsadi: kuch (taxminiy 1RM), tana vazni yoki oyiga mashg'ulotlar soni */
 export interface UserGoal {
   id: string;

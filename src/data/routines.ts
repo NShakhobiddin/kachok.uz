@@ -1,7 +1,10 @@
-// Tayyor mashg'ulotlar: uyda (kam jihoz bilan, asosan dumba, son, qorin va qomat), sog'liq uchun (shifokor va fizioterapevt
-// tavsiyalariga asoslangan) va cho'zilish.
-// Uydagi mashg'ulot oddiy mashg'ulot sifatida yoziladi (setlar, statistika); cho'zilish — taymerli rejimda.
+// Tayyor to'plamlar: zalda (butun tana, yuqori/pastki, itarish/tortish/oyoq…), uyda (kam jihoz bilan), tezkor (10–15 daqiqa),
+// kardio, sog'liq uchun (shifokor va fizioterapevt tavsiyalariga asoslangan) va cho'zilish. Ayollar uchun tuzilganlari `women` bilan belgilanadi.
+// Kuch to'plami oddiy mashg'ulot sifatida yoziladi (setlar, statistika); cho'zilish — taymerli rejimda.
+// Yangi to'plamlar (zal, ayollar, tezkor, kardio…) — routineSets.ts da; bu faylda turlar, yordamchilar va avvalgi to'plamlar.
 import { EXERCISE_MAP } from './exercises';
+import { CATALOG_ON } from './katalog';
+import { EXTRA_ROUTINES } from './routineSets';
 import type { EquipmentId, Exercise } from '../types';
 
 export interface RoutineItem {
@@ -12,6 +15,10 @@ export interface RoutineItem {
   reps?: [number, number];
   /** cho'zilish: ushlash vaqti (berilmasa — mashqdagi hold) */
   sec?: number;
+  /** shu mashq setlari orasidagi dam, soniya (berilmasa — to'plamniki) */
+  rest?: number;
+  /** 'linear' — har mashg'ulotda vazn qo'shiladi (5×5) */
+  scheme?: 'linear';
 }
 
 /** Sog'liq uchun mashg'ulot: qaysi holat, kimning tavsiyasi, kimga mumkin emas va qachon to'xtash kerak */
@@ -33,23 +40,34 @@ export interface HealthInfo {
   stretch?: string;
 }
 
+/** zal — zal jihozlari bilan; uyda — kam jihoz; tezkor — 15 daqiqagacha, jihozsiz; kardio; cho'zilish — taymerli; sog'liq — shifokor tavsiyalari */
+export type RoutineKind = 'gym' | 'home' | 'express' | 'cardio' | 'stretch' | 'health';
+/** qamrovi: tavsiya tanlash va kartadagi belgi uchun */
+export type RoutineFocus = 'full' | 'upper' | 'lower' | 'push' | 'pull' | 'glutes' | 'arms' | 'core' | 'cardio';
+
 export interface Routine {
   id: string;
-  kind: 'home' | 'stretch' | 'health';
+  kind: RoutineKind;
   /** sog'liq uchun mashg'ulotlarda */
   health?: HealthInfo;
   title: string;
   /** qisqa tavsif: kimga va nima uchun */
   about: string;
-  level: 1 | 2;
-  /** shartli jihozlar (bo'lmasa mashg'ulot baribir ochiladi, kartada belgi chiqadi) */
+  level: 1 | 2 | 3;
+  /** shartli jihozlar (bo'lmasa mashg'ulot baribir ochiladi, kartada belgi chiqadi). Zal to'plamida bo'sh: mashqlar
+   *  foydalanuvchining zalidagi jihozga qarab almashadi (lib/sets.ts → adaptRoutine) */
   needs: EquipmentId[];
   items: RoutineItem[];
-  /** uyda: setlar orasidagi dam (soniya) */
+  /** setlar orasidagi dam (soniya) */
   rest?: number;
+  /** ayollar uchun tuzilgan: «Ayollar» toifasida ham chiqadi, ayol profilida birinchi tavsiya qilinadi */
+  women?: boolean;
+  /** asos: qaysi tavsiya, tadqiqot yoki uslub bo'yicha */
+  basis?: string;
+  focus?: RoutineFocus;
 }
 
-export const ROUTINES: Routine[] = [
+const BASE_ROUTINES: Routine[] = [
   /* ===================== SOG'LIQ UCHUN ===================== */
   {
     id: 'health-back',
@@ -87,6 +105,7 @@ export const ROUTINES: Routine[] = [
   {
     id: 'health-pregnancy',
     kind: 'health',
+    women: true,
     title: 'Homiladorlikda: kuch va qulaylik',
     about: 'Bel og‘rig‘i, shish va charchoqni kamaytiradi, tug‘ruqqa tayyorlaydi. Chalqancha yotib bajariladigan mashqlarsiz — 2–3-trimestrga mos.',
     level: 1,
@@ -132,6 +151,7 @@ export const ROUTINES: Routine[] = [
   {
     id: 'health-postpartum',
     kind: 'health',
+    women: true,
     title: 'Tug‘ruqdan keyin: tos tubi va qorin',
     about: 'Tos tubi va qorinning chuqur mushaklarini tiklaydi, belni qo‘llab-quvvatlaydi. Krunch va plankasiz — qorin mushaklari ajralgan (diastaz) bo‘lsa ham xavfsiz boshlanish.',
     level: 1,
@@ -247,6 +267,8 @@ export const ROUTINES: Routine[] = [
   {
     id: 'home-glutes',
     kind: 'home',
+    focus: 'glutes',
+    women: true,
     title: 'Dumba va son — jihozsiz',
     about: 'Dumba va sonni shakllantirish uchun asosiy uy mashg‘uloti: o‘tirish, hamla, ko‘prik va dumbaning yon mushagi uchun mashqlar.',
     level: 1,
@@ -264,6 +286,8 @@ export const ROUTINES: Routine[] = [
   {
     id: 'home-band-glutes',
     kind: 'home',
+    focus: 'glutes',
+    women: true,
     title: 'Mini-lenta bilan dumba',
     about: 'Halqa lenta dumbaning yon (o‘rta) mushagini ham ishlatadi — son va tos chizig‘i shakli uchun. Uyda ham, zalda ham bo‘ladi.',
     level: 1,
@@ -280,6 +304,7 @@ export const ROUTINES: Routine[] = [
   {
     id: 'home-beginner',
     kind: 'home',
+    focus: 'full',
     title: 'Butun tana — yangi boshlovchilar',
     about: 'Jihozsiz: oyoq, ko‘krak, orqa va tana markazi. Haftasiga 2–3 marta — kuch mashqlariga birinchi qadam.',
     level: 1,
@@ -297,6 +322,7 @@ export const ROUTINES: Routine[] = [
   {
     id: 'home-dumbbells',
     kind: 'home',
+    focus: 'full',
     title: 'Gantel bilan butun tana',
     about: 'Bir juft gantel yetarli: son, dumba, ko‘krak va yelka — zalga bormagan kunlar uchun to‘liq mashg‘ulot.',
     level: 2,
@@ -314,6 +340,7 @@ export const ROUTINES: Routine[] = [
   {
     id: 'home-core',
     kind: 'home',
+    focus: 'core',
     title: 'Qorin va tana markazi',
     about: 'Qorin pressi, yon mushaklar va bel barqarorligi — umurtqa tabiiy holatda qoladigan, belni yuklamaydigan mashqlar.',
     level: 1,
@@ -331,6 +358,7 @@ export const ROUTINES: Routine[] = [
   {
     id: 'home-posture',
     kind: 'home',
+    focus: 'upper',
     title: 'Qaddi-qomat — lenta bilan',
     about: 'Kompyuter va telefon ortida bukchayib qolgan yelkalar uchun: kuraklar, orqa delta va bel. Rezina lenta kerak.',
     level: 1,
@@ -403,6 +431,7 @@ export const ROUTINES: Routine[] = [
   {
     id: 'stretch-gentle',
     kind: 'stretch',
+    women: true,
     title: 'Og‘ir kunlar uchun yengil',
     about: 'Hayz kunlari yoki charchaganda: qorin va belni bo‘shatadigan sokin pozalar. Ba’zilarga og‘riqni yengillashtiradi; kuchli og‘riqda shifokorga murojaat qiling.',
     level: 1,
@@ -410,6 +439,12 @@ export const ROUTINES: Routine[] = [
     items: [{ id: 'childs-pose', sec: 45 }, { id: 'cat-cow' }, { id: 'supine-twist' }, { id: 'butterfly', sec: 45 }, { id: 'figure-four' }],
   },
 ];
+
+const KIND_ORDER: RoutineKind[] = ['gym', 'home', 'express', 'cardio', 'stretch', 'health'];
+/** Hamma to'plamlar: tur bo'yicha, har tur ichida — yozilgan tartibda */
+const ALL_ROUTINES: Routine[] = KIND_ORDER.flatMap((k) => [...BASE_ROUTINES, ...EXTRA_ROUTINES].filter((r) => r.kind === k));
+/** Katalog (RepDB) mashqlari bor to'plam video manzili sozlanmagan yig'ilishda ko'rsatilmaydi — mashqlar rasmsiz qolardi */
+export const ROUTINES: Routine[] = ALL_ROUTINES.filter((r) => CATALOG_ON || r.items.every((i) => !EXERCISE_MAP[i.id]?.lib));
 
 // prototipsiz obyekt: «constructor», «toString» kabi kalitlar (buzuq havola) topilmagan deb qaytadi, ilovani yiqitmaydi
 export const ROUTINE_MAP: Record<string, Routine> = Object.assign(Object.create(null), Object.fromEntries(ROUTINES.map((r) => [r.id, r])));
@@ -435,20 +470,28 @@ export function stretchSteps(r: Routine): StretchStep[] {
   });
 }
 
+/** Shu mashq setlari orasidagi dam (soniya) */
+export const itemRest = (r: Pick<Routine, 'rest'>, item: RoutineItem) => item.rest ?? r.rest ?? 45;
+
+/** zalda: asosiy mashqlar oldidan yengil vazn bilan isinish setlari */
+const GYM_WARMUP_SEC = 300;
+
 /** Taxminiy davomiylik (daqiqa) */
 export function routineMinutes(r: Routine): number {
   if (r.kind === 'stretch') {
     const s = stretchSteps(r).reduce((a, st) => a + st.sec + TRANSITION_SEC, 0);
     return Math.max(1, Math.round(s / 60));
   }
-  const rest = r.rest ?? 45;
   const s = routineExercises(r).reduce((a, { item, ex }) => {
     const sets = item.sets ?? 3;
     const reps = item.reps ? (item.reps[0] + item.reps[1]) / 2 : 10;
     const work = ex.timed ? reps : reps * 3.2;
-    return a + sets * (work * (ex.unilateral ? 2 : 1) + rest) + 30;
-  }, 0);
-  return Math.max(5, Math.round(s / 60 / 5) * 5);
+    const rest = itemRest(r, item);
+    // mashqdan mashqqa o'tish: odatda yarim daqiqa; davra uslubida (dam 10–20 s) — o'sha qisqa damning o'zi
+    return a + sets * (work * (ex.unilateral ? 2 : 1) + rest) + Math.min(30, rest);
+  }, r.kind === 'gym' ? GYM_WARMUP_SEC : 0);
+  // 20 daqiqagacha — aniq, uzunlari 5 daqiqagacha yaxlitlanadi
+  return s < 20 * 60 ? Math.max(5, Math.round(s / 60)) : Math.round(s / 60 / 5) * 5;
 }
 
 /** Uyda mashq qilsa bo'ladigan jihozlar (jihozsiz mashqlar ham shu bo'limda) */

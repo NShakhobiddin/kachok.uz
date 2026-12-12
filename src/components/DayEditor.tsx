@@ -20,15 +20,21 @@ export interface DayEditorProps {
   onUpdate: (i: number, patch: Partial<PlannedExercise>) => void;
   onRemove: (i: number) => void;
   onAdd: (exId: string) => void;
+  /** tartibni o'zgartirish (to'plamda): berilsa, tahrirlash oynasida «Yuqoriga / Pastga» chiqadi */
+  onMove?: (i: number, dir: -1 | 1) => void;
+  /** bo'sh ro'yxat matni (berilmasa — dastur kuni uchun) */
+  emptyText?: string;
+  /** false — «Mashq qo‘shish» ko'rsatilmaydi (chegaraga yetgan) */
+  canAdd?: boolean;
 }
 
-export function DayEditor({ day, profile, onSwap, onUpdate, onRemove, onAdd }: DayEditorProps) {
+export function DayEditor({ day, profile, onSwap, onUpdate, onRemove, onAdd, onMove, emptyText, canAdd = true }: DayEditorProps) {
   const [edit, setEdit] = useState<{ i: number; pe: PlannedExercise } | null>(null);
   const [swap, setSwap] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   return (
     <>
-      {day.exercises.length === 0 && <p className="card small muted" style={{ textAlign: 'center' }}>Bu kun hali bo‘sh — mashqlarni o‘zingiz tanlang.</p>}
+      {day.exercises.length === 0 && <p className="card small muted" style={{ textAlign: 'center' }}>{emptyText ?? 'Bu kun hali bo‘sh — mashqlarni o‘zingiz tanlang.'}</p>}
       <div className="card flush" style={day.exercises.length ? undefined : { display: 'none' }}>
         {day.exercises.map((pe, i) => {
           const ex = EXERCISE_MAP[pe.exerciseId];
@@ -65,9 +71,11 @@ export function DayEditor({ day, profile, onSwap, onUpdate, onRemove, onAdd }: D
           );
         })}
       </div>
-      <button className={`btn ${day.exercises.length ? 'btn-ghost' : 'btn-primary'} btn-block mt-8`} onClick={() => setAdding(true)}>
-        <Icon name="plus" size={18} /> {day.exercises.length ? 'Mashq qo‘shish' : 'Mashqlarni tanlash'}
-      </button>
+      {canAdd && (
+        <button className={`btn ${day.exercises.length ? 'btn-ghost' : 'btn-primary'} btn-block mt-8`} onClick={() => setAdding(true)}>
+          <Icon name="plus" size={18} /> {day.exercises.length ? 'Mashq qo‘shish' : 'Mashqlarni tanlash'}
+        </button>
+      )}
 
       <Sheet open={!!edit} onClose={() => setEdit(null)} label="Mashqni tahrirlash">
         {edit && (
@@ -81,6 +89,14 @@ export function DayEditor({ day, profile, onSwap, onUpdate, onRemove, onAdd }: D
               onRemove(edit.i);
               setEdit(null);
             }}
+            move={
+              onMove && {
+                up: edit.i > 0,
+                down: edit.i < day.exercises.length - 1,
+                // oyna ochiq qoladi: mashq yangi o'rnida tahrirlanaveradi
+                go: (d) => (onMove(edit.i, d), setEdit({ ...edit, i: edit.i + d })),
+              }
+            }
           />
         )}
       </Sheet>
@@ -117,7 +133,17 @@ export function DayEditor({ day, profile, onSwap, onUpdate, onRemove, onAdd }: D
   );
 }
 
-function EditPlanned({ pe, onSave, onRemove }: { pe: PlannedExercise; onSave: (p: Partial<PlannedExercise>) => void; onRemove: () => void }) {
+function EditPlanned({
+  pe,
+  onSave,
+  onRemove,
+  move,
+}: {
+  pe: PlannedExercise;
+  onSave: (p: Partial<PlannedExercise>) => void;
+  onRemove: () => void;
+  move?: { up: boolean; down: boolean; go: (d: -1 | 1) => void } | false;
+}) {
   const [v, setV] = useState(pe);
   const ex = EXERCISE_MAP[pe.exerciseId];
   return (
@@ -143,8 +169,22 @@ function EditPlanned({ pe, onSave, onRemove }: { pe: PlannedExercise; onSave: (p
       </div>
       <div className="field">
         <label>Dam olish (soniya)</label>
-        <Stepper value={v.restSec} min={30} max={300} step={15} onChange={(n) => setV({ ...v, restSec: n })} unit="s" label="Dam olish" />
+        {/* davra uslubidagi to'plamda dam 30 soniyadan qisqa bo'lishi mumkin — u holda 5 soniyalik qadam */}
+        <Stepper value={v.restSec} min={pe.restSec < 30 ? 10 : 30} max={300} step={v.restSec < 30 ? 5 : 15} onChange={(n) => setV({ ...v, restSec: n })} unit="s" label="Dam olish" />
       </div>
+      {move && (
+        <div className="field">
+          <label>Ro‘yxatdagi o‘rni</label>
+          <div className="row gap-8">
+            <button type="button" className="btn btn-secondary grow" disabled={!move.up} onClick={() => move.go(-1)}>
+              <Icon name="up" size={18} /> Yuqoriga
+            </button>
+            <button type="button" className="btn btn-secondary grow" disabled={!move.down} onClick={() => move.go(1)}>
+              <Icon name="down" size={18} /> Pastga
+            </button>
+          </div>
+        </div>
+      )}
       <div className="row gap-8 mt-8">
         <button className="btn btn-danger" onClick={onRemove} aria-label="O‘chirish">
           <Icon name="trash" size={18} />
