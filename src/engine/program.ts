@@ -7,6 +7,7 @@ import { riskOf } from '../data/safety';
 import { GROUP_ORDER, GROUPS, MUSCLES, primaryGroup, WEEKLY_TARGET } from '../data/catalog';
 import type { EquipmentId, Exercise, Goal, Level, MuscleGroup, Pattern, PlannedExercise, Profile, Program, WorkoutDay } from '../types';
 import { blockWeek, METHOD_INFO, methodMeso, resolveMethod, type ConcreteMethod } from './methods';
+import { inMinutes } from './progression';
 import { personalSafety } from './safety';
 import { customSplitOf, splitDayTitle, type DaySplit } from './split';
 
@@ -364,10 +365,12 @@ export function prescription(goal: Goal, level: Level, role: Role, ex: Exercise)
     repMax = level === 'beginner' ? 40 : 60;
   }
   if (ex.repRange) [repMin, repMax] = ex.repRange;
-  // kardio: bitta uzluksiz set (yugurish, velosiped) — kuch mashqidagidek 3 set emas; keyin qisqa dam
+  // kardio: uzluksiz (yugurish, velosiped — daqiqalab) — bitta set; qisqa intervalli (berpi, joyida yugurish — 20–40 soniya) —
+  // 3 raund, oralig‘ida qisqa dam (bitta 30 soniyalik set butun mashq bo‘lib qolmasin)
   if (ex.pattern === 'cardio') {
-    sets = 1;
-    restSec = 60;
+    const long = inMinutes(ex);
+    sets = long ? 1 : 3;
+    restSec = long ? 60 : 45;
   }
   let note: string | undefined;
   if (ex.unilateral) note = 'Har tomonga alohida';

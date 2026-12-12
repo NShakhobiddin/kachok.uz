@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { EXERCISES, EXERCISE_MAP } from '../../data/exercises';
+import { CORE_EXERCISES, EXERCISE_MAP } from '../../data/exercises';
 import { GOLDEN_RULES, PAIN_ZONES, RED_FLAGS, SAFETY_IDS, SAFETY_SOURCES, safetyFor } from '../../data/safety';
 import { sourceById } from '../../data/sources';
 import { LESSONS } from '../../data/lessons';
 import { loadJump, needsPreSetCheck, personalSafety, reducedLoad } from '../safety';
 
 describe('Mashqlar xavfsizligi — ma’lumotlar', () => {
-  it('har bir mashqda xavfsizlik profili bor, ortiqchasi yo‘q', () => {
-    const ids = EXERCISES.map((e) => e.id).sort();
+  // katalog mashqlarida xavfsizlik profili yo‘q: UI safetyFor(id)?. bilan o‘qiydi
+  it('har bir asosiy mashqda xavfsizlik profili bor, ortiqchasi yo‘q', () => {
+    const ids = CORE_EXERCISES.map((e) => e.id).sort();
     expect([...SAFETY_IDS].sort()).toEqual(ids);
   });
 
   it('tavsiya etilmagan va ehtiyotkorlik talab qiladigan har bir bo‘g‘im uchun mexanizm va moslashtirish yozilgan', () => {
-    for (const ex of EXERCISES) {
+    for (const ex of CORE_EXERCISES) {
       const s = safetyFor(ex.id)!;
       const at = s.joints.map((j) => j.at);
       expect(new Set(at).size, ex.id).toBe(at.length);
@@ -52,7 +53,7 @@ describe('Mashqlar xavfsizligi — ma’lumotlar', () => {
   });
 
   it('shtangali mashqlarda qisqich va isinish eslatiladi', () => {
-    for (const ex of EXERCISES.filter((e) => e.loadType === 'barbell' && e.mechanics === 'compound')) {
+    for (const ex of CORE_EXERCISES.filter((e) => e.loadType === 'barbell' && e.mechanics === 'compound')) {
       const text = safetyFor(ex.id)!.check.join(' ');
       expect(text, ex.id).toMatch(/qisqich/i);
     }

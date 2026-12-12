@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { EQUIPMENT_PRESETS } from '../../data/catalog';
-import { EXERCISE_MAP, EXERCISES } from '../../data/exercises';
+import { CORE_EXERCISES, EXERCISE_MAP, EXERCISES } from '../../data/exercises';
 import { useStore } from '../../store/useStore';
 import type { Profile } from '../../types';
 import { DEFAULT_DAYS, estimateMinutes, manualPlanned } from '../program';
+import { inMinutes } from '../progression';
 
 const base: Profile = {
   name: 'Test',
@@ -25,17 +26,24 @@ const base: Profile = {
   createdAt: '2026-01-01',
 };
 
+const CORE = new Set(CORE_EXERCISES.map((e) => e.id));
+
 describe('Mashqlarni qo‘lda tanlash', () => {
   it('qo‘lda qo‘shilgan mashq profil maqsadiga mos set/takror oladi', () => {
     for (const ex of EXERCISES) {
       const pe = manualPlanned(ex, base);
       expect(pe.exerciseId).toBe(ex.id);
-      expect(pe.sets, ex.id).toBeGreaterThanOrEqual(2);
+      // uzluksiz kardio (yugurish, velosiped — daqiqalab) — bitta set; qolganlari, qisqa intervalli kardio ham — kamida 2
+      expect(pe.sets, ex.id).toBeGreaterThanOrEqual(inMinutes(ex) ? 1 : 2);
       expect(pe.repMin, ex.id).toBeLessThanOrEqual(pe.repMax);
-      if (ex.timed) expect(pe.repMin, ex.id).toBeGreaterThanOrEqual(20);
+      // asosiy vaqtli mashqlar (planka va h.k.) — kamida 20 soniya; katalogda chana itarish 15 soniyadan
+      if (ex.timed) expect(pe.repMin, ex.id).toBeGreaterThanOrEqual(CORE.has(ex.id) ? 20 : 15);
     }
     const iso = EXERCISES.find((e) => e.mechanics === 'isolation' && !e.timed)!;
     expect(manualPlanned(iso, { goal: 'strength', level: 'advanced' }).repMin).toBeGreaterThanOrEqual(8);
+    // qisqa intervalli kardio (berpi, 20–40 soniya) — 3 raund, bitta 30 soniyalik set emas
+    const burpees = EXERCISE_MAP['burpees'];
+    if (burpees) expect(manualPlanned(burpees)).toMatchObject({ sets: 3, repMin: 20, repMax: 40, restSec: 45 });
     // profilsiz ham ishlaydi
     expect(manualPlanned(EXERCISES[0]).sets).toBeGreaterThan(0);
   });

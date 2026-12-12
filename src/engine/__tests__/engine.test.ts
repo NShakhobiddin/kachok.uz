@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EQUIPMENT_PRESETS, GROUP_ORDER, WEEKLY_TARGET } from '../../data/catalog';
-import { EXERCISES, EXERCISE_MAP } from '../../data/exercises';
+import { CORE_EXERCISES, EXERCISES, EXERCISE_MAP } from '../../data/exercises';
 import { LESSONS } from '../../data/lessons';
 import { SOURCES } from '../../data/sources';
 import type { Goal, Injury, Level, Profile, WorkoutLog } from '../../types';
@@ -35,11 +35,15 @@ describe('ma’lumotlar yaxlitligi', () => {
     for (const e of EXERCISES) {
       expect(ids.has(e.id)).toBe(false);
       ids.add(e.id);
-      expect(e.steps.length).toBeGreaterThan(0);
-      expect(e.mistakes.length).toBeGreaterThan(0);
-      expect(e.benefits.length).toBeGreaterThan(0);
-      expect(e.anim?.frames.length ?? 0).toBeGreaterThan(1);
-      expect(e.primary.length).toBeGreaterThan(0);
+      // katalog mashqi: matni alohida yuklanadi (katalog.test.ts), rasmi — video; kardioda primary bo‘sh, mushaklar secondary’da
+      expect(e.primary.length + e.secondary.length, e.id).toBeGreaterThan(0);
+    }
+    for (const e of CORE_EXERCISES) {
+      expect(e.steps.length, e.id).toBeGreaterThan(0);
+      expect(e.mistakes.length, e.id).toBeGreaterThan(0);
+      expect(e.benefits.length, e.id).toBeGreaterThan(0);
+      expect(e.anim?.frames.length ?? 0, e.id).toBeGreaterThan(1);
+      expect(e.primary.length, e.id).toBeGreaterThan(0);
     }
     expect(EXERCISES.length).toBeGreaterThanOrEqual(60);
   });

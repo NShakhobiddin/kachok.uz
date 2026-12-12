@@ -2,6 +2,12 @@
 // Litsenziyali fayllar bu (ochiq) repoda turmaydi: mushagi lime rangga o‘tkazilgan videolar yopiq repoda
 // (NShakhobiddin/kachok-media), ilova yig‘ilganda (.github/workflows/pages.yml) media/ papkasiga ko‘chiriladi.
 // VITE_MEDIA_URL bo‘sh bo‘lsa (lokal yoki kalitsiz yig‘ma) — hamma joyda hozirgi rasmlar qoladi.
+//
+// CORS: Telegram Serverless ilovasi media’ni boshqa domendan (GitHub Pages) oladi. Poster <img crossOrigin="anonymous"> bilan
+// (service worker faqat to‘liq 200 javobni keshlaydi, «shaffof» javob keshni to‘ldirib yubormasin), videoni oflayn uchun
+// keshga yozish (warmCache → cache.add) ham CORS so‘rovi. Ikkalasi GitHub Pages yuboradigan `Access-Control-Allow-Origin: *`
+// sarlavhasiga tayanadi. Media boshqa joyga (CDN, R2, o‘z server) ko‘chirilsa, u yer ham shu sarlavhani (videoga Range bilan)
+// yuborishi shart: aks holda posterlar umuman yuklanmaydi («Internet kerak» chiqadi), videolar oflayn keshga tushmaydi.
 import type { Sex } from '../types';
 import { CATALOG_IDS } from './katalog';
 

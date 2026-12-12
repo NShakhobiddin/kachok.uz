@@ -11,5 +11,14 @@ export default defineConfig({
       { find: /^sdk$/, replacement: here('./test/tgcloud/sdk.ts') },
     ],
   },
-  test: { include: ['src/**/*.test.ts', 'test/**/*.test.ts'], environment: 'node', testTimeout: 60000 },
+  test: {
+    environment: 'node',
+    testTimeout: 60000,
+    // Ikki holat: «asosiy» — videolarsiz yig‘ma (katalog o‘chiq), «katalog» — ishlab chiqarishdagidek VITE_MEDIA_URL bilan:
+    // 450+ katalog mashqi EXERCISES ga qo‘shiladi va dvigatel (dastur, almashtirish, tez mashg‘ulot) ular bilan ham tekshiriladi.
+    projects: [
+      { extends: true, test: { name: 'asosiy', include: ['src/**/*.test.ts', 'test/**/*.test.ts'], env: { VITE_MEDIA_URL: '' } } },
+      { extends: true, test: { name: 'katalog', include: ['src/**/*.test.ts'], env: { VITE_MEDIA_URL: '/media/' } } },
+    ],
+  },
 });

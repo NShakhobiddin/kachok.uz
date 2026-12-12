@@ -9,7 +9,7 @@ import { blockWeek, resolveMethod } from '../methods';
 import { adaptiveTdee, dailyIntake } from '../nutrition';
 import { navyBodyFat, whtr, whtrZone } from '../bodycomp';
 import { searchFoods } from '../../data/foods';
-import { EXERCISES } from '../../data/exercises';
+import { CORE_EXERCISES, EXERCISES } from '../../data/exercises';
 import { EMG_SOURCES } from '../../data/activation';
 import { M3_KEYS } from '../../data/muscles3d';
 import { BODYMAP2D } from '../../data/bodymap2d';
@@ -267,8 +267,16 @@ describe('Moslashuvchan sarf va tana tarkibi', () => {
 });
 
 describe('3D mushaklar va EMG faolligi', () => {
-  it('har mashqda EMG jadvali bor, qiymatlar va manbalar butun', () => {
-    for (const ex of EXERCISES) {
+  it('katalog mashqlarida EMG jadvali yo‘q — mushaklardan taxmin, bo‘sh qolmaydi', () => {
+    const core = new Set(CORE_EXERCISES.map((e) => e.id));
+    for (const ex of EXERCISES.filter((e) => !core.has(e.id))) {
+      const a = activationFor(ex);
+      expect(a.list.length, ex.id).toBeGreaterThan(0);
+      expect(a.list[0].role, ex.id).toBe('main');
+    }
+  });
+  it('har asosiy mashqda EMG jadvali bor, qiymatlar va manbalar butun', () => {
+    for (const ex of CORE_EXERCISES) {
       const a = activationFor(ex);
       expect(a.fallback, ex.id).toBe(false);
       expect(a.list.length, ex.id).toBeGreaterThanOrEqual(2);
