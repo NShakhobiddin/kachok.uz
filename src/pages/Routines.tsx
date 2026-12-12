@@ -8,7 +8,7 @@ import { ExerciseThumb } from '../components/ExerciseThumb';
 import { NotFound } from '../components/NotFound';
 import { NeedTags, SET_LEVEL, eqName } from '../components/SetsHub';
 import { Icon } from '../components/ui/Icon';
-import { Sheet } from '../components/ui/Sheet';
+import { Sheet, afterSheetClosed } from '../components/ui/Sheet';
 import { EXERCISE_MAP } from '../data/exercises';
 import { PROGRAM_TEMPLATES, isCurrentTemplate, recommendTemplates, templatePatch, type ProgramTemplate } from '../data/programTemplates';
 import { ROUTINE_MAP, holdSec, routineMinutes, type Routine } from '../data/routines';
@@ -492,9 +492,13 @@ function MyView({ m }: { m: MyRoutine }) {
               <button
                 className="btn btn-danger grow"
                 onClick={() => {
+                  const id = m.id;
                   setRemoving(false);
-                  removeMyRoutine(m.id);
-                  nav('/library?set=mine', { replace: true });
+                  // oynaning tarixdagi belgisi olib tashlangach almashtiramiz — aks holda «Orqaga» o‘chirilgan to‘plam sahifasiga qaytarardi
+                  afterSheetClosed(() => {
+                    nav('/library?set=mine', { replace: true });
+                    removeMyRoutine(id);
+                  });
                 }}
               >
                 O‘chirish

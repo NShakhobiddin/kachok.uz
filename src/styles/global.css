@@ -8860,7 +8860,7 @@ ol.steps li::before {
 }
 
 /* ---------- To‘plamlar (Mashqlar → To‘plamlar): javon sarlavhasi, plitka, bo‘sh holat ---------- */
-.set-head {
+.shelf-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -8868,18 +8868,19 @@ ol.steps li::before {
   min-height: 44px;
   margin-bottom: 8px;
 }
-.set-head > div {
+.shelf-head > div {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
-.set-head h2 {
+.shelf-head h2 {
   font-family: var(--font-display);
   font-stretch: 110%;
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.025em;
+  color: var(--text);
 }
 .set-more {
   flex: none;

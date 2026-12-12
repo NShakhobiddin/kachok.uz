@@ -8,11 +8,11 @@ import type { EquipmentId, Exercise, MyRoutine, PlannedExercise, Profile } from 
 
 /** Toifa: tur yoki «Ayollar» (har xil turdagi, ayollar uchun tuzilgan to'plamlar) */
 export type SetCat = RoutineKind | 'women';
-export const CAT_INFO: Record<SetCat, { label: string; title: string; text: string }> = {
+export const CAT_INFO: Record<SetCat, { label: string; title: string; sub?: string; text: string }> = {
   gym: { label: 'Zal', title: 'Zalda', text: 'Sinalgan bo‘linmalar: butun tana, yuqori va pastki, itarish, tortish, oyoq. Zalingizda yo‘q jihozli mashq eng yaqin muqobiliga almashadi.' },
   home: { label: 'Uyda', title: 'Uyda', text: 'Kam jihoz bilan yoki umuman jihozsiz. Setlar odatdagi mashg‘ulot kabi yoziladi va natijalaringizda ko‘rinadi.' },
   women: { label: 'Ayollar', title: 'Ayollar uchun', text: 'Dumba, oyoq, qomat va butun tana. Mushak ayollarda ham xuddi shu tamoyil bilan o‘sadi — «yengil vazn bilan tonus» degan alohida usul yo‘q.' },
-  express: { label: 'Tezkor', title: 'Tezkor — 15 daqiqagacha', text: 'Vaqt kam kuni: jihozsiz, qisqa tanaffusli. Hech narsa qilmagandan ko‘ra ancha yaxshi.' },
+  express: { label: 'Tezkor', title: 'Tezkor', sub: '15 daqiqagacha', text: 'Vaqt kam kuni: jihozsiz, qisqa tanaffusli. Hech narsa qilmagandan ko‘ra ancha yaxshi.' },
   cardio: { label: 'Kardio', title: 'Kardio', text: 'Intervallar, arg‘amchi va yurish. Kuch mashg‘ulotidan keyin yoki alohida kuni.' },
   stretch: { label: 'Cho‘zilish', title: 'Cho‘zilish', text: 'Taymer bilan, gilamcha ustida. Har pozada sekin nafas oling: og‘riq emas, yoqimli tortilish (10 balldan 4–6).' },
   health: {

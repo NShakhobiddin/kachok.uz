@@ -147,7 +147,7 @@ export function SetsHub() {
             if (!list.length) return null;
             return (
               <section key={c}>
-                <ShelfHead title={CAT_INFO[c].title} more={() => go(c, true)} count={list.length} />
+                <ShelfHead title={CAT_INFO[c].title} sub={CAT_INFO[c].sub} more={() => go(c, true)} count={list.length} />
                 <div className="hscroll">
                   {list.slice(0, SHELF).map((r) => (
                     <SetTile key={r.id} r={r} />
@@ -209,7 +209,7 @@ export function SetsHub() {
 
 function ShelfHead({ title, sub, more, count }: { title: string; sub?: string; more?: () => void; count?: number }) {
   return (
-    <div className="set-head">
+    <div className="shelf-head">
       <div>
         <h2>{title}</h2>
         {sub && <span className="tiny muted">{sub}</span>}
