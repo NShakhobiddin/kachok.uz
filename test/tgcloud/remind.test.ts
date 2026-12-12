@@ -1,13 +1,13 @@
 // Botdan eslatmalar: mashg'ulot kuni ertalab va dushanba — haftalik natija (haqiqiy SQLite bilan).
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EndpointError, replies } from './sdk';
-import { resetDb } from './sdk-db';
+import { db, resetDb, sql } from './sdk-db';
 import * as schema from '../../tgcloud/schema.js';
 import register from '../../tgcloud/endpoints/register.js';
 import reminders from '../../tgcloud/endpoints/reminders.js';
 import sync from '../../tgcloud/endpoints/sync.js';
 import { resetBotCache } from '../../tgcloud/lib/bot.js';
-import { runReminders } from '../../tgcloud/lib/remind.js';
+import { REMIND_PAGE, runReminders } from '../../tgcloud/lib/remind.js';
 
 const A = { initData: { user: { id: 3001, first_name: 'Sardor', last_name: 'Aliyev' } } };
 // 2026-11-25 — chorshanba (weekday 2); Toshkent UTC+5
@@ -206,5 +206,20 @@ describe('Eslatmalar', () => {
     await register({}, A);
     const r = await reminders({ on: true, hour: 99, tzOffset: 99999 }, A);
     expect(r).toMatchObject({ remind: true, remindHour: 8 });
+  });
+});
+
+describe('Eslatmalar: ko‘p foydalanuvchi', () => {
+  it('sahifalab o‘qiladi — hech kim tushib qolmaydi; soati kelmaganlar o‘qilmaydi', async () => {
+    await setup();
+    // A (id 1) — 8:00, Toshkent; qo'shimcha: oynadagilar (8:00, UTC+5) va oynadan tashqaridagilar (20:00)
+    const n = REMIND_PAGE * 2 + 5;
+    const rows = Array.from({ length: n + 300 }, (_, i) => `(${100000 + i}, 'U', ${Date.now()}, 1, 300, ${i < n ? 8 : 20})`).join(',');
+    await db.run(sql`INSERT INTO users (tg_id, name, registered_at, remind, tz_offset, remind_hour) VALUES ${sql.raw(rows)}`);
+    // UTC-3 dagi foydalanuvchi: mahalliy 00:30 — eslatma soati 0 (yarim tun) bo'lsa ham oynada
+    await db.run(sql`INSERT INTO users (tg_id, name, registered_at, remind, tz_offset, remind_hour) VALUES (999999, 'W', ${Date.now()}, 1, -180, 0)`);
+    const out = await runReminders(WED_0830, send);
+    expect(out.checked).toBe(1 + n + 1);
+    expect(sent.filter((m) => m.chat_id === 3001)).toHaveLength(1);
   });
 });

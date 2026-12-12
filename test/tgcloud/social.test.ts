@@ -1,7 +1,8 @@
 // Telegram Serverless (tgcloud/) — do'stlar lentasi endpointlari va bot handleri, haqiqiy SQLite bilan.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { calls, EndpointError, replies } from './sdk';
-import { resetDb } from './sdk-db';
+import { db, resetDb, sql } from './sdk-db';
+import { MAX_POSTS } from '../../tgcloud/lib/social.js';
 import * as schema from '../../tgcloud/schema.js';
 import friendCode from '../../tgcloud/endpoints/friendCode.js';
 import friends from '../../tgcloud/endpoints/friends.js';
@@ -261,5 +262,21 @@ describe('tgcloud: bot', () => {
     expect(d.description.length).toBeLessThanOrEqual(512);
     const sd = calls.find((c) => c.method === 'setMyShortDescription')?.params as { short_description: string };
     expect(sd.short_description.length).toBeLessThanOrEqual(120);
+  });
+});
+
+describe('yozuvlar chegarasi', () => {
+  it('bitta foydalanuvchida MAX_POSTS dan ortiq yozuv bo‘lmaydi — eng eskisi reaksiyasi bilan o‘chadi', async () => {
+    const first = await postSave(workout('log-0'), A);
+    const uid = Number(((await db.get(sql`SELECT user_id FROM posts WHERE id = ${Number(first.id)}`)) as { user_id: number }).user_id);
+    const rows = Array.from({ length: MAX_POSTS - 1 }, (_, i) => `(${uid}, 'bulk-${i}', 'workout', '{}', ${1000 + i})`).join(',');
+    await db.run(sql`INSERT INTO posts (user_id, client_id, kind, data, created_at) VALUES ${sql.raw(rows)}`);
+    await db.run(sql`INSERT INTO kudos (post_id, user_id, created_at) SELECT id, 999, 1 FROM posts WHERE client_id = 'bulk-0'`);
+    await postSave(workout('log-new'), A);
+    const n = (await db.get(sql`SELECT COUNT(*) AS n FROM posts WHERE user_id = ${uid}`)) as { n: number };
+    expect(Number(n.n)).toBe(MAX_POSTS);
+    expect(await db.get(sql`SELECT id FROM posts WHERE client_id = 'bulk-0'`)).toBeFalsy();
+    expect(await db.all(sql`SELECT * FROM kudos`)).toEqual([]);
+    expect(await db.get(sql`SELECT client_id FROM posts WHERE client_id = 'log-new'`)).toEqual({ client_id: 'log-new' });
   });
 });

@@ -10,7 +10,8 @@ import accountDelete from '../../tgcloud/endpoints/accountDelete.js';
 import setupAnalytics from '../../scripts/tgcloud/setupAnalytics.js';
 import { resetBotCache } from '../../tgcloud/lib/bot.js';
 import { resetMetricsCache } from '../../tgcloud/lib/metrics.js';
-import { labelOf, localDay, pruneAnalytics, recordEvents, sourceOf } from '../../tgcloud/lib/analytics.js';
+import { LABELS_PER_NAME, NAMES_PER_DAY, OTHER_LABEL, labelOf, localDay, pruneAnalytics, recordEvents, sourceOf } from '../../tgcloud/lib/analytics.js';
+import { APP_EVENTS_PER_DAY } from '../../tgcloud/endpoints/track.js';
 import { activityLog, buttons, eventDetail, events, overview, sendToUsers, usersList } from '../../tgcloud/lib/admin.js';
 
 // 2026-11-30 14:00 Toshkent
@@ -88,6 +89,28 @@ describe('analitika: yozish', () => {
     await recordEvents([ev(1, 'screen_view', 100, { screen: 'Bugun' }), ev(1, 'screen_view', 1, { screen: 'Bugun' })], 'app');
     await pruneAnalytics(NOW);
     expect(await db.all(sql`SELECT COUNT(*) AS n FROM ev_log`)).toEqual([{ n: 1 }]);
+  });
+
+  it('kunlik yig‘indilar 400 kundan keyin, eslatma belgilari 60 kundan keyin tozalanadi', async () => {
+    await recordEvents([ev(1, 'screen_view', 420, { screen: 'Bugun' }), ev(1, 'screen_view', 1, { screen: 'Bugun' })], 'app');
+    await db.run(sql`INSERT INTO notified (user_id, kind, day) VALUES (1, 'day', ${localDay(NOW - 70 * DAY)}), (1, 'day', ${localDay(NOW - 2 * DAY)})`);
+    await pruneAnalytics(NOW);
+    expect(await db.all(sql`SELECT day FROM ev_daily`)).toEqual([{ day: localDay(Date.parse(at(1))) }]);
+    expect(await db.all(sql`SELECT day FROM active_days`)).toEqual([{ day: localDay(Date.parse(at(1))) }]);
+    expect(await db.all(sql`SELECT day FROM notified`)).toEqual([{ day: localDay(NOW - 2 * DAY) }]);
+  });
+
+  it('yorliqlar va nomlar soni cheklangan: ortig‘i «(boshqa)» ga, yangi nomlar — yozilmaydi', async () => {
+    const many = Array.from({ length: LABELS_PER_NAME + 20 }, (_, i) => ev(1, 'screen_view', 1, { screen: `s${i}` }));
+    await recordEvents(many, 'app');
+    const rows = (await db.all(sql`SELECT label, count FROM ev_daily WHERE name = 'screen_view'`)) as { label: string; count: number }[];
+    expect(rows.length).toBe(LABELS_PER_NAME + 1);
+    expect(rows.find((r) => r.label === OTHER_LABEL)?.count).toBe(20);
+    expect(rows.reduce((a, r) => a + Number(r.count), 0)).toBe(LABELS_PER_NAME + 20);
+    const names = Array.from({ length: NAMES_PER_DAY + 5 }, (_, i) => ev(1, `ev_${i}`, 1));
+    await recordEvents(names, 'app');
+    const n = (await db.get(sql`SELECT COUNT(DISTINCT name) AS n FROM ev_daily WHERE day = ${localDay(Date.parse(at(1)))}`)) as { n: number };
+    expect(Number(n.n)).toBe(NAMES_PER_DAY);
   });
 });
 
@@ -170,6 +193,20 @@ describe('analitika: kirish va oqim', () => {
     expect(await admin({ view: 'ping' }, ADMIN)).toEqual({ ok: true, id: 777 });
     await expect(admin({ view: 'ping' }, USER)).rejects.toBeInstanceOf(EndpointError);
     await expect(admin({ view: 'nope' }, ADMIN)).rejects.toBeInstanceOf(EndpointError);
+  });
+
+  it('bitta foydalanuvchidan sutkasiga ko‘pi bilan APP_EVENTS_PER_DAY ta event; ortig‘i jim tashlanadi', async () => {
+    const A = { initData: { user: { id: 4002, first_name: 'Ko‘p' } } };
+    const batch = Array.from({ length: 50 }, () => ({ event: 'screen_view', ts: Date.now(), properties: { screen: 'Bugun' } }));
+    let total = 0;
+    let last: { n: number; capped?: boolean } = { n: 0 };
+    for (let i = 0; i < APP_EVENTS_PER_DAY / 50 + 2; i++) {
+      last = (await track({ events: batch }, A)) as { n: number; capped?: boolean };
+      total += last.n;
+    }
+    expect(total).toBe(APP_EVENTS_PER_DAY);
+    expect(last).toMatchObject({ n: 0, capped: true });
+    expect(await db.get(sql`SELECT COUNT(*) AS n FROM ev_log WHERE tg_id = 4002`)).toEqual({ n: APP_EVENTS_PER_DAY });
   });
 
   it('Mini App → track → shu bazada; akkaunt o‘chirilsa shaxsiy analitika o‘chadi', async () => {

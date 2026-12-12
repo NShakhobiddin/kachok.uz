@@ -12,6 +12,13 @@ import { sql } from 'sdk/db';
 /** Toshkent: UTC+5, yozgi vaqt yo'q */
 export const TZ_MIN = 300;
 export const LOG_DAYS = 90;
+/** kunlik yig'indilar (ev_daily, active_days) shuncha kun saqlanadi — hisobotlar ko'pi bilan 90 + 90 kunni o'qiydi */
+export const KEEP_DAYS = 400;
+/** bir kunda bitta event nomi uchun yorliqlar (tugma, ekran) soni: ortig'i «(boshqa)» ga qo'shiladi */
+export const LABELS_PER_NAME = 300;
+/** bir kunda turli event nomlari soni: ilova yuboradigan nomlardan ancha ko'p; ortig'i yozilmaydi */
+export const NAMES_PER_DAY = 200;
+export const OTHER_LABEL = '(boshqa)';
 const DAY_MS = 864e5;
 /** Foydalanuvchi o'zi qilmagan harakatlar — faollik (DAU) va "oxirgi faollik"ga kirmaydi */
 const PASSIVE = new Set(['bot_reminder_sent', 'bot_blocked', 'crm_message_sent']);
@@ -114,8 +121,21 @@ export async function recordEvents(events, channel) {
     if (!NO_LOG.has(e.event)) logs.push({ tg, ts, name: e.event, props: JSON.stringify(e.properties || {}).slice(0, 500) });
   }
 
+  // nom va yorliqlar mijozdan keladi: yangi qator faqat kunlik chegaradan oshmasa ochiladi (bazani cheksiz qatorlar bilan to'ldirib bo'lmasin)
   for (const d of daily.values()) {
-    await db.run(sql`INSERT INTO ev_daily (day, name, label, channel, count) VALUES (${d.day}, ${d.name}, ${d.label}, ${ch}, ${d.n})
+    const r = await db.run(sql`INSERT INTO ev_daily (day, name, label, channel, count)
+      SELECT ${d.day}, ${d.name}, ${d.label}, ${ch}, ${d.n}
+      WHERE EXISTS (SELECT 1 FROM ev_daily WHERE day = ${d.day} AND name = ${d.name} AND label = ${d.label})
+        OR (SELECT COUNT(*) FROM ev_daily WHERE day = ${d.day} AND name = ${d.name}) BETWEEN 1 AND ${LABELS_PER_NAME - 1}
+        OR (NOT EXISTS (SELECT 1 FROM ev_daily WHERE day = ${d.day} AND name = ${d.name})
+            AND (SELECT COUNT(DISTINCT name) FROM ev_daily WHERE day = ${d.day}) < ${NAMES_PER_DAY})
+      ON CONFLICT(day, name, label) DO UPDATE SET count = ev_daily.count + excluded.count
+      RETURNING count`);
+    if (r.rows && r.rows.length) continue;
+    // yorliqlar to'lgan — shu nom bo'yicha umumiy «(boshqa)» qatoriga (nomlar to'lgan bo'lsa — tashlanadi)
+    await db.run(sql`INSERT INTO ev_daily (day, name, label, channel, count)
+      SELECT ${d.day}, ${d.name}, ${OTHER_LABEL}, ${ch}, ${d.n}
+      WHERE EXISTS (SELECT 1 FROM ev_daily WHERE day = ${d.day} AND name = ${d.name})
       ON CONFLICT(day, name, label) DO UPDATE SET count = ev_daily.count + excluded.count`);
   }
   for (const a of active.values()) {
@@ -211,6 +231,11 @@ export async function pruneAnalytics(nowMs = Date.now()) {
   const logCut = nowMs - LOG_DAYS * DAY_MS;
   await db.run(sql`DELETE FROM ev_log WHERE id IN (SELECT id FROM ev_log WHERE ts < ${logCut} LIMIT 5000)`);
   await db.run(sql`DELETE FROM act_hourly WHERE day < ${localDay(nowMs - 120 * DAY_MS)}`);
+  const keep = localDay(nowMs - KEEP_DAYS * DAY_MS);
+  await db.run(sql`DELETE FROM ev_daily WHERE rowid IN (SELECT rowid FROM ev_daily WHERE day < ${keep} LIMIT 5000)`);
+  await db.run(sql`DELETE FROM active_days WHERE rowid IN (SELECT rowid FROM active_days WHERE day < ${keep} LIMIT 5000)`);
+  // bir kunlik eslatma belgilari (takror yubormaslik uchun) — 60 kundan eskisi kerak emas; haftalik hisobot belgisi (hafta) ham shu
+  await db.run(sql`DELETE FROM notified WHERE rowid IN (SELECT rowid FROM notified WHERE day < ${localDay(nowMs - 60 * DAY_MS)} LIMIT 5000)`);
 }
 
 /** Akkaunt o'chirilganda: shaxsga bog'liq analitika o'chiriladi (anonim kunlik yig'indilar qoladi) */

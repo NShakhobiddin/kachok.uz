@@ -14,6 +14,8 @@ import { autoDigest } from './reports.js';
 
 /** eslatma soatidan keyin shuncha soat ichida yuboriladi (rejalashtiruvchi kechiksa ham) */
 const WINDOW_H = 3;
+/** bir so'rovda o'qiladigan foydalanuvchilar */
+export const REMIND_PAGE = 1000;
 const DAY_MS = 24 * 3600 * 1000;
 
 const localDate = (ms, tz) => new Date(ms + tz * 60000).toISOString().slice(0, 10);
@@ -131,18 +133,31 @@ async function deliver(u, r, nowMs, send) {
 
 /** Barcha eslatmalar (rejalashtiruvchi chaqiradi): { checked, sent, off, errors }. send(params, usul) — Bot API chaqiruvi */
 export async function runReminders(nowMs = Date.now(), send = (p, method = 'sendMessage') => api[method](p)) {
-  const users = await db.all(sql`SELECT id, tg_id, name, tz_offset, remind_hour FROM users WHERE remind = 1 AND registered_at IS NOT NULL LIMIT 5000`);
   const base = await appUrl();
   const url = base && !base.endsWith('/') ? base + '/' : base;
-  const out = { checked: users.length, sent: 0, off: 0, errors: 0 };
+  const out = { checked: 0, sent: 0, off: 0, errors: 0 };
   // analitika uchun: yuborilgan eslatmalar va botni bloklaganlar (oxirida birga yoziladi)
   const events = [];
   const at = new Date(nowMs).toISOString();
-  for (const u of users) {
+  // faqat hozir eslatma oynasida turganlar (mahalliy soat — eslatma soatidan WINDOW_H soat ichida) — bazaning o'zida tanlanadi;
+  // id bo'yicha sahifalab: foydalanuvchilar ko'paysa ham hech kim tushib qolmaydi (avval LIMIT 5000 tartibsiz edi)
+  const utcMin = Math.floor(nowMs / 60000) % 1440;
+  for (let after = 0; ; ) {
+    const page = await db.all(sql`SELECT id, tg_id, name, tz_offset, remind_hour FROM users
+      WHERE remind = 1 AND registered_at IS NOT NULL AND id > ${after}
+        AND ((${utcMin} + tz_offset) % 1440 + 1440) % 1440 / 60 BETWEEN remind_hour AND remind_hour + ${WINDOW_H - 1}
+      ORDER BY id LIMIT ${REMIND_PAGE}`);
+    out.checked += page.length;
+    for (const u of page) await remindOne(u);
+    if (page.length < REMIND_PAGE) break;
+    after = Number(page[page.length - 1].id);
+  }
+
+  async function remindOne(u) {
     let r = null;
     try {
       r = await reminderFor(u, nowMs, url);
-      if (!r) continue;
+      if (!r) return;
       const via = await deliver(u, r, nowMs, send);
       out.sent++;
       events.push({ event: 'bot_reminder_sent', event_id: `remind:${u.tg_id}:${r.kind}:${r.day}`, timestamp: at, user: { telegram_id: Number(u.tg_id) }, properties: { kind: r.kind, via, ...(r.rest ? { rest: true } : {}) } });

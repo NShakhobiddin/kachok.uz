@@ -143,28 +143,40 @@ export async function sync(user, input) {
  * birlashtiradi (ilovada o'sha paytda qo'shilganlari ham saqlanadi). Natija — kunning yangi qiymati.
  */
 export async function bumpMeta(uid, key, day, delta, max) {
-  const row = await db.get(sql`SELECT data, updated_at, deleted FROM docs WHERE user_id = ${uid} AND kind = 'meta' AND doc_id = 'state'`);
-  let meta = {};
-  if (row && !Number(row.deleted) && row.data) {
-    try {
-      const v = JSON.parse(row.data);
-      if (isObj(v)) meta = v;
-    } catch {
-      /* buzuq hujjat — yangisi yoziladi */
+  // o'qish → qo'shish → yozish: oraliqda boshqa yozuv (ilova sinxroni, ikkinchi tugma bosilishi) bo'lsa, uni bosib ketmaslik uchun
+  // faqat o'qilgan nusxa (seq) o'zgarmagan bo'lsa yoziladi; aks holda yangisini o'qib qayta urinadi
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const row = await db.get(sql`SELECT data, updated_at, deleted, seq FROM docs WHERE user_id = ${uid} AND kind = 'meta' AND doc_id = 'state'`);
+    let meta = {};
+    if (row && !Number(row.deleted) && row.data) {
+      try {
+        const v = JSON.parse(row.data);
+        if (isObj(v)) meta = v;
+      } catch {
+        /* buzuq hujjat — yangisi yoziladi */
+      }
     }
+    const counter = isObj(meta[key]) ? { ...meta[key] } : {};
+    counter[day] = Math.min(max, Math.max(0, Math.round(((Number(counter[day]) || 0) + delta) * 10) / 10));
+    meta[key] = counter;
+    const json = JSON.stringify(meta);
+    const at = Math.max(Date.now(), (row ? Number(row.updated_at) : 0) + 1);
+    const r = row
+      ? await db.run(
+          sql`UPDATE docs SET data = ${json}, updated_at = ${at}, deleted = 0, size = ${utf8Len(json)},
+                seq = (SELECT COALESCE(max(seq), 0) + 1 FROM docs WHERE user_id = ${uid})
+              WHERE user_id = ${uid} AND kind = 'meta' AND doc_id = 'state' AND seq = ${Number(row.seq)}
+              RETURNING seq`,
+        )
+      : await db.run(
+          sql`INSERT INTO docs (user_id, kind, doc_id, data, updated_at, deleted, seq, size)
+              VALUES (${uid}, 'meta', 'state', ${json}, ${at}, 0, (SELECT COALESCE(max(seq), 0) + 1 FROM docs WHERE user_id = ${uid}), ${utf8Len(json)})
+              ON CONFLICT(user_id, kind, doc_id) DO NOTHING
+              RETURNING seq`,
+        );
+    if (r.rows && r.rows.length) return counter[day];
   }
-  const counter = isObj(meta[key]) ? { ...meta[key] } : {};
-  counter[day] = Math.min(max, Math.max(0, Math.round(((Number(counter[day]) || 0) + delta) * 10) / 10));
-  meta[key] = counter;
-  const json = JSON.stringify(meta);
-  const at = Math.max(Date.now(), (row ? Number(row.updated_at) : 0) + 1);
-  await db.run(
-    sql`INSERT INTO docs (user_id, kind, doc_id, data, updated_at, deleted, seq, size)
-        VALUES (${uid}, 'meta', 'state', ${json}, ${at}, 0, (SELECT COALESCE(max(seq), 0) + 1 FROM docs WHERE user_id = ${uid}), ${utf8Len(json)})
-        ON CONFLICT(user_id, kind, doc_id) DO UPDATE
-          SET data = excluded.data, updated_at = excluded.updated_at, deleted = 0, seq = excluded.seq, size = excluded.size`,
-  );
-  return counter[day];
+  throw new EndpointError('Band — qayta urinib ko‘ring', { code: 'BUSY' });
 }
 
 /** +ml suv (kunlik 20 L gacha) */

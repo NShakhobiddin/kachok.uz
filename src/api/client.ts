@@ -1,5 +1,7 @@
 // Kachok API bilan ishlash: tokenlarni avtomatik yangilaydi, xatolarni tushunarli matnga aylantiradi.
 import { useStore, type Account, type Entitlements } from '../store/useStore';
+import { readStored } from '../lib/packStorage';
+import { memoryOnly, STATE_KEY } from '../lib/tgStorage';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '');
 
@@ -18,25 +20,56 @@ export class ApiError extends Error {
 
 let refreshing: Promise<boolean> | null = null;
 
+/** Diskdagi (boshqa oyna yozgan bo'lishi mumkin) akkaunt tokenlari; xotira rejimida — yo'q */
+function storedTokens(): { access: string; refresh: string } | null {
+  if (memoryOnly) return null;
+  try {
+    const json = readStored(localStorage.getItem(STATE_KEY));
+    const a = json ? JSON.parse(json)?.state?.account : null;
+    return a && typeof a.access === 'string' && typeof a.refresh === 'string' ? { access: a.access, refresh: a.refresh } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Yangilash tokeni bir marta ishlatiladi (server eski token qayta kelsa barcha sessiyalarni yopadi). Ilova ikki oynada ochiq
+ * bo'lsa, ikkalasi bir vaqtda 401 olib, bitta tokenni ikki marta yuborardi — ikkinchisi foydalanuvchini chiqarib yuborardi.
+ * Shuning uchun oynalar navbat bilan yangilaydi (Web Locks) va navbat kelganda boshqa oyna allaqachon yangilagan tokenni oladi.
+ */
 async function refreshTokens(): Promise<boolean> {
-  const acc = useStore.getState().account;
-  if (!acc) return false;
+  const used = useStore.getState().account?.refresh;
+  if (!used) return false;
+  const run = async (): Promise<boolean> => {
+    const acc = useStore.getState().account;
+    if (!acc) return false;
+    // shu oyna (store) yoki boshqa oyna (disk) shu orada yangilagan — serverga qayta bormaymiz
+    if (acc.refresh !== used) return true;
+    const disk = storedTokens();
+    if (disk && disk.refresh !== used) {
+      useStore.getState().patchAccount(disk);
+      return true;
+    }
+    const r = await fetch(`${BASE}/auth/refresh`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ refresh: used }) });
+    if (r.status === 401) {
+      // sessiya tugagan — chiqamiz, qurilmadagi ma'lumotlar qoladi
+      useStore.getState().setAccount(null);
+      return false;
+    }
+    if (!r.ok) return false;
+    const j = (await r.json()) as { access: string; refresh: string; user: Account['user'] };
+    useStore.getState().patchAccount({ access: j.access, refresh: j.refresh, user: j.user });
+    return true;
+  };
   refreshing ??= (async () => {
     try {
-      const r = await fetch(`${BASE}/auth/refresh`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ refresh: acc.refresh }) });
-      if (r.status === 401) {
-        // sessiya tugagan — chiqamiz, qurilmadagi ma'lumotlar qoladi
-        useStore.getState().setAccount(null);
-        return false;
-      }
-      if (!r.ok) return false;
-      const j = (await r.json()) as { access: string; refresh: string; user: Account['user'] };
-      useStore.getState().patchAccount({ access: j.access, refresh: j.refresh, user: j.user });
-      return true;
+      const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+      return locks?.request ? await locks.request('kachok-auth-refresh', run) : await run();
     } catch {
       return false;
     } finally {
-      setTimeout(() => (refreshing = null), 0);
+      // bir vaqtda kutganlar shu va'dani olib bo'ldi; keyingi 401 yangidan tekshiradi (token allaqachon yangi bo'lsa — serverga bormaydi)
+      refreshing = null;
     }
   })();
   return refreshing;

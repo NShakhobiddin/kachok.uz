@@ -6,6 +6,8 @@ import { sql } from 'sdk/db';
 import { validatePost } from './validate.js';
 
 export const MAX_FRIENDS = 300;
+/** bitta foydalanuvchining lentadagi yozuvlari (har mashg'ulotga bittadan — o'nlab yillarga yetadi); ortig'i — eng eskisi o'chadi */
+export const MAX_POSTS = 2000;
 /** Reaksiyalar: 💪 (eski «kudos» — NULL ham shu), 🔥, 👏 */
 export const REACTIONS = ['muscle', 'fire', 'clap'];
 export const FEED_LIMIT = 30;
@@ -63,15 +65,19 @@ function randomCode() {
 
 /** Kalit bo'yicha oynada `max` martadan ortiq chaqirilsa — rad etadi */
 export async function limit(key, max, windowSec) {
+  if ((await countHits(key, windowSec)) > max) fail('Juda ko‘p urinish — birozdan keyin qayta urinib ko‘ring', 'RATE_LIMIT');
+}
+
+/** Oyna ichidagi hisoblagichga n qo'shadi va yangi qiymatni qaytaradi (xato tashlamaydi — chaqiruvchi o'zi hal qiladi) */
+export async function countHits(key, windowSec, n = 1) {
   const t = (now() / 1000) | 0;
   const win = t - (t % windowSec);
   const r = await db.run(
-    sql`INSERT INTO hits (key, window_start, count) VALUES (${key}, ${win}, 1)
-        ON CONFLICT(key) DO UPDATE SET count = CASE WHEN hits.window_start = ${win} THEN hits.count + 1 ELSE 1 END, window_start = ${win}
+    sql`INSERT INTO hits (key, window_start, count) VALUES (${key}, ${win}, ${n})
+        ON CONFLICT(key) DO UPDATE SET count = CASE WHEN hits.window_start = ${win} THEN hits.count + ${n} ELSE ${n} END, window_start = ${win}
         RETURNING count`,
   );
-  const count = r.rows && r.rows[0] ? Number(r.rows[0].count) : 1;
-  if (count > max) fail('Juda ko‘p urinish — birozdan keyin qayta urinib ko‘ring', 'RATE_LIMIT');
+  return r.rows && r.rows[0] ? Number(r.rows[0].count) : n;
 }
 
 /** Taklif kodi (bo'lmasa — yaratiladi) */
@@ -137,6 +143,13 @@ export async function savePost(user, input) {
         ON CONFLICT(user_id, client_id) DO UPDATE SET data = excluded.data, kind = excluded.kind
         RETURNING id`,
   );
+  // bitta foydalanuvchining yozuvlari soni cheklangan (bazani to'ldirib bo'lmasin): eng eskilari reaksiyalari bilan o'chadi
+  const n = Number((await db.get(sql`SELECT COUNT(*) AS n FROM posts WHERE user_id = ${user.id}`))?.n ?? 0);
+  if (n > MAX_POSTS) {
+    const old = JSON.stringify((await db.all(sql`SELECT id FROM posts WHERE user_id = ${user.id} ORDER BY created_at, id LIMIT ${n - MAX_POSTS}`)).map((x) => Number(x.id)));
+    await db.run(sql`DELETE FROM kudos WHERE post_id IN (SELECT value FROM json_each(${old}))`);
+    await db.run(sql`DELETE FROM posts WHERE id IN (SELECT value FROM json_each(${old}))`);
+  }
   return { id: String(r.rows[0].id) };
 }
 
