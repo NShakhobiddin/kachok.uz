@@ -146,6 +146,10 @@ export function upgradeFullGym(eq: EquipmentId[]): EquipmentId[] {
   if (!LEGACY_FULL_GYM.every((id) => eq.includes(id))) return eq;
   return [...new Set([...eq, ...EQUIPMENT.map((e) => e.id)])];
 }
+/** Shtanga bor zalda disklar ham bor: «Oddiy zal» ro'yxatiga disk keyin qo'shildi — eski profilga ham bir marta beriladi */
+export function addPlates(eq: EquipmentId[]): EquipmentId[] {
+  return eq.includes('barbell') && !eq.includes('plates') ? [...eq, 'plates'] : eq;
+}
 
 export const EQUIPMENT_PRESETS: { id: string; name: string; desc: string; items: EquipmentId[] }[] = [
   {
@@ -158,7 +162,7 @@ export const EQUIPMENT_PRESETS: { id: string; name: string; desc: string; items:
     id: 'basic',
     name: 'Oddiy zal',
     desc: 'Shtanga, gantellar, asosiy trenajyorlar',
-    items: ['barbell', 'rack', 'bench', 'inclineBench', 'dumbbells', 'ezBar', 'cable', 'latPulldown', 'seatedRow', 'legPress', 'legCurl', 'legExtension', 'hipAbAd', 'pullupBar', 'dipBars', 'cardio'],
+    items: ['barbell', 'plates', 'rack', 'bench', 'inclineBench', 'dumbbells', 'ezBar', 'cable', 'latPulldown', 'seatedRow', 'legPress', 'legCurl', 'legExtension', 'hipAbAd', 'pullupBar', 'dipBars', 'cardio'],
   },
   {
     id: 'home',

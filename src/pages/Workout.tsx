@@ -16,7 +16,7 @@ import { FB_TEXT, type MuscleFeedback } from '../engine/meso';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
 import { alternatives, hasEquipment } from '../engine/program';
 import { mesoCtx, nextPlanned, useMeso, useToday } from '../lib/useToday';
-import { e1rm, exerciseHistory, fmtKg, loadExercise, platesPerSide, roundLoad, suggest, type Suggestion } from '../engine/progression';
+import { e1rm, exerciseHistory, fmtDose, fmtKg, inMinutes, loadExercise, platesPerSide, roundLoad, suggest, type Suggestion } from '../engine/progression';
 import { e1rmFromSet, loadFor, RIR_LABEL, rirText } from '../engine/rpe';
 import { detectPRs, PR_MARGIN } from '../engine/stats';
 import { effortOf, effortRir, effortTarget, minutesLeft, nextSetKg, type Effort } from '../engine/plan';
@@ -427,6 +427,8 @@ export default function Workout() {
   // vazn noma'lum (birinchi marta) — «0 kg» emas, bo'sh katak: o'zi yozadi
   const kgUnknown = !kgTyped && effKg === 0 && !kgless;
   const unit = ex?.timed ? 'soniya' : 'marta';
+  // o'tgan natija matni: uzoq kardioda daqiqa (1200 soniya emas — 20 daqiqa)
+  const dose = (n: number) => fmtDose(ex, n).replace(' ', '\u00a0');
   const lastSets = sug?.last?.sets ?? [];
   const prevSet = lastSets[Math.max(0, workNo - 1)] ?? lastSets[lastSets.length - 1];
   const tip = (() => {
@@ -439,10 +441,10 @@ export default function Workout() {
           ? 'Birinchi marta — vazn taxminiy. Og‘ir bo‘lsa, kamaytiring.'
           : 'Birinchi marta — texnikani tekshiring, qiynalsangiz kamroq bajaring.';
     const pk = prevSet.kg ?? 0;
-    const was = pk > 0 ? `${fmtKg(pk)}\u00a0kg\u00a0×\u00a0${prevSet.reps}` : `${prevSet.reps}\u00a0${unit}`;
+    const was = pk > 0 ? `${fmtKg(pk)}\u00a0kg\u00a0×\u00a0${prevSet.reps}` : dose(prevSet.reps);
     if (!(pk > 0 && effKg > 0)) return `O‘tgan safar ${was} edi.`;
     const d = Math.round((effKg - pk) * 100) / 100;
-    const diff = d > 0 ? `bugun +${fmtKg(d)}\u00a0kg` : d < 0 ? `bugun ${fmtKg(-d)}\u00a0kg yengilroq` : effReps > prevSet.reps ? `bugun ${effReps}\u00a0${unit}` : 'bugun ham shunday';
+    const diff = d > 0 ? `bugun +${fmtKg(d)}\u00a0kg` : d < 0 ? `bugun ${fmtKg(-d)}\u00a0kg yengilroq` : effReps > prevSet.reps ? `bugun ${dose(effReps)}` : 'bugun ham shunday';
     return `O‘tgan safar ${was} edi — ${diff}.`;
   })();
   // isinish — ekranda «Batafsil» tugmasi yo'q: vaznning o'zini shu yerda aytamiz («Avval yengil isinish: 6 kg × 8»)
@@ -772,7 +774,7 @@ export default function Workout() {
                 {exLog.sets.map((s, j) => {
                   const e = effOf(j);
                   const last = s.warmup ? undefined : (lastSets[e.no - 1] ?? lastSets[lastSets.length - 1]);
-                  const was = !last ? '—' : (last.kg ?? 0) > 0 ? `${fmtKg(last.kg ?? 0)} × ${last.reps}` : `${last.reps} ${unit}`;
+                  const was = !last ? '—' : (last.kg ?? 0) > 0 ? `${fmtKg(last.kg ?? 0)} × ${last.reps}` : dose(last.reps);
                   const name = s.warmup ? 'Isinish seti' : `${e.no}-set`;
                   const rec = s.done && prSets.includes(`${idx}-${j}`);
                   return (
@@ -910,7 +912,7 @@ export default function Workout() {
                   <span className="small muted num">
                     {exLog.sets
                       .filter((x) => x.done && !x.warmup)
-                      .map((x) => (x.kg > 0 ? `${fmtKg(x.kg)} kg × ${x.reps}` : `${x.reps} ${unit}`))
+                      .map((x) => (x.kg > 0 ? `${fmtKg(x.kg)} kg × ${x.reps}` : dose(x.reps)))
                       .join(' · ')}
                   </span>
                 </div>
@@ -1835,7 +1837,9 @@ function NextCard({ ex, sug, sets, pe }: { ex: Exercise; sug?: Suggestion; sets:
   const ill = ILLUSTRATIONS[ex.id];
   const [rep, repFail, repOff] = useRepMotion(ex.id);
   // kuch blokida takror haftaga qarab belgilangan (masalan, 5) — dasturdagi oraliq emas
-  const reps = pe && !(pe.scheme === 'block' && sug) ? (pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`) : String(sug?.reps ?? '');
+  const reps = pe && !(pe.scheme === 'block' && sug) ? fmtDose(ex, pe.repMin, pe.repMax) : sug?.reps ? fmtDose(ex, sug.reps) : '';
+  // yugurish, velosiped — bitta uzluksiz set: «1 set» yozilmaydi
+  const setsTxt = inMinutes(ex) && sets === 1 ? '' : reps ? `${sets} set, ` : `${sets} set`;
   const k = (x: number) => fmtKg(x).replace('.', ',');
   return (
     <div className="wo2-next">
@@ -1861,12 +1865,13 @@ function NextCard({ ex, sug, sets, pe }: { ex: Exercise; sug?: Suggestion; sets:
           {sug?.kg ? (
             <>
               {ex.loadType === 'barbell' ? 'Shtangaga: ' : 'Vazn: '}
-              <b>{k(sug.kg)} kg</b> · {sets} set, {reps} {ex.timed ? 'soniya' : 'marta'}
+              <b>{k(sug.kg)} kg</b> · {setsTxt}{reps}
             </>
           ) : (
             <>
               <b>
-                {sets} set, {reps} {ex.timed ? 'soniya' : 'marta'}
+                {setsTxt}
+                {reps}
               </b>
               {ex.loadType !== 'bodyweight' && ex.loadType !== 'band' ? ' · vaznni o‘zingiz tanlaysiz' : ''}
             </>
@@ -1969,7 +1974,7 @@ function RestScreen({ remaining, total, at, sugs, head }: { remaining: number; t
       {nxt ? (
         <p className="wo2-nextset">
           Keyingi set
-          <b className="num">{kgless || !(nextKg > 0) ? `${nextReps} ${ex?.timed ? 'soniya' : 'marta'}` : `${k(nextKg)} kg × ${nextReps}`}</b>
+          <b className="num">{kgless || !(nextKg > 0) ? fmtDose(ex, nextReps) : `${k(nextKg)} kg × ${nextReps}`}</b>
         </p>
       ) : nextEx ? (
         <p className="wo2-nextset">

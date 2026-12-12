@@ -9,7 +9,12 @@ describe('quickPick', () => {
   it('har mashqqa ~7,5 daqiqa: 30 daqiqa — 4 ta, 60 — 8 ta', () => {
     expect(quickPick({ focus: 'full', minutes: 30, equipment: GYM }).items).toHaveLength(4);
     expect(quickPick({ focus: 'full', minutes: 60, equipment: GYM }).items).toHaveLength(8);
-    expect(quickPick({ focus: 'full', minutes: 15, equipment: GYM })).toMatchObject({ minutes: 15, short: false });
+    expect(quickPick({ focus: 'full', minutes: 30, equipment: GYM }).sets).toBe(3);
+  });
+  it('15 daqiqa: 2 setdan 3 ta mashq — oyoq, ko‘krak, orqa', () => {
+    const p = quickPick({ focus: 'full', minutes: 15, equipment: GYM });
+    expect(p).toMatchObject({ minutes: 15, sets: 2, short: false });
+    expect(p.items.map((x) => x.group)).toEqual(['Oyoq', 'Ko‘krak', 'Orqa']);
   });
   it('butun tana: guruhlar navbat bilan, takrorsiz', () => {
     const p = quickPick({ focus: 'full', minutes: 60, equipment: GYM });

@@ -174,10 +174,21 @@ describe('eski «To‘liq zal» profili', () => {
   });
   it('saqlangan holat 1-versiyadan bir marta yangilanadi', async () => {
     const opts = E.store.useStore.persist.getOptions();
-    expect(opts.version).toBe(2);
+    expect(opts.version).toBe(3);
     const all = E.cat.EQUIPMENT.map((e) => e.id);
     const legacy = all.slice(0, all.indexOf('declineBench'));
     const out = (await opts.migrate!({ profile: profile({ equipment: legacy }) }, 1)) as { profile: Profile };
     expect(out.profile.equipment.length).toBe(all.length);
+  });
+  it('shtangasi bor eski profilga disklar beriladi (2 → 3), shtangasizga emas', async () => {
+    const opts = E.store.useStore.persist.getOptions();
+    const basicOld = E.cat.EQUIPMENT_PRESETS.find((p) => p.id === 'basic')!.items.filter((x) => x !== 'plates');
+    const out = (await opts.migrate!({ profile: profile({ equipment: basicOld }) }, 2)) as { profile: Profile };
+    expect(out.profile.equipment).toContain('plates');
+    const home = E.cat.EQUIPMENT_PRESETS.find((p) => p.id === 'home')!.items;
+    const out2 = (await opts.migrate!({ profile: profile({ equipment: home }) }, 2)) as { profile: Profile };
+    expect(out2.profile.equipment).toEqual(home);
+    const again = (await opts.migrate!({ profile: profile({ equipment: [...basicOld, 'plates'] }) }, 2)) as { profile: Profile };
+    expect(again.profile.equipment.filter((x) => x === 'plates').length).toBe(1);
   });
 });

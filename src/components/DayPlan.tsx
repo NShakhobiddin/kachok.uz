@@ -7,12 +7,12 @@ import { MUSCLES, shownMuscles } from '../data/catalog';
 import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
 import type { MesoState } from '../engine/meso';
 import { alternatives, hasEquipment, rotationSource } from '../engine/program';
-import { fmtKg, type Suggestion } from '../engine/progression';
+import { fmtDose, fmtKg, inMinutes, type Suggestion } from '../engine/progression';
 import { freeDays } from '../engine/today';
 import { DAYS, DAYS_SHORT } from '../lib/date';
 import { useDateKey } from '../lib/useToday';
 import { useStore } from '../store/useStore';
-import type { PlannedExercise, Program, WorkoutDay } from '../types';
+import type { Exercise, PlannedExercise, Program, WorkoutDay } from '../types';
 import { ExerciseThumb } from './ExerciseThumb';
 import { Fold } from './ui/Fold';
 import { Icon, type IconName } from './ui/Icon';
@@ -39,12 +39,14 @@ export const READY = [
 ];
 
 /** "3 × 5 · 25 kg" — bugungi tavsiya bo'yicha (tayyorlik va yengil hafta hisobga olingan) */
-export function rx(pe: PlannedExercise, sug: Suggestion | undefined, timed?: boolean): string {
+export function rx(pe: PlannedExercise, sug: Suggestion | undefined, ex?: Pick<Exercise, 'timed' | 'pattern' | 'repRange'>): string {
   const sets = sug?.sets ?? pe.sets;
+  const kg = sug?.kg ? ` · ${fmtKg(sug.kg)} kg` : '';
+  // yugurish, velosiped: «1 × 600–1800 s» emas — «10–30 daqiqa»
+  if (inMinutes(ex)) return `${sets > 1 ? `${sets} × ` : ''}${fmtDose(ex, pe.repMin, pe.repMax)}${kg}`;
   // kuch blokida takror haftaga qarab o'zgaradi (6→5→4→3) — dasturdagi 1-hafta oralig'i emas, tavsiyaniki
   const reps = pe.scheme === 'block' && sug ? `${sug.reps}` : pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`;
-  const kg = sug?.kg ? ` · ${fmtKg(sug.kg)} kg` : '';
-  return `${sets} × ${reps}${timed ? ' s' : ''}${kg}`;
+  return `${sets} × ${reps}${ex?.timed ? ' s' : ''}${kg}`;
 }
 
 /** Chiziqli A/B navbatida ko'rsatilgan mashqlar boshqa kundan — tahrir o'sha kunga yoziladi */
@@ -192,11 +194,11 @@ export function DayList({ day, plan, srcId, editable = true }: { day: WorkoutDay
           const noEq = !hasEquipment(ex, profile.equipment);
           return (
             <li key={pe.exerciseId + i}>
-              <button className="pl-row" onClick={() => (canEdit ? setEditIdx(i) : nav(`/exercise/${ex.id}`))} aria-label={`${ex.name}: ${rx(pe, sugOf.get(pe), ex.timed)}${canEdit ? '. O‘zgartirish' : ''}`}>
+              <button className="pl-row" onClick={() => (canEdit ? setEditIdx(i) : nav(`/exercise/${ex.id}`))} aria-label={`${ex.name}: ${rx(pe, sugOf.get(pe), ex)}${canEdit ? '. O‘zgartirish' : ''}`}>
                 <ExerciseThumb ex={ex} size={46} />
                 <span className="pl-row-t">
                   <b>{ex.name}</b>
-                  <span className="num">{rx(pe, sugOf.get(pe), ex.timed)}</span>
+                  <span className="num">{rx(pe, sugOf.get(pe), ex)}</span>
                   {noEq && <span className="pl-warn">Jihozingizda yo‘q — almashtiring</span>}
                 </span>
                 <Icon name="right" size={16} />

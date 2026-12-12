@@ -237,7 +237,7 @@ export default function Home() {
           ? routineExercises(stretch).map(({ item, ex }, i) => ({ key: ex.id + i, ex, sub: `${holdSec(item, ex)} soniya${ex.perSide ? ', har tomonga' : ''}`, to: `/exercise/${ex.id}` }))
           : plan.map(({ pe, sug }, i) => {
               const ex = EXERCISE_MAP[pe.exerciseId];
-              return { key: pe.exerciseId + i, ex, sub: rx(pe, sug, ex.timed), to: `/exercise/${ex.id}` };
+              return { key: pe.exerciseId + i, ex, sub: rx(pe, sug, ex), to: `/exercise/${ex.id}` };
             });
   const listTitle = restLike && !comeback ? (stretchId === 'stretch-evening' ? 'Kechki cho‘zilish' : 'Ertalabki cho‘zilish') : mode === 'done' ? 'Bajarilgan mashqlar' : 'Mashqlar';
   const listCount = restLike && !comeback ? `${rows.length} ta · ${stretchMin} daq` : `${rows.length} ta`;

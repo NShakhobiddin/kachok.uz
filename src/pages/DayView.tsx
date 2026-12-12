@@ -280,7 +280,7 @@ export default function DayView() {
             // kuch blokida — shu haftaning takrori (tavsiyadan), dasturdagi oraliq emas
             const reps = pe.scheme === 'block' && sug ? `${sug.reps}` : pe.repMin === pe.repMax ? `${pe.repMin}` : `${pe.repMin}–${pe.repMax}`;
             return (
-              <Row key={pe.exerciseId + i} ex={ex} sub={`${rx(pe, sug, ex.timed)} · ${musText(ex)}`}>
+              <Row key={pe.exerciseId + i} ex={ex} sub={`${rx(pe, sug, ex)} · ${musText(ex)}`}>
                 {showSets && (
                   <div className="dv-sets num">
                     {sug.warmups.length > 0 && (

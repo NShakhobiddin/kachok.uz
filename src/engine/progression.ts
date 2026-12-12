@@ -387,8 +387,8 @@ export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], 
   const noAdded = !last || last.sets.every((s) => !s.kg);
   // yordamchi trenajyorda vazn — yordam: progressiya takror bilan, keyin yordam kamaytiriladi
   const bodyweight = (ex.loadType === 'bodyweight' && (ex.increment === 0 || noAdded)) || unloaded || !!ex.assisted;
-  // kardioda soniya emas, daqiqa (600–1800 soniya emas — 10–30 daqiqa)
-  const mins = !!ex.timed && ex.pattern === 'cardio';
+  // uzoq kardioda soniya emas, daqiqa (600–1800 soniya emas — 10–30 daqiqa); berpi kabi qisqa kardio — soniya
+  const mins = inMinutes(ex);
   const q = (n: number) => (mins ? `${Math.round(n / 60)}` : `${n}`);
   const unit = mins ? 'daqiqa' : ex.timed ? 'soniya' : 'takror';
 
@@ -433,7 +433,7 @@ export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], 
       }
     } else if (bodyweight || ex.loadType === 'band') {
       out.kg = null;
-      const stepR = ex.timed ? (ex.pattern === 'cardio' ? 60 : 5) : 1;
+      const stepR = ex.timed ? (mins ? 60 : 5) : 1;
       if (allTop) {
         out.reps = pe.repMax;
         out.kind = 'up';
@@ -475,7 +475,7 @@ export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], 
       capLone(ex, last, pe.repMin, rir, out, w, bar);
     } else {
       // vaqtli mashq (masalan, fermer yurishi): qadam — 5 soniya, takror emas
-      const stepR = ex.timed ? (ex.pattern === 'cardio' ? 60 : 5) : 1;
+      const stepR = ex.timed ? (mins ? 60 : 5) : 1;
       out.kg = w;
       out.reps = Math.min(pe.repMax, minReps + stepR);
       out.kind = 'reps';
@@ -569,6 +569,18 @@ export function warmupSets(ex: Exercise, kg: number | null, reps = 8, barKg = DE
 function dedupe(list: SetTarget[]): SetTarget[] {
   const seen = new Set<number>();
   return list.filter((s) => (s.kg === null || seen.has(s.kg) ? false : (seen.add(s.kg), true)));
+}
+
+/** Uzoq kardio (yugurish, velosiped — 2 daqiqadan uzun): soniya emas, daqiqa bilan yoziladi */
+export function inMinutes(ex?: Pick<Exercise, 'timed' | 'pattern' | 'repRange'> | null): boolean {
+  return !!ex?.timed && ex.pattern === 'cardio' && (ex.repRange?.[0] ?? 0) >= 120;
+}
+
+/** Takror yoki vaqt: «8–12 marta», «45 soniya», «10–30 daqiqa» */
+export function fmtDose(ex: Pick<Exercise, 'timed' | 'pattern' | 'repRange'> | null | undefined, a: number, b = a, word = 'marta'): string {
+  const range = (x: number, y: number) => (x === y ? `${x}` : `${x}–${y}`);
+  if (inMinutes(ex)) return `${range(Math.max(1, Math.round(a / 60)), Math.max(1, Math.round(b / 60)))} daqiqa`;
+  return `${range(a, b)} ${ex?.timed ? 'soniya' : word}`;
 }
 
 /** kg matni: o'nlik — vergul bilan (42,5), dizayn qoidasi */

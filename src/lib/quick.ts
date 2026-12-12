@@ -1,5 +1,6 @@
 // Tez mashg'ulot (GYMbos 09): fokus (butun tana / yuqori / pastki), vaqt (15–60 daqiqa) va jihozga qarab mashqlar.
-// Har mashqqa ~7,5 daqiqa: 30 daqiqa — 4 ta mashq. Mashqlar guruhlardan navbat bilan olinadi (oyoq, ko'krak, orqa...),
+// Har set ~2,5 daqiqa (bajarish + dam): 3 setli mashq ~7,5 daqiqa, 30 daqiqa — 4 ta mashq. 15 daqiqada 2 setdan —
+// 3 ta mashq (oyoq, ko'krak, orqa), aks holda butun tana uchun atigi 2 ta mashq chiqardi. Mashqlar guruhlardan navbat bilan olinadi (oyoq, ko'krak, orqa...),
 // har guruhda eng samaralisidan boshlab; «Boshqasi» (shift) har guruhda keyingisini oladi. Jihoz yetmasa — kamroq
 // mashq va haqiqiy daqiqa qaytadi (short).
 import { EXERCISES } from '../data/exercises';
@@ -9,7 +10,10 @@ import type { EquipmentId, Exercise, Injury, MuscleId } from '../types';
 export type Focus = 'full' | 'upper' | 'lower';
 export const FOCUS_NAME: Record<Focus, string> = { full: 'Butun tana', upper: 'Yuqori', lower: 'Pastki' };
 export const QUICK_MINUTES = [15, 30, 45, 60] as const;
-export const MIN_PER_EXERCISE = 7.5;
+export const MIN_PER_SET = 2.5;
+export const MIN_PER_EXERCISE = 3 * MIN_PER_SET;
+/** qisqa mashg'ulotda (15 daqiqa) — 2 setdan, ko'proq mushak guruhi qamraladi */
+export const setsForMinutes = (minutes: number) => (minutes <= 15 ? 2 : 3);
 /** «Faqat gantel»: gantel va tana vazni */
 export const DUMBBELL_ONLY: EquipmentId[] = ['dumbbells'];
 /** har guruhda ko'rib chiqiladigan eng yaxshi mashqlar soni («Boshqasi» shular orasida aylanadi) */
@@ -50,14 +54,18 @@ export interface QuickItem {
 }
 export interface QuickPick {
   items: QuickItem[];
-  /** haqiqiy taxminiy daqiqa (mashqlar soni × 7,5) */
+  /** haqiqiy taxminiy daqiqa (mashqlar soni × setlar × 2,5) */
   minutes: number;
+  /** har mashqqa set soni (vaqtga qarab) */
+  sets: number;
   /** tanlangan vaqtga yetarli mashq topilmadi */
   short: boolean;
 }
 
 export function quickPick(o: { focus: Focus; minutes: number; equipment: EquipmentId[]; injuries?: Injury[]; shift?: number; list?: Exercise[] }): QuickPick {
-  const want = Math.max(1, Math.round(o.minutes / MIN_PER_EXERCISE));
+  const sets = setsForMinutes(o.minutes);
+  const perEx = sets * MIN_PER_SET;
+  const want = Math.max(1, Math.round(o.minutes / perEx));
   const shift = Math.max(0, o.shift ?? 0);
   const pools = ORDER[o.focus]
     .map((slot) => ({
@@ -76,5 +84,5 @@ export function quickPick(o: { focus: Focus; minutes: number; equipment: Equipme
       if (items.length >= want) break;
       if (r < p.list.length) items.push({ ex: p.list[(r + shift) % p.list.length], group: SLOT_NAME[p.slot] });
     }
-  return { items, minutes: Math.round(items.length * MIN_PER_EXERCISE), short: items.length * MIN_PER_EXERCISE < o.minutes };
+  return { items, minutes: Math.round(items.length * perEx), sets, short: items.length * perEx < o.minutes };
 }

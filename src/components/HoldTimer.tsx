@@ -11,6 +11,8 @@ type Phase = 'idle' | 'prep' | 'run';
 
 export function HoldTimer({ seconds, label, onFinish, onStop }: { seconds: number; label: string; onFinish: () => void; onStop: (elapsed: number) => void }) {
   const [phase, setPhase] = useState<Phase>('idle');
+  // 2 daqiqadan uzun (yugurish, velosiped) — daqiqa bilan; sekundlar qoldig'i bo'lsa — soat ko'rinishida
+  const dur = seconds >= 120 ? (seconds % 60 ? `${fmtClock(seconds)} daqiqa` : `${seconds / 60} daqiqa`) : `${seconds} soniya`;
   const [now, setNow] = useState(0);
   const t0 = useRef(0);
   const beep = useRef(-1);
@@ -60,9 +62,9 @@ export function HoldTimer({ seconds, label, onFinish, onStop }: { seconds: numbe
           setNow(t0.current);
           setPhase('prep');
         }}
-        aria-label={`Taymerni boshlash: ${label}, ${seconds} soniya`}
+        aria-label={`Taymerni boshlash: ${label}, ${dur}`}
       >
-        <Icon name="timer" size={20} /> Taymer · {seconds} soniya
+        <Icon name="timer" size={20} /> Taymer · {dur}
       </button>
     );
 

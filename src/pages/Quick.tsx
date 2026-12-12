@@ -38,11 +38,12 @@ export default function Quick() {
   const [gear, setGear] = useState<Gear>('gym');
   const [shift, setShift] = useState(0);
   const [freeOpen, setFreeOpen] = useState(false);
-  const sets = light ? 2 : 3;
   const pick = useMemo(
     () => quickPick({ focus, minutes, equipment: gear === 'db' ? DUMBBELL_ONLY : profile.equipment, injuries: profile.injuries, shift }),
     [focus, minutes, gear, profile.equipment, profile.injuries, shift],
   );
+  // yengil rejim — doim 2 set; 15 daqiqada ham 2 set (3 ta mashq sig'sin)
+  const sets = light ? 2 : pick.sets;
 
   const start = () => {
     if (active) return nav('/workout');
