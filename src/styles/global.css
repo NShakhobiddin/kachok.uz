@@ -8914,10 +8914,20 @@ ol.steps li::before {
   line-height: 1.25;
   min-height: 2.5em;
 }
-.set-thumbs {
-  display: flex;
-  gap: 6px;
-  min-height: 46px;
+/* to'plam kartasi tepasidagi tana xaritasi: qaysi mushaklar ishlaydi */
+.set-map {
+  display: grid;
+  place-items: center;
+  height: 140px;
+  border-radius: 14px;
+  background: radial-gradient(80% 70% at 50% 45%, rgba(212, 250, 80, 0.07), transparent 70%), var(--bg-2);
+  overflow: hidden;
+}
+.set-map.set-map-l {
+  height: 216px;
+  margin-top: 4px;
+  margin-bottom: 16px;
+  border-radius: 20px;
 }
 .set-meta {
   font-size: 13px;

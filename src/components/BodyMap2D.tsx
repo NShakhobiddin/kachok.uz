@@ -162,7 +162,8 @@ export function BodyMap2D({
         {/* kichik xarita (bosh sahifa, kartalar) — 3 baravar kichik rasm: 36 KB, katta xaritada — to'liq o'lcham */}
         <image href={`${import.meta.env.BASE_URL}${!fluid && height <= 160 ? img.replace('.webp', '-s.webp') : img}`} width={w} height={h} />
         {views.map((v) =>
-          (Object.entries(paths[v]) as [M3, string][]).map(([k, d]) => (
+          // bosilmaydigan xaritada yonmagan mushak chizilmaydi: ro'yxatdagi o'nlab kichik xarita (to'plam kartalari) yengil bo'lsin
+          (Object.entries(paths[v]) as [M3, string][]).filter(([k]) => selectable || level[k]).map(([k, d]) => (
             <path
               key={`${v}-${k}`}
               d={d}

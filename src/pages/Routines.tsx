@@ -6,7 +6,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { DayEditor } from '../components/DayEditor';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { NotFound } from '../components/NotFound';
-import { NeedTags, SET_LEVEL, eqName } from '../components/SetsHub';
+import { NeedTags, SET_LEVEL, SetMap, eqName } from '../components/SetsHub';
 import { Icon } from '../components/ui/Icon';
 import { Sheet, afterSheetClosed } from '../components/ui/Sheet';
 import { EXERCISE_MAP } from '../data/exercises';
@@ -197,6 +197,7 @@ function PresetView({ r }: { r: Routine }) {
         </button>
         <span className="eyebrow">{CAT_INFO[r.kind].title}</span>
       </div>
+      <SetMap exercises={rows.map((x) => x.ex)} height={200} className="set-map set-map-l" />
       <h1 className="display display-l">{r.title}</h1>
       <p className="muted mt-8">{r.about}</p>
       <div className="row wrap gap-6 mt-12">
@@ -389,6 +390,7 @@ function MyView({ m }: { m: MyRoutine }) {
           <Icon name="trash" size={20} />
         </button>
       </div>
+      {items.length > 0 && <SetMap exercises={items.map((x) => x.ex)} height={200} className="set-map set-map-l" />}
       <h1 className="display display-l">{m.title}</h1>
       <div className="row wrap gap-6 mt-12">
         {items.length > 0 && (

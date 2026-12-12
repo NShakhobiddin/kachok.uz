@@ -11,7 +11,7 @@ import { isoDate } from '../lib/date';
 import { CAT_INFO, MAX_MY_ROUTINES, catOrder, isSetCat, myRoutineExercises, myRoutineMinutes, newMyRoutine, nextMyTitle, recommendRoutines, routinesIn, type SetCat } from '../lib/sets';
 import { useStore } from '../store/useStore';
 import type { Exercise, MyRoutine } from '../types';
-import { ExerciseThumb } from './ExerciseThumb';
+import { BodyMap2D } from './BodyMap2D';
 import { Icon } from './ui/Icon';
 import { Sheet } from './ui/Sheet';
 
@@ -224,14 +224,23 @@ function ShelfHead({ title, sub, more, count }: { title: string; sub?: string; m
   );
 }
 
+/** To'plam qaysi mushaklarni ishlatadi — tana xaritasida (old va orqa): asosiy mushaklar to'liq, yordamchilari xira yonadi */
+export function SetMap({ exercises, height = 128, className = 'set-map' }: { exercises: Exercise[]; height?: number; className?: string }) {
+  const { primary, secondary } = useMemo(() => {
+    const p = new Set(exercises.flatMap((ex) => ex.primary));
+    return { primary: [...p], secondary: [...new Set(exercises.flatMap((ex) => ex.secondary))].filter((m) => !p.has(m)) };
+  }, [exercises]);
+  return (
+    <span className={className} aria-hidden="true">
+      <BodyMap2D primary={primary} secondary={secondary} views={['front', 'back']} height={height} />
+    </span>
+  );
+}
+
 function Tile({ to, title, exercises, meta, tags }: { to: string; title: string; exercises: Exercise[]; meta: string; tags?: ReactNode }) {
   return (
     <Link to={to} className="set-tile">
-      <span className="set-thumbs">
-        {exercises.slice(0, 4).map((ex, i) => (
-          <ExerciseThumb key={`${ex.id}-${i}`} ex={ex} size={46} />
-        ))}
-      </span>
+      <SetMap exercises={exercises} />
       <b className="clamp-2">{title}</b>
       <span className="set-meta num">{meta}</span>
       {tags && <span className="row wrap gap-6">{tags}</span>}
@@ -270,14 +279,8 @@ function MyCard({ m }: { m: MyRoutine }) {
   const items = myRoutineExercises(m);
   return (
     <Link to={`/routine/${m.id}`} className="card stack gap-10" style={{ color: 'inherit' }}>
+      {items.length > 0 && <SetMap exercises={items.map((x) => x.ex)} />}
       <b style={{ lineHeight: 1.25 }}>{m.title}</b>
-      {items.length > 0 && (
-        <div className="row gap-6" style={{ overflow: 'hidden' }}>
-          {items.slice(0, 6).map(({ ex }, i) => (
-            <ExerciseThumb key={`${ex.id}-${i}`} ex={ex} size={44} />
-          ))}
-        </div>
-      )}
       <span className="small muted num">{myMeta(m, items.length)}</span>
     </Link>
   );
@@ -313,6 +316,7 @@ export function RoutineCard({ r, have }: { r: Routine; have?: string[] }) {
   const items = routineExercises(r);
   return (
     <Link to={`/routine/${r.id}`} className="card stack gap-10" style={{ color: 'inherit' }}>
+      <SetMap exercises={items.map((x) => x.ex)} />
       <div className="row between gap-8" style={{ alignItems: 'flex-start' }}>
         <b style={{ lineHeight: 1.25 }}>{r.title}</b>
         <span className="tag num" style={{ flex: 'none' }}>
@@ -322,11 +326,6 @@ export function RoutineCard({ r, have }: { r: Routine; have?: string[] }) {
       {r.health && <span className="small strong" style={{ color: 'var(--accent)' }}>{r.health.condition}</span>}
       <p className="small muted clamp-2">{r.about}</p>
       {r.health && <span className="tiny faint clamp-2">Asos: {r.health.source}</span>}
-      <div className="row gap-6" style={{ overflow: 'hidden' }}>
-        {items.slice(0, 6).map(({ ex }, i) => (
-          <ExerciseThumb key={`${ex.id}-${i}`} ex={ex} size={44} />
-        ))}
-      </div>
       <div className="row wrap gap-6">
         <span className="tag">
           {items.length} ta {unit(r)}
