@@ -7505,6 +7505,13 @@ ol.steps li::before {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* keng plitkada sarlavhada mashq nomi bor («Kuch · Shtanga bilan o‘tirib-turish»): 320 px da kesilmasin — 2 qatorgacha */
+.nb-t.w .nb-k {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 .nb-t b {
   margin-top: 4px;
   font-family: var(--font-display);
