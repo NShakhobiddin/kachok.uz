@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { HoldTimer } from '../components/HoldTimer';
 import { PlateStack } from '../components/Barbell';
 import { ExerciseIllustration } from '../components/ExerciseIllustration';
 import { ExerciseThumb } from '../components/ExerciseThumb';
@@ -813,6 +814,21 @@ export default function Workout() {
                   <Icon name="plus" size={16} /> Set qo‘shish
                 </button>
               </div>
+              {ex.timed &&
+                firstOpen >= 0 &&
+                (() => {
+                  const e = effOf(firstOpen);
+                  const secs = e.reps || 30;
+                  return (
+                    <HoldTimer
+                      key={`hold-${idx}-${firstOpen}`}
+                      seconds={secs}
+                      label={exLog.sets[firstOpen].warmup ? 'Isinish seti' : `${e.no}-set`}
+                      onFinish={() => void completeSet(firstOpen, { kg: e.kg, reps: secs })}
+                      onStop={(sec) => sec > 0 && st.updateSet(idx, firstOpen, { reps: sec })}
+                    />
+                  );
+                })()}
               {swipeHint.show && firstOpen >= 0 && <SwipeHint />}
               {!showKg && (
                 <button className="small strong wo-addkg" onClick={() => setAddKg(true)}>
@@ -865,10 +881,21 @@ export default function Workout() {
                   </button>
                 </div>
               ) : (
+                <>
+                  {ex.timed && (
+                    <HoldTimer
+                      key={`hold-${idx}-${cur}`}
+                      seconds={effReps || 30}
+                      label={curSet.warmup ? 'Isinish seti' : `${workNo}-set`}
+                      onFinish={() => void completeSet(cur, { kg: effKg, reps: effReps || 30 })}
+                      onStop={(sec) => sec > 0 && st.updateSet(idx, cur, { reps: sec })}
+                    />
+                  )}
                 <button className="btn btn-primary btn-block wo-done-btn" onClick={() => completeSet(cur, { kg: effKg, reps: effReps })}>
                   <Icon name="check" size={26} stroke={3} />
                   BAJARDIM
                 </button>
+                </>
               )}
               {tipBtn}
             </div>
