@@ -9083,8 +9083,10 @@ ol.steps li::before {
   color: var(--accent);
 }
 .onb-ic.onb-ic-art {
-  width: 52px;
-  height: 52px;
+  /* manekin rasmi tik (3:4) — kvadratda juda kichik chiqadi */
+  width: 54px;
+  height: 72px;
+  border-radius: 14px;
   overflow: hidden;
   background: var(--surface-2);
 }

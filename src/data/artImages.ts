@@ -1,6 +1,6 @@
 // Bezak rasmlari (Flow’da yaratiladi: yutuq nishonlari, dars muqovalari, tanishuv). Joylash: scripts/images/place_art.py —
 // u rasmni public/art/ ga yozadi va shu ro‘yxatni yangilaydi. Ro‘yxatda yo‘q bo‘lsa — hozirgi belgi ko‘rsatiladi.
 export type ArtGroup = 'badge' | 'lesson' | 'onb';
-export const WITH_ART = new Set<string>([]);
+export const WITH_ART = new Set<string>(['badge/early', 'badge/first', 'badge/h10', 'badge/learn3', 'badge/learnAll', 'badge/pr1', 'badge/pr10', 'badge/s12', 'badge/s2', 'badge/s4', 'badge/t1', 'badge/t10', 'badge/t150', 'badge/t50', 'badge/w10', 'badge/w100', 'badge/w25', 'badge/w5', 'badge/w50', 'lesson/calories-macros', 'lesson/fat-loss', 'lesson/medicine', 'lesson/muscle-growth', 'lesson/myths', 'lesson/overload-rir', 'lesson/periodization', 'lesson/protein', 'lesson/recovery', 'lesson/rpe-autoreg', 'lesson/safety', 'lesson/supplements', 'lesson/tdee-body', 'onb/goal-fatLoss-female', 'onb/goal-fatLoss-male', 'onb/goal-health-female', 'onb/goal-health-male', 'onb/goal-muscle-female', 'onb/goal-muscle-male', 'onb/goal-recomp-female', 'onb/goal-recomp-male', 'onb/goal-strength-female', 'onb/goal-strength-male', 'onb/sex-female', 'onb/sex-male']);
 
 export const artImg = (group: ArtGroup, id: string): string | null => (WITH_ART.has(`${group}/${id}`) ? `${import.meta.env.BASE_URL}art/${group}/${id}.webp` : null);

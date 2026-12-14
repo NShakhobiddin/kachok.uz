@@ -3,8 +3,9 @@
 Ishlatish: python3 -I scripts/images/place_art.py <natijalar-papkasi> [--root <repo>]
 Har ish papkasida art.json ({"group", "id", "ratio"}) va natija.png (yoki .jpg/.webp) bo‘ladi:
 - badge  → public/art/badge/<id>.webp  — 192 px, medal atrofi kesilib, doira tashqarisi shaffof;
-- lesson → public/art/lesson/<id>.webp — 192 px kvadrat (markazdan);
-- onb    → public/art/onb/<id>.webp    — 3:4 bo‘lsa 360×480, 1:1 bo‘lsa 168 px;
+- lesson → public/art/lesson/<id>.webp — 192 px kvadrat (markazdan, 82 % — 48 px’da buyum aniq ko‘rinsin);
+- onb    → public/art/onb/<id>.webp    — sex-* (3:4) 360×480; goal-* 168×224 — manekin atrofidan tik (3:4) kesiladi,
+  chunki tanlov qatorida 54×72 px joy bor va kvadratda manekin juda kichik chiqadi;
 - src/data/artImages.ts dagi WITH_ART ro‘yxati public/art dagi fayllar bo‘yicha qayta yoziladi.
 """
 import json
@@ -12,7 +13,7 @@ import os
 import re
 import sys
 
-from PIL import Image, ImageDraw, ImageStat
+from PIL import Image, ImageDraw, ImageFilter, ImageStat
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -47,12 +48,37 @@ def crop_ratio(im, rw, rh, top_bias=0.5):
     return im.crop((0, y, w, y + nh))
 
 
-def badge(im):
-    """medalni topib (qora bo‘lmagan piksellar), kvadratga olib, doira tashqarisini shaffof qilamiz"""
-    g = im.convert('L').point(lambda v: 255 if v > 24 else 0)
+def figure_crop(im, rw=3, rh=4, pad=1.08):
+    """qora fondagi manekinni topib (yorug‘ piksellar), uning atrofidan rw:rh kesamiz.
+    Kesim rasmdan chiqsa (masalan, keng shtanga), chetlari rasmning yuqori/pastki qator rangi bilan to‘ldiriladi."""
+    g = im.convert('L').filter(ImageFilter.MedianFilter(5)).point(lambda v: 255 if v > 60 else 0)
     box = g.getbbox() or (0, 0, im.width, im.height)
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-    side = max(box[2] - box[0], box[3] - box[1]) * 1.02
+    h = (box[3] - box[1]) * pad
+    w = h * rw / rh
+    if (box[2] - box[0]) * pad > w:
+        w = (box[2] - box[0]) * pad
+        h = w * rh / rw
+    x0, y0 = int(round(cx - w / 2)), int(round(cy - h / 2))
+    x1, y1 = x0 + int(round(w)), y0 + int(round(h))
+    if x0 >= 0 and y0 >= 0 and x1 <= im.width and y1 <= im.height:
+        return im.crop((x0, y0, x1, y1))
+    top = ImageStat.Stat(im.crop((0, 0, im.width, 12))).mean
+    bot = ImageStat.Stat(im.crop((0, im.height - 12, im.width, im.height))).mean
+    canvas = Image.new('RGB', (x1 - x0, y1 - y0), tuple(int(v) for v in top))
+    half = canvas.height // 2
+    canvas.paste(tuple(int(v) for v in bot), (0, half, canvas.width, canvas.height))
+    canvas.paste(im, (-x0, -y0))
+    return canvas
+
+
+def badge(im):
+    """medalni topib (qora bo‘lmagan piksellar), kvadratga olib, doira tashqarisini shaffof qilamiz"""
+    # chegara 70: medal atrofidagi xira nur va soya kirmasin — aks holda kartada pastida qora yarim oy qoladi
+    g = im.convert('L').filter(ImageFilter.MedianFilter(5)).point(lambda v: 255 if v > 70 else 0)
+    box = g.getbbox() or (0, 0, im.width, im.height)
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    side = max(box[2] - box[0], box[3] - box[1]) * 0.985
     sq = Image.new('RGB', (int(side), int(side)), (0, 0, 0))
     sq.paste(im, (int(side / 2 - cx), int(side / 2 - cy)))
     big = 768
@@ -99,6 +125,13 @@ def main():
                 warn.append(f'badge/{key[1]}: fon qora emas (burchak yorug‘ligi {corner:.0f})')
         elif spec['ratio'] == '3:4':
             res = crop_ratio(im, 3, 4, top_bias=0.35).resize((360, 480), Image.LANCZOS)
+        elif key[0] == 'onb' and key[1].startswith('goal-'):
+            res = figure_crop(im).resize((168, 224), Image.LANCZOS)
+        elif key[0] == 'lesson':
+            sq = crop_ratio(im, 1, 1)
+            c = int(sq.width * 0.82)
+            o = (sq.width - c) // 2
+            res = sq.crop((o, o, o + c, o + c)).resize((192, 192), Image.LANCZOS)
         else:
             res = crop_ratio(im, 1, 1).resize((192 if key[0] == 'lesson' else 168,) * 2, Image.LANCZOS)
         d = os.path.join(out_root, key[0])
