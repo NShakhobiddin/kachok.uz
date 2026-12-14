@@ -68,11 +68,12 @@ export default defineConfig({
             options: { cacheName: 'kachok-illustrations', expiration: { maxEntries: 300 } },
           },
           // taom rasmlari: o'rnatishda yuklanmaydi — ekran ochilganda faqat ko'ringanlari keladi va internetsiz ham chiqadi.
-          // 3 o'lcham × (taom + retsept + mahsulot ≈ 170) ≈ 510 fayl (~10 MB, hammasi ko'rilsa); joy tugasa kesh o'zi tozalanadi
+          // 3 o'lcham × (taom + retsept + mahsulot ≈ 170) ≈ 510 fayl (~10 MB, hammasi ko'rilsa); joy tugasa kesh o'zi tozalanadi.
+          // Funksiya — Telegram Serverless ilovasida rasmlar GitHub Pages'dan keladi (VITE_FOOD_URL); faqat to'liq (200) javob keshlanadi
           {
-            urlPattern: /\/food\/.*\.webp$/,
+            urlPattern: ({ url }) => /\/food\/.*\.webp$/.test(url.pathname),
             handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'kachok-food', expiration: { maxEntries: 600, purgeOnQuotaError: true } },
+            options: { cacheName: 'kachok-food', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 600, purgeOnQuotaError: true } },
           },
           // bezak rasmlari (yutuq nishonlari, dars muqovalari, tanishuv) — xuddi shunday, ochilganda
           {

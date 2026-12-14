@@ -188,7 +188,7 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
                         setPi(1);
                       }}
                     >
-                      {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : <span className="qf-emo">
+                      {img ? <img src={img} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" /> : <span className="qf-emo">
                           <FoodIcon name={foodIcon(f)} size={34} />
                         </span>}
                       <b>{shortName(f.name)}</b>
@@ -238,7 +238,7 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
 /** ro'yxatdagi kichik rasm (bo'lsa) yoki belgi */
 export function FoodThumb({ f }: { f: Pick<FoodItem, 'id' | 'cat'> }) {
   const src = foodImg(f.id);
-  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" /> : <span className="recipe-ico" aria-hidden="true">
+  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" /> : <span className="recipe-ico" aria-hidden="true">
       <FoodIcon name={foodIcon(f)} size={22} />
     </span>;
 }

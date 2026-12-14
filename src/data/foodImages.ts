@@ -5,4 +5,7 @@ export const WITH_IMG = new Set<string>(['achchiq-chuchuk', 'almond', 'apple', '
 /** rasm o'lchami: thumb — ro'yxat va plitka (160 px), card — Taomlar kartasi (320 px), big — taom oynasi (512 px) */
 export type FoodImgSize = 'thumb' | 'card' | 'big';
 const DIR: Record<FoodImgSize, string> = { thumb: 'thumb/', card: 'card/', big: '' };
-export const foodImg = (id: string, size: FoodImgSize = 'thumb'): string | null => (WITH_IMG.has(id) ? `${import.meta.env.BASE_URL}food/${DIR[size]}${id}.webp` : null);
+// Telegram Serverless yig'masida (VITE_FOOD_URL) rasmlar GitHub Pages'dan olinadi: Serverless bir versiyada 1000 tagacha fayl qabul qiladi,
+// taom rasmlari esa 3 o'lchamda ~500 fayl. Boshqa domendan kelgani uchun <img crossOrigin="anonymous"> — xizmat ishchisi to'liq javobni keshlaydi.
+const FOOD_BASE: string = import.meta.env.VITE_FOOD_URL || import.meta.env.BASE_URL;
+export const foodImg = (id: string, size: FoodImgSize = 'thumb'): string | null => (WITH_IMG.has(id) ? `${FOOD_BASE}food/${DIR[size]}${id}.webp` : null);

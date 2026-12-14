@@ -24,7 +24,7 @@ const addDays = (iso: string, n: number) => isoDate(new Date(new Date(iso + 'T12
 /** Retsept rasmi (Flow’da yaratilgan bo‘lsa) yoki belgisi */
 function RecipeIco({ r, lg }: { r: RecipeInfo; lg?: boolean }) {
   const src = foodImg(RECIPE_PREFIX + r.id);
-  return src ? <img className={`recipe-ico food-img${lg ? ' lg' : ''}`} src={src} alt="" loading="lazy" decoding="async" /> : <span className={`recipe-ico${lg ? ' lg' : ''}`} aria-hidden="true">
+  return src ? <img className={`recipe-ico food-img${lg ? ' lg' : ''}`} src={src} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" /> : <span className={`recipe-ico${lg ? ' lg' : ''}`} aria-hidden="true">
       <FoodIcon name={r.icon} size={lg ? 30 : 22} />
     </span>;
 }
@@ -134,7 +134,7 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
   const hero = foodImg(RECIPE_PREFIX + r.id, 'big');
   return (
     <div className="stack gap-16">
-      {hero && <img className="food-hero" src={hero} alt={r.name} decoding="async" />}
+      {hero && <img className="food-hero" src={hero} alt={r.name} decoding="async" crossOrigin="anonymous" />}
       <div className="row gap-12">
         {!hero && <RecipeIco r={r} lg />}
         <div className="stack" style={{ gap: 2 }}>

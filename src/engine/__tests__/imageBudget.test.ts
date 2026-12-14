@@ -56,7 +56,8 @@ describe('rasm hajmi chegarasi', () => {
     const globs = /globPatterns:\s*\[([^\]]*)\]/.exec(cfg)?.[1] ?? '';
     expect(globs).not.toBe('');
     expect(globs).not.toMatch(/food|art\/|\*\*\/\*\.webp|\{[^}]*webp[^}]*\}/);
-    expect(cfg).toMatch(/urlPattern: \/\\\/food\\\/\.\*\\\.webp\$\//);
+    // taom rasmlari boshqa domendan ham kelishi mumkin (Telegram Serverless → GitHub Pages) — naqsh url.pathname bo'yicha
+    expect(cfg).toMatch(/urlPattern: \(\{ url \}\) => \/\\\/food\\\/\.\*\\\.webp\$\/\.test\(url\.pathname\)/);
     expect(cfg).toMatch(/urlPattern: \/\\\/art\\\/\.\*\\\.webp\$\//);
   });
 });

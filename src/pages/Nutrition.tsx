@@ -364,7 +364,7 @@ export default function Nutrition() {
           <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => setCategory('dish')}>
             {foodImg('osh') ? (
               <span className="lesson-ico food-photo" aria-hidden="true">
-                <img src={foodImg('osh')!} alt="" loading="lazy" decoding="async" />
+                <img src={foodImg('osh')!} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" />
               </span>
             ) : (
               <span className="lesson-ico" aria-hidden="true">

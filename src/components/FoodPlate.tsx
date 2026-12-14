@@ -23,7 +23,7 @@ function MealPhoto({ meal, foodId }: { meal: Meal; foodId?: string }) {
   const src = (foodId && foodImg(foodId)) || foodImg(MEAL_PHOTO[meal]);
   return src ? (
     <span className="ix-emo food-photo" aria-hidden="true">
-      <img src={src} alt="" loading="lazy" decoding="async" />
+      <img src={src} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" />
     </span>
   ) : (
     <span className="ix-emo" aria-hidden="true">

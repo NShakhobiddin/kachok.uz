@@ -60,7 +60,21 @@ jobs:
           # mashq videolari GitHub Pages'dan olinadi (pages.yml joylaydi; Telegram Serverless'ga yuklanmaydi)
           # (pages.yml media'ni MEDIA_DEPLOY_KEY yoki MEDIA_TOKEN bilan oladi — shu ikkisidan biri bo'lsa, videolar Pages'da bor)
           VITE_MEDIA_URL: ${{ (secrets.MEDIA_DEPLOY_KEY != '' || secrets.MEDIA_TOKEN != '') && format('https://{0}.github.io/{1}/media/', github.repository_owner, github.event.repository.name) || '' }}
+          # taom rasmlari ham GitHub Pages'dan (pages.yml har push'da joylaydi): Serverless bir versiyada 1000 tagacha fayl qabul qiladi
+          VITE_FOOD_URL: ${{ format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
           VITE_TG_BOT: ${{ vars.TG_BOT || 'gym_bosbot' }}
+      # taom rasmlari Pages'dan olinadi — Serverless'ga yuklanmaydi; fayl soni chegaradan oshsa, joylashdan oldin aniq xabar bilan to'xtaymiz
+      - name: Fayl soni (Serverless chegarasi — 1000)
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          rm -rf dist/food
+          n=$(find dist -type f | wc -l)
+          echo "- Mini App fayllari: $n ta (chegara 1000)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$n" -gt 990 ]; then
+            echo "::error::dist da $n ta fayl — Telegram Serverless 1000 tadan ko'pini qabul qilmaydi. Katta papkalarni (masalan, rasmlarni) GitHub Pages'dan oling, VITE_FOOD_URL kabi"
+            find dist -type f | sed 's|^dist/||' | awk -F/ 'NF>1{print $1"/"(NF>2?$2:"")} NF==1{print "(ildiz)"}' | sort | uniq -c | sort -rn | head
+            exit 1
+          fi
       # avval baza sxemasi (--local: joylashtirilgani emas, repodagi schema bilan solishtiriladi), keyin kod:
       # yangi kod yangi ustunlarni o'qiydi — aksincha bo'lsa migratsiya tugaguncha endpointlar xato beradi
       - name: Baza migratsiyasi va joylash

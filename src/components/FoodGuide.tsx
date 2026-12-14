@@ -71,7 +71,7 @@ function GiBadge({ food }: { food: FoodItem }) {
 
 function Thumb({ id, icon }: { id: string; icon: FoodIconName }) {
   const src = foodImg(id);
-  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" /> : <span className="recipe-ico" aria-hidden="true">
+  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" /> : <span className="recipe-ico" aria-hidden="true">
       <FoodIcon name={icon} size={22} />
     </span>;
 }
@@ -104,7 +104,7 @@ function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: Me
   const qty = (p: number) => (/^\d/.test(d.unit.name) ? qtyLabel(p, d.unit.name) : `${fmtQty(p)} ${d.unit.name}`);
   return (
     <div className="stack gap-16">
-      {foodImg(d.id, 'big') && <img className="food-hero" src={foodImg(d.id, 'big')!} alt={d.food.name} decoding="async" />}
+      {foodImg(d.id, 'big') && <img className="food-hero" src={foodImg(d.id, 'big')!} alt={d.food.name} decoding="async" crossOrigin="anonymous" />}
       <div className="row gap-12">
         {!foodImg(d.id) && <Thumb id={d.id} icon={d.icon} />}
         <div className="stack" style={{ gap: 4 }}>
