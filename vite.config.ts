@@ -67,11 +67,18 @@ export default defineConfig({
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'kachok-illustrations', expiration: { maxEntries: 300 } },
           },
-          // taom rasmlari: bir marta ko'rilgani internetsiz ham chiqadi
+          // taom rasmlari: o'rnatishda yuklanmaydi — ekran ochilganda faqat ko'ringanlari keladi va internetsiz ham chiqadi.
+          // 3 o'lcham × (taom + retsept + mahsulot ≈ 170) ≈ 510 fayl (~10 MB, hammasi ko'rilsa); joy tugasa kesh o'zi tozalanadi
           {
             urlPattern: /\/food\/.*\.webp$/,
             handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'kachok-food', expiration: { maxEntries: 400 } },
+            options: { cacheName: 'kachok-food', expiration: { maxEntries: 600, purgeOnQuotaError: true } },
+          },
+          // bezak rasmlari (yutuq nishonlari, dars muqovalari, tanishuv) — xuddi shunday, ochilganda
+          {
+            urlPattern: /\/art\/.*\.webp$/,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'kachok-art', expiration: { maxEntries: 120, purgeOnQuotaError: true } },
           },
           // 3D harakat videolari: to‘liq fayl keshda bo‘lsa — darhol (bo‘lak so‘rovlari ham keshdan), internetsiz ham
           {

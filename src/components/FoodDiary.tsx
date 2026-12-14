@@ -188,7 +188,7 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
                         setPi(1);
                       }}
                     >
-                      {img ? <img src={img} alt="" loading="lazy" /> : <span className="qf-emo">
+                      {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : <span className="qf-emo">
                           <FoodIcon name={foodIcon(f)} size={34} />
                         </span>}
                       <b>{shortName(f.name)}</b>

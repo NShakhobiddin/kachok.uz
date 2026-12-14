@@ -24,7 +24,7 @@ const addDays = (iso: string, n: number) => isoDate(new Date(new Date(iso + 'T12
 /** Retsept rasmi (Flow’da yaratilgan bo‘lsa) yoki belgisi */
 function RecipeIco({ r, lg }: { r: RecipeInfo; lg?: boolean }) {
   const src = foodImg(RECIPE_PREFIX + r.id);
-  return src ? <img className={`recipe-ico food-img${lg ? ' lg' : ''}`} src={src} alt="" loading="lazy" /> : <span className={`recipe-ico${lg ? ' lg' : ''}`} aria-hidden="true">
+  return src ? <img className={`recipe-ico food-img${lg ? ' lg' : ''}`} src={src} alt="" loading="lazy" decoding="async" /> : <span className={`recipe-ico${lg ? ' lg' : ''}`} aria-hidden="true">
       <FoodIcon name={r.icon} size={lg ? 30 : 22} />
     </span>;
 }

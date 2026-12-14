@@ -22,6 +22,20 @@ KNOWN = {(s['group'], s['id']): s for s in specs()}
 EXTS = ('natija.png', 'natija.jpg', 'natija.jpeg', 'natija.webp')
 
 
+# hajm chegarasi (KB) — src/engine/__tests__/imageBudget.test.ts bilan bir xil
+BUDGET_KB = {'badge': 30, 'lesson': 30, 'onb': 30, 'onb-tall': 60}
+
+
+def save_webp(im, path, quality, max_kb):
+    """chegaradan oshsa — sifatni pasaytirib qayta saqlaymiz"""
+    q = quality
+    while True:
+        im.save(path, 'WEBP', quality=q, method=6)
+        if os.path.getsize(path) <= max_kb * 1024 or q <= 40:
+            return
+        q -= 6
+
+
 def crop_ratio(im, rw, rh, top_bias=0.5):
     w, h = im.size
     if w * rh > h * rw:  # keng — yonlarini kesamiz
@@ -89,7 +103,7 @@ def main():
             res = crop_ratio(im, 1, 1).resize((192 if key[0] == 'lesson' else 168,) * 2, Image.LANCZOS)
         d = os.path.join(out_root, key[0])
         os.makedirs(d, exist_ok=True)
-        res.save(os.path.join(d, f'{key[1]}.webp'), 'WEBP', quality=86, method=6)
+        save_webp(res, os.path.join(d, f'{key[1]}.webp'), 86, BUDGET_KB['onb-tall' if spec['ratio'] == '3:4' else key[0]])
         placed.append(f'{key[0]}/{key[1]}')
 
     have = sorted(

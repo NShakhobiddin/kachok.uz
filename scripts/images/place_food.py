@@ -15,6 +15,21 @@ import sys
 from PIL import Image
 
 
+# hajm chegarasi (KB): ro'yxatlarda o'nlab rasm birdan ochiladi — ilova sekin internetda ham qotmasin.
+# src/engine/__tests__/imageBudget.test.ts shu chegaralarni tekshiradi.
+BUDGET_KB = {'thumb': 12, 'card': 32, 'big': 90}
+
+
+def save_webp(im, path, quality, max_kb):
+    """chegaradan oshsa — sifatni pasaytirib qayta saqlaymiz"""
+    q = quality
+    while True:
+        im.save(path, 'WEBP', quality=q, method=6)
+        if os.path.getsize(path) <= max_kb * 1024 or q <= 40:
+            return
+        q -= 6
+
+
 def main():
     args = sys.argv[1:]
     root = '.'
@@ -41,9 +56,9 @@ def main():
         w, h = im.size
         side = min(w, h)
         im = im.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((512, 512), Image.LANCZOS)
-        im.save(os.path.join(out_dir, f'{fid}.webp'), 'WEBP', quality=82, method=6)
-        im.resize((160, 160), Image.LANCZOS).save(os.path.join(out_dir, 'thumb', f'{fid}.webp'), 'WEBP', quality=80, method=6)
-        im.resize((320, 320), Image.LANCZOS).save(os.path.join(out_dir, 'card', f'{fid}.webp'), 'WEBP', quality=78, method=6)
+        save_webp(im, os.path.join(out_dir, f'{fid}.webp'), 82, BUDGET_KB['big'])
+        save_webp(im.resize((160, 160), Image.LANCZOS), os.path.join(out_dir, 'thumb', f'{fid}.webp'), 80, BUDGET_KB['thumb'])
+        save_webp(im.resize((320, 320), Image.LANCZOS), os.path.join(out_dir, 'card', f'{fid}.webp'), 78, BUDGET_KB['card'])
         placed.append(fid)
     ts = os.path.join(root, 'src', 'data', 'foodImages.ts')
     with open(ts, encoding='utf-8') as fh:

@@ -71,7 +71,7 @@ function GiBadge({ food }: { food: FoodItem }) {
 
 function Thumb({ id, icon }: { id: string; icon: FoodIconName }) {
   const src = foodImg(id);
-  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" /> : <span className="recipe-ico" aria-hidden="true">
+  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" /> : <span className="recipe-ico" aria-hidden="true">
       <FoodIcon name={icon} size={22} />
     </span>;
 }
