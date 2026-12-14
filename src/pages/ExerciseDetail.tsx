@@ -24,10 +24,11 @@ import { StandardsTable } from '../components/StrengthLevels';
 import { liftByExercise } from '../engine/standards';
 import { activationFor } from '../engine/activation';
 import { Fold } from '../components/ui/Fold';
+import { SetMap } from '../components/SetMap';
 import { Icon } from '../components/ui/Icon';
 import { EQUIPMENT, MUSCLES } from '../data/catalog';
 import { LIB_STRETCHES, exById } from '../data/exercises';
-import { ROUTINES, routineMinutes } from '../data/routines';
+import { ROUTINES, routineExercises, routineMinutes } from '../data/routines';
 import { alternatives } from '../engine/program';
 import { fmtKg } from '../engine/progression';
 import { exerciseSeries } from '../engine/stats';
@@ -325,7 +326,7 @@ export default function ExerciseDetail() {
           <div className="stack gap-8">
             {inRoutines.map((r) => (
               <Link key={r.id} to={`/routine/${r.id}`} className="card tight row gap-12" style={{ color: 'inherit' }}>
-                <Icon name={r.kind === 'stretch' ? 'spine' : 'home'} size={20} style={{ color: 'var(--text-2)', flex: 'none' }} />
+                <SetMap exercises={routineExercises(r).map((x) => x.ex)} height={46} className="set-map set-map-xs" />
                 <span className="grow small strong" style={{ minWidth: 0 }}>
                   {r.title}
                 </span>

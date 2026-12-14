@@ -23,6 +23,8 @@ import { fx } from '../lib/fx';
 
 /** bo'lim belgilari — emoji o'rniga ilovaning bir xil ikonkalari */
 const CAT_ICON: Record<Category, IconName> = { dish: 'plate', quick: 'clock', protein: 'dumbbell', light: 'moon' };
+/** bo'lim tugmasidagi taom surati (rasm bo'lmasa — belgi) */
+const CAT_PHOTO: Record<Category, string> = { dish: 'osh', quick: 'rcp-lavash-roll', protein: 'rcp-chicken-buckwheat', light: 'rcp-tuna-salad' };
 
 type Meal = FoodEntry['meal'];
 const MEAL_SHORT = ['Nonushta', 'Tushlik', 'Kechki', 'Tamaddi'] as const;
@@ -181,7 +183,13 @@ export function FoodCatalog({
           <div className="fc-cats" role="radiogroup" aria-label="Bo‘limlar">
             {CATEGORIES.map((c) => (
               <button key={c.id} role="radio" aria-checked={category === c.id} className={`fc-cat ${category === c.id ? 'on' : ''}`} onClick={() => pickCategory(category === c.id ? null : c.id)}>
-                <Icon name={CAT_ICON[c.id]} size={26} />
+                {foodImg(CAT_PHOTO[c.id], 'thumb') ? (
+                  <span className="fc-cat-img" aria-hidden="true">
+                    <img src={foodImg(CAT_PHOTO[c.id], 'thumb')!} alt="" loading="lazy" decoding="async" />
+                  </span>
+                ) : (
+                  <Icon name={CAT_ICON[c.id]} size={26} />
+                )}
                 {c.name}
               </button>
             ))}

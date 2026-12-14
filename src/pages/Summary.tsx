@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { PlateBadge } from '../components/Barbell';
 import { BodyMap2D } from '../components/BodyMap2D';
+import { ExerciseThumb } from '../components/ExerciseThumb';
 import { ShareSheet } from '../components/ShareSheet';
 import { autoPostWorkout, serverless } from '../api/social';
 import { GoalsAchieved } from '../components/Goals';
@@ -220,8 +221,11 @@ export default function Summary() {
         <section className="yk-card yk-list">
           <b>{prs.length > 1 ? `${prs.length} ta yangi rekord` : 'Yangi rekord'}</b>
           {prs.map((p, i) => (
-            <div key={i} className="yk-row">
-              <span className="ellipsis">{EXERCISE_MAP[p.exerciseId]?.name}</span>
+            <div key={i} className="yk-row yk-pr">
+              <span>
+                {EXERCISE_MAP[p.exerciseId] && <ExerciseThumb ex={EXERCISE_MAP[p.exerciseId]} size={36} />}
+                <span className="ellipsis">{EXERCISE_MAP[p.exerciseId]?.name}</span>
+              </span>
               <span className="num">
                 {fmtKg(p.kg).replace('.', ',')} kg × {p.reps}
               </span>

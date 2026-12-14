@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ATLAS_ORDER, MUSCLE_GUIDE, REGIONS, type Region } from '../data/muscleGuide';
 import { M3_INFO, type M3 } from '../data/muscles3d';
+import { MuscleThumb } from './BodyMap2D';
 import { BodyStage, viewOf, type BodyView } from './BodyStage';
 import { Icon } from './ui/Icon';
 
@@ -58,7 +59,7 @@ export function MuscleAtlas() {
       <div className="stack gap-8">
         {list.map((k) => (
           <Link key={k} to={`/muscle/${k}`} className="atlas-row">
-            <span className="atlas-dot" aria-hidden="true" />
+            <MuscleThumb m={k} />
             <span className="grow" style={{ minWidth: 0 }}>
               <b className="small" style={{ display: 'block', lineHeight: 1.3 }}>
                 {M3_INFO[k].name}

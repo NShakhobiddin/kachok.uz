@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ShareSheet } from '../components/ShareSheet';
+import { ExerciseThumb } from '../components/ExerciseThumb';
 import { Icon } from '../components/ui/Icon';
 import { EXERCISE_MAP } from '../data/exercises';
 import { fmtKg } from '../engine/progression';
@@ -123,8 +124,9 @@ export default function Report() {
           </div>
           <div className="card flush">
             {r.lifts.map((l, i) => (
-              <Link key={l.exerciseId} to={`/exercise/${l.exerciseId}`} className="row between gap-12" style={{ padding: '12px 16px', color: 'inherit', borderTop: i ? '1px solid var(--line)' : 0 }}>
-                <span className="stack" style={{ gap: 2, minWidth: 0 }}>
+              <Link key={l.exerciseId} to={`/exercise/${l.exerciseId}`} className="row gap-12" style={{ padding: '10px 16px', color: 'inherit', borderTop: i ? '1px solid var(--line)' : 0 }}>
+                {EXERCISE_MAP[l.exerciseId] && <ExerciseThumb ex={EXERCISE_MAP[l.exerciseId]} size={44} />}
+                <span className="stack grow" style={{ gap: 2, minWidth: 0 }}>
                   <b className="small">{l.name}</b>
                   <span className="tiny muted num">
                     eng kuchli set: {fmtKg(l.kg)} kg × {l.reps}

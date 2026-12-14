@@ -6,7 +6,8 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { DayEditor } from '../components/DayEditor';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { NotFound } from '../components/NotFound';
-import { NeedTags, SET_LEVEL, SetMap, eqName } from '../components/SetsHub';
+import { NeedTags, SET_LEVEL, eqName } from '../components/SetsHub';
+import { SetMap } from '../components/SetMap';
 import { Icon } from '../components/ui/Icon';
 import { Sheet, afterSheetClosed } from '../components/ui/Sheet';
 import { EXERCISE_MAP } from '../data/exercises';

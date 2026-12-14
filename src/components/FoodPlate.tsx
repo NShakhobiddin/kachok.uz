@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { NutritionPlan } from '../engine/nutrition';
 import { fmtKcal, macroWords, nextMealIndex, plateVerdict, type MacroWord } from '../engine/plate';
-import type { RecipeInfo } from '../data/recipes';
+import { foodImg } from '../data/foodImages';
+import { RECIPE_PREFIX, type RecipeInfo } from '../data/recipes';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
 import { MACRO_COLORS } from './charts';
@@ -16,6 +17,20 @@ import { fx } from '../lib/fx';
 type Meal = FoodEntry['meal'];
 // ovqat mahali ikonkasi (emoji emas): nonushta, tushlik, kechki, gazak
 const MEAL_ICON: IconName[] = ['sun', 'plate', 'moon', 'food'];
+/** mahal qatorining surati: yeyilgan (yoki taklif qilingan) taom rasmi, bo'lmasa — shu mahalga xos taom (xira) */
+const MEAL_PHOTO = ['rcp-omelet-tomato', 'osh', 'rcp-baked-fish', 'rcp-greek-bowl'];
+function MealPhoto({ meal, foodId }: { meal: Meal; foodId?: string }) {
+  const src = (foodId && foodImg(foodId)) || foodImg(MEAL_PHOTO[meal]);
+  return src ? (
+    <span className="ix-emo food-photo" aria-hidden="true">
+      <img src={src} alt="" loading="lazy" decoding="async" />
+    </span>
+  ) : (
+    <span className="ix-emo" aria-hidden="true">
+      <Icon name={MEAL_ICON[meal]} size={20} />
+    </span>
+  );
+}
 /** halqa: r=42 (viewBox 100) → aylana uzunligi */
 const RING = 2 * Math.PI * 42;
 
@@ -162,9 +177,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
                   aria-expanded={items.length ? open : undefined}
                   aria-label={items.length ? `${name}: ${names}, ${Math.round(s.kcal)} kkal` : sug ? `${name}: taklif — ${sug.recipe.name}` : `${name}: bo‘sh, bosib qo‘shing`}
                 >
-                  <span className="ix-emo" aria-hidden="true">
-                    <Icon name={MEAL_ICON[m]} size={20} />
-                  </span>
+                  <MealPhoto meal={m} foodId={items.find((e) => e.foodId && foodImg(e.foodId))?.foodId ?? (sug ? RECIPE_PREFIX + sug.recipe.id : undefined)} />
                   <span className="grow stack" style={{ gap: 1, minWidth: 0 }}>
                     <b>{name}</b>
                     <span className={`small ellipsis ${items.length ? 'muted' : 'accent'}`}>{items.length ? names : sug ? `Taklif: ${sug.recipe.name}` : 'qo‘shish'}</span>

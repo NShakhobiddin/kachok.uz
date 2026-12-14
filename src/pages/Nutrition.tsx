@@ -11,6 +11,7 @@ import { Note } from '../components/ui/Fold';
 import { Sheet } from '../components/ui/Sheet';
 import { WeightLogSheet } from '../components/BodyBasics';
 import { CATEGORIES, type Category } from '../data/foodCatalog';
+import { foodImg } from '../data/foodImages';
 import { sourceById } from '../data/sources';
 import { ACTIVITY, SUPPLEMENTS, clampKcalAdjust, mealPlan, weeklyCheck, weightTrend } from '../engine/nutrition';
 import { fmtKg } from '../engine/progression';
@@ -361,9 +362,15 @@ export default function Nutrition() {
           </section>
 
           <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => setCategory('dish')}>
-            <span className="lesson-ico" aria-hidden="true">
-              <Icon name="plate" size={22} />
-            </span>
+            {foodImg('osh') ? (
+              <span className="lesson-ico food-photo" aria-hidden="true">
+                <img src={foodImg('osh')!} alt="" loading="lazy" decoding="async" />
+              </span>
+            ) : (
+              <span className="lesson-ico" aria-hidden="true">
+                <Icon name="plate" size={22} />
+              </span>
+            )}
             <span className="grow stack" style={{ gap: 2 }}>
               <span className="strong">Milliy taomlar va mahsulotlar</span>
               <span className="tiny muted">50 dan ortiq taom kaloriyasi, mahsulotlar tarkibi va glikemik indeks</span>

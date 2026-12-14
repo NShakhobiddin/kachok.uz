@@ -7,6 +7,7 @@ import { BodyMap2D, litFromLoad } from '../components/BodyMap2D';
 import { BodyStats } from '../components/BodyStats';
 import { RecoveryCard } from '../components/RecoveryCard';
 import { EmptyBody } from '../components/EmptyBody';
+import { ExerciseThumb } from '../components/ExerciseThumb';
 import { BodyTab, TONE_COLOR, WeightPlanSheet } from '../components/BodyBasics';
 import { LiftForecastSheet } from '../components/GoalForecast';
 import { StrengthLab } from '../components/StrengthLab';
@@ -455,7 +456,7 @@ function RecordsBody({ prs }: { prs: ReturnType<typeof allPRs> }) {
       <div className="card flush">
         {list.slice(0, shown).map((p, i) => (
           <div key={i} className="row gap-12" style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)' }}>
-            <Icon name="trophy" size={18} style={{ color: 'var(--yellow)' }} />
+            {EXERCISE_MAP[p.exerciseId] ? <ExerciseThumb ex={EXERCISE_MAP[p.exerciseId]} size={44} /> : <Icon name="trophy" size={18} style={{ color: 'var(--yellow)' }} />}
             <div className="grow" style={{ minWidth: 0 }}>
               <div className="small strong ellipsis">{EXERCISE_MAP[p.exerciseId]?.name}</div>
               <div className="small muted">{fmtDate(p.date)}</div>

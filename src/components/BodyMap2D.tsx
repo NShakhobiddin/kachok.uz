@@ -195,3 +195,58 @@ export function BodyMap2D({
     </div>
   );
 }
+
+/** mushak chegarasining to'rtburchagi (yo'l faqat mutlaq M/C/Z buyruqlaridan iborat — sonlar juft-juft x, y) */
+const boxCache = new Map<string, [number, number, number, number]>();
+function pathBox(d: string): [number, number, number, number] {
+  const hit = boxCache.get(d);
+  if (hit) return hit;
+  const n = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (let i = 0; i + 1 < n.length; i += 2) {
+    x0 = Math.min(x0, n[i]);
+    x1 = Math.max(x1, n[i]);
+    y0 = Math.min(y0, n[i + 1]);
+    y1 = Math.max(y1, n[i + 1]);
+  }
+  const b: [number, number, number, number] = [x0, y0, x1, y1];
+  boxCache.set(d, b);
+  return b;
+}
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/**
+ * Mushakning kichik rasmi (ro'yxatlar uchun): tana xaritasidan shu mushak atrofi kesib olinadi va mushak lime rangda yonadi.
+ * Mushak old va orqada ham bo'lsa — kattaroq ko'ringan tomoni olinadi; xaritada yo'q mushak — butun gavda, xira.
+ */
+export function MuscleThumb({ m, size = 52 }: { m: M3; size?: number }) {
+  const { w, h, half, img, paths } = BODYMAP2D;
+  const k = HIDDEN_2D[m] ?? m;
+  const area = (v: View2D) => {
+    const d = paths[v][k];
+    if (!d) return 0;
+    const [x0, y0, x1, y1] = pathBox(d);
+    return (x1 - x0) * (y1 - y0);
+  };
+  const view: View2D = area('front') >= area('back') ? 'front' : 'back';
+  const d = paths[view][k];
+  const [hx, hw] = half[view];
+  let vb = `${hx} 0 ${hw} ${h}`;
+  if (d) {
+    const [x0, y0, x1, y1] = pathBox(d);
+    // mushak kadrning ~60 % ini egallaydi, lekin juda yaqin ham emas — qaysi joy ekani tanilsin
+    const s = clamp(Math.max(x1 - x0, y1 - y0) * 1.7, 200, hw);
+    vb = `${clamp((x0 + x1) / 2 - s / 2, hx, hx + hw - s)} ${clamp((y0 + y1) / 2 - s / 2, 0, h - s)} ${s} ${s}`;
+  }
+  return (
+    <span className="muscle-thumb" style={{ width: size, height: size }} aria-hidden="true">
+      <svg viewBox={vb} width={size} height={size} preserveAspectRatio="xMidYMid meet">
+        <image href={`${import.meta.env.BASE_URL}${img}`} width={w} height={h} />
+        {d && <path d={d} fill="var(--accent)" opacity={LIT} />}
+      </svg>
+    </span>
+  );
+}
