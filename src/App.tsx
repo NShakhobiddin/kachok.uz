@@ -37,6 +37,8 @@ const CoachClient = lazy(() => import('./pages/CoachClient'));
 const Premium = lazy(() => import('./pages/Premium'));
 const Safety = lazy(() => import('./pages/Safety'));
 const MuscleDetail = lazy(() => import('./pages/MuscleDetail'));
+const MuscleGroup = lazy(() => import('./pages/MuscleGroup'));
+const MuscleGroupInfo = lazy(() => import('./pages/MuscleGroup').then((m) => ({ default: m.MuscleGroupInfo })));
 const Routines = lazy(() => import('./pages/Routines'));
 const RoutineView = lazy(() => import('./pages/Routines').then((m) => ({ default: m.RoutineView })));
 const StretchPlayer = lazy(() => import('./pages/StretchPlayer'));
@@ -213,7 +215,9 @@ function Shell() {
           <Route path="/report" element={<Report />} />
           <Route path="/friends" element={<Friends />} />
           <Route path="/muscle/:key" element={<MuscleDetail />} />
-          <Route path="/muscles" element={<Navigate to="/library?tab=muscles" replace />} />
+          <Route path="/muscles" element={<Navigate to="/library" replace />} />
+          <Route path="/muscles/:group" element={<MuscleGroup />} />
+          <Route path="/muscles/:group/info" element={<MuscleGroupInfo />} />
           <Route path="/account" element={<Account />} />
           <Route path="/premium" element={<Premium />} />
           <Route path="/coach" element={<Coach />} />

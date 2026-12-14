@@ -62,7 +62,7 @@ export function SetsHub() {
   const forYou = useMemo(() => (profile ? recommendRoutines(profile) : []), [profile]);
   // chip — filtr (tarixda yangi qadam ochilmaydi); javondagi «Hammasi» — yangi qadam: «orqaga» umumiy ko'rinishga qaytaradi
   const go = (v: View, push = false) => {
-    setParams(v === 'all' ? {} : { set: v }, { replace: !push });
+    setParams(v === 'all' ? { tab: 'sets' } : { set: v }, { replace: !push });
     if (push) window.scrollTo({ top: 0 });
   };
   const create = (ids: string[]) => {

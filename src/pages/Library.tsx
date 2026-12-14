@@ -1,26 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { BodyGroupMap } from '../components/BodyGroupMap';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { MuscleAtlas } from '../components/MuscleAtlas';
-import { MusclePicker, PICKER_START } from '../components/MusclePicker';
 import { SetsHub } from '../components/SetsHub';
-import { RiskTag } from '../components/Safety';
+import { ExSafetyTags } from '../components/Safety';
 import { OfflineBanner } from '../components/States';
 import { artImg } from '../data/artImages';
 import { Icon } from '../components/ui/Icon';
 import { Segmented, Toggle } from '../components/ui/controls';
+import { groupOfMuscle } from '../data/bodyGroups';
 import { MUSCLES, shownMuscles } from '../data/catalog';
 import { EXERCISES, LIB_STRETCHES } from '../data/exercises';
 import { normalize } from '../data/foods';
 import { CATALOG_ON, loadCatalogAka } from '../data/katalog';
 import { LESSONS } from '../data/lessons';
-import type { M3 } from '../data/muscles3d';
+import { isM3 } from '../data/muscles3d';
 import { isHomeExercise } from '../data/routines';
-import { riskOf } from '../data/safety';
 import { hasEquipment } from '../engine/program';
 import { personalSafety } from '../engine/safety';
 import { useStore } from '../store/useStore';
-import type { Exercise, MuscleId } from '../types';
+import type { MuscleId } from '../types';
 
 const AREAS: { k: string; label: string; muscles: MuscleId[] }[] = [
   { k: 'all', label: 'Hammasi', muscles: [] },
@@ -33,36 +33,95 @@ const AREAS: { k: string; label: string; muscles: MuscleId[] }[] = [
 ];
 
 /** Mashqlar ro'yxati filtrlari — URL'da shulardan biri bo'lsa, bo'lim ko'rsatilmagan eski havola ham ro'yxatni ochadi */
-const EX_PARAMS = ['q', 'cat', 'area', 'view', 'mm', 'mine', 'safe', 'n'];
-type Tab = 'sets' | 'exercises' | 'muscles' | 'lessons';
-const TAB_TITLE: Record<Tab, string> = { sets: 'To‘plamlar', exercises: 'Mashqlar', muscles: 'Mushaklar', lessons: 'Darslar' };
+const EX_PARAMS = ['q', 'cat', 'area', 'mine', 'safe', 'n'];
+/** asosiy bo'limlar (segment); «Barcha mashqlar» va «Mushaklar atlasi» — ichki oynalar, orqaga tugmasi bilan */
+type Tab = 'muscles' | 'sets' | 'lessons';
+type View = Tab | 'exercises' | 'atlas';
+const TAB_TITLE: Record<Tab, string> = { muscles: 'Mushaklar', sets: 'To‘plamlar', lessons: 'Darslar' };
+const VIEWS: View[] = ['muscles', 'sets', 'lessons', 'exercises', 'atlas'];
 
 export default function Library() {
   const [params, setParams] = useSearchParams();
+  const nav = useNavigate();
+  const loc = useLocation();
   const raw = params.get('tab');
-  // birinchi oyna — tayyor to'plamlar; mashqlar ro'yxati — ?tab=exercises
-  const tab: Tab = raw === 'lessons' || raw === 'muscles' || raw === 'exercises' ? raw : EX_PARAMS.some((k) => params.has(k)) ? 'exercises' : 'sets';
-  // «Mushakka bosing» o'z sarlavhasi bilan (guruh nomi) — ekranga sig'ishi uchun sahifa sarlavhasi va bo'limlar yashiriladi
-  const picker = tab === 'exercises' && params.get('view') === 'mushak';
+  // eski «Mushakka bosing» havolasi (?view=mushak&mm=pecMid) — endi shu mushak guruhining sahifasi
+  if (params.get('view') === 'mushak') {
+    const mm = params.get('mm');
+    const g = (mm && isM3(mm) && groupOfMuscle(mm)) || undefined;
+    return <Navigate to={g ? `/muscles/${g.id}?p=${mm}` : '/library'} replace />;
+  }
+  // birinchi oyna — tana xaritasi; ?set= — to'plamlar; filtrli eski havola — mashqlar ro'yxati
+  const view: View = VIEWS.includes(raw as View) ? (raw as View) : params.has('set') ? 'sets' : EX_PARAMS.some((k) => params.has(k)) ? 'exercises' : 'muscles';
+
+  if (view === 'exercises' || view === 'atlas') {
+    // ilova ichidan ochilgan — oldingi oynaga; havola bilan to'g'ridan-to'g'ri ochilgan — tana xaritasiga
+    const back = () => (loc.key === 'default' ? setParams({}, { replace: true }) : nav(-1));
+    return (
+      <div className="page">
+        <header className="mg-head">
+          <button className="icon-btn filled" onClick={back} aria-label="Orqaga">
+            <Icon name="left" />
+          </button>
+          <div className="mg-title">
+            <h1 className="display">{view === 'exercises' ? 'Barcha mashqlar' : 'Mushaklar atlasi'}</h1>
+          </div>
+        </header>
+        {view === 'exercises' && <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />}
+        {view === 'exercises' ? <Exercises /> : <MuscleAtlas />}
+      </div>
+    );
+  }
+
   return (
     <div className="page">
-      {picker ? (
-        <h1 className="sr-only">Mashqlar</h1>
-      ) : (
-        <>
-          <div className="page-head">
-            <h1 className="display">{TAB_TITLE[tab]}</h1>
-          </div>
-          {tab !== 'lessons' && tab !== 'muscles' && <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />}
-          <Segmented
-            label="Bo‘lim"
-            value={tab}
-            onChange={(v) => setParams(v === 'sets' ? {} : { tab: v })}
-            options={(Object.keys(TAB_TITLE) as Tab[]).map((value) => ({ value, label: TAB_TITLE[value] }))}
-          />
-        </>
-      )}
-      <div className={picker ? undefined : 'mt-16'}>{tab === 'lessons' ? <Lessons /> : tab === 'muscles' ? <MuscleAtlas /> : tab === 'sets' ? <SetsHub /> : <Exercises />}</div>
+      <div className="page-head" style={{ alignItems: 'center' }}>
+        <h1 className="display">Mashqlar</h1>
+        <button className="icon-btn filled" onClick={() => nav({ search: '?tab=exercises' }, { state: { focus: true } })} aria-label="Mashq qidirish">
+          <Icon name="search" />
+        </button>
+      </div>
+      {view === 'sets' && <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />}
+      <Segmented
+        label="Bo‘lim"
+        value={view}
+        onChange={(v) => setParams(v === 'muscles' ? {} : { tab: v })}
+        options={(Object.keys(TAB_TITLE) as Tab[]).map((value) => ({ value, label: TAB_TITLE[value] }))}
+      />
+      <div className="mt-16">{view === 'lessons' ? <Lessons /> : view === 'sets' ? <SetsHub /> : <Muscles />}</div>
+    </div>
+  );
+}
+
+/** Tana xaritasi: mushak guruhini bosing — shu guruh mashqlari */
+function Muscles() {
+  return (
+    <div className="stack gap-16">
+      <div>
+        <h2 className="lib-q">Qaysi mushakni ishlatamiz?</h2>
+        <p className="small muted mt-4">Mushakni bosing — mashqlar chiqadi. Raqam — nechta mashq.</p>
+      </div>
+      <BodyGroupMap />
+      <div className="lib-actions">
+        <Link to="?tab=exercises" className="btn btn-secondary">
+          <Icon name="list" size={18} /> Hammasi · <span className="num">{EXERCISES.length}</span>
+        </Link>
+        <Link to="/safety" className="btn btn-secondary">
+          <Icon name="shield" size={18} /> Xavfsizlik
+        </Link>
+      </div>
+      <Link to="?tab=atlas" className="card tight row gap-12" style={{ color: 'inherit' }}>
+        <span className="lib-safety-ico">
+          <Icon name="book" />
+        </span>
+        <span className="grow" style={{ minWidth: 0 }}>
+          <b className="small" style={{ display: 'block' }}>
+            Mushaklar atlasi
+          </b>
+          <span className="tiny muted">Har bir mushak: joyi, vazifasi, qanday his qilish</span>
+        </span>
+        <Icon name="right" size={18} style={{ color: 'var(--text-3)' }} />
+      </Link>
     </div>
   );
 }
@@ -99,9 +158,8 @@ function Exercises() {
   const q = params.get('q') ?? '';
   const setQ = (v: string) => patch({ q: v || null });
   const area = params.get('area') ?? 'all';
-  // «Mushakka bosing» ko'rinishi va tanlangan mushak ham URL'da (mashqdan qaytganda joyida qoladi)
-  const byMuscle = params.get('view') === 'mushak';
-  const muscle = (params.get('mm') ?? PICKER_START) as M3;
+  // tepadagi qidiruv tugmasidan ochilganda — darhol yozish mumkin
+  const focus = !!(useLocation().state as { focus?: boolean } | null)?.focus;
   const mine = params.has('mine') ? params.get('mine') === '1' : !!profile;
   const setMine = (v: boolean) => patch({ mine: v === !!profile ? null : v ? '1' : '0' });
   const injuries = profile?.injuries ?? [];
@@ -131,8 +189,6 @@ function Exercises() {
   // nechtasi ko‘rsatilgan — URL’da: mashqdan «orqaga» qaytilganda ro‘yxat va joy saqlanadi
   const shown = Math.max(PAGE, Number(params.get('n')) || PAGE);
 
-  if (byMuscle) return <MusclePicker m={muscle} onPick={(m) => patch({ mm: m === PICKER_START ? null : m })} onList={() => patch({ view: null, mm: null })} />;
-
   return (
     <div className="stack gap-12">
       <Link to="/safety" className="card tight row gap-12" style={{ color: 'inherit' }}>
@@ -148,14 +204,9 @@ function Exercises() {
         <Icon name="right" size={18} style={{ color: 'var(--text-3)' }} />
       </Link>
 
-      <div className="row gap-8">
-        <div className="grow" style={{ position: 'relative' }}>
-          <Icon name="search" size={18} style={{ position: 'absolute', left: 14, top: 16, color: 'var(--text-3)' }} />
-          <input className="input" style={{ paddingLeft: 40 }} placeholder="Mashq qidirish…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Mashq qidirish" />
-        </div>
-        <button className="icon-btn" style={{ width: 50, height: 50, border: '1px solid var(--line)' }} onClick={() => patch({ view: 'mushak' })} aria-label="Mushakka bosing — tana xaritasi">
-          <Icon name="user" />
-        </button>
+      <div style={{ position: 'relative' }}>
+        <Icon name="search" size={18} style={{ position: 'absolute', left: 14, top: 16, color: 'var(--text-3)' }} />
+        <input className="input" style={{ paddingLeft: 40 }} placeholder="Mashq qidirish…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Mashq qidirish" autoFocus={focus} enterKeyHint="search" />
       </div>
 
       <div className="hscroll">
@@ -213,7 +264,7 @@ function Exercises() {
                 ) : (
                   <span className="tag">{['', 'Oson', 'O‘rta', 'Murakkab'][e.level]}</span>
                 )}
-                <SafetyTag ex={e} level={personalSafety(e, injuries).level} />
+                <ExSafetyTags ex={e} level={personalSafety(e, injuries).level} />
               </div>
             </div>
             <Icon name="right" size={18} style={{ color: 'var(--text-3)' }} />
@@ -234,26 +285,6 @@ function Exercises() {
         )}
       </div>
     </div>
-  );
-}
-
-/** xavf darajasi (o'rta/yuqori) va foydalanuvchi cheklovi bo'yicha belgi */
-function SafetyTag({ ex, level }: { ex: Exercise; level: 'avoid' | 'caution' | null }) {
-  const risk = riskOf(ex);
-  return (
-    <>
-      {risk && risk >= 2 && <RiskTag risk={risk} />}
-      {level === 'avoid' && (
-        <span className="tag" style={{ color: 'var(--red)', background: 'var(--red-soft)', borderColor: 'transparent' }}>
-          Sizga mos emas
-        </span>
-      )}
-      {level === 'caution' && (
-        <span className="tag" style={{ color: 'var(--yellow)', background: 'var(--yellow-soft)', borderColor: 'transparent' }}>
-          Ehtiyotkorlik bilan
-        </span>
-      )}
-    </>
   );
 }
 

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { INJURIES } from '../data/catalog';
-import { RISK_INFO, safetyFor, type ExerciseSafety, type Risk } from '../data/safety';
+import { RISK_INFO, riskOf, safetyFor, type ExerciseSafety, type Risk } from '../data/safety';
 import { personalSafety } from '../engine/safety';
 import type { Exercise, Injury } from '../types';
 import { Fold } from './ui/Fold';
@@ -40,6 +40,26 @@ export function RiskTag({ risk, label = true }: { risk: Risk; label?: boolean })
       <RiskMeter risk={risk} size="s" />
       {label && info.tag}
     </span>
+  );
+}
+
+/** mashq ro'yxatlarida: xavf darajasi (o'rta/yuqori) va foydalanuvchi cheklovi bo'yicha belgi */
+export function ExSafetyTags({ ex, level }: { ex: Exercise; level: 'avoid' | 'caution' | null }) {
+  const risk = riskOf(ex);
+  return (
+    <>
+      {risk && risk >= 2 && <RiskTag risk={risk} />}
+      {level === 'avoid' && (
+        <span className="tag" style={{ color: 'var(--red)', background: 'var(--red-soft)', borderColor: 'transparent' }}>
+          Sizga mos emas
+        </span>
+      )}
+      {level === 'caution' && (
+        <span className="tag" style={{ color: 'var(--yellow)', background: 'var(--yellow-soft)', borderColor: 'transparent' }}>
+          Ehtiyotkorlik bilan
+        </span>
+      )}
+    </>
   );
 }
 

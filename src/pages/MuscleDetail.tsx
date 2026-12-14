@@ -5,6 +5,7 @@ import { BodyStage, viewOf, type BodyView } from '../components/BodyStage';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { Fold, Note } from '../components/ui/Fold';
 import { Icon } from '../components/ui/Icon';
+import { groupOfMuscle } from '../data/bodyGroups';
 import { EXERCISE_MAP } from '../data/exercises';
 import { ATLAS_ORDER, bestExercises, MUSCLE_GUIDE, REGIONS } from '../data/muscleGuide';
 import { isM3, M3_INFO } from '../data/muscles3d';
@@ -15,7 +16,7 @@ import { NotFound } from '../components/NotFound';
 export default function MuscleDetail() {
   const { key = '' } = useParams();
   const nav = useNavigate();
-  const back = useBack('/library?tab=muscles');
+  const back = useBack(isM3(key) ? `/muscles/${groupOfMuscle(key)?.id ?? 'chest'}/info` : '/library');
   const [viewOverride, setViewOverride] = useState<{ key: string; view: BodyView } | null>(null);
   if (!isM3(key)) return <NotFound text="Mushak topilmadi" />;
   const info = M3_INFO[key];

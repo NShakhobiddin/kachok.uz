@@ -27,8 +27,8 @@ import type { Exercise, MyRoutine, PlannedExercise } from '../types';
 export default function Routines() {
   const [params] = useSearchParams();
   const tab = params.get('tab');
-  const back = useBack('/library');
-  if (tab !== 'programs') return <Navigate to={isSetCat(tab) ? `/library?set=${tab}` : '/library'} replace />;
+  const back = useBack('/library?tab=sets');
+  if (tab !== 'programs') return <Navigate to={isSetCat(tab) ? `/library?set=${tab}` : '/library?tab=sets'} replace />;
   return (
     <div className="page">
       <div className="back-bar">

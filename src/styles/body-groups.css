@@ -1,0 +1,263 @@
+/* Tana xaritasi: Mashqlar → Mushaklar (BodyGroupMap), guruh sahifasi va «Mushak haqida» (pages/MuscleGroup.tsx) */
+
+/* ---------- Mashqlar → Mushaklar ---------- */
+.lib-q {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.bgm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* ikki tana ekran chetidan 12 px: sahifa chetidagi 16 px dan 4 px tashqariga */
+.bgm-maps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 -4px;
+}
+.bgm-col {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.bgm-col figcaption {
+  text-align: center;
+}
+.bgm-body {
+  position: relative;
+  width: 100%;
+}
+/* raqam — bosilmaydi: ostidagi mushak bosiladi */
+.bgm-pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(10, 11, 13, 0.86);
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.bgm-chips .chip {
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--text);
+}
+.bgm-chips .chip .num {
+  font-weight: 700;
+}
+.lib-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lib-actions .btn {
+  min-height: 48px;
+  padding: 0 10px;
+  gap: 8px;
+  font-size: 15px;
+}
+
+/* ---------- Guruh sahifasi ---------- */
+.mg-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px -4px;
+}
+.mg-head .icon-btn {
+  flex: none;
+}
+.mg-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mg-title .display {
+  font-size: 28px;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.mg-top {
+  display: grid;
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.mg-body {
+  margin-left: -4px;
+}
+.mg-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+.mg-side .small.strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+.mg-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mg-parts button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.mg-parts button .num {
+  color: var(--text-3);
+  font-weight: 700;
+}
+.mg-parts button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.mg-parts button.on .num {
+  color: var(--accent-ink);
+  opacity: 0.7;
+}
+.mg-tags {
+  margin-top: 6px;
+}
+.mg-tags:empty {
+  display: none;
+}
+
+/* ---------- Mushak haqida ---------- */
+.mg-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.mg-week-n {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.mg-week-n b {
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+}
+.mg-state.low {
+  color: var(--yellow);
+  background: var(--yellow-soft);
+  border-color: transparent;
+}
+.mg-state.ok {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+.mg-state.high {
+  color: var(--red);
+  background: var(--red-soft);
+  border-color: transparent;
+}
+.mg-scale {
+  position: relative;
+  height: 10px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.mg-scale i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+/* tavsiya oralig'i — och yo'lak, bajarilgani — lime */
+.mg-scale .zone {
+  background: var(--accent-soft);
+  box-shadow:
+    inset 2px 0 0 var(--accent-line),
+    inset -2px 0 0 var(--accent-line);
+}
+.mg-scale .fill {
+  background: var(--accent);
+  border-radius: 6px;
+  transition: width 0.3s var(--ease-out);
+}
+.mg-scale-lbl {
+  position: relative;
+  height: 18px;
+  margin-top: 6px;
+}
+.mg-scale-lbl span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.mg-scale-lbl span:first-child {
+  transform: none;
+}
+.mg-scale-lbl span:last-child {
+  transform: translateX(-100%);
+}
+
+@media (max-width: 340px) {
+  .bgm-pill {
+    min-width: 22px;
+    height: 20px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .mg-parts button {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .lib-actions .btn {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-parts button,
+  .mg-scale .fill {
+    transition: none;
+  }
+}

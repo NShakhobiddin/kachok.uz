@@ -4,6 +4,7 @@
 // Eski BodyMap bilan bir xil proplar (primary, secondary, selected, recovery, onSelect, views, height, showLabels)
 // qabul qiladi, shuning uchun uni joyida almashtirsa bo'ladi. Qo'shimcha: lit/dim va onSelectMuscle — mushak darajasida.
 import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
+import { BODY_GROUPS } from '../data/bodyGroups';
 import { BODYMAP2D, type Body2D, type View2D } from '../data/bodymap2d';
 import { useStore } from '../store/useStore';
 import { M3_INFO, type M3 } from '../data/muscles3d';
@@ -46,28 +47,8 @@ export function useBody2D(body?: Body2D): Body2D {
   return body ?? (sex === 'female' ? 'female' : 'male');
 }
 
-/** "Mushakka bosing" ekrani uchun: guruh nomi va ichidagi qismlarning qisqa nomlari (rombsimon xaritada ko'rinmaydi — yo'q) */
-export const MUSCLE_PICKER: { title: string; parts: [M3, string][] }[] = [
-  { title: 'Ko‘krak', parts: [['pecUpper', 'Yuqori'], ['pecMid', 'O‘rta'], ['pecLower', 'Pastki']] },
-  { title: 'Yelka', parts: [['deltAnt', 'Old'], ['deltLat', 'Yon'], ['deltPost', 'Orqa']] },
-  { title: 'Trapetsiya', parts: [['trapUpper', 'Yuqori'], ['trapMid', 'O‘rta'], ['trapLower', 'Pastki']] },
-  { title: 'Orqa', parts: [['lats', 'Keng'], ['teresMajor', 'Yumaloq'], ['infraspinatus', 'Kurak'], ['erectors', 'Bel']] },
-  { title: 'Qorin', parts: [['rectusAbdominis', 'Old'], ['externalOblique', 'Yon'], ['serratus', 'Tishsimon']] },
-  { title: 'Bitseps', parts: [['biceps', 'Asosiy'], ['brachialis', 'Ostki']] },
-  { title: 'Triseps', parts: [['tricepsLong', 'Uzun'], ['tricepsLateral', 'Tashqi'], ['tricepsMedial', 'Ichki']] },
-  { title: 'Bilak', parts: [['forearmFlexors', 'Ichki'], ['brachioradialis', 'Tashqi'], ['forearmExtensors', 'Orqa']] },
-  { title: 'Dumba', parts: [['gluteMax', 'Katta'], ['gluteMed', 'Yon']] },
-  { title: 'Son oldi', parts: [['rectusFemoris', 'O‘rta'], ['vastusLateralis', 'Tashqi'], ['vastusMedialis', 'Ichki'], ['iliopsoas', 'Yonbosh']] },
-  { title: 'Son orqasi', parts: [['bicepsFemoris', 'Tashqi'], ['medialHamstrings', 'Ichki']] },
-  { title: 'Son ichi', parts: [['adductors', 'Yaqinlashtiruvchi']] },
-  { title: 'Boldir', parts: [['gastrocnemius', 'Yuqori'], ['soleus', 'Pastki'], ['tibialisAnterior', 'Old']] },
-];
-
-/** tanlangan mushak qaysi guruhda: sarlavha, qismlar, qolgan qismlar (xira yonishi uchun) */
-export function pickerGroup(m: M3) {
-  const g = MUSCLE_PICKER.find((x) => x.parts.some(([k]) => k === m));
-  return g ? { ...g, rest: g.parts.map(([k]) => k).filter((k) => k !== m) } : undefined;
-}
+/** guruh nomi va ichidagi qismlarning qisqa nomlari (rombsimon xaritada ko'rinmaydi — yo'q); manba — src/data/bodyGroups.ts */
+export const MUSCLE_PICKER: { title: string; parts: [M3, string][] }[] = BODY_GROUPS.map((g) => ({ title: g.title, parts: g.parts }));
 
 const GROUP = Object.fromEntries(Object.entries(M3_INFO).map(([k, v]) => [k, v.group])) as Record<M3, MuscleId | null>;
 /** Tiklanish xaritasida guruhsiz mushaklar qo'shnisiga qarab bo'yaladi (aks holda doim «charchagan» kulrang ko'rinardi) */
