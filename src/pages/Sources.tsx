@@ -36,7 +36,7 @@ export default function Sources() {
       <h2 className="title mt-24">Tana xaritasi</h2>
       <div className="card tight stack gap-6 mt-12">
         <span className="small">
-          Tana xaritasi rasmi va mushak chegaralari <b>Z-Anatomy</b> — the libre 3D atlas of anatomy (G. Kervyn, M. Zielinski, L. Vinent), CC BY-SA 4.0 — modelidan olingan 2D qolip asosida chizilgan. Asos: <b>BodyParts3D</b>, © The
+          Tana xaritasi rasmlari (erkak va ayol) va mushak chegaralari <b>Z-Anatomy</b> — the libre 3D atlas of anatomy (G. Kervyn, M. Zielinski, L. Vinent), CC BY-SA 4.0 — modelidan olingan 2D qolip asosida chizilgan. Asos: <b>BodyParts3D</b>, © The
           Database Center for Life Science (DBCLS), K. Okubo; Mitsuhashi va boshq., Nucleic Acids Res 2009.
         </span>
         <span className="tiny faint" style={{ lineHeight: 1.45 }}>

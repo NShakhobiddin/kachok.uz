@@ -1,8 +1,11 @@
 # Ayol tana xaritasi — Flow topshirig‘i
 
-**Holat:** ayol foydalanuvchiga ham hozircha erkak tanasi (`public/bodymap2d/tana.webp`) ko‘rsatiladi. Mashq videolari jinsga qarab almashadi, tana xaritasi esa yo‘q.
+**Holat: bajarildi.** Ayol tanasi rasmi (`public/bodymap2d/ayol.webp`, kichigi `ayol-s.webp`) GYMbos dizayn paketi v2 dan olindi,
+mushak chegaralari esa `gymbos-ayol-mushaklar.svg` dan (`src/data/bodymap2d.ts` → `BODYMAP2D_FEMALE`, butun songa yaxlitlangan;
+paketdagi chegaralar bilan 48 tadan 48 tasi bir xil). Profilda jins «ayol» bo‘lsa, barcha tana xaritalari va mushak rasmlari
+o‘zi ayol tanasiga o‘tadi (`BodyMap2D`, `MuscleThumb`, `BodyMap2DLazy`; majburan — `body` prop).
 
-**Kerak:** xuddi shu uslubdagi ayol tanasi rasmi. Mushak chegaralari (`src/data/bodymap2d.ts`) unga avtomatik moslanadi.
+Quyidagi Flow yo‘li endi kerak emas — rasmni qayta chizish kerak bo‘lsa, ma’lumot uchun qoldirildi.
 
 Rasm Google Flow’da, Chrome orqali yaratiladi. Natija ham CC BY-SA 4.0 ostida bo‘ladi, chunki u hozirgi rasmdan tahrirlab olinadi (`public/bodymap2d/LICENSE.md`).
 

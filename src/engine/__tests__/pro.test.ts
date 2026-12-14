@@ -296,10 +296,12 @@ describe('3D mushaklar va EMG faolligi', () => {
     }
   });
   it('2D tana xaritasida har bir mushak kaliti uchun chegara bor', () => {
-    const paths = BODYMAP2D.paths as Record<'front' | 'back', Record<string, string | undefined>>;
-    for (const k of M3_KEYS) {
-      const v = HIDDEN_2D[k] ?? k;
-      expect(paths.front[v] ?? paths.back[v], k).toBeDefined();
+    for (const body of ['male', 'female'] as const) {
+      const paths = BODYMAP2D[body].paths as Record<'front' | 'back', Record<string, string | undefined>>;
+      for (const k of M3_KEYS) {
+        const v = HIDDEN_2D[k] ?? k;
+        expect(paths.front[v] ?? paths.back[v], `${body} ${k}`).toBeDefined();
+      }
     }
   });
   it('takror fazasi: konsentrik > ekssentrik > pauza; izometrikda to‘liq', () => {

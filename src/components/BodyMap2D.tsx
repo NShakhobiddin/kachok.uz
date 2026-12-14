@@ -1,9 +1,11 @@
 // GYMbos 2D tana xaritasi (old va orqa): 36 ta mushak alohida yonadi va alohida bosiladi.
-// Rasm — public/bodymap2d/tana.webp, chegaralar — src/data/bodymap2d.ts (kalitlar — M3 mushak ID lari).
+// Rasm — public/bodymap2d/tana.webp (erkak) va ayol.webp (ayol), chegaralar — src/data/bodymap2d.ts (kalitlar — M3 mushak ID lari).
+// Tana profildagi jinsga qarab o'zi tanlanadi; body prop bilan majburan berish mumkin.
 // Eski BodyMap bilan bir xil proplar (primary, secondary, selected, recovery, onSelect, views, height, showLabels)
 // qabul qiladi, shuning uchun uni joyida almashtirsa bo'ladi. Qo'shimcha: lit/dim va onSelectMuscle — mushak darajasida.
 import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
-import { BODYMAP2D, type View2D } from '../data/bodymap2d';
+import { BODYMAP2D, type Body2D, type View2D } from '../data/bodymap2d';
+import { useStore } from '../store/useStore';
 import { M3_INFO, type M3 } from '../data/muscles3d';
 import type { MuscleId } from '../types';
 
@@ -34,6 +36,14 @@ export interface BodyMap2DProps {
   fluid?: boolean;
   showLabels?: boolean;
   className?: string;
+  /** tana: berilmasa — profildagi jins (ayol — ayol tanasi) */
+  body?: Body2D;
+}
+
+/** profildagi jinsga qarab tana (ayol — ayol tanasi, qolgan hammasi — erkak) */
+export function useBody2D(body?: Body2D): Body2D {
+  const sex = useStore((s) => s.profile?.sex);
+  return body ?? (sex === 'female' ? 'female' : 'male');
 }
 
 /** "Mushakka bosing" ekrani uchun: guruh nomi va ichidagi qismlarning qisqa nomlari (rombsimon xaritada ko'rinmaydi — yo'q) */
@@ -98,8 +108,9 @@ export function BodyMap2D({
   fluid = false,
   showLabels = false,
   className,
+  body,
 }: BodyMap2DProps) {
-  const { w, h, half, img, paths } = BODYMAP2D;
+  const { w, h, half, img, paths } = BODYMAP2D[useBody2D(body)];
   const x0 = Math.min(...views.map((v) => half[v][0]));
   const vw = views.reduce((a, v) => a + half[v][1], 0);
   const selectable = !!(onSelect || onSelectMuscle);
@@ -159,7 +170,7 @@ export function BodyMap2D({
         aria-label={label}
         onClick={onClick}
       >
-        {/* kichik xarita (bosh sahifa, kartalar) — 3 baravar kichik rasm: 36 KB, katta xaritada — to'liq o'lcham */}
+        {/* kichik xarita (bosh sahifa, kartalar) — 3 baravar kichik rasm (~35 KB), katta xaritada — to'liq o'lcham */}
         <image href={`${import.meta.env.BASE_URL}${!fluid && height <= 160 ? img.replace('.webp', '-s.webp') : img}`} width={w} height={h} />
         {views.map((v) =>
           // bosilmaydigan xaritada yonmagan mushak chizilmaydi: ro'yxatdagi o'nlab kichik xarita (to'plam kartalari) yengil bo'lsin
@@ -222,8 +233,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
  * Mushakning kichik rasmi (ro'yxatlar uchun): tana xaritasidan shu mushak atrofi kesib olinadi va mushak lime rangda yonadi.
  * Mushak old va orqada ham bo'lsa — kattaroq ko'ringan tomoni olinadi; xaritada yo'q mushak — butun gavda, xira.
  */
-export function MuscleThumb({ m, size = 52 }: { m: M3; size?: number }) {
-  const { w, h, half, img, paths } = BODYMAP2D;
+export function MuscleThumb({ m, size = 52, body }: { m: M3; size?: number; body?: Body2D }) {
+  const { w, h, half, img, paths } = BODYMAP2D[useBody2D(body)];
   const k = HIDDEN_2D[m] ?? m;
   const area = (v: View2D) => {
     const d = paths[v][k];
