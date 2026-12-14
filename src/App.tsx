@@ -6,7 +6,7 @@ import { capturePendingFriend } from './api/social';
 import { FriendInvitePrompt, RestAlert, RouteNotice, StorageWarning } from './components/AppNotices';
 import { startAutoSync } from './api/sync';
 import { useNutrition } from './lib/useNutrition';
-import { Icon } from './components/ui/Icon';
+import { TabIcon, type TabIconName } from './components/ui/TabIcon';
 import { PageSkeleton } from './components/States';
 import { useTelegramBridge } from './lib/telegram';
 import { useScreenTracking } from './lib/metrics';
@@ -44,7 +44,7 @@ const Report = lazy(() => import('./pages/Report'));
 const Friends = lazy(() => import('./pages/Friends'));
 
 // Pastki panel (GYMbos): Bugun · Mashqlar · Ovqat · Natija. Do‘stlar va hisobot — Natija ichida, reja va profil — Bugun ichida
-const TABS: { to: string; icon: string; label: string; also: string[] }[] = [
+const TABS: { to: string; icon: TabIconName; label: string; also: string[] }[] = [
   { to: '/', icon: 'home', label: 'Bugun', also: ['/plan', '/program', '/profile'] },
   { to: '/library', icon: 'dumbbell', label: 'Mashqlar', also: ['/muscle', '/routine', '/safety'] },
   { to: '/nutrition', icon: 'food', label: 'Ovqat', also: [] },
@@ -60,7 +60,7 @@ function TabBar() {
         const on = (t.to === '/' ? pathname === '/' : pathname.startsWith(t.to)) || t.also.some((p) => pathname.startsWith(p));
         return (
           <Link key={t.to} to={t.to} className={on ? 'active' : ''} aria-current={on ? 'page' : undefined}>
-            <Icon name={t.icon} size={22} />
+            <TabIcon name={t.icon} on={on} />
             <span>{t.label}</span>
             {t.to === '/' && active && <span className="tab-live" aria-label="Faol mashg‘ulot" />}
           </Link>
