@@ -1,0 +1,25 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { WITH_ART, artImg } from '../../data/artImages';
+import { ACHIEVEMENTS } from '../../data/motivation';
+import { LESSONS } from '../../data/lessons';
+
+const IDS: Record<string, Set<string>> = {
+  badge: new Set(ACHIEVEMENTS.map((a) => a.id)),
+  lesson: new Set(LESSONS.map((l) => l.id)),
+  onb: new Set(['sex-male', 'sex-female', ...['muscle', 'fatLoss', 'recomp', 'strength', 'health'].flatMap((g) => [`goal-${g}-male`, `goal-${g}-female`])]),
+};
+
+describe('bezak rasmlari (public/art)', () => {
+  it('ro‘yxatdagi har rasm fayli bor va ilovadagi id ga mos', () => {
+    for (const key of WITH_ART) {
+      const [group, id] = key.split('/');
+      expect(IDS[group]?.has(id), key).toBe(true);
+      expect(existsSync(resolve(__dirname, '../../../public/art', `${key}.webp`)), key).toBe(true);
+    }
+  });
+  it('rasm yo‘q bo‘lsa null (belgi ko‘rsatiladi)', () => {
+    expect(artImg('badge', 'yoq-narsa')).toBeNull();
+  });
+});

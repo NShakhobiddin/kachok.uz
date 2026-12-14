@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { PlateBadge } from '../components/Barbell';
+import { AchBadge } from '../components/AchBadge';
 import { ColumnChart, TargetBars } from '../components/charts';
 import { BodyHero } from '../components/BodyHero';
 import { BodyMap2D, litFromLoad } from '../components/BodyMap2D';
@@ -45,7 +45,6 @@ const num = (x: number) => fmtKg(x).replace('.', ',');
 /** oddiy mushak nomi: «Son oldi (kvadritseps)» → «Son oldi» */
 const muscleName = (g: MuscleId) => MUSCLES[g].name.replace(/\s*\(.*\)\s*/, '');
 
-const PLATE_VAR: Record<string, string> = { red: 'var(--plate-red)', blue: 'var(--plate-blue)', yellow: 'var(--plate-yellow)', green: 'var(--plate-green)', white: 'var(--plate-white)' };
 
 // Natija — «bir qarashda»: bitta ekranda plitkalar (kuch, vazn, ketma-ketlik, mushaklar, rekordlar, yutuqlar, maqsad, tana).
 // Har plitka — bitta katta raqam va o'zgarish; bosilsa to'liq bo'lim pastdan oynada ochiladi. Hech bir bo'lim olib tashlanmagan.
@@ -673,7 +672,7 @@ function Achievements({ ctx }: { ctx: Parameters<(typeof ACHIEVEMENTS)[number]['
           const ok = a.test(ctx);
           return (
             <div key={a.id} className="card tight stack" style={{ alignItems: 'center', textAlign: 'center', gap: 6, padding: '12px 6px' }} title={a.desc}>
-              <PlateBadge color={PLATE_VAR[a.plate]} size={44} dim={!ok} />
+              <AchBadge a={a} size={52} dim={!ok} />
               <span className="tiny strong" style={{ lineHeight: 1.2, color: ok ? 'var(--text)' : 'var(--text-3)' }}>
                 {a.title}
               </span>

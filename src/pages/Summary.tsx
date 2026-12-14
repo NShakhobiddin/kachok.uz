@@ -2,7 +2,7 @@
 // 2 — asosiy mashqda yangi daraja bo‘lsa: daraja va keyingisigacha aniq maqsad («47,5 kg × 8»).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { PlateBadge } from '../components/Barbell';
+import { AchBadge } from '../components/AchBadge';
 import { BodyMap2D } from '../components/BodyMap2D';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { ShareSheet } from '../components/ShareSheet';
@@ -26,7 +26,6 @@ import { useStore } from '../store/useStore';
 import type { MuscleId } from '../types';
 import { NetState } from '../components/States';
 
-const PLATE_VAR: Record<string, string> = { red: 'var(--plate-red)', blue: 'var(--plate-blue)', yellow: 'var(--plate-yellow)', green: 'var(--plate-green)', white: 'var(--plate-white)' };
 
 export default function Summary() {
   const { id } = useParams();
@@ -239,7 +238,7 @@ export default function Summary() {
           <b>Yangi yutuq</b>
           {newAch.slice(0, 3).map((a) => (
             <div key={a.id} className="row gap-12">
-              <PlateBadge color={PLATE_VAR[a.plate]} size={44} />
+              <AchBadge a={a} size={44} />
               <div style={{ minWidth: 0 }}>
                 <div className="strong">{a.title}</div>
                 <div className="small muted">{a.desc}</div>

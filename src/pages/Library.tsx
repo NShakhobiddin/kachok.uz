@@ -6,6 +6,7 @@ import { MusclePicker, PICKER_START } from '../components/MusclePicker';
 import { SetsHub } from '../components/SetsHub';
 import { RiskTag } from '../components/Safety';
 import { OfflineBanner } from '../components/States';
+import { artImg } from '../data/artImages';
 import { Icon } from '../components/ui/Icon';
 import { Segmented, Toggle } from '../components/ui/controls';
 import { MUSCLES, shownMuscles } from '../data/catalog';
@@ -279,19 +280,8 @@ function Lessons() {
             const isDone = done.includes(l.id);
             return (
               <Link key={l.id} to={`/lesson/${l.id}`} className="card tight row gap-12" style={{ color: 'inherit' }}>
-                <span
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 14,
-                    background: 'var(--surface-2)',
-                    display: 'grid',
-                    placeItems: 'center',
-                    flex: 'none',
-                    color: 'var(--accent)',
-                  }}
-                >
-                  <Icon name={l.icon} />
+                <span className="lesson-cover" aria-hidden="true">
+                  {artImg('lesson', l.id) ? <img src={artImg('lesson', l.id)!} alt="" loading="lazy" decoding="async" /> : <Icon name={l.icon} />}
                 </span>
                 <div className="grow" style={{ minWidth: 0 }}>
                   <div className="strong">{l.title}</div>

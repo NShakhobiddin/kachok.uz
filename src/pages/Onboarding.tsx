@@ -4,6 +4,7 @@ import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-route
 import { apiEnabled } from '../api/client';
 import { BodyHero } from '../components/BodyHero';
 import { Logo } from '../components/Logo';
+import { artImg } from '../data/artImages';
 import { Icon, type IconName } from '../components/ui/Icon';
 import { METHOD_INFO, whyWithoutMethod } from '../engine/methods';
 import { EQUIPMENT_PRESETS, INJURIES } from '../data/catalog';
@@ -288,11 +289,15 @@ export default function Onboarding() {
               <Q title={<>Siz <em>kimsiz?</em></>} sub="Kaloriya va boshlang‘ich vaznlar shunga qarab hisoblanadi." />
               <div className="onb-sexes">
                 {(['male', 'female'] as Sex[]).map((s) => (
-                  <button key={s} className={`onb-sex ${p.sex === s ? 'on' : ''}`} aria-pressed={p.sex === s} onClick={() => choose({ sex: s })}>
-                    <span aria-hidden="true">
-                      <Icon name="user" size={44} />
-                    </span>
-                    {s === 'male' ? 'Erkak' : 'Ayol'}
+                  <button key={s} className={`onb-sex ${p.sex === s ? 'on' : ''} ${artImg('onb', `sex-${s}`) ? 'has-art' : ''}`} aria-pressed={p.sex === s} onClick={() => choose({ sex: s })}>
+                    {artImg('onb', `sex-${s}`) ? (
+                      <img className="onb-sex-art" src={artImg('onb', `sex-${s}`)!} alt="" decoding="async" />
+                    ) : (
+                      <span aria-hidden="true">
+                        <Icon name="user" size={44} />
+                      </span>
+                    )}
+                    <b>{s === 'male' ? 'Erkak' : 'Ayol'}</b>
                   </button>
                 ))}
               </div>
@@ -304,7 +309,7 @@ export default function Onboarding() {
               <Q title={<>Asosiy <em>maqsadingiz?</em></>} sub="Dastur va ovqat shunga moslanadi. Keyin o‘zgartirish mumkin." />
               <div className="onb-col">
                 {GOALS.map((g) => (
-                  <Opt key={g.id} icon={GOAL_ICON[g.id]} title={g.title} desc={g.desc} on={p.goal === g.id} onClick={() => choose({ goal: g.id })} />
+                  <Opt key={g.id} icon={GOAL_ICON[g.id]} img={artImg('onb', `goal-${g.id}-${p.sex === 'female' ? 'female' : 'male'}`)} title={g.title} desc={g.desc} on={p.goal === g.id} onClick={() => choose({ goal: g.id })} />
                 ))}
               </div>
             </>
@@ -517,11 +522,11 @@ function Q({ title, sub }: { title: React.ReactNode; sub?: string }) {
 }
 
 /** javob qatori: belgi, nom, izoh; check — ko'p tanlovli (katakcha), aks holda bitta tanlovli */
-function Opt({ icon, title, desc, on, onClick, check }: { icon: IconName; title: string; desc?: string; on: boolean; onClick: () => void; check?: boolean }) {
+function Opt({ icon, img, title, desc, on, onClick, check }: { icon: IconName; img?: string | null; title: string; desc?: string; on: boolean; onClick: () => void; check?: boolean }) {
   return (
     <button className={`onb-opt ${on ? 'on' : ''}`} onClick={onClick} aria-pressed={on}>
-      <span className="onb-ic" aria-hidden="true">
-        <Icon name={icon} size={22} />
+      <span className={`onb-ic ${img ? 'onb-ic-art' : ''}`} aria-hidden="true">
+        {img ? <img src={img} alt="" decoding="async" /> : <Icon name={icon} size={22} />}
       </span>
       <span className="grow stack" style={{ gap: 2, minWidth: 0 }}>
         <b>{title}</b>
