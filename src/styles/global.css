@@ -742,7 +742,9 @@ p {
 }
 .tabbar a {
   position: relative;
-  height: 66px;
+  height: 54px;
+  margin: 0 5px;
+  border-radius: 17px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -751,20 +753,25 @@ p {
   color: var(--text-2);
   font-size: 12px;
   font-weight: 700;
-  transition: color 0.15s;
+  transition: color 0.15s, background-color 0.15s;
 }
+/* tanlangan bo'lim — alohida lime kapsula, yozuvi to'q */
 .tabbar a.active {
-  color: var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-ink);
 }
 .tabbar .tab-live {
   position: absolute;
-  top: 10px;
+  top: 4px;
   right: calc(50% - 18px);
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--red);
   box-shadow: 0 0 0 3px var(--surface);
+}
+.tabbar a.active .tab-live {
+  box-shadow: 0 0 0 3px var(--accent);
 }
 
 /* ---------- Pastdan chiquvchi oyna ---------- */
