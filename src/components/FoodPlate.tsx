@@ -160,7 +160,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
       </div>
 
       {/* 4 mahal: yeyilgani — kaloriya (bosilsa yozuvlar), bo'shi — «+» (navbatdagisiga taklif) */}
-      <div className="stack gap-6">
+      <div className="ix-meals">
         {MEALS.map((name, mi) => {
           const m = mi as Meal;
           const items = list.filter((e) => e.meal === m);
@@ -180,7 +180,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
                   <MealPhoto meal={m} foodId={items.find((e) => e.foodId && foodImg(e.foodId))?.foodId ?? (sug ? RECIPE_PREFIX + sug.recipe.id : undefined)} />
                   <span className="grow stack" style={{ gap: 1, minWidth: 0 }}>
                     <b>{name}</b>
-                    <span className={`small ellipsis ${items.length ? 'muted' : 'accent'}`}>{items.length ? names : sug ? `Taklif: ${sug.recipe.name}` : 'qo‘shish'}</span>
+                    <span className={`small ellipsis ${items.length || !sug ? 'muted' : 'accent'}`}>{items.length ? names : sug ? `Taklif: ${sug.recipe.name}` : 'qo‘shish'}</span>
                   </span>
                   {items.length > 0 && (
                     <span className="ix-kcal num">

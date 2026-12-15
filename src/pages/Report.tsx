@@ -215,8 +215,9 @@ function Stat({ label, value, sub, accent, record }: { label: string; value: str
         {record && <Icon name="trophy" size={16} />}
         {label}
       </span>
-      <b className="poster" style={{ fontSize: 'var(--fs-2xl)', color: record ? 'var(--record)' : accent ? 'var(--accent)' : undefined }}>
-        {value}
+      <b className="poster stat-val" style={{ fontSize: 'var(--fs-2xl)', color: record ? 'var(--record)' : accent ? 'var(--accent)' : undefined }}>
+        {/* raqam katta, birlik (soat, daq, kg) kichik — qiymat bir qatorga sig'adi */}
+        {value.split(/(\d[\d\s.,]*\d|\d)/).filter(Boolean).map((p, i) => (/\d/.test(p) ? p : <small key={i}>{p}</small>))}
       </b>
       {sub && <span className="tiny muted">{sub}</span>}
     </div>

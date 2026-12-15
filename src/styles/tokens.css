@@ -30,6 +30,8 @@
   --surface-3: #2a2a2f;
   --line: #2c2c31;
   --line-2: #3b3b42;
+  /* rasm/video chetini ushlab turuvchi ingichka oq chiziq (rangsiz) */
+  --outline-image: rgba(255, 255, 255, 0.1);
 
   --text: #f3f2ec;
   --text-2: #aeada5;
