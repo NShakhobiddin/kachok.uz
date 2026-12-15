@@ -7030,6 +7030,10 @@ ol.steps li::before {
   min-width: 0;
   margin-top: 0;
   min-height: 64px;
+  /* matn bir qatorda sig'sin (320px da ham) — aks holda tugma 76px ga cho'zilardi */
+  padding: 8px 14px;
+  gap: 10px;
+  font-size: clamp(16px, 5.1vw, 20px);
 }
 .kp-yana {
   flex: none;
@@ -7397,16 +7401,6 @@ ol.steps li::before {
   text-align: center;
   text-wrap: balance;
   white-space: normal;
-}
-.hx-note {
-  display: inline-block;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--yellow-soft);
-  border: 1px solid rgba(255, 181, 71, 0.3);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--yellow);
 }
 .hx-prog {
   margin-top: 12px;

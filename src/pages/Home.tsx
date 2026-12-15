@@ -115,8 +115,10 @@ export default function Home() {
   const stretchMin = routineMinutes(ROUTINE_MAP[stretchId]);
   const mode: Mode = active ? 'active' : day && day.exercises.length === 0 ? 'empty' : canStart ? 'start' : day && doneThisWeek ? 'done' : day && isToday && t.doneToday ? 'trained' : 'rest';
   const restLike = mode === 'rest' || mode === 'trained';
-  // 5+ kun tanaffusdan keyin bugungi ekran: «N kun bo'ldi» va lime «Yengil boshlash»
-  const comeback = longBreak && isToday && (mode === 'start' || mode === 'rest' || mode === 'empty');
+  // 5+ kun tanaffusdan keyin bugungi ekran: «N kun bo'ldi» va lime «Yengil boshlash».
+  // Bugun dam kuni bo'lsa ochiladigan o'tkazib yuborilgan kun ham shunday — to'liq mashg'ulot karta ichida qoladi
+  const carried = !t.todayDay && !t.trainedToday && !!t.missed && sel === t.missed.weekday;
+  const comeback = longBreak && (isToday || carried) && (mode === 'start' || mode === 'rest' || mode === 'empty');
   const img = restLike ? REST_IMG : exImg;
   const nextText = t.nextDay && untilNext ? `${DAYS[t.nextDay.weekday].toLowerCase()}` : '';
 
@@ -178,7 +180,7 @@ export default function Home() {
       </button>
     ) : mode === 'start' ? (
       <button className="hx-go" onClick={onStart}>
-        <Icon name="play" size={24} /> {isToday ? 'Boshlash' : 'Bugun shuni bajarish'}
+        <Icon name="play" size={24} /> {isToday ? 'Boshlash' : 'Bugun bajarish'}
       </button>
     ) : mode === 'empty' ? (
       <button className="hx-go" onClick={plus}>
@@ -326,7 +328,6 @@ export default function Home() {
       >
         <section className={`kp-sum ${isToday && (mode === 'start' || mode === 'active') ? 'hot' : ''} ${cardTo ? 'link' : ''}`}>
           <div className="kp-sum-t">
-            {daysSince !== null && daysSince >= 5 && !active && !comeback && <p className="hx-note">{daysSince} kundan beri zalda emassiz — qisqa mashq ham hisobga kiradi</p>}
             <div className="kp-ey">
               {eyebrow}
               {cardTo && <Icon name="right" size={14} />}
