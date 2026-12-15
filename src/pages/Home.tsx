@@ -1,5 +1,6 @@
-// Bugun (3.1 «Kun plitkalari»): tepada salom va haftaning 7 kuni plitkada (kun, sana, holat). Kun bosilsa yoki
-// pastki qism chapga-o'ngga surilsa — o'sha kun kartasi (nom, qisqa ma'lumot, tana xaritasi) va mashqlari ochiladi.
+// Bugun («Hafta halqalari»): tepada GYMbos belgisi, «Eshitish» va «Kayfiyat» tugmalari, profil (burchagida olov).
+// Hafta — 7 kun: mashq kunlarida halqa (bajarilsa to'la), dam kunlari oddiy raqam. Ostida Ovqat va Suv plitkalari,
+// keyin tanlangan kun kartasi (nom, qisqa ma'lumot, tana xaritasi); mashqlar ro'yxati karta tagidagi tugma bilan ochiladi.
 // Pastda bitta katta tugma va yonida «Yana»: suv, tez mashg'ulot, reja, cho'zilish, kayfiyat, dars.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -7,6 +8,7 @@ import { BodyMap2DLazy as BodyMap2D } from '../components/BodyMap2DLazy';
 import { CoachBanner } from '../components/CoachBanner';
 import { ReadyStep, rx, srcIdFor, useStartDay } from '../components/DayPlan';
 import { ExerciseThumb } from '../components/ExerciseThumb';
+import { Logo } from '../components/Logo';
 import { NetState } from '../components/States';
 import { speakText, useUzVoice } from '../components/SpeakButton';
 import { Icon } from '../components/ui/Icon';
@@ -17,6 +19,7 @@ import { repdbMotion } from '../data/repdb';
 import { LESSONS } from '../data/lessons';
 import { dailyPick } from '../data/motivation';
 import { holdSec, ROUTINE_MAP, routineExercises, routineMinutes } from '../data/routines';
+import { fmtKcal } from '../engine/plate';
 import { estimateMinutes } from '../engine/program';
 import { fmtKg } from '../engine/progression';
 import { muscleRecovery, weekStreak } from '../engine/stats';
@@ -44,8 +47,10 @@ export default function Home() {
   const discardWorkout = useStore((s) => s.discardWorkout);
   const setReadiness = useStore((s) => s.setReadiness);
   const t = useToday();
-  const { np } = useNutrition();
+  const { np, eatenToday } = useNutrition();
   const waterMl = useStore((s) => s.water[t.dateKey] ?? 0);
+  const addWater = useStore((s) => s.addWater);
+  const voice = useUzVoice();
 
   // qaysi kun ochiq: havoladan (?day=), bugun mashg'ulot bo'lsa — bugun, bo'lmasa o'tkazib yuborilgani, aks holda bugun
   const [sel, setSel] = useState<number>(() => {
@@ -140,6 +145,14 @@ export default function Home() {
   const waterGoal = Math.round((np.waterL + (t.todayDay || t.trainedToday ? np.waterTrainingL : 0)) * 1000);
   const glasses = Math.round(waterMl / 250);
   const glassesGoal = Math.max(1, Math.round(waterGoal / 250));
+  const kcalLeft = np.kcal - eatenToday;
+  const drink = () => {
+    // stakan qo'shildi — «blup»; kunlik me'yorga yetdi — muvaffaqiyat
+    fx(glasses + 1 === glassesGoal ? 'success' : 'water');
+    addWater(250);
+    setUndo({ text: `Suv: ${glasses + 1} / ${glassesGoal} stakan`, revert: () => addWater(-250) });
+  };
+  const mood = t.readinessToday === undefined ? 'Bugun qandaysiz?' : t.readinessToday < 2.5 ? 'Charchagan' : t.readinessToday < 4 ? 'Odatdagidek' : 'Zo‘r';
 
   const [allOpen, setAllOpen] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
@@ -201,22 +214,35 @@ export default function Home() {
     );
   // «Reja»: bugun mashg'ulot kuni bo'lsa — hafta ochiladi, bugungi kun yoyilgan (u yerda ko'chirish), aks holda hafta va oy
   const canMoveToday = !!t.todayDay && !t.doneToday && !t.doneDayIds.has(t.todayDay.id) && !active;
-  const reja = { to: t.todayDay ? `/plan?tab=hafta&day=${t.today}` : '/plan?tab=hafta', sub: canMoveToday ? 'Kunni ko‘chirish' : 'Hafta va oy' };
+  const reja = { to: t.todayDay ? `/plan?tab=hafta&day=${t.today}` : '/plan?tab=hafta', sub: canMoveToday ? 'Kunni ko‘chirish' : `Bu hafta ${t.weekLogs.length} / ${profile.daysPerWeek}` };
 
   // 3.1 «Kun plitkalari»: tanlangan kun kartasi (o'ng tomonda tana xaritasi) va o'sha kunning mashqlari
   const rec = useMemo(() => muscleRecovery(logs), [logs]);
   const recSum = useMemo(() => recoverySummary(rec), [rec]);
   const ws = useMemo(() => startOfWeek(new Date(t.dateKey + 'T12:00:00')), [t.dateKey]);
-  const [more, setMore] = useState(false);
-  const [moreFor, setMoreFor] = useState(sel);
-  if (moreFor !== sel) {
-    setMoreFor(sel);
-    setMore(false);
+  // mashqlar ro'yxati karta tagidagi tugma bilan ochiladi; boshqa kun tanlansa yopiladi
+  const [listOpen, setListOpen] = useState(false);
+  const [listFor, setListFor] = useState(sel);
+  if (listFor !== sel) {
+    setListFor(sel);
+    setListOpen(false);
   }
   const doneIds = dayLog ? dayLog.exercises.filter((e) => e.sets.some((x) => x.done && !x.warmup)).map((e) => e.exerciseId) : [];
   const mapIds = mode === 'done' && doneIds.length ? doneIds : exIds;
-  const chips = mode === 'start' || mode === 'active' ? bodyRegions(mapIds).slice(0, 3).map((r) => r[0].toUpperCase() + r.slice(1)) : [];
-  const cardMeta = restLike && !comeback ? `${recSum.title}${nextText ? ` · keyingi mashq — ${nextText}` : ''}` : meta;
+  const regions = mode === 'start' || mode === 'active' ? bodyRegions(mapIds).slice(0, 3) : [];
+  // qisqa ma'lumot ikonka bilan: mashq kunida — mashqlar, setlar, vaqt; dam kunida — tiklanish va keyingi mashq
+  type MetaItem = [icon: string, text: string];
+  const workSets = plan.reduce((a, { sug }) => a + sug.sets, 0);
+  const doneSets = dayLog ? dayLog.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done && !s.warmup).length, 0) : 0;
+  const metaItems: MetaItem[] = comeback
+    ? [['timer', meta]]
+    : mode === 'start'
+      ? [['dumbbell', `${day!.exercises.length} ta mashq`], ['list', `${workSets} set`], ['clock', fmtAbout(estMin)], ...(t.deload ? [['trendDown', 'yengil hafta'] as MetaItem] : [])]
+      : mode === 'done' && dayLog
+        ? [['list', `${doneSets} set`], ['clock', fmtDuration(dayLog.durationMin)]]
+        : restLike
+          ? [['pulse', recSum.title], ...(nextText ? [['calendar', `Keyingi mashq — ${nextText}`] as MetaItem] : [])]
+          : [];
   const stretch = ROUTINE_MAP[stretchId];
   type Row = { key: string; ex: Exercise; sub: string; done?: boolean; to: string };
   const rows: Row[] =
@@ -243,7 +269,6 @@ export default function Home() {
             });
   const listTitle = restLike && !comeback ? (stretchId === 'stretch-evening' ? 'Kechki cho‘zilish' : 'Ertalabki cho‘zilish') : mode === 'done' ? 'Bajarilgan mashqlar' : 'Mashqlar';
   const listCount = restLike && !comeback ? `${rows.length} ta · ${stretchMin} daq` : `${rows.length} ta`;
-  const shown = more ? rows : rows.slice(0, 4);
   // karta bosilsa: mashg'ulot kuni — to'liq mashg'ulot sahifasi, faol — mashg'ulot, bajarilgan — natija
   const cardTo = mode === 'active' ? '/workout' : mode === 'start' ? `/day/${sel}` : mode === 'done' && dayLog ? `/summary/${dayLog.id}` : null;
   const map =
@@ -270,25 +295,37 @@ export default function Home() {
 
   return (
     <div className="page kp">
-      <header className="hx-head">
-        <div style={{ minWidth: 0 }}>
-          <h1>Salom{profile.name ? `, ${profile.name}` : ''}!</h1>
-          <p className="num">
-            Bu hafta {t.weekLogs.length} / {profile.daysPerWeek} mashg‘ulot
-            {streak > 1 ? ` · ${streak} hafta ketma-ket` : ''}
-          </p>
-        </div>
-        <Link to="/profile" className="hx-av" aria-label="Profil va sozlamalar">
-          {profile.name ? profile.name[0].toUpperCase() : <Icon name="user" size={18} />}
+      <h1 className="sr-only">Bugun</h1>
+      {/* tepada: GYMbos belgisi, «Eshitish» (o'zbek ovozi bo'lsa), «Kayfiyat», profil — burchagida haftalar ketma-ketligi */}
+      <header className="hb-top">
+        <Logo size={18} flat />
+        {voice && (
+          <button className="hb-ib" onClick={() => speakText(voice, speech)} aria-label="Ekrandagini ovozda o‘qib berish">
+            <Icon name="volume" size={20} />
+          </button>
+        )}
+        <button className="hb-ib" onClick={() => setMoodOpen(true)} aria-haspopup="dialog" aria-label={`Kayfiyat: ${mood}`}>
+          <Icon name="smile" size={20} />
+        </button>
+        <Link to="/profile" className="hx-av" aria-label={`Profil va sozlamalar${streak > 1 ? `. ${streak} hafta ketma-ket` : ''}`}>
+          {profile.name ? profile.name[0].toUpperCase() : <Icon name="user" size={20} />}
+          {streak > 1 && (
+            <span className="hb-badge num" aria-hidden="true">
+              <Icon name="flame" size={16} />
+              {streak}
+            </span>
+          )}
         </Link>
       </header>
 
-      {/* Hafta: 7 plitka (kun, sana, holat) — bosilsa o'sha kun ochiladi */}
-      <div className="kp-tiles" role="tablist" aria-label="Hafta kunlari">
+      {/* Hafta: mashq kunida halqa (bajarilsa to'la, faol mashg'ulotda qisman), dam kuni — raqam. Bosilsa o'sha kun ochiladi */}
+      <div className="hb-week" role="tablist" aria-label={`Hafta kunlari. Bu hafta ${t.weekLogs.length} / ${profile.daysPerWeek} mashg‘ulot`}>
         {DAYS_SHORT.map((d, i) => {
           const planned = t.days.find((x) => x.weekday === i);
           const state = dotState(t, i);
           const done = state === 'done';
+          const live = !!active && !!planned && active.log.dayId === planned.id;
+          const p = done ? 1 : live && activeTotal ? activeDone / activeTotal : 0;
           return (
             <button
               key={d}
@@ -299,11 +336,43 @@ export default function Home() {
               onClick={() => (i !== sel && fx('select'), setSel(i))}
             >
               <small>{d}</small>
-              <b className="num">{addDays(ws, i).getDate()}</b>
-              {done ? <Icon name="check" size={14} /> : <i aria-hidden="true" />}
+              <span className="hb-d">
+                {state !== 'rest' && (
+                  <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <circle className="tr" cx="20" cy="20" r="18" />
+                    {p > 0 && <circle className="pr" cx="20" cy="20" r="18" strokeDasharray={`${(2 * Math.PI * 18 * Math.min(p, 0.999)).toFixed(1)} 200`} />}
+                  </svg>
+                )}
+                <b className="num">{addDays(ws, i).getDate()}</b>
+              </span>
             </button>
           );
         })}
+      </div>
+
+      {/* bugungi ovqat va suv: ovqat — «Ovqat» bo'limiga, suv — bitta bosishda +1 stakan */}
+      <div className="hb-tiles">
+        <Link to="/nutrition" className="hb-tile">
+          <span className="k">
+            <i className="food" aria-hidden="true" />
+            Ovqat
+          </span>
+          <b className="num">{kcalLeft >= 0 ? `${fmtKcal(kcalLeft)} kkal qoldi` : `${fmtKcal(-kcalLeft)} kkal ortiqcha`}</b>
+        </Link>
+        <div className="hb-tile water">
+          <span className="k">
+            <i className="water" aria-hidden="true" />
+            Suv
+          </span>
+          <b className="num">
+            {glasses} / {glassesGoal} stakan
+          </b>
+          <button className="hb-plus" onClick={drink} aria-label={`Bir stakan suv qo‘shish. Hozir ${glasses} / ${glassesGoal} stakan`}>
+            <span>
+              <Icon name="plus" size={20} />
+            </span>
+          </button>
+        </div>
       </div>
 
       <CoachBanner />
@@ -327,41 +396,72 @@ export default function Home() {
         }}
       >
         <section className={`kp-sum ${isToday && (mode === 'start' || mode === 'active') ? 'hot' : ''} ${cardTo ? 'link' : ''}`}>
-          <div className="kp-sum-t">
-            <div className="kp-ey">
-              {eyebrow}
-              {cardTo && <Icon name="right" size={14} />}
-            </div>
-            <h2 className="kp-ttl">
-              {cardTo ? (
-                <Link to={cardTo} className="kp-open">
-                  {heading}
-                </Link>
-              ) : (
-                heading
-              )}
-            </h2>
-            {cardMeta && <p className="kp-meta num">{cardMeta}</p>}
-            {chips.length > 0 && (
-              <div className="kp-chips">
-                {chips.map((c) => (
-                  <span key={c}>{c}</span>
-                ))}
-              </div>
-            )}
-            {mode === 'active' && (
-              <div className="hx-prog" aria-hidden="true">
-                <i style={{ width: `${activeTotal ? (activeDone / activeTotal) * 100 : 0}%` }} />
-              </div>
-            )}
-            {under.length > 0 && <div className="kp-under">{under}</div>}
+          <div className="kp-ey">
+            {eyebrow}
+            {cardTo && <Icon name="right" size={16} />}
           </div>
-          {map && (
-            <div className="kp-map" aria-hidden="true">
-              {map}
+          <div className="kp-top">
+            <div className="kp-sum-t">
+              <h2 className="kp-ttl">
+                {cardTo ? (
+                  <Link to={cardTo} className="kp-open">
+                    {heading}
+                  </Link>
+                ) : (
+                  heading
+                )}
+              </h2>
+              {metaItems.length > 0 ? (
+                <p className="kp-meta num">
+                  {metaItems.map(([ic, tx]) => (
+                    <span key={tx}>
+                      <Icon name={ic} size={16} />
+                      {tx}
+                    </span>
+                  ))}
+                </p>
+              ) : (
+                meta && <p className="kp-meta num">{meta}</p>
+              )}
+              {regions.length > 0 && <span className="sr-only">Ishlaydigan joylar: {regions.join(', ')}</span>}
+              {mode === 'active' && (
+                <div className="hx-prog" aria-hidden="true">
+                  <i style={{ width: `${activeTotal ? (activeDone / activeTotal) * 100 : 0}%` }} />
+                </div>
+              )}
             </div>
+            {map && (
+              <div className="kp-map" aria-hidden="true">
+                {map}
+              </div>
+            )}
+          </div>
+          {under.length > 0 && <div className="kp-under">{under}</div>}
+          {rows.length > 0 && (
+            <button className="kp-foot" aria-expanded={listOpen} aria-controls="kp-list" onClick={() => setListOpen((v) => !v)}>
+              {listTitle}
+              <span className="num">· {listCount}</span>
+              <Icon name={listOpen ? 'up' : 'down'} size={16} />
+            </button>
           )}
         </section>
+
+        {listOpen && rows.length > 0 && (
+          <ul className="kp-list" id="kp-list">
+            {rows.map((r) => (
+              <li key={r.key}>
+                <Link to={r.to} className="kp-row">
+                  <ExerciseThumb ex={r.ex} size={46} />
+                  <span className="kp-row-t">
+                    <b>{r.ex.name}</b>
+                    <span className="num">{r.sub}</span>
+                  </span>
+                  {r.done && <Icon name="check" size={20} />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {mode === 'active' && staleHours >= 6 && (
           <div className="hx-stale">
@@ -394,33 +494,6 @@ export default function Home() {
           </div>
         )}
 
-        {rows.length > 0 && (
-          <>
-            <div className="kp-sec">
-              <b>{listTitle}</b>
-              <span className="num">{listCount}</span>
-            </div>
-            <ul className="kp-list">
-              {shown.map((r) => (
-                <li key={r.key}>
-                  <Link to={r.to} className="kp-row">
-                    <ExerciseThumb ex={r.ex} size={46} />
-                    <span className="kp-row-t">
-                      <b>{r.ex.name}</b>
-                      <span className="num">{r.sub}</span>
-                    </span>
-                    {r.done && <Icon name="check" size={18} />}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {rows.length > shown.length && (
-              <button className="kp-moreln num" onClick={() => setMore(true)}>
-                + yana {rows.length - shown.length} ta {restLike && !comeback ? 'cho‘zilish' : 'mashq'}
-              </button>
-            )}
-          </>
-        )}
       </div>
 
       {/* bitta asosiy tugma va yonida «Yana» (suv, tez mashg'ulot, reja, cho'zilish, kayfiyat, dars) */}

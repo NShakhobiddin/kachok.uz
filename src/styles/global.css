@@ -3045,6 +3045,11 @@ ol.steps li::before {
   box-shadow: var(--shadow-3);
   z-index: 45;
 }
+/* «Bekor qilish»: bosish maydoni 44 px, panel balandligi o'zgarmaydi */
+.undo-bar button {
+  min-height: 44px;
+  margin: calc(-1 * var(--s-3)) 0;
+}
 .preset-mini {
   display: flex;
   align-items: center;
@@ -6846,32 +6851,29 @@ ol.steps li::before {
   border-color: var(--red);
 }
 
-/* ---------- Bugun (3.1 «Kun plitkalari»): 7 kun plitkasi, kun kartasi, mashqlar, bitta lime tugma ---------- */
-.hx-head {
+/* ---------- Bugun («Hafta halqalari»): tez tugmalar, mashq kunlarida halqa, ovqat/suv, kun kartasi, bitta lime tugma ---------- */
+.hb-top {
   display: flex;
   align-items: center;
   gap: var(--s-2);
+  min-height: 48px;
 }
-.hx-head > div {
-  flex: 1;
+.hb-top .gb {
+  margin-right: auto;
 }
-.hx-head h1 {
-  font-family: var(--font-display);
-  font-stretch: 115%;
-  font-weight: 800;
-  font-size: clamp(var(--fs-2xl), 8.72vw, var(--fs-3xl));
-  overflow-wrap: anywhere;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+/* «Eshitish» va «Kayfiyat»: lime emas — ekranda lime faqat asosiy tugma */
+.hb-ib {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  display: grid;
+  place-items: center;
 }
-.hx-head p {
-  margin-top: var(--s-1);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-2);
-}
-/* profil va «Yana»: lime emas — ekranda lime faqat asosiy tugma */
 .hx-av {
+  position: relative;
   flex: none;
   width: 48px;
   height: 48px;
@@ -6886,87 +6888,191 @@ ol.steps li::before {
   font-weight: 800;
   font-size: var(--fs-lg);
 }
-.kp-tiles {
-  margin-top: var(--s-4);
+/* necha hafta ketma-ket — avatar burchagida */
+.hb-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  height: 22px;
+  padding: 0 6px 0 3px;
+  border-radius: 11px;
+  border: 2px solid var(--bg);
+  background: var(--yellow);
+  color: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 1;
+}
+.hb-week {
+  margin-top: var(--s-3);
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--s-2);
 }
-.kp-tiles button {
-  min-height: 76px;
-  padding: var(--s-2) 0;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  border: 1px solid transparent;
+/* 320 px da ustun 41 px bo'lib qoladi — chetga 10 px chiqib, 44 px ga yetkazamiz */
+@media (max-width: 360px) {
+  .hb-week {
+    margin-inline: -10px;
+  }
+}
+.hb-week button {
+  min-height: 72px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--s-1);
+  border-radius: var(--r-md);
   color: var(--text-3);
 }
-/* tor ekranda (320 px) kun plitkasi 36 px enli bo'lib qoladi: chetga 8 px chiqib, oraliqni 4 px qilamiz (40 px),
-   ko'rinmas qatlam esa oraliqlarni ham qoplab bosish maydonini 44 px ga yetkazadi */
-.kp-tiles button {
-  position: relative;
-}
-.kp-tiles button::after {
-  content: '';
-  position: absolute;
-  inset: 0 -2px;
-}
-@media (max-width: 360px) {
-  .kp-tiles {
-    gap: var(--s-1);
-    margin-inline: -8px;
-  }
-}
-.kp-tiles small {
+.hb-week small {
   font-size: var(--fs-xs);
   font-weight: 700;
 }
-.kp-tiles b {
+.hb-d {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.hb-d svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.hb-d circle {
+  fill: none;
+  stroke-width: 3.5;
+}
+.hb-d .tr {
+  stroke: var(--accent);
+  stroke-opacity: 0.28;
+}
+.hb-week .missed .hb-d .tr {
+  stroke: var(--text-3);
+  stroke-opacity: 0.5;
+}
+.hb-week .done .hb-d .tr {
+  stroke-opacity: 1;
+}
+.hb-d .pr {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+.hb-d b {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
   font-family: var(--font-display);
   font-stretch: 115%;
   font-weight: 800;
-  font-size: var(--fs-lg);
-  line-height: 1.1;
+  font-size: var(--fs-md);
   color: var(--text-2);
 }
-.kp-tiles i {
-  width: 8px;
-  height: 8px;
-  margin: var(--s-1) 0;
-  border-radius: 50%;
+.hb-week .rest b {
+  color: var(--text-3);
 }
-.kp-tiles .rest i {
-  background: var(--line-2);
-  transform: scale(0.75);
-}
-.kp-tiles .planned i {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-.kp-tiles .missed i {
-  box-shadow: inset 0 0 0 2px var(--text-3);
-}
-.kp-tiles .done svg {
-  color: var(--accent);
-}
-.kp-tiles .today b {
-  color: var(--accent);
-}
-.kp-tiles .sel {
-  background: var(--surface-2);
-  border-color: var(--line-2);
-}
-.kp-tiles .sel b {
+.hb-week .done b {
   color: var(--text);
 }
-.kp-tiles .sel.today {
-  border-color: var(--accent-line);
-}
-.kp-tiles .sel.today b {
+.hb-week .today small,
+.hb-week .today b {
   color: var(--accent);
+}
+.hb-week .sel small {
+  color: var(--text);
+}
+.hb-week .sel b {
+  background: var(--sel-bg);
+  color: var(--sel-ink);
+}
+.hb-tiles {
+  margin-top: var(--s-3);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}
+.hb-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 64px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  color: var(--text);
+}
+.hb-tile.water {
+  padding-right: 52px;
+}
+.hb-tile .k {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-2);
+}
+.hb-tile .k i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.hb-tile .k .food {
+  background: var(--food);
+}
+.hb-tile .k .water {
+  background: var(--water);
+}
+.hb-tile b {
+  font-size: var(--fs-base);
+  font-weight: 800;
+  line-height: 1.25;
+}
+/* 320 px: plitka 140 px — matn kichrayadi, kerak bo'lsa ikki qatorga o'tadi (qirqilmaydi) */
+@media (max-width: 360px) {
+  .hb-tile b {
+    font-size: var(--fs-sm);
+  }
+  .hb-tile.water {
+    padding-right: 46px;
+  }
+  .hb-plus {
+    right: 2px;
+  }
+}
+/* +1 stakan: bosish maydoni 44 px, ko'rinishi 32 px doira */
+.hb-plus {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--water);
+}
+.hb-plus span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--water-soft);
+  display: grid;
+  place-items: center;
+}
+.hb-plus:active span {
+  transform: scale(0.92);
 }
 .kp-st {
   margin-top: var(--s-3);
@@ -6980,6 +7086,10 @@ ol.steps li::before {
   border-radius: var(--r-xl);
   background: var(--surface);
   border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+}
+.kp-top {
   display: flex;
   gap: var(--s-2);
 }
@@ -7026,26 +7136,21 @@ ol.steps li::before {
 }
 .kp-meta {
   margin-top: var(--s-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
   font-size: var(--fs-base);
   font-weight: 600;
   color: var(--text-2);
 }
-.kp-chips {
-  margin-top: var(--s-2);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-.kp-chips span {
-  min-height: 28px;
-  padding: 0 var(--s-3);
+.kp-meta span {
   display: inline-flex;
   align-items: center;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--text-2);
+  gap: 6px;
+}
+.kp-meta svg {
+  flex: none;
+  color: var(--text-3);
 }
 .kp-map {
   flex: none;
@@ -7061,24 +7166,6 @@ ol.steps li::before {
   .kp-ttl {
     font-size: var(--fs-xl);
   }
-}
-.kp-sec {
-  margin-top: var(--s-5);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-}
-.kp-sec b {
-  font-family: var(--font-display);
-  font-stretch: 115%;
-  font-weight: 800;
-  font-size: var(--fs-md);
-}
-.kp-sec span {
-  font-size: var(--fs-base);
-  font-weight: 700;
-  color: var(--text-2);
 }
 .kp-list {
   margin: var(--s-2) 0 0;
@@ -7115,11 +7202,26 @@ ol.steps li::before {
   flex: none;
   color: var(--accent);
 }
-.kp-moreln {
-  min-height: 44px;
-  padding: 0 0 0 60px;
+/* kartaning pastki qatori: mashqlar ro'yxatini shu yerning o'zida ochadi */
+.kp-foot {
+  position: relative;
+  z-index: 1;
+  margin: var(--s-3) calc(-1 * var(--s-4)) calc(-1 * var(--s-4));
+  min-height: 48px;
+  padding: 0 var(--s-4);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: var(--fs-base);
   font-weight: 700;
+  color: var(--text);
+}
+.kp-foot .num {
+  color: var(--text-2);
+}
+.kp-foot svg {
+  margin-left: auto;
   color: var(--text-2);
 }
 /* asosiy tugma: ro'yxat uzun bo'lsa ham pastki panel ustida doim ko'rinadi */

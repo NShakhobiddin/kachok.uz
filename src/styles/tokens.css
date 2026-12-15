@@ -55,6 +55,7 @@
   /* ma'noli ranglar — har biri bitta vazifa uchun */
   --water: #5ab4ff; /* suv */
   --water-soft: rgba(90, 180, 255, 0.14);
+  --food: #ff9f5a; /* ovqat */
   --calm: #c9a7ff; /* dam olish, yengil kun */
   --calm-ink: #1b1030;
   --tint-calm: #1a1621;
