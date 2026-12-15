@@ -13,6 +13,7 @@ import { BILLING } from '../lib/features';
 import { fmtDate } from '../lib/date';
 import { useBack } from '../lib/useBack';
 import { useStore, type Account as Acc } from '../store/useStore';
+import { BackButton } from '../components/ui/BackButton';
 
 export default function Account() {
   const account = useStore((s) => s.account);
@@ -51,9 +52,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
       </div>
       {children}
     </div>
@@ -199,11 +198,11 @@ function Login() {
         >
           <label className="field">
             <span className="small muted">Telefon raqam</span>
-            <div className="row gap-8 input" style={{ padding: 0, paddingLeft: 14 }}>
+            <div className="row gap-8 input" style={{ padding: 0, paddingLeft: 16 }}>
               <span className="strong num">+998</span>
               <input
                 className="grow num"
-                style={{ background: 'transparent', border: 0, outline: 0, height: 52, fontSize: 18, color: 'inherit', minWidth: 0 }}
+                style={{ background: 'transparent', border: 0, outline: 0, height: 52, fontSize: 'var(--fs-md)', color: 'inherit', minWidth: 0 }}
                 inputMode="tel"
                 autoComplete="tel-national"
                 placeholder="90 123 45 67"
@@ -227,7 +226,7 @@ function Login() {
           <input
             ref={codeRef}
             className="input mono"
-            style={{ fontSize: 30, letterSpacing: '0.4em', textAlign: 'center', height: 64 }}
+            style={{ fontSize: 'var(--fs-2xl)', letterSpacing: '0.4em', textAlign: 'center', height: 64 }}
             inputMode="numeric"
             autoComplete="one-time-code"
             aria-label="SMS kod"
@@ -255,7 +254,7 @@ function Login() {
             <button className="strong" style={{ color: 'var(--text-2)' }} onClick={() => setStage('phone')}>
               Raqamni o‘zgartirish
             </button>
-            <button className="strong" style={{ color: wait ? 'var(--text-3)' : 'var(--blue-2)' }} disabled={wait > 0 || busy} onClick={send}>
+            <button className="strong" style={{ color: wait ? 'var(--text-3)' : 'var(--accent)' }} disabled={wait > 0 || busy} onClick={send}>
               {wait ? `Qayta yuborish · ${wait}s` : 'Qayta yuborish'}
             </button>
           </div>
@@ -335,11 +334,11 @@ function Signed({ account }: { account: Acc }) {
   return (
     <div className="stack gap-16">
       <div className="row gap-16">
-        <span style={{ width: 64, height: 64, borderRadius: 22, background: 'var(--accent)', display: 'grid', placeItems: 'center', fontSize: 28, fontWeight: 800, fontFamily: 'var(--font-display)', fontStretch: '125%', color: 'var(--accent-ink)' }}>
+        <span style={{ width: 64, height: 64, borderRadius: 'var(--r-lg)', background: 'var(--accent)', display: 'grid', placeItems: 'center', fontSize: 'var(--fs-2xl)', fontWeight: 800, fontFamily: 'var(--font-display)', fontStretch: '125%', color: 'var(--accent-ink)' }}>
           {(account.user.name || 'K')[0].toUpperCase()}
         </span>
         <div style={{ minWidth: 0 }}>
-          <h1 className="display display-m ellipsis">{account.user.name || 'Akkaunt'}</h1>
+          <h1 className="display ellipsis">{account.user.name || 'Akkaunt'}</h1>
           <p className="small muted num">{account.user.phone ? `+${account.user.phone.replace(/^(998)(\d{2})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5')}` : 'Telegram orqali'}</p>
         </div>
       </div>
@@ -350,7 +349,7 @@ function Signed({ account }: { account: Acc }) {
           <span className="row gap-8 strong">
             <Icon name="refresh" size={18} /> Bulutga saqlash
           </span>
-          <span className="small" style={{ color: sync.status === 'error' ? 'var(--danger)' : sync.status === 'syncing' ? 'var(--blue-2)' : 'var(--green)' }} role="status">
+          <span className="small" style={{ color: sync.status === 'error' ? 'var(--danger)' : sync.status === 'syncing' ? 'var(--accent)' : 'var(--accent)' }} role="status">
             {sync.status === 'syncing' ? 'Sinxronlanmoqda...' : sync.status === 'error' ? 'Ulanmadi' : sync.lastSyncAt ? `${timeAgo(sync.lastSyncAt)} saqlandi` : 'Kutilmoqda'}
           </span>
         </div>
@@ -391,7 +390,7 @@ function Signed({ account }: { account: Acc }) {
         <div className="eyebrow">Murabbiy</div>
         {account.coach ? (
           <div className="card row gap-12">
-            <Icon name="user" size={22} style={{ color: 'var(--blue-2)' }} />
+            <Icon name="user" size={22} style={{ color: 'var(--accent)' }} />
             <div className="grow">
               <div className="strong">{account.coach.name || 'Murabbiy'}</div>
               <div className="small muted">mashg‘ulot va natijalaringizni ko‘radi, dastur yuborishi mumkin</div>
@@ -449,7 +448,7 @@ function Signed({ account }: { account: Acc }) {
       </section>
 
       {msg && (
-        <p className="small" role="status" style={{ color: msg.ok ? 'var(--green)' : 'var(--danger)' }}>
+        <p className="small" role="status" style={{ color: msg.ok ? 'var(--accent)' : 'var(--danger)' }}>
           {msg.text}
         </p>
       )}

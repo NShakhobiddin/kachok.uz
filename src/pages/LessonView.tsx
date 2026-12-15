@@ -10,6 +10,7 @@ import { useStore } from '../store/useStore';
 import { useBack } from '../lib/useBack';
 import { NotFound } from '../components/NotFound';
 import { fx } from '../lib/fx';
+import { BackButton } from '../components/ui/BackButton';
 
 export default function LessonView() {
   const { id } = useParams();
@@ -43,21 +44,19 @@ export default function LessonView() {
             {lesson.category} · {lesson.title}
           </span>
         </div>
-        <button className="icon-btn" onClick={back} aria-label="Yopish">
-          <Icon name="x" />
-        </button>
+        <BackButton close onClick={back} />
       </div>
 
       <AnimatePresence mode="wait">
         {!onQuiz ? (
           <motion.div key={i} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.25 }} className="stack gap-16" style={{ flex: 1 }}>
-            <div className="stage mt-12" style={{ aspectRatio: '320 / 230', padding: 6 }}>
+            <div className="stage mt-12" style={{ aspectRatio: '320 / 230', padding: 8 }}>
               <Scene id={slide.scene} />
             </div>
-            <h1 className="display" style={{ fontSize: 34 }}>
+            <h1 className="display">
               {slide.title}
             </h1>
-            <p style={{ fontSize: 17, lineHeight: 1.55, color: 'var(--text-2)' }}>{slide.text}</p>
+            <p style={{ fontSize: 'var(--fs-md)', lineHeight: 1.55, color: 'var(--text-2)' }}>{slide.text}</p>
             {src && (
               <p className="tiny faint" style={{ lineHeight: 1.45 }}>
                 Manba: {src.cite}
@@ -66,7 +65,7 @@ export default function LessonView() {
           </motion.div>
         ) : (
           <motion.div key="quiz" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="stack gap-16 mt-16" style={{ flex: 1 }}>
-            <h1 className="display display-l">Tekshirib ko‘ring</h1>
+            <h1 className="display">Tekshirib ko‘ring</h1>
             {lesson.quiz.map((q, k) => (
               <div key={k} className="card stack gap-10">
                 <span className="strong">{q.q}</span>
@@ -81,13 +80,13 @@ export default function LessonView() {
                       disabled={show}
                       onClick={() => setAnswers((a) => ({ ...a, [k]: j }))}
                       style={{
-                        padding: '11px 14px',
-                        borderColor: show && ok ? 'var(--green)' : show && picked ? 'var(--danger)' : undefined,
-                        background: show && ok ? 'var(--green-soft)' : show && picked ? 'var(--red-soft)' : undefined,
+                        padding: '12px 16px',
+                        borderColor: show && ok ? 'var(--accent)' : show && picked ? 'var(--danger)' : undefined,
+                        background: show && ok ? 'var(--accent-soft)' : show && picked ? 'var(--red-soft)' : undefined,
                       }}
                     >
                       <span className="grow small strong">{o}</span>
-                      {show && ok && <Icon name="check" size={18} style={{ color: 'var(--green)' }} />}
+                      {show && ok && <Icon name="check" size={18} style={{ color: 'var(--accent)' }} />}
                       {show && picked && !ok && <Icon name="x" size={18} style={{ color: 'var(--danger)' }} />}
                     </button>
                   );

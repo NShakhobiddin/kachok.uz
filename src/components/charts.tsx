@@ -1,7 +1,7 @@
 // Grafikalar: ingichka belgilar, sezilmas to‘r, sichqoncha/barmoq bilan ko‘rsatkich.
 import { useEffect, useRef, useState } from 'react';
 
-const BLUE = 'var(--blue)';
+const BLUE = 'var(--accent)';
 
 export function useWidth(initial = 320) {
   const ref = useRef<HTMLDivElement>(null);
@@ -36,7 +36,7 @@ function compact(n: number) {
 export function ColumnChart({ data, height = 150, unit = '', refValue: refLine, refLabel, label }: { data: { label: string; value: number; note?: string; highlight?: boolean }[]; height?: number; unit?: string; refValue?: number; refLabel?: string; label: string }) {
   const [box, W] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
-  const pad = { l: 30, r: 6, t: 14, b: 22 };
+  const pad = { l: 36, r: 6, t: 14, b: 24 };
   const max = niceMax(Math.max(...data.map((d) => d.value), refLine ?? 0, 1));
   const iw = W - pad.l - pad.r;
   const ih = height - pad.t - pad.b;
@@ -49,7 +49,7 @@ export function ColumnChart({ data, height = 150, unit = '', refValue: refLine, 
         {[0, 0.5, 1].map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(max * t)} y2={y(max * t)} stroke="var(--line)" strokeWidth={1} />
-            <text x={pad.l - 6} y={y(max * t) + 4} textAnchor="end" fontSize={10} fill="var(--text-3)" className="num">
+            <text x={pad.l - 6} y={y(max * t) + 4} textAnchor="end" fontSize={12} fill="var(--text-3)" className="num">
               {compact(max * t)}
             </text>
           </g>
@@ -58,7 +58,7 @@ export function ColumnChart({ data, height = 150, unit = '', refValue: refLine, 
           <g>
             <line x1={pad.l} x2={W - pad.r} y1={y(refLine)} y2={y(refLine)} stroke="var(--text-2)" strokeWidth={1} />
             {refLabel && (
-              <text x={W - pad.r} y={y(refLine) - 4} textAnchor="end" fontSize={10} fill="var(--text-2)">
+              <text x={W - pad.r} y={y(refLine) - 4} textAnchor="end" fontSize={12} fill="var(--text-2)">
                 {refLabel}
               </text>
             )}
@@ -74,7 +74,7 @@ export function ColumnChart({ data, height = 150, unit = '', refValue: refLine, 
             <g key={i} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0}>
               <rect x={pad.l + band * i} y={pad.t} width={band} height={ih} fill="transparent" />
               {h > 0 && <path d={path} fill={BLUE} opacity={hover === null || hover === i ? (d.highlight === false ? 0.45 : 1) : 0.5} />}
-              <text x={cx} y={height - 6} textAnchor="middle" fontSize={10} fill={d.highlight ? 'var(--text)' : 'var(--text-3)'} fontWeight={d.highlight ? 700 : 400}>
+              <text x={cx} y={height - 6} textAnchor="middle" fontSize={12} fill={d.highlight ? 'var(--text)' : 'var(--text-3)'} fontWeight={d.highlight ? 700 : 400}>
                 {d.label}
               </text>
             </g>
@@ -103,7 +103,7 @@ export interface LinePoint {
 export function LineChart({ series, dots, height = 170, unit = '', label, fmtX }: { series: LinePoint[]; dots?: LinePoint[]; height?: number; unit?: string; label: string; fmtX: (t: number) => string }) {
   const [box, W] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
-  const pad = { l: 34, r: 12, t: 12, b: 22 };
+  const pad = { l: 40, r: 12, t: 12, b: 24 };
   const all = [...series, ...(dots ?? [])];
   if (all.length === 0) return null;
   const minT = Math.min(...all.map((p) => p.t));
@@ -136,15 +136,15 @@ export function LineChart({ series, dots, height = 170, unit = '', label, fmtX }
         {ticks.map((t, i) => (
           <g key={i}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth={1} />
-            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize={10} fill="var(--text-3)" className="num">
+            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize={12} fill="var(--text-3)" className="num">
               {compact(t)}
             </text>
           </g>
         ))}
-        <text x={pad.l} y={height - 6} fontSize={10} fill="var(--text-3)">
+        <text x={pad.l} y={height - 6} fontSize={12} fill="var(--text-3)">
           {fmtX(minT)}
         </text>
-        <text x={W - pad.r} y={height - 6} textAnchor="end" fontSize={10} fill="var(--text-3)">
+        <text x={W - pad.r} y={height - 6} textAnchor="end" fontSize={12} fill="var(--text-3)">
           {fmtX(maxT)}
         </text>
         {area && <path d={area} fill={BLUE} opacity={0.1} />}
@@ -154,7 +154,7 @@ export function LineChart({ series, dots, height = 170, unit = '', label, fmtX }
         <path d={d} fill="none" stroke={BLUE} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {last && <circle cx={x(last.t)} cy={y(last.v)} r={4.5} fill={BLUE} stroke="var(--surface)" strokeWidth={2} />}
         {last && (
-          <text x={Math.min(W - pad.r, x(last.t))} y={y(last.v) - 10} textAnchor="end" fontSize={11} fontWeight={700} fill="var(--text)" className="num">
+          <text x={Math.min(W - pad.r, x(last.t))} y={y(last.v) - 10} textAnchor="end" fontSize={12} fontWeight={700} fill="var(--text)" className="num">
             {compact(last.v)} {unit}
           </text>
         )}
@@ -186,7 +186,7 @@ export function TargetBars({ rows, label }: { rows: { label: string; value: numb
   const max = niceMax(Math.max(...rows.map((r) => Math.max(r.value, r.mrv))) * 1.04);
   const STATUS = {
     low: { t: 'kam', c: 'var(--yellow)' },
-    ok: { t: 'yetarli', c: 'var(--green)' },
+    ok: { t: 'yetarli', c: 'var(--accent)' },
     high: { t: 'ko‘p', c: 'var(--yellow)' },
     over: { t: 'juda ko‘p', c: 'var(--red)' },
   };
@@ -202,13 +202,13 @@ export function TargetBars({ rows, label }: { rows: { label: string; value: numb
               </span>
               <span role="cell" className="num muted">
                 {String(Math.round(r.value * 10) / 10).replace('.', ',')} set{' '}
-                <span className="tag" style={{ marginLeft: 6, color: STATUS[st].c }}>
+                <span className="tag" style={{ marginLeft: 8, color: STATUS[st].c }}>
                   {STATUS[st].t}
                 </span>
               </span>
             </div>
-            <div style={{ position: 'relative', height: 10, borderRadius: 6, background: 'var(--surface-2)' }} title={`MEV ${r.mev} · MAV ${r.mav[0]}–${r.mav[1]} · MRV ${r.mrv}`}>
-              <div style={{ position: 'absolute', left: `${(r.mev / max) * 100}%`, width: `${((r.mav[1] - r.mev) / max) * 100}%`, top: 0, bottom: 0, background: 'var(--green-soft)', borderLeft: '1px solid var(--green)', borderRight: '1px solid var(--green)' }} />
+            <div style={{ position: 'relative', height: 10, borderRadius: 'var(--r-xs)', background: 'var(--surface-2)' }} title={`MEV ${r.mev} · MAV ${r.mav[0]}–${r.mav[1]} · MRV ${r.mrv}`}>
+              <div style={{ position: 'absolute', left: `${(r.mev / max) * 100}%`, width: `${((r.mav[1] - r.mev) / max) * 100}%`, top: 0, bottom: 0, background: 'var(--accent-soft)', borderLeft: '1px solid var(--accent)', borderRight: '1px solid var(--accent)' }} />
               <div style={{ position: 'absolute', left: `${(r.mrv / max) * 100}%`, top: -2, bottom: -2, width: 2, background: 'var(--red)', opacity: 0.7, borderRadius: 1 }} />
               <div style={{ position: 'absolute', left: 0, top: 2, bottom: 2, width: `${Math.min(100, (r.value / max) * 100)}%`, background: BLUE, borderRadius: '0 4px 4px 0', transition: 'width .5s var(--ease-out)' }} />
             </div>
@@ -217,10 +217,10 @@ export function TargetBars({ rows, label }: { rows: { label: string; value: numb
       })}
       <div className="row wrap gap-12 small muted">
         <span className="row gap-6">
-          <i style={{ width: 14, height: 6, borderRadius: 3, background: BLUE, display: 'inline-block' }} /> Haftalik setlar
+          <i style={{ width: 14, height: 6, borderRadius: 'var(--r-xs)', background: BLUE, display: 'inline-block' }} /> Haftalik setlar
         </span>
         <span className="row gap-6">
-          <i style={{ width: 14, height: 8, background: 'var(--green-soft)', border: '1px solid var(--green)', display: 'inline-block' }} /> o‘sish uchun yetarli oraliq
+          <i style={{ width: 14, height: 8, background: 'var(--accent-soft)', border: '1px solid var(--accent)', display: 'inline-block' }} /> o‘sish uchun yetarli oraliq
         </span>
         <span className="row gap-6">
           <i style={{ width: 2, height: 10, background: 'var(--red)', display: 'inline-block' }} /> tiklanish chegarasi
@@ -232,7 +232,7 @@ export function TargetBars({ rows, label }: { rows: { label: string; value: numb
 
 /* ---------- Makronutrientlar (qism-butun) ---------- */
 
-export const MACRO_COLORS = { p: '#d4fa50', c: '#e6e4da', f: '#ffb547' };
+export const MACRO_COLORS = { p: 'var(--accent)', c: 'var(--text)', f: 'var(--yellow)' };
 
 export function MacroBar({ p, f, c }: { p: number; f: number; c: number }) {
   const kp = p * 4;
@@ -301,7 +301,7 @@ export function ProjectionChart({
 }) {
   const [box, W] = useWidth();
   if (!past.length) return null;
-  const pad = { l: 34, r: 12, t: 14, b: 22 };
+  const pad = { l: 40, r: 12, t: 14, b: 24 };
   const last = past[past.length - 1];
   const ts = [...past.map((p) => p.t), ...(dots ?? []).map((p) => p.t), proj?.t ?? last.t, band?.late ?? last.t];
   const vs = [...past.map((p) => p.v), ...(dots ?? []).map((p) => p.v), ...(target !== undefined ? [target] : []), ...(proj ? [proj.v] : [])];
@@ -324,7 +324,7 @@ export function ProjectionChart({
         {ticks.map((t, i) => (
           <g key={i}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth={1} />
-            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize={10} fill="var(--text-3)" className="num">
+            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize={12} fill="var(--text-3)" className="num">
               {compact(t)}
             </text>
           </g>
@@ -332,7 +332,7 @@ export function ProjectionChart({
         {target !== undefined && (
           <g>
             <line x1={pad.l} x2={W - pad.r} y1={y(target)} y2={y(target)} stroke="var(--accent)" strokeOpacity={0.55} strokeDasharray="4 5" />
-            <text x={pad.l + 4} y={y(target) + (y(target) < pad.t + 14 ? 13 : -5)} fontSize={10.5} fontWeight={800} fill="var(--accent)">
+            <text x={pad.l + 4} y={y(target) + (y(target) < pad.t + 14 ? 13 : -5)} fontSize={12} fontWeight={800} fill="var(--accent)">
               {targetLabel ?? `${compact(target)} ${unit}`}
             </text>
           </g>
@@ -347,15 +347,15 @@ export function ProjectionChart({
         {proj && <path d={`M${nowX} ${y(last.v)} L${x(proj.t)} ${y(proj.v)}`} stroke="var(--accent)" strokeWidth={2.2} strokeDasharray="6 6" fill="none" />}
         {proj && <circle cx={x(proj.t)} cy={y(proj.v)} r={5} fill="var(--accent)" />}
         <circle cx={nowX} cy={y(last.v)} r={5} fill="var(--text)" stroke="var(--surface)" strokeWidth={2.5} />
-        <text x={pad.l} y={height - 6} fontSize={10} fill="var(--text-3)">
+        <text x={pad.l} y={height - 6} fontSize={12} fill="var(--text-3)">
           {fmtX(minT)}
         </text>
         {showNow && (
-          <text x={nowX} y={height - 6} textAnchor="middle" fontSize={10} fill="var(--text-2)">
+          <text x={nowX} y={height - 6} textAnchor="middle" fontSize={12} fill="var(--text-2)">
             bugun
           </text>
         )}
-        <text x={W - pad.r} y={height - 6} textAnchor="end" fontSize={10} fill="var(--text-3)">
+        <text x={W - pad.r} y={height - 6} textAnchor="end" fontSize={12} fill="var(--text-3)">
           {fmtX(maxT)}
         </text>
       </svg>

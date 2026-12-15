@@ -160,8 +160,9 @@ export function BodyMap2D({
               key={`${v}-${k}`}
               d={d}
               data-m={k}
+              className={selectable ? 'bm2-path' : undefined}
               fill="var(--accent)"
-              style={{ opacity: level[k] ?? 0, transition: 'opacity .22s', cursor: selectable ? 'pointer' : undefined, pointerEvents: selectable ? 'all' : 'none', outline: 'none' }}
+              style={{ opacity: level[k] ?? 0, transition: 'opacity .22s', cursor: selectable ? 'pointer' : undefined, pointerEvents: selectable ? 'all' : 'none' }}
               {...(selectable
                 ? {
                     role: 'button',

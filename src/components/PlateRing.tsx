@@ -17,7 +17,7 @@ export function PlateRing({ remaining, total, size = 220 }: { remaining: number;
         cy={110}
         r={r}
         fill="none"
-        stroke={remaining <= 5 ? 'var(--green)' : 'var(--blue)'}
+        stroke={remaining <= 5 ? 'var(--accent)' : 'var(--accent)'}
         strokeWidth={12}
         strokeLinecap="round"
         strokeDasharray={c}
@@ -29,7 +29,7 @@ export function PlateRing({ remaining, total, size = 220 }: { remaining: number;
       <text x={110} y={116} textAnchor="middle" fontFamily="var(--font-display)" fontWeight={800} fontSize={remaining <= 0 ? 40 : 58} fill="var(--text)">
         {label}
       </text>
-      <text x={110} y={146} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={11} letterSpacing="0.1em" fill="var(--text-3)">
+      <text x={110} y={146} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={13} letterSpacing="0.1em" fill="var(--text-3)">
         {remaining <= 0 ? 'KEYINGI SET' : 'DAM OLISH'}
       </text>
     </svg>

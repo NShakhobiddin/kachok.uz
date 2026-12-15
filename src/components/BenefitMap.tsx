@@ -33,9 +33,9 @@ export function BenefitMap({ items, generic = true }: { items: { id: BenefitId; 
             return (
               <g key={b.id} onClick={() => { setI(k); setPaused(true); }} style={{ cursor: 'pointer' }}>
                 {on && (
-                  <motion.circle cx={p.x} cy={p.y} r={6} fill="none" stroke="var(--green)" strokeWidth={1.5} initial={{ r: 4, opacity: 1 }} animate={{ r: 16, opacity: 0 }} transition={{ duration: 1.4, repeat: Infinity }} />
+                  <motion.circle cx={p.x} cy={p.y} r={6} fill="none" stroke="var(--accent)" strokeWidth={1.5} initial={{ r: 4, opacity: 1 }} animate={{ r: 16, opacity: 0 }} transition={{ duration: 1.4, repeat: Infinity }} />
                 )}
-                <circle cx={p.x} cy={p.y} r={on ? 5 : 3.5} fill={on ? 'var(--green)' : 'var(--text-3)'} stroke="var(--surface)" strokeWidth={1.5} />
+                <circle cx={p.x} cy={p.y} r={on ? 5 : 3.5} fill={on ? 'var(--accent)' : 'var(--text-3)'} stroke="var(--surface)" strokeWidth={1.5} />
               </g>
             );
           })}
@@ -43,13 +43,13 @@ export function BenefitMap({ items, generic = true }: { items: { id: BenefitId; 
         <div className="grow stack gap-8" style={{ minHeight: 170 }}>
           <AnimatePresence mode="wait">
             <motion.div key={cur.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }} className="stack gap-8">
-              <span className="row gap-8" style={{ color: 'var(--green)' }}>
+              <span className="row gap-8" style={{ color: 'var(--accent)' }}>
                 <Icon name={info.icon} size={20} />
                 <span className="strong" style={{ color: 'var(--text)' }}>
                   {info.name}
                 </span>
               </span>
-              <p style={{ fontSize: 15 }}>{cur.text}</p>
+              <p style={{ fontSize: 'var(--fs-base)' }}>{cur.text}</p>
               {generic && <p className="small muted">{info.text}</p>}
               {generic && src && <span className="tiny faint">Manba: {src.short}</span>}
             </motion.div>
@@ -67,9 +67,9 @@ export function BenefitMap({ items, generic = true }: { items: { id: BenefitId; 
               }}
               aria-label={BENEFITS[b.id].name}
               aria-pressed={k === i % items.length}
-              style={{ padding: '14px 4px' }}
+              style={{ padding: '16px 4px' }}
             >
-              <span style={{ display: 'block', width: k === i % items.length ? 22 : 8, height: 8, borderRadius: 4, background: k === i % items.length ? 'var(--green)' : 'var(--surface-3)', transition: 'all .25s' }} />
+              <span style={{ display: 'block', width: k === i % items.length ? 22 : 8, height: 8, borderRadius: 'var(--r-xs)', background: k === i % items.length ? 'var(--accent)' : 'var(--surface-3)', transition: 'all .25s' }} />
             </button>
           ))}
         </div>

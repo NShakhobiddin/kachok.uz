@@ -191,42 +191,45 @@ function Shell() {
       <RestAlert />
       <RouteNotice />
       {profile && <TargetsSync />}
-      <Suspense fallback={<PageSkeleton />}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/program" element={<ProgramPage />} />
-          <Route path="/plan" element={<PlanPage />} />
-          <Route path="/day/:w" element={<DayView />} />
-          <Route path="/library" element={<Library />} />
-          <Route path="/exercise/:id" element={<ExerciseDetail />} />
-          <Route path="/workout" element={<Workout />} />
-          <Route path="/quick" element={<Quick />} />
-          <Route path="/summary/:id" element={<Summary />} />
-          <Route path="/nutrition" element={<Nutrition />} />
-          <Route path="/progress" element={<Progress />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/lesson/:id" element={<LessonView />} />
-          <Route path="/sources" element={<Sources />} />
-          <Route path="/safety" element={<Safety />} />
-          <Route path="/routines" element={<Routines />} />
-          <Route path="/routine/:id" element={<RoutineView />} />
-          <Route path="/stretch/:id" element={<StretchPlayer />} />
-          <Route path="/report" element={<Report />} />
-          <Route path="/friends" element={<Friends />} />
-          <Route path="/muscle/:key" element={<MuscleDetail />} />
-          <Route path="/muscles" element={<Navigate to="/library" replace />} />
-          <Route path="/muscles/:group" element={<MuscleGroup />} />
-          <Route path="/muscles/:group/info" element={<MuscleGroupInfo />} />
-          <Route path="/account" element={<Account />} />
-          <Route path="/premium" element={<Premium />} />
-          <Route path="/coach" element={<Coach />} />
-          <Route path="/coach/:id" element={<CoachClient />} />
-          <Route path="/admin" element={<Admin />} />
-          {import.meta.env.DEV && <Route path="/lab" element={<Lab />} />}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+      {/* asosiy mazmun — ekran o'quvchi «main» belgisiga sakray oladi */}
+      <main id="main">
+        <Suspense fallback={<PageSkeleton />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/program" element={<ProgramPage />} />
+            <Route path="/plan" element={<PlanPage />} />
+            <Route path="/day/:w" element={<DayView />} />
+            <Route path="/library" element={<Library />} />
+            <Route path="/exercise/:id" element={<ExerciseDetail />} />
+            <Route path="/workout" element={<Workout />} />
+            <Route path="/quick" element={<Quick />} />
+            <Route path="/summary/:id" element={<Summary />} />
+            <Route path="/nutrition" element={<Nutrition />} />
+            <Route path="/progress" element={<Progress />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/lesson/:id" element={<LessonView />} />
+            <Route path="/sources" element={<Sources />} />
+            <Route path="/safety" element={<Safety />} />
+            <Route path="/routines" element={<Routines />} />
+            <Route path="/routine/:id" element={<RoutineView />} />
+            <Route path="/stretch/:id" element={<StretchPlayer />} />
+            <Route path="/report" element={<Report />} />
+            <Route path="/friends" element={<Friends />} />
+            <Route path="/muscle/:key" element={<MuscleDetail />} />
+            <Route path="/muscles" element={<Navigate to="/library" replace />} />
+            <Route path="/muscles/:group" element={<MuscleGroup />} />
+            <Route path="/muscles/:group/info" element={<MuscleGroupInfo />} />
+            <Route path="/account" element={<Account />} />
+            <Route path="/premium" element={<Premium />} />
+            <Route path="/coach" element={<Coach />} />
+            <Route path="/coach/:id" element={<CoachClient />} />
+            <Route path="/admin" element={<Admin />} />
+            {import.meta.env.DEV && <Route path="/lab" element={<Lab />} />}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </main>
       {!hideTab && profile && <TabBar />}
     </div>
   );

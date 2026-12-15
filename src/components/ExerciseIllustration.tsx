@@ -78,7 +78,7 @@ function LabeledIllustration({ ill, layer, act }: { ill: Illustration; layer: Il
       <img src={ill.src} alt={ill.alt} loading="lazy" decoding="async" onLoad={() => setLoaded(true)} />
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         {items.map((p) => {
-          const c = layer === 'muscles' ? heatColor(acts.get(p.id as M3)!.mvic) : '#d4fa50';
+          const c = layer === 'muscles' ? heatColor(acts.get(p.id as M3)!.mvic) : 'var(--accent)';
           return layer === 'muscles' ? (
             <g key={p.id}>
               <line x1={p.x} y1={p.y} x2={col(p.side)} y2={at(p)} stroke={c} strokeWidth={0.35} opacity={0.9} />

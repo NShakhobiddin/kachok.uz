@@ -83,7 +83,7 @@ export function PainCheck({
               textAlign: 'left',
               width: '100%',
               color: 'inherit',
-              borderColor: kind === o.k ? (o.k === 'muscle' ? 'var(--green)' : o.k === 'joint' ? 'var(--yellow)' : 'var(--red)') : undefined,
+              borderColor: kind === o.k ? (o.k === 'muscle' ? 'var(--accent)' : o.k === 'joint' ? 'var(--yellow)' : 'var(--red)') : undefined,
             }}
             onClick={() => pick(o.k)}
           >
@@ -217,7 +217,7 @@ export function PainCheck({
         </div>
       )}
 
-      <Link to="/safety" className="small strong row gap-6" style={{ color: 'var(--blue-2)', minHeight: 36 }}>
+      <Link to="/safety" className="small strong row gap-6" style={{ color: 'var(--accent)', minHeight: 36 }}>
         Xavfsizlik markazi: barcha belgilar va qoidalar <Icon name="right" size={14} />
       </Link>
       <p className="tiny faint">Bu ilova tibbiy tashxis qo‘ymaydi. Shubha bo‘lsa — shifokorga murojaat qiling.</p>

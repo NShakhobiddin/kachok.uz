@@ -15,6 +15,7 @@ import { DAYS, DAYS_SHORT } from '../lib/date';
 import { telegramFirstName } from '../lib/telegram';
 import { useStore } from '../store/useStore';
 import type { Goal, Injury, Level, Profile, Sex } from '../types';
+import { BackButton } from '../components/ui/BackButton';
 
 export const GOALS: { id: Goal; title: string; desc: string; icon: string }[] = [
   { id: 'muscle', title: 'Mushak massasi (kachok bo‘lish)', desc: 'Mushakni o‘stirish, kuchli va katta ko‘rinish', icon: 'dumbbell' },
@@ -183,10 +184,10 @@ export default function Onboarding() {
           <BodyHero load={WELCOME_LOAD} height={300} label="Tana xaritasi: mashqda ishlaydigan mushaklar lime rangda yonadi" />
           <span className="eyebrow accent welcome-tag">Har bir mushak — xaritada</span>
         </motion.div>
-        <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }} className="poster mt-24" style={{ fontSize: 60 }}>
+        <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }} className="poster mt-24" style={{ fontSize: 'var(--fs-5xl)' }}>
           Gapirma — bos.
         </motion.h1>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-12" style={{ fontSize: 17, lineHeight: 1.45, color: 'var(--text-2)' }}>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-12" style={{ fontSize: 'var(--fs-md)', lineHeight: 1.45, color: 'var(--text-2)' }}>
           Zalda yoningizdagi murabbiy: <span style={{ color: 'var(--text)' }}>sizga moslangan dastur</span>, har bir mashqda qaysi mushak qancha ishlashi va ilmiy asoslangan ovqatlanish.
         </motion.p>
         <div style={{ flex: 1, minHeight: 24 }} />
@@ -248,9 +249,7 @@ export default function Onboarding() {
       {isQ && (
         <>
           <div className="onb-top">
-            <button className="onb-back" onClick={() => go(-1)} aria-label="Orqaga">
-              <Icon name="left" />
-            </button>
+            <BackButton onClick={() => go(-1)} />
             <Logo size={22} />
             <span className="onb-sp" />
           </div>
@@ -471,7 +470,7 @@ export default function Onboarding() {
             <div className="stack gap-16" style={{ flex: 1 }}>
               <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 18 }} className="stack gap-8" style={{ marginTop: 24 }}>
                 <span className="eyebrow">Dastur tayyor</span>
-                <h1 className="display display-xl" style={{ fontSize: 'clamp(30px, 10vw, 46px)', overflowWrap: 'anywhere' }}>{(saved?.name ?? p.name) ? `${saved?.name ?? p.name}, boshladik` : 'Boshladik'}</h1>
+                <h1 className="display display-xl" style={{ fontSize: 'clamp(var(--fs-2xl), 9vw, var(--fs-3xl))', overflowWrap: 'anywhere' }}>{(saved?.name ?? p.name) ? `${saved?.name ?? p.name}, boshladik` : 'Boshladik'}</h1>
               </motion.div>
               <div className="card stack gap-12">
                 <Row k="Uslub" v={METHOD_INFO[program.method ?? 'hypertrophy'].name} />

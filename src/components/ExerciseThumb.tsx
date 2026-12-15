@@ -26,7 +26,7 @@ export const ExerciseThumb = memo(function ExerciseThumb({ ex, size = 64, playin
   }, [online]);
   const sex = useStore((s) => s.profile?.sex);
   const poster = repdbMotion(ex.id, sex)?.poster;
-  const box = { width: size, height: size, flex: 'none', borderRadius: 12 } as const;
+  const box = { width: size, height: size, flex: 'none', borderRadius: 'var(--r-sm)' } as const;
   if (poster && bad === poster)
     return (
       <div className="stage" style={box}>

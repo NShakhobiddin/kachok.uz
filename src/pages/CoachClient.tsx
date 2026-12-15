@@ -17,6 +17,7 @@ import type { BodyEntry, PlannedExercise, Profile, Program, WorkoutDay, WorkoutL
 import { GOALS, LEVELS } from './Onboarding';
 import { SkeletonRows } from '../components/States';
 import { useStore } from '../store/useStore';
+import { BackButton } from '../components/ui/BackButton';
 
 interface ClientData {
   client: { id: string; name: string; phone: string };
@@ -54,9 +55,7 @@ export default function CoachClient() {
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={() => nav('/coach')} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={() => nav('/coach')} />
       </div>
       {err && <div className="card empty">{err}</div>}
       {!data && !err && <SkeletonRows n={3} />}
@@ -91,9 +90,9 @@ function Header({ data }: { data: ClientData }) {
   return (
     <div className="stack gap-12">
       <div className="row gap-16">
-        <span style={{ width: 56, height: 56, borderRadius: 18, background: 'var(--surface-3)', display: 'grid', placeItems: 'center', fontSize: 24, fontWeight: 800 }}>{name[0]?.toUpperCase()}</span>
+        <span style={{ width: 56, height: 56, borderRadius: 'var(--r-md)', background: 'var(--surface-3)', display: 'grid', placeItems: 'center', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{name[0]?.toUpperCase()}</span>
         <div style={{ minWidth: 0 }}>
-          <h1 className="display display-m ellipsis">{name}</h1>
+          <h1 className="display ellipsis">{name}</h1>
           <p className="small muted num">{p ? `${p.sex === 'female' ? 'Ayol' : 'Erkak'} · ${p.age} yosh · ${p.heightCm} sm · ${fmtKg(p.weightKg)} kg` : data.client.phone}</p>
         </div>
       </div>
@@ -165,11 +164,13 @@ function Stats({ data }: { data: ClientData }) {
 
       {prs.length > 0 && (
         <div className="card stack gap-8">
-          <span className="small muted">So‘nggi rekordlar</span>
+          <span className="small pr-mark">
+            <Icon name="trophy" size={16} /> So‘nggi rekordlar
+          </span>
           {prs.map((pr, i) => (
             <div key={i} className="row between small">
               <span>{EXERCISE_MAP[pr.exerciseId]?.name ?? pr.exerciseId}</span>
-              <span className="strong num" style={{ color: 'var(--yellow)' }}>
+              <span className="strong num" style={{ color: 'var(--record)' }}>
                 {fmtKg(pr.kg)} kg × {pr.reps}
               </span>
             </div>
@@ -214,7 +215,7 @@ function LogCard({ log }: { log: WorkoutLog }) {
       {open && (
         <div className="stack mt-8">
           {log.exercises.map((e, i) => (
-            <div key={i} className="small" style={{ padding: '7px 0', borderTop: '1px solid var(--line)' }}>
+            <div key={i} className="small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
               <div className="strong">{EXERCISE_MAP[e.exerciseId]?.name ?? e.exerciseId}</div>
               <div className="muted num">{e.sets.map((s) => `${fmtKg(s.kg)}×${s.reps}`).join(' · ')}</div>
             </div>
@@ -318,7 +319,7 @@ function ProgramEditor({ data, onSaved }: { data: ClientData; onSaved: (p: Progr
       )}
 
       {msg && (
-        <p className="small" role="status" style={{ color: msg.ok ? 'var(--green)' : 'var(--danger)' }}>
+        <p className="small" role="status" style={{ color: msg.ok ? 'var(--accent)' : 'var(--danger)' }}>
           {msg.text}
         </p>
       )}

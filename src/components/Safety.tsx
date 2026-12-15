@@ -213,7 +213,7 @@ export function SafetySection({ ex, injuries }: { ex: Exercise; injuries: Injury
               </li>
             ))}
           </ul>
-          <Link to="/safety" className="small strong row gap-6" style={{ color: 'var(--blue-2)', minHeight: 36 }}>
+          <Link to="/safety" className="small strong row gap-6" style={{ color: 'var(--accent)', minHeight: 36 }}>
             Og‘riq shkalasi va barcha xavf belgilari <Icon name="right" size={14} />
           </Link>
         </div>
@@ -281,7 +281,7 @@ export function PreSetCheck({ ex, injuries, onDone }: { ex: Exercise; injuries: 
       {s.failure === 'spot' && <p className="tiny muted">{FAILURE_TEXT.spot}</p>}
       {s.bail && (
         <>
-          <button className="small strong row gap-6" style={{ color: 'var(--blue-2)', minHeight: 32 }} onClick={() => setBail((b) => !b)} aria-expanded={bail}>
+          <button className="small strong row gap-6" style={{ color: 'var(--accent)', minHeight: 32 }} onClick={() => setBail((b) => !b)} aria-expanded={bail}>
             Ko‘tara olmasangiz nima qilasiz? <Icon name={bail ? 'up' : 'down'} size={14} />
           </button>
           {bail && <p className="small">{s.bail}</p>}

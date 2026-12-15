@@ -4,7 +4,7 @@
 .lib-q {
   font-family: var(--font-display);
   font-stretch: 110%;
-  font-size: 19px;
+  font-size: var(--fs-lg);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -12,13 +12,13 @@
 .bgm {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--s-3);
 }
 /* ikki tana ekran chetidan 12 px: sahifa chetidagi 16 px dan 4 px tashqariga */
 .bgm-maps {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px;
+  gap: var(--s-1);
   margin: 0 -4px;
 }
 .bgm-col {
@@ -26,7 +26,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--s-1);
   min-width: 0;
 }
 .bgm-col figcaption {
@@ -43,24 +43,24 @@
   pointer-events: none;
   min-width: 26px;
   height: 22px;
-  padding: 0 6px;
+  padding: 0 var(--s-2);
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: rgba(10, 11, 13, 0.86);
   border: 1px solid var(--line-2);
   color: var(--text);
   font-family: var(--font-display);
   font-stretch: 112%;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 800;
   line-height: 1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-1);
 }
 .bgm-chips .chip {
   height: 44px;
-  padding: 0 14px;
-  font-size: 14px;
+  padding: 0 var(--s-4);
+  font-size: var(--fs-base);
   color: var(--text);
 }
 .bgm-chips .chip .num {
@@ -69,24 +69,21 @@
 .lib-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: var(--s-2);
 }
 .lib-actions .btn {
   min-height: 48px;
-  padding: 0 10px;
-  gap: 8px;
-  font-size: 15px;
+  padding: 0 var(--s-3);
+  gap: var(--s-2);
+  font-size: var(--fs-base);
 }
 
 /* ---------- Guruh sahifasi ---------- */
 .mg-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 14px -4px;
-}
-.mg-head .icon-btn {
-  flex: none;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-3);
 }
 .mg-title {
   flex: 1;
@@ -96,14 +93,14 @@
   gap: 2px;
 }
 .mg-title .display {
-  font-size: 28px;
+  font-size: var(--fs-2xl);
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
 .mg-top {
   display: grid;
   grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--s-3);
   align-items: start;
 }
 .mg-body {
@@ -112,32 +109,32 @@
 .mg-side {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 4px;
+  gap: var(--s-2);
+  padding-top: var(--s-1);
 }
 .mg-side .small.strong {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--s-1);
   min-height: 44px;
 }
 .mg-parts {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--s-2);
 }
 .mg-parts button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--s-2);
   min-height: 46px;
-  padding: 0 14px;
-  border-radius: 999px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-pill);
   background: var(--surface-2);
   border: 1px solid var(--line);
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--fs-base);
   font-weight: 700;
   text-align: left;
   transition:
@@ -149,16 +146,16 @@
   font-weight: 700;
 }
 .mg-parts button.on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--sel-bg);
+  border-color: var(--sel-bg);
+  color: var(--sel-ink);
 }
 .mg-parts button.on .num {
-  color: var(--accent-ink);
+  color: var(--sel-ink);
   opacity: 0.7;
 }
 .mg-tags {
-  margin-top: 6px;
+  margin-top: var(--s-2);
 }
 .mg-tags:empty {
   display: none;
@@ -168,18 +165,18 @@
 .mg-hero {
   display: grid;
   grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
-  gap: 14px;
+  gap: var(--s-3);
   align-items: center;
 }
 .mg-week-n {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--s-2);
 }
 .mg-week-n b {
   font-family: var(--font-display);
   font-stretch: 115%;
-  font-size: 40px;
+  font-size: var(--fs-4xl);
   font-weight: 800;
   line-height: 1;
 }
@@ -201,7 +198,7 @@
 .mg-scale {
   position: relative;
   height: 10px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   background: var(--surface-3);
   overflow: hidden;
 }
@@ -220,13 +217,13 @@
 }
 .mg-scale .fill {
   background: var(--accent);
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   transition: width 0.3s var(--ease-out);
 }
 .mg-scale-lbl {
   position: relative;
   height: 18px;
-  margin-top: 6px;
+  margin-top: var(--s-2);
 }
 .mg-scale-lbl span {
   position: absolute;
@@ -244,15 +241,15 @@
   .bgm-pill {
     min-width: 22px;
     height: 20px;
-    padding: 0 4px;
-    font-size: 11px;
+    padding: 0 var(--s-1);
+    font-size: var(--fs-xs);
   }
   .mg-parts button {
-    padding: 0 10px;
-    font-size: 14px;
+    padding: 0 var(--s-3);
+    font-size: var(--fs-base);
   }
   .lib-actions .btn {
-    font-size: 14px;
+    font-size: var(--fs-base);
   }
 }
 @media (prefers-reduced-motion: reduce) {

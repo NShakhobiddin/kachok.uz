@@ -41,8 +41,8 @@ export const RISK_INFO: Record<Risk, { name: string; tag: string; color: string;
   1: {
     name: 'Past',
     tag: 'Past xavf',
-    color: 'var(--green)',
-    soft: 'var(--green-soft)',
+    color: 'var(--accent)',
+    soft: 'var(--accent-soft)',
     text: 'Yo‘nalish qotirilgan yoki yuklama kichik — xato qilinsa ham oqibati odatda yengil.',
   },
   2: {
@@ -1138,7 +1138,7 @@ export const PAIN_ZONES: {
     from: 0,
     to: 2,
     name: 'Xavfsiz',
-    color: 'var(--green)',
+    color: 'var(--accent)',
     text: 'Davom eting. Sezgi ertasi kuni kuchaymasa — hammasi joyida.',
   },
   {

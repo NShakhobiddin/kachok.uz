@@ -1,15 +1,13 @@
-// Asosiy bo'limlarda ham "Orqaga": ilova ichidagi oldingi sahifaga (to'g'ridan-to'g'ri ochilgan bo'lsa — Bugun sahifasiga).
+// Ichki sahifalarda «Orqaga»: ilova ichidagi oldingi sahifaga (to'g'ridan-to'g'ri ochilgan bo'lsa — fallback sahifaga).
+// Asosiy 4 bo'limda (Bugun, Mashqlar, Ovqat, Natija) ishlatilmaydi — u yerda pastki panel bor.
 import { useBack } from '../lib/useBack';
-import { Icon } from './ui/Icon';
+import { BackButton } from './ui/BackButton';
 
-export function PageBack({ label = 'Orqaga', fallback = '/' }: { label?: string; fallback?: string }) {
+export function PageBack({ fallback = '/' }: { fallback?: string }) {
   const back = useBack(fallback);
   return (
     <div className="back-bar">
-      <button className="icon-btn" onClick={back} aria-label="Orqaga">
-        <Icon name="left" />
-      </button>
-      <span className="eyebrow">{label}</span>
+      <BackButton onClick={back} />
     </div>
   );
 }

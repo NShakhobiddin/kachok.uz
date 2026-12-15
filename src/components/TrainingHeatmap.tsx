@@ -155,7 +155,7 @@ function HeatStat({ k, v, sub }: { k: string; v: string; sub: string }) {
   return (
     <div className="stack" style={{ gap: 2 }}>
       <span className="tiny muted">{k}</span>
-      <span className="strong num" style={{ fontSize: 18 }}>
+      <span className="strong num" style={{ fontSize: 'var(--fs-md)' }}>
         {v}
       </span>
       <span className="tiny faint">{sub}</span>

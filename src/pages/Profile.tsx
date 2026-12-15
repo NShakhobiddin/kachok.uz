@@ -22,6 +22,7 @@ import { sanitizeData } from '../store/sanitize';
 import { exportData, useStore } from '../store/useStore';
 import type { ActivityLevel, Profile as P } from '../types';
 import { GOALS, LEVELS } from './Onboarding';
+import { BackButton } from '../components/ui/BackButton';
 
 type Panel = 'body' | 'goal' | 'schedule' | 'equipment' | 'limits' | 'activity' | null;
 
@@ -69,20 +70,18 @@ export default function Profile() {
     <div className="page">
       <div className="back-bar">
         {/* to'g'ridan-to'g'ri havola bilan ochilganda orqaga — ilovadan chiqib ketmasin */}
-        <button className="icon-btn" onClick={() => (loc.key === 'default' ? nav('/') : nav(-1))} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={() => (loc.key === 'default' ? nav('/') : nav(-1))} />
       </div>
       <div className="row gap-16">
         <span
           style={{
             width: 64,
             height: 64,
-            borderRadius: 22,
+            borderRadius: 'var(--r-lg)',
             background: 'var(--accent)',
             display: 'grid',
             placeItems: 'center',
-            fontSize: 28,
+            fontSize: 'var(--fs-2xl)',
             fontWeight: 800,
             fontFamily: 'var(--font-display)',
             fontStretch: '125%',
@@ -92,7 +91,7 @@ export default function Profile() {
           {(profile.name || 'K')[0].toUpperCase()}
         </span>
         <div style={{ minWidth: 0 }}>
-          <h1 className="display display-m" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <h1 className="display" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {profile.name || 'Sportchi'}
           </h1>
           <p className="small muted">
@@ -200,7 +199,7 @@ export default function Profile() {
           }}
         />
         {importMsg && (
-          <p className="small mt-8" role="status" style={{ color: importMsg.startsWith('Fayl') ? 'var(--danger)' : 'var(--green)' }}>
+          <p className="small mt-8" role="status" style={{ color: importMsg.startsWith('Fayl') ? 'var(--danger)' : 'var(--accent)' }}>
             {importMsg}
           </p>
         )}
@@ -217,7 +216,7 @@ export default function Profile() {
         <span className="num">Versiya: {APP_VERSION}</span>
         <button
           className="tiny strong"
-          style={{ color: 'var(--blue-2)', minHeight: 44, padding: '0 8px' }}
+          style={{ color: 'var(--accent)', minHeight: 44, padding: '0 8px' }}
           disabled={updBusy}
           onClick={() => {
             setUpdBusy(true);
@@ -498,7 +497,7 @@ export default function Profile() {
 
 function Item({ icon, label, value, onClick, last }: { icon: string; label: string; value?: string; onClick: () => void; last?: boolean }) {
   return (
-    <button className="row gap-12" onClick={onClick} style={{ width: '100%', padding: '14px 16px', borderBottom: last ? 0 : '1px solid var(--line)', textAlign: 'left' }}>
+    <button className="row gap-12" onClick={onClick} style={{ width: '100%', padding: '16px 16px', borderBottom: last ? 0 : '1px solid var(--line)', textAlign: 'left' }}>
       <Icon name={icon} size={20} style={{ color: 'var(--text-2)' }} />
       <span className="grow">{label}</span>
       {value && (

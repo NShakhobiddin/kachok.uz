@@ -59,7 +59,7 @@ export function MuscleActivation({ ex }: { ex: Exercise }) {
             <i>{M3_INFO[sel.key].latin}</i>
           </div>
           <div className="row gap-12 mt-4" style={{ alignItems: 'baseline' }}>
-            <span className="num" style={{ fontSize: 28, fontWeight: 800, color: heatColor(sel.mvic) }}>
+            <span className="num" style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: heatColor(sel.mvic) }}>
               {sel.est ? '≈' : ''}
               {Math.round(sel.mvic)}%
             </span>
@@ -132,7 +132,7 @@ export function MuscleActivation({ ex }: { ex: Exercise }) {
         </Note>
         {srcKeys.length > 0 && (
           <div>
-            <button className="row gap-6 small strong" style={{ color: 'var(--blue-2)', minHeight: 36 }} onClick={() => setShowSrc((s) => !s)} aria-expanded={showSrc}>
+            <button className="row gap-6 small strong" style={{ color: 'var(--accent)', minHeight: 36 }} onClick={() => setShowSrc((s) => !s)} aria-expanded={showSrc}>
               Manbalar ({srcKeys.length}) <Icon name={showSrc ? 'up' : 'down'} size={14} />
             </button>
             {showSrc && (

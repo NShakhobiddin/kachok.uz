@@ -56,15 +56,15 @@ export function StrengthLab({ exIds }: { exIds: string[] }) {
           <div className="row between" style={{ alignItems: 'flex-start' }}>
             <div className="stack" style={{ gap: 2 }}>
               <span className="eyebrow">Kuchingiz · 1 martalik maksimum</span>
-              <span className="poster num" style={{ fontSize: 36 }}>
+              <span className="poster num" style={{ fontSize: 'var(--fs-3xl)' }}>
                 {cur !== null ? num(Math.round(cur * 2) / 2) : '—'}
                 <small className="nt-unit"> kg</small>
               </span>
             </div>
-            <div className="stack tiny" style={{ alignItems: 'flex-end', gap: 3, textAlign: 'right' }}>
+            <div className="stack tiny" style={{ alignItems: 'flex-end', gap: 4, textAlign: 'right' }}>
               {delta !== null && Math.abs(delta) >= 0.5 && (
                 <span className="muted num">
-                  <b style={{ color: delta > 0 ? 'var(--green)' : 'var(--yellow)' }}>
+                  <b style={{ color: delta > 0 ? 'var(--accent)' : 'var(--yellow)' }}>
                     {delta > 0 ? '+' : '−'}
                     {num(Math.round(Math.abs(delta) * 2) / 2)} kg
                   </b>{' '}

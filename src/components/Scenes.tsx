@@ -9,7 +9,7 @@ import { motionFrames } from './ExerciseMotion';
 
 const loop = (duration: number, delay = 0) => ({ duration, delay, repeat: Infinity, repeatType: 'reverse' as const, ease: 'easeInOut' as const });
 const T = { fill: 'var(--text)', fontFamily: 'var(--font-body)', fontWeight: 700 } as const;
-const M = { fill: 'var(--text-3)', fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.08em' } as const;
+const M = { fill: 'var(--text-3)', fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.08em' } as const;
 
 function Svg({ children, label }: { children: React.ReactNode; label: string }) {
   return (
@@ -185,14 +185,14 @@ function Mps() {
   return (
     <Svg label="Mashqdan keyingi oqsil sintezi egri chizig‘i">
       <line x1={30} y1={170} x2={300} y2={170} stroke="var(--line)" />
-      <rect x={70} y={40} width={100} height={130} fill="var(--green-soft)" />
+      <rect x={70} y={40} width={100} height={130} fill="var(--accent-soft)" />
       <text x={120} y={34} textAnchor="middle" {...M}>
         OQSIL + UYQU OYNASI
       </text>
       <motion.path
         d={d}
         fill="none"
-        stroke="var(--blue)"
+        stroke="var(--accent)"
         strokeWidth={2.5}
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -217,7 +217,7 @@ function Stairs() {
     <Svg label="Progressiv yuklama zinapoyasi">
       {steps.map((s, i) => (
         <motion.g key={s} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.45, repeat: Infinity, repeatDelay: 3, duration: 0.4 }}>
-          <rect x={22 + i * 58} y={170 - i * 26} width={56} height={26 + i * 26} rx={4} fill={i >= 3 ? 'var(--blue-soft)' : 'var(--surface-3)'} stroke={i >= 3 ? 'var(--blue)' : 'none'} />
+          <rect x={22 + i * 58} y={170 - i * 26} width={56} height={26 + i * 26} rx={4} fill={i >= 3 ? 'var(--accent-soft)' : 'var(--surface-3)'} stroke={i >= 3 ? 'var(--accent)' : 'none'} />
           <text x={50 + i * 58} y={162 - i * 26} textAnchor="middle" fontSize={12} {...T}>
             {s}
           </text>
@@ -237,15 +237,15 @@ function Dose() {
   const d = 'M30 180 C80 110 130 74 180 62 S260 50 300 48';
   return (
     <Svg label="Haftalik setlar va o‘sish — kamayuvchi foyda">
-      <rect x={107} y={30} width={86} height={150} fill="var(--green-soft)" />
+      <rect x={107} y={30} width={86} height={150} fill="var(--accent-soft)" />
       <text x={150} y={24} textAnchor="middle" {...M}>
         10–20 SET
       </text>
       <line x1={30} y1={180} x2={300} y2={180} stroke="var(--line)" />
-      <motion.path d={d} fill="none" stroke="var(--blue)" strokeWidth={2.5} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2 }} />
+      <motion.path d={d} fill="none" stroke="var(--accent)" strokeWidth={2.5} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2 }} />
       <motion.circle
         r={6}
-        fill="var(--blue)"
+        fill="var(--accent)"
         stroke="var(--surface)"
         strokeWidth={2}
         initial={{ cx: 30, cy: 180 }}
@@ -273,7 +273,7 @@ function Rir() {
           width={21}
           height={80}
           rx={5}
-          fill={i < 8 ? 'var(--blue)' : 'transparent'}
+          fill={i < 8 ? 'var(--accent)' : 'transparent'}
           stroke={i < 8 ? 'none' : 'var(--plate-yellow)'}
           strokeWidth={2}
           initial={{ opacity: 0 }}
@@ -307,7 +307,7 @@ function Deload() {
       <motion.path
         d={fit}
         fill="none"
-        stroke="var(--blue)"
+        stroke="var(--accent)"
         strokeWidth={2.5}
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
@@ -315,11 +315,11 @@ function Deload() {
       />
       <g>
         <line x1={24} y1={200} x2={40} y2={200} stroke="var(--red)" strokeWidth={2.5} />
-        <text x={46} y={204} fontSize={11} fill="var(--text-2)">
+        <text x={46} y={204} fontSize={12} fill="var(--text-2)">
           Charchoq
         </text>
-        <line x1={120} y1={200} x2={136} y2={200} stroke="var(--blue)" strokeWidth={2.5} />
-        <text x={142} y={204} fontSize={11} fill="var(--text-2)">
+        <line x1={120} y1={200} x2={136} y2={200} stroke="var(--accent)" strokeWidth={2.5} />
+        <text x={142} y={204} fontSize={12} fill="var(--text-2)">
           Kuch
         </text>
       </g>
@@ -407,13 +407,13 @@ function Trend() {
       {pts.map((v, i) => (
         <motion.circle key={i} cx={x(i)} cy={y(v)} r={4} fill="var(--text-3)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.08 }} />
       ))}
-      <motion.path d={d} fill="none" stroke="var(--blue)" strokeWidth={2.5} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1, duration: 1.6 }} />
+      <motion.path d={d} fill="none" stroke="var(--accent)" strokeWidth={2.5} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1, duration: 1.6 }} />
       <circle cx={30} cy={204} r={4} fill="var(--text-3)" />
-      <text x={40} y={208} fontSize={11} fill="var(--text-2)">
+      <text x={40} y={208} fontSize={12} fill="var(--text-2)">
         Kunlik tarozi
       </text>
-      <line x1={140} y1={204} x2={156} y2={204} stroke="var(--blue)" strokeWidth={2.5} />
-      <text x={162} y={208} fontSize={11} fill="var(--text-2)">
+      <line x1={140} y1={204} x2={156} y2={204} stroke="var(--accent)" strokeWidth={2.5} />
+      <text x={162} y={208} fontSize={12} fill="var(--text-2)">
         Trend
       </text>
     </Svg>
@@ -440,7 +440,7 @@ function Sleep() {
           rx={4}
           y={190 - 18}
           height={18}
-          fill={i >= 6 ? 'var(--blue)' : 'var(--surface-3)'}
+          fill={i >= 6 ? 'var(--accent)' : 'var(--surface-3)'}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: i * 0.12 }}
@@ -476,7 +476,7 @@ function Brace() {
         rx={34}
         ry={11}
         fill="none"
-        stroke="var(--blue)"
+        stroke="var(--accent)"
         strokeWidth={4}
         initial={{ rx: 30 }}
         animate={{ rx: [30, 40], opacity: [0.5, 1] }}
@@ -486,7 +486,7 @@ function Brace() {
         <motion.path
           key={k}
           d={`M${160 + k * 92} ${100 + (waist - 100) * 1.45} l${-k * 18} 0 m${k * 8} -8 l${-k * 8} 8 l${k * 8} 8`}
-          stroke="var(--blue-2)"
+          stroke="var(--accent)"
           strokeWidth={2.5}
           fill="none"
           strokeLinecap="round"
@@ -510,7 +510,7 @@ function Warmup() {
       <circle cx={45} cy={186} r={16} fill="var(--red)" />
       {sets.map((s, i) => (
         <motion.g key={s} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 + i * 0.5, repeat: Infinity, repeatDelay: 2.6, duration: 0.3 }}>
-          <rect x={92 + i * 54} y={170 - (i + 1) * 30} width={44} height={(i + 1) * 30} rx={6} fill={i === 3 ? 'var(--blue)' : 'var(--surface-3)'} />
+          <rect x={92 + i * 54} y={170 - (i + 1) * 30} width={44} height={(i + 1) * 30} rx={6} fill={i === 3 ? 'var(--accent)' : 'var(--surface-3)'} />
           <text x={114 + i * 54} y={190} textAnchor="middle" fontSize={12} {...T}>
             {s}
           </text>
@@ -526,7 +526,7 @@ function Health() {
       <motion.path
         d="M10 120 H90 L105 80 L120 160 L135 60 L150 140 L160 120 H310"
         fill="none"
-        stroke="var(--green)"
+        stroke="var(--accent)"
         strokeWidth={3}
         strokeLinejoin="round"
         initial={{ pathLength: 0 }}
@@ -593,7 +593,7 @@ function Brain() {
           cy={100}
           r={40}
           fill="none"
-          stroke="var(--blue)"
+          stroke="var(--accent)"
           strokeWidth={2}
           initial={{ r: 40 }}
           animate={{ r: [40, 100], opacity: [0.8, 0] }}
@@ -610,9 +610,9 @@ function Brain() {
 
 function Grades() {
   const rows = [
-    ['A', 'Kreatin', 'var(--green)'],
-    ['A', 'Kofein', 'var(--green)'],
-    ['B', 'Oqsil kukuni', 'var(--blue)'],
+    ['A', 'Kreatin', 'var(--accent)'],
+    ['A', 'Kofein', 'var(--accent)'],
+    ['B', 'Oqsil kukuni', 'var(--accent)'],
     ['X', "BCAA, «yog‘ yoqardi»", 'var(--red)'],
   ];
   return (
@@ -620,7 +620,7 @@ function Grades() {
       {rows.map(([g, n, c], i) => (
         <motion.g key={n} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.25 }}>
           <rect x={40} y={24 + i * 46} width={36} height={36} rx={10} fill={c} />
-          <text x={58} y={48 + i * 46} textAnchor="middle" fontSize={18} fontWeight={800} fill="#0b0e12">
+          <text x={58} y={48 + i * 46} textAnchor="middle" fontSize={18} fontWeight={800} fill="var(--accent-ink)">
             {g}
           </text>
           <text x={92} y={47 + i * 46} fontSize={15} {...T}>
@@ -639,7 +639,7 @@ function Water() {
       <clipPath id="glass">
         <path d="M120 30 H200 L190 190 H130 Z" />
       </clipPath>
-      <motion.rect x={110} width={100} fill="var(--blue)" opacity={0.75} clipPath="url(#glass)" initial={{ y: 170, height: 20 }} animate={{ y: [170, 70], height: [20, 120] }} transition={loop(2.6)} />
+      <motion.rect x={110} width={100} fill="var(--accent)" opacity={0.75} clipPath="url(#glass)" initial={{ y: 170, height: 20 }} animate={{ y: [170, 70], height: [20, 120] }} transition={loop(2.6)} />
       <text x={160} y={212} textAnchor="middle" {...M}>
         2,0–2,5 L / KUN + MASHQ
       </text>
@@ -651,12 +651,12 @@ function Pain() {
   return (
     <Svg label="Mushakdagi yonish normal, bo‘g‘imdagi o‘tkir og‘riq — to‘xtash">
       <g>
-        <rect x={20} y={40} width={130} height={140} rx={16} fill="var(--green-soft)" stroke="var(--green)" />
-        <path d="M71 70 L81 80 L100 58" fill="none" stroke="var(--green)" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+        <rect x={20} y={40} width={130} height={140} rx={16} fill="var(--accent-soft)" stroke="var(--accent)" />
+        <path d="M71 70 L81 80 L100 58" fill="none" stroke="var(--accent)" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
         <text x={85} y={120} textAnchor="middle" fontSize={13} {...T}>
           Mushak «yonishi»
         </text>
-        <text x={85} y={140} textAnchor="middle" fontSize={11} fill="var(--text-2)">
+        <text x={85} y={140} textAnchor="middle" fontSize={12} fill="var(--text-2)">
           normal
         </text>
       </g>
@@ -666,7 +666,7 @@ function Pain() {
         <text x={235} y={140} textAnchor="middle" fontSize={13} {...T}>
           Bo‘g‘imda o‘tkir
         </text>
-        <text x={235} y={160} textAnchor="middle" fontSize={11} fill="var(--text-2)">
+        <text x={235} y={160} textAnchor="middle" fontSize={12} fill="var(--text-2)">
           to‘xtang
         </text>
       </motion.g>
@@ -680,7 +680,7 @@ function Cardio() {
       <ellipse cx={160} cy={110} rx={120} ry={60} fill="none" stroke="var(--surface-3)" strokeWidth={14} />
       <motion.circle
         r={9}
-        fill="var(--blue)"
+        fill="var(--accent)"
         initial={{ cx: 280, cy: 110 }}
         animate={{ cx: [280, 160, 40, 160, 280], cy: [110, 170, 110, 50, 110] }}
         transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}

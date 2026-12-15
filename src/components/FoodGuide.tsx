@@ -121,7 +121,7 @@ function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: Me
 
       <div className="card tight stack gap-10">
         <div className="row between" style={{ alignItems: 'flex-end' }}>
-          <span className="num" style={{ fontSize: 30, fontWeight: 800 }}>
+          <span className="num" style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800 }}>
             {v.kcal} <span className="small muted">kkal</span>
           </span>
           <span className="small num" style={{ textAlign: 'right' }}>
@@ -283,7 +283,7 @@ export function ProductList() {
           <i className="dot" style={{ background: MACRO_COLORS.f }} /> yog‘
         </span>
       </span>
-      <div className="card flush" style={{ padding: '0 14px' }}>
+      <div className="card flush" style={{ padding: '0 16px' }}>
         {list.slice(0, shown).map((f) => (
           <button key={f.id} className="recipe-row" onClick={() => setOpen(f)}>
             <FoodThumb f={f} />
@@ -297,7 +297,7 @@ export function ProductList() {
             <GiBadge food={f} />
           </button>
         ))}
-        {!list.length && <p className="small muted" style={{ padding: '14px 0' }}>Topilmadi</p>}
+        {!list.length && <p className="small muted" style={{ padding: '16px 0' }}>Topilmadi</p>}
       </div>
       {list.length > shown && (
         <button className="btn btn-secondary btn-sm" style={{ alignSelf: 'center' }} onClick={() => setShown(shown + PAGE)}>
@@ -306,7 +306,7 @@ export function ProductList() {
       )}
       <Note label="Manbalar">
         Tarkib (100 g): USDA FoodData Central. GI: Atkinson, Foster-Powell, Brand-Miller — «International tables of glycemic index and glycemic load values», Diabetes Care, 2008 (glyukoza = 100). Toifalar: ISO 26642:2010.{' '}
-        <Link to="/sources" className="strong" style={{ color: 'var(--blue-2)' }}>
+        <Link to="/sources" className="strong" style={{ color: 'var(--accent)' }}>
           Barcha manbalar
         </Link>
       </Note>
@@ -373,7 +373,7 @@ function ProductBody({ f }: { f: FoodItem }) {
         {g.kind === 'gi' ? (
           <>
             <div className="row gap-10">
-              <span className="num" style={{ fontSize: 28, fontWeight: 800, color: GI_COLOR[giLevel(g.info.gi)] }}>{g.info.gi}</span>
+              <span className="num" style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: GI_COLOR[giLevel(g.info.gi)] }}>{g.info.gi}</span>
               <span className="small">
                 <b style={{ color: GI_COLOR[giLevel(g.info.gi)] }}>{GI_LABEL[giLevel(g.info.gi)]}</b>
                 <span className="muted"> · ±{g.info.sem}{g.info.as ? ` · jadvalda: ${g.info.as}` : ''}</span>

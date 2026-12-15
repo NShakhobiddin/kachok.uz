@@ -11,6 +11,7 @@ import { sourceById } from '../data/sources';
 import { personalSafety } from '../engine/safety';
 import { useStore } from '../store/useStore';
 import { useBack } from '../lib/useBack';
+import { BackButton } from '../components/ui/BackButton';
 
 // faqat asosiy mashqlar: katalog mashqlarining xavfsizligi o‘z sahifasida (yuzlab nom ro‘yxatni ko‘mib yubormasin)
 const byRisk = (r: Risk) => CORE_EXERCISES.filter((e) => safetyFor(e.id)?.risk === r).sort((a, b) => b.score - a.score);
@@ -28,12 +29,10 @@ export default function Safety() {
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
         <span className="eyebrow">Xavfsizlik markazi</span>
       </div>
-      <h1 className="display display-l">Jarohatsiz mashq</h1>
+      <h1 className="display">Jarohatsiz mashq</h1>
       <p className="muted mt-8">Kuch mashqi — eng xavfsiz sport turlaridan biri: jarohat 1000 soat mashg‘ulotga bir necha ta.</p>
       <Note label="Jarohat nimadan bo‘ladi">Deyarli har bir jarohat sababi ma’lum — shoshilib vazn qo‘shish, charchoqda texnika buzilishi va xavfsizlik sozlamalarini e’tiborsiz qoldirish.</Note>
 
@@ -47,7 +46,7 @@ export default function Safety() {
       <section className="section">
         <div className="section-head">
           <h2>Sizning cheklovlaringiz</h2>
-          <Link to="/profile" className="small strong" style={{ color: 'var(--blue-2)' }}>
+          <Link to="/profile" className="small strong hit" style={{ color: 'var(--accent)' }}>
             O‘zgartirish
           </Link>
         </div>
@@ -252,7 +251,7 @@ export default function Safety() {
             style={{
               width: 48,
               height: 48,
-              borderRadius: 14,
+              borderRadius: 'var(--r-md)',
               background: 'var(--accent)',
               display: 'grid',
               placeItems: 'center',
@@ -282,7 +281,7 @@ export default function Safety() {
                 </div>
               );
             })}
-            <Link to="/sources" className="tiny strong" style={{ color: 'var(--blue-2)' }}>
+            <Link to="/sources" className="tiny strong" style={{ color: 'var(--accent)' }}>
               Barcha manbalar →
             </Link>
           </div>

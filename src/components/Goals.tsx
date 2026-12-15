@@ -15,8 +15,8 @@ import { fx } from '../lib/fx';
 
 const STATE_COLOR: Record<GoalStatus['state'], string> = {
   done: 'var(--accent)',
-  ahead: 'var(--green)',
-  on: 'var(--green)',
+  ahead: 'var(--accent)',
+  on: 'var(--accent)',
   behind: 'var(--yellow)',
   stalled: 'var(--yellow)',
   nodata: 'var(--text-3)',

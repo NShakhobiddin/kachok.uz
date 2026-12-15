@@ -38,6 +38,7 @@ import { usePrefersReducedMotion } from '../lib/hooks';
 import { NotFound } from '../components/NotFound';
 import { useStore } from '../store/useStore';
 import type { Exercise, MuscleId } from '../types';
+import { BackButton } from '../components/ui/BackButton';
 
 const TABS = ['Qanday', 'Xatolar', 'Mushak'] as const;
 type Tab = (typeof TABS)[number];
@@ -161,6 +162,8 @@ export default function ExerciseDetail() {
   return (
     <div className="page mx">
       <div className="mx-hero">
+        {/* fokus tartibi: avval «Orqaga», keyin video boshqaruvi (tugma absolute — ko'rinishi o'zgarmaydi) */}
+        <BackButton onClick={back} className="mx-back" />
         {rep ? (
           <RepHero key={rep.mp4} motion={rep} label={`${ex.name}: harakat`} onFail={repFail} />
         ) : repOff ? (
@@ -172,9 +175,6 @@ export default function ExerciseDetail() {
         ) : (
           <FigureHero key={ex.id} ex={ex} />
         )}
-        <button className="mx-back" onClick={back} aria-label="Orqaga">
-          <Icon name="left" size={22} />
-        </button>
       </div>
 
       <div className="mx-head">

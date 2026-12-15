@@ -468,7 +468,7 @@ export default function Workout() {
         <span className="small">
           <b>O‘tgan safar bu mashqda bo‘g‘im og‘ridi.</b> Vaznni kamaytiring va amplitudani og‘riqsiz qiling — og‘riq takrorlansa, almashtiring.
         </span>
-        <button className="small strong mt-4" style={{ color: 'var(--blue-2)', display: 'block' }} onClick={() => setSwapOpen(true)}>
+        <button className="small strong mt-4" style={{ color: 'var(--accent)', display: 'block' }} onClick={() => setSwapOpen(true)}>
           Muqobil mashqni tanlash
         </button>
       </div>
@@ -492,7 +492,7 @@ export default function Workout() {
             setExNote(ex.id, e.target.value);
             setNoteEdit(false);
           }}
-          style={{ height: 'auto', paddingTop: 10, resize: 'none' }}
+          style={{ height: 'auto', paddingTop: 12, resize: 'none' }}
         />
       ) : (
         <button className="row gap-8" style={{ width: '100%', textAlign: 'left' }} onClick={() => setNoteEdit(true)}>
@@ -661,7 +661,7 @@ export default function Workout() {
                   <span className="small faint num stack prev-cell" aria-label={prev ? `O‘tgan safar ${fmtKg(prev.kg ?? 0)}×${prev.reps}` : 'O‘tgan natija yo‘q'}>
                     <span>{prev ? `${fmtKg(prev.kg ?? 0)}×${prev.reps}` : '—'}</span>
                     {prSets.includes(`${idx}-${j}`) && s.done ? (
-                      <span className="rir-badge" style={{ color: 'var(--yellow)' }}>
+                      <span className="rir-badge" style={{ color: 'var(--record)' }}>
                         <Icon name="trophy" size={11} /> rekord
                       </span>
                     ) : (
@@ -954,7 +954,7 @@ export default function Workout() {
             className="notice gold pr-banner"
             role="status"
           >
-            <Icon name="trophy" style={{ color: 'var(--yellow)' }} />
+            <Icon name="trophy" style={{ color: 'var(--record)' }} />
             <span>
               <b>Yangi rekord!</b> {pr}
             </span>
@@ -1398,7 +1398,7 @@ function BigStepper({
           value={shown}
           placeholder={placeholder}
           // uzun son (102.5) katakdan chiqib ketmasin
-          style={shown.length >= 5 ? { fontSize: 22 } : shown.length === 4 ? { fontSize: 26 } : undefined}
+          style={shown.length >= 5 ? { fontSize: 'var(--fs-lg)' } : shown.length === 4 ? { fontSize: 'var(--fs-xl)' } : undefined}
           onFocus={(e) => {
             setDraft(shown);
             justFocused.current = true;
@@ -1435,7 +1435,7 @@ function BigStepper({
 function TargetCard({ ex, sug, repMax, barKg }: { ex: Exercise; sug: Suggestion; repMax: number; barKg: number }) {
   const [plates, setPlates] = useState(false);
   const icon = sug.kind === 'up' ? 'up' : sug.kind === 'down' || sug.kind === 'deload' || sug.kind === 'easy' ? 'down' : sug.kind === 'first' ? 'spark' : 'target';
-  const color = sug.kind === 'up' ? 'var(--green)' : sug.kind === 'down' || sug.kind === 'easy' || sug.kind === 'deload' ? 'var(--yellow)' : 'var(--blue-2)';
+  const color = sug.kind === 'up' ? 'var(--accent)' : sug.kind === 'down' || sug.kind === 'easy' || sug.kind === 'deload' ? 'var(--yellow)' : 'var(--accent)';
   const pp = sug.kg && ex.loadType === 'barbell' ? platesPerSide(sug.kg, ex.id.includes('curl') || ex.id.includes('skull') ? 10 : barKg) : null;
   return (
     <div className="card glow stack gap-10 target-card">
@@ -1474,7 +1474,7 @@ function TargetCard({ ex, sug, repMax, barKg }: { ex: Exercise; sug: Suggestion;
       )}
       {pp && (
         <>
-          <button className="small strong row gap-6" style={{ color: 'var(--blue-2)' }} onClick={() => setPlates((v) => !v)}>
+          <button className="small strong row gap-6" style={{ color: 'var(--accent)' }} onClick={() => setPlates((v) => !v)}>
             <Icon name="plate" size={16} /> {plates ? 'Disklarni yashirish' : 'Qaysi disklar taqiladi?'}
           </button>
           {plates && (

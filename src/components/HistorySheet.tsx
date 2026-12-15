@@ -92,7 +92,7 @@ function Rec({ label, value, sub }: { label: string; value: string; sub?: string
   return (
     <div className="card tight">
       <div className="tiny muted">{label}</div>
-      <div className="strong num mt-4" style={{ fontSize: 18 }}>
+      <div className="strong num mt-4" style={{ fontSize: 'var(--fs-md)' }}>
         {value}
       </div>
       {sub && <div className="tiny faint">{sub}</div>}

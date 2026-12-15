@@ -16,7 +16,6 @@ import { TrainingHeatmap } from '../components/TrainingHeatmap';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
 import { GoalsSection, useGoals, type GoalDetail } from '../components/Goals';
-import { PageBack } from '../components/PageBack';
 import { LogEditor } from '../components/LogEditor';
 import { Sheet } from '../components/ui/Sheet';
 import { GROUPS, GROUP_ORDER, MUSCLES, VOLUME_LANDMARKS, mrvAt } from '../data/catalog';
@@ -156,9 +155,8 @@ export default function Progress() {
 
   return (
     <div className="page">
-      <PageBack />
       <div className="page-head row between">
-        <h1 className="display">Natija</h1>
+        <h1 className="display display-root">Natija</h1>
         {any && (
           <Link to="/report" className="btn btn-secondary btn-sm pr-rep" aria-label={freshReport ? 'Hisobot: o‘tgan hafta hisoboti tayyor' : undefined}>
             <Icon name="calendar" size={16} /> Hisobot
@@ -261,8 +259,10 @@ export default function Progress() {
         )}
         {any && (
           <button className="nb-t" onClick={() => setPanel('rekord')}>
-            <span className="nb-k">Rekordlar</span>
-            <b className="num">{prs.length}</b>
+            <span className="nb-k pr-mark">
+              <Icon name="trophy" size={16} /> Rekordlar
+            </span>
+            <b className="num" style={{ color: 'var(--record)' }}>{prs.length}</b>
             <span className="nb-s">{prsWeek ? `${prsWeek} tasi shu hafta` : 'shaxsiy'}</span>
           </button>
         )}
@@ -454,7 +454,7 @@ function RecordsBody({ prs }: { prs: ReturnType<typeof allPRs> }) {
     <>
       <div className="card flush">
         {list.slice(0, shown).map((p, i) => (
-          <div key={i} className="row gap-12" style={{ padding: '10px 14px', borderBottom: '1px solid var(--line)' }}>
+          <div key={i} className="row gap-12" style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)' }}>
             {EXERCISE_MAP[p.exerciseId] ? <ExerciseThumb ex={EXERCISE_MAP[p.exerciseId]} size={44} /> : <Icon name="trophy" size={18} style={{ color: 'var(--yellow)' }} />}
             <div className="grow" style={{ minWidth: 0 }}>
               <div className="small strong ellipsis">{EXERCISE_MAP[p.exerciseId]?.name}</div>
@@ -507,9 +507,9 @@ function HistoryBody() {
             </div>
             <div className="card flush">
               {history.slice(0, shown).map((l) => (
-                <button key={l.id} className="row gap-12" style={{ padding: '12px 14px', borderBottom: '1px solid var(--line)', width: '100%', textAlign: 'left' }} onClick={() => setOpen(l)}>
+                <button key={l.id} className="row gap-12" style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)', width: '100%', textAlign: 'left' }} onClick={() => setOpen(l)}>
                   <div className="stack" style={{ width: 44, alignItems: 'center' }}>
-                    <span style={{ fontSize: 18, fontWeight: 800 }}>{new Date(l.startedAt).getDate()}</span>
+                    <span style={{ fontSize: 'var(--fs-md)', fontWeight: 800 }}>{new Date(l.startedAt).getDate()}</span>
                     <span className="tiny faint">{fmtDate(l.startedAt).split('-')[1].slice(0, 3)}</span>
                   </div>
                   <div className="grow" style={{ minWidth: 0 }}>
@@ -595,8 +595,8 @@ function HistoryBody() {
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="card tight stack gap-6">
-      <span className="eyebrow">{label}</span>
-      <span className="poster" style={{ fontSize: 34 }}>
+      <span className="eyebrow stat-label">{label}</span>
+      <span className="poster" style={{ fontSize: 'var(--fs-3xl)' }}>
         {value}
       </span>
       {sub && <span className="tiny faint">≈ {sub}</span>}
@@ -671,7 +671,7 @@ function Achievements({ ctx }: { ctx: Parameters<(typeof ACHIEVEMENTS)[number]['
         {ACHIEVEMENTS.map((a) => {
           const ok = a.test(ctx);
           return (
-            <div key={a.id} className="card tight stack" style={{ alignItems: 'center', textAlign: 'center', gap: 6, padding: '12px 6px' }} title={a.desc}>
+            <div key={a.id} className="card tight stack" style={{ alignItems: 'center', textAlign: 'center', gap: 8, padding: '12px 8px' }} title={a.desc}>
               <AchBadge a={a} size={52} dim={!ok} />
               <span className="tiny strong" style={{ lineHeight: 1.2, color: ok ? 'var(--text)' : 'var(--text-3)' }}>
                 {a.title}

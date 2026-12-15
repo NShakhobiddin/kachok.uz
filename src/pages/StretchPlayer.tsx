@@ -10,6 +10,7 @@ import { ROUTINE_MAP, TRANSITION_SEC, stretchSteps } from '../data/routines';
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
 import { fx } from '../lib/fx';
+import { BackButton } from '../components/ui/BackButton';
 
 type Phase = 'prep' | 'hold' | 'done';
 
@@ -126,7 +127,7 @@ export default function StretchPlayer() {
     const min = Math.max(1, Math.round(held.current / 60));
     return (
       <div className="page no-tab stack gap-16" style={{ alignItems: 'center', textAlign: 'center', paddingTop: 'calc(var(--safe-t) + 64px)' }}>
-        <span className="lib-safety-ico" style={{ width: 64, height: 64, borderRadius: 20, background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+        <span className="lib-safety-ico" style={{ width: 64, height: 64, borderRadius: 'var(--r-lg)', background: 'var(--accent-soft)', color: 'var(--accent)' }}>
           <Icon name="check" size={32} />
         </span>
         <h1 className="display">Barakalla!</h1>
@@ -154,14 +155,13 @@ export default function StretchPlayer() {
 
   return (
     <div className="page no-tab sp gap-12">
+      {/* to'liq ekranli oqim: nomi va qadam chapda, X o'ngda */}
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Yopish">
-          <Icon name="x" />
-        </button>
-        <span className="eyebrow grow">{r.title}</span>
+        <span className="sp-title grow">{r.title}</span>
         <span className="small muted num">
           {idx + 1}/{steps.length}
         </span>
+        <BackButton close onClick={back} />
       </div>
       <div className="sp-prog" aria-hidden="true">
         <i style={{ width: `${((idx + (phase === 'hold' ? 1 - frac : 0)) / steps.length) * 100}%` }} />
@@ -212,7 +212,7 @@ export default function StretchPlayer() {
         </div>
         <div className="grow stack gap-4" style={{ minWidth: 0 }}>
           <span className="eyebrow">{phase === 'prep' ? 'Tayyorlaning' : 'Ushlab turing'}</span>
-          <b style={{ fontSize: 20, lineHeight: 1.2 }}>{st.ex.name}</b>
+          <b style={{ fontSize: 'var(--fs-lg)', lineHeight: 1.2 }}>{st.ex.name}</b>
           <span className="small muted">{phase === 'prep' ? st.ex.setup[0] : (st.ex.cues[0] ?? st.ex.breathing)}</span>
         </div>
       </div>
@@ -244,8 +244,11 @@ export default function StretchPlayer() {
           <span className="muted num">{next.sec} s</span>
         </div>
       )}
-      <details className="small">
-        <summary className="muted">Qanday bajariladi</summary>
+      <details className="small sp-how">
+        <summary className="muted">
+          Qanday bajariladi
+          <Icon name="down" size={16} className="sp-chev" />
+        </summary>
         <ol className="steps mt-8">
           {st.ex.steps.map((s, i) => (
             <li key={i}>{s}</li>

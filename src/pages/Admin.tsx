@@ -9,6 +9,7 @@ import { ApiError } from '../api/client';
 import { scall, serverless } from '../api/serverless';
 import { useBack } from '../lib/useBack';
 import './admin.css';
+import { BackButton } from '../components/ui/BackButton';
 
 type Tab = 'home' | 'users' | 'audience' | 'buttons' | 'log' | 'reports';
 const TABS: [Tab, string][] = [
@@ -926,11 +927,9 @@ export default function Admin() {
   const head = (
     <>
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
       </div>
-      <h1 className="display display-l">Analitika</h1>
+      <h1 className="display">Analitika</h1>
     </>
   );
   // admin bo'lmaganlar va Telegram'dan tashqarida — sahifa yo'qdek: bosh sahifaga

@@ -25,7 +25,7 @@ export interface BodyMapProps {
 function recoveryColor(v: number) {
   if (v < 0.45) return 'var(--red)';
   if (v < 0.8) return 'var(--yellow)';
-  return 'var(--green)';
+  return 'var(--accent)';
 }
 
 /** Tananing bir rangli silueti (xaritalar uchun) */
@@ -115,7 +115,7 @@ function MapView({
         {half.length > 0 && (
           <g clipPath={`url(#${id('s')})`}>
             <image href={img(view, 'glow')} width={m.w} height={m.h} />
-            <rect width={m.w} height={m.h} fill="#0b0b0c" opacity={0.42} />
+            <rect width={m.w} height={m.h} fill="var(--bg)" opacity={0.42} />
           </g>
         )}
         {lit.length > 0 && (

@@ -11,6 +11,7 @@ import { addDays, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useBack } from '../lib/useBack';
 import { useNutrition } from '../lib/useNutrition';
 import { useStore } from '../store/useStore';
+import { BackButton } from '../components/ui/BackButton';
 
 export default function Report() {
   const [params, setParams] = useSearchParams();
@@ -53,9 +54,7 @@ export default function Report() {
   return (
     <div className="page no-tab">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
         <span className="eyebrow">Haftalik hisobot</span>
       </div>
 
@@ -64,7 +63,7 @@ export default function Report() {
           <Icon name="left" />
         </button>
         <div className="stack" style={{ alignItems: 'center', gap: 2 }}>
-          <h1 className="display display-m">{r.label}</h1>
+          <h1 className="display">{r.label}</h1>
           <span className="tiny muted">{isCurrent ? 'joriy hafta — davom etmoqda' : 'yakunlangan hafta'}</span>
         </div>
         <button className="icon-btn" onClick={() => go(1)} disabled={isCurrent} aria-label="Keyingi hafta">
@@ -96,7 +95,7 @@ export default function Report() {
         <Stat label="Vaqt" value={fmtDuration(r.minutes)} />
         <Stat label="Setlar" value={String(r.sets)} sub={r.prev.sets ? `o‘tgan hafta ${r.prev.sets}` : undefined} />
         <Stat label="Ko‘tarildi" value={`${Math.round(r.volume).toLocaleString('ru-RU')} kg`} sub={volDiff !== null ? `${volDiff >= 0 ? '+' : ''}${volDiff}% o‘tgan haftaga` : undefined} />
-        <Stat label="Rekordlar" value={String(r.prs.length)} accent={r.prs.length > 0} />
+        <Stat label="Rekordlar" value={String(r.prs.length)} record={r.prs.length > 0} />
       </div>
 
       {/* keyingi hafta uchun */}
@@ -124,7 +123,7 @@ export default function Report() {
           </div>
           <div className="card flush">
             {r.lifts.map((l, i) => (
-              <Link key={l.exerciseId} to={`/exercise/${l.exerciseId}`} className="row gap-12" style={{ padding: '10px 16px', color: 'inherit', borderTop: i ? '1px solid var(--line)' : 0 }}>
+              <Link key={l.exerciseId} to={`/exercise/${l.exerciseId}`} className="row gap-12" style={{ padding: '12px 16px', color: 'inherit', borderTop: i ? '1px solid var(--line)' : 0 }}>
                 {EXERCISE_MAP[l.exerciseId] && <ExerciseThumb ex={EXERCISE_MAP[l.exerciseId]} size={44} />}
                 <span className="stack grow" style={{ gap: 2, minWidth: 0 }}>
                   <b className="small">{l.name}</b>
@@ -209,11 +208,14 @@ function Ring({ done, planned }: { done: number; planned: number }) {
   );
 }
 
-function Stat({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: boolean }) {
+function Stat({ label, value, sub, accent, record }: { label: string; value: string; sub?: string; accent?: boolean; record?: boolean }) {
   return (
     <div className="card tight stack gap-4">
-      <span className="eyebrow">{label}</span>
-      <b className="poster" style={{ fontSize: 26, color: accent ? 'var(--accent)' : undefined }}>
+      <span className={`eyebrow stat-label ${record ? 'pr-mark' : ''}`}>
+        {record && <Icon name="trophy" size={16} />}
+        {label}
+      </span>
+      <b className="poster" style={{ fontSize: 'var(--fs-2xl)', color: record ? 'var(--record)' : accent ? 'var(--accent)' : undefined }}>
         {value}
       </b>
       {sub && <span className="tiny muted">{sub}</span>}

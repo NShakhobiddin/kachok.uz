@@ -19,6 +19,7 @@ import { Icon, type IconName } from './ui/Icon';
 import { afterSheetClosed, Sheet, useBackClose } from './ui/Sheet';
 import { Segmented, Stepper } from './ui/controls';
 import { fx } from '../lib/fx';
+import { BackButton } from './ui/BackButton';
 
 // mashq tanlash oynasi (qidiruv, filtrlar) faqat «Mashq qo'shish» yoki «Almashtirish» bosilganda yuklanadi
 const PickerLazy = lazy(() => import('./DayEditor').then((m) => ({ default: m.ExercisePicker })));
@@ -92,9 +93,7 @@ export function ReadyStep({ open, img, starting, current, onClose, onPick }: { o
   return (
     <div className="hx-ready" role="dialog" aria-modal="true" aria-label="Bugun o‘zingizni qanday his qilyapsiz?">
       {img && <img key={img} className="hx-ready-bg" src={img} alt="" crossOrigin="anonymous" decoding="async" onError={(e) => (e.currentTarget.style.display = 'none')} />}
-      <button className="hx-x" onClick={onClose} aria-label="Yopish">
-        <Icon name="x" size={22} />
-      </button>
+      <BackButton close onClick={onClose} className="hx-x" />
       <div className="hx-ready-in">
         <h2>Bugun o‘zingizni qanday his qilyapsiz?</h2>
         <p>Javobga qarab vazn va setlar moslanadi</p>

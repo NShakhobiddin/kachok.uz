@@ -17,7 +17,6 @@ import { ACTIVITY, SUPPLEMENTS, clampKcalAdjust, mealPlan, weeklyCheck, weightTr
 import { fmtKg } from '../engine/progression';
 import { fmtDate, isoDate } from '../lib/date';
 import { useNutrition } from '../lib/useNutrition';
-import { useBack } from '../lib/useBack';
 import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 
@@ -43,7 +42,6 @@ export default function Nutrition() {
   const setSettings = useStore((s) => s.setSettings);
   const { np, est, adaptiveOn, useAdaptive } = useNutrition();
   const t = useToday();
-  const back = useBack('/');
   const nav = useNavigate();
   const loc = useLocation();
   // kundalik kuni: tanlangan o'tgan kun bo'lmasa — doim bugun ("bugun" yarim tunda yangilanadi)
@@ -160,7 +158,7 @@ export default function Nutrition() {
                 <i className="dot" style={{ background: 'var(--text-3)' }} /> Kunlik o‘lchov
               </span>
               <span className="row gap-6">
-                <i style={{ width: 14, height: 2, background: 'var(--blue)', display: 'inline-block' }} /> Trend (silliqlangan)
+                <i style={{ width: 14, height: 2, background: 'var(--accent)', display: 'inline-block' }} /> Trend (silliqlangan)
               </span>
             </div>
           </>
@@ -191,12 +189,9 @@ export default function Nutrition() {
 
   return (
     <div className="page">
-      {/* ixcham sarlavha: ‹ Ovqat · kun; alohida «Orqaga» qatori va «Maqsad» yozuvi yo'q (maqsad — «Reja»da) */}
+      {/* ixcham sarlavha: Ovqat · kun. Asosiy bo'lim — orqaga tugmasi yo'q (pastki panel bor); «Maqsad» — «Reja»da */}
       <div className="ix-head">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
-        <h1 className="display grow">Ovqat</h1>
+        <h1 className="display display-root grow">Ovqat</h1>
         {top === 'diary' && (
           <div className="day-pill">
             <button className="icon-btn" onClick={() => setDate(addDays(date, -1))} aria-label="Oldingi kun">
@@ -212,7 +207,7 @@ export default function Nutrition() {
 
       <div className="ix-tabs" role="tablist" aria-label="Bo‘lim">
         <button role="tab" aria-selected={top === 'diary'} className={top === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>
-          Bugun
+          Kundalik
         </button>
         <button role="tab" aria-selected={top === 'foods'} className={top === 'foods' ? 'on' : ''} onClick={() => (tab !== 'foods' || category) && setTab('foods')}>
           Taomlar
@@ -248,14 +243,14 @@ export default function Nutrition() {
               <div className="stack gap-4">
                 <span className="eyebrow">Maqsad: {GOAL_TEXT[profile.goal]}</span>
                 <span className="small muted">Kunlik kaloriya</span>
-                <span style={{ fontSize: 48, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1 }}>
+                <span style={{ fontSize: 'var(--fs-4xl)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1 }}>
                   {np.kcal}
-                  <span className="title muted" style={{ marginLeft: 6 }}>
+                  <span className="title muted" style={{ marginLeft: 8 }}>
                     kkal
                   </span>
                 </span>
               </div>
-              <button className="small strong" style={{ color: 'var(--blue-2)' }} onClick={() => setHow(true)}>
+              <button className="small strong" style={{ color: 'var(--accent)' }} onClick={() => setHow(true)}>
                 Qanday hisoblandi?
               </button>
             </div>
@@ -336,7 +331,7 @@ export default function Nutrition() {
                     {openMeal === i && (
                       <div className="stack mt-8">
                         {m.items.map((it) => (
-                          <div key={it.food.id} className="row between small" style={{ padding: '7px 0', borderTop: '1px solid var(--line)' }}>
+                          <div key={it.food.id} className="row between small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
                             <span>{it.food.name}</span>
                             <span className="strong num">{it.label}</span>
                           </div>
@@ -392,13 +387,13 @@ export default function Nutrition() {
                     style={{
                       width: 34,
                       height: 34,
-                      borderRadius: 10,
+                      borderRadius: 'var(--r-sm)',
                       flex: 'none',
                       display: 'grid',
                       placeItems: 'center',
                       fontWeight: 800,
-                      color: '#0b0e12',
-                      background: s.grade === 'A' ? 'var(--green)' : s.grade === 'B' ? 'var(--blue-2)' : s.grade === 'C' ? 'var(--yellow)' : 'var(--red)',
+                      color: 'var(--accent-ink)',
+                      background: s.grade === 'A' ? 'var(--accent)' : s.grade === 'B' ? 'var(--accent)' : s.grade === 'C' ? 'var(--yellow)' : 'var(--red)',
                     }}
                   >
                     {s.grade}

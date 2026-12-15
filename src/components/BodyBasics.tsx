@@ -18,7 +18,7 @@ import { Sheet } from './ui/Sheet';
 import { fx } from '../lib/fx';
 
 const DAY = 86_400_000;
-export const TONE_COLOR: Record<Tone, string> = { low: 'var(--blue-2)', good: 'var(--green)', warn: 'var(--yellow)', bad: 'var(--red)' };
+export const TONE_COLOR: Record<Tone, string> = { low: 'var(--accent)', good: 'var(--accent)', warn: 'var(--yellow)', bad: 'var(--red)' };
 const GOAL_TEXT: Record<string, string> = { fatLoss: 'ozish', muscle: 'mushak massasi', strength: 'kuch', recomp: 'shakl berish', health: 'sog‘liq' };
 const num = (x: number) => String(x).replace('.', ',');
 const kg1 = (x: number) => num(Math.round(x * 10) / 10);
@@ -76,7 +76,7 @@ export function BodyTab({ part }: { part?: 'weight' | 'body' } = {}) {
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div className="stack" style={{ gap: 2 }}>
             <span className="eyebrow">Tana massasi indeksi</span>
-            <span className="poster num" style={{ fontSize: 40 }}>
+            <span className="poster num" style={{ fontSize: 'var(--fs-4xl)' }}>
               {num(b)}
             </span>
           </div>
@@ -194,12 +194,12 @@ function WeightCard({ onLog, onPlan }: { onLog: () => void; onPlan: () => void }
       <div className="row between" style={{ alignItems: 'flex-start' }}>
         <div className="stack" style={{ gap: 2 }}>
           <span className="eyebrow">Vazn</span>
-          <span className="poster num" style={{ fontSize: 36 }}>
+          <span className="poster num" style={{ fontSize: 'var(--fs-3xl)' }}>
             {kg1(cur)}
             <small className="nt-unit"> kg</small>
           </span>
         </div>
-        <div className="stack tiny" style={{ alignItems: 'flex-end', gap: 3, textAlign: 'right' }}>
+        <div className="stack tiny" style={{ alignItems: 'flex-end', gap: 4, textAlign: 'right' }}>
           {delta !== null && Math.abs(delta) >= 0.1 && (
             <span className="muted num">
               <b style={{ color: 'var(--text)' }}>

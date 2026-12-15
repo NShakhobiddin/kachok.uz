@@ -13,7 +13,7 @@ import { Stepper } from './ui/controls';
 import { fx } from '../lib/fx';
 
 const SCALE = [0.35, 0.7] as const;
-const TONE = { good: 'var(--green)', warn: 'var(--yellow)', bad: 'var(--red)' } as const;
+const TONE = { good: 'var(--accent)', warn: 'var(--yellow)', bad: 'var(--red)' } as const;
 const pos = (r: number) => Math.min(100, Math.max(0, ((r - SCALE[0]) / (SCALE[1] - SCALE[0])) * 100));
 
 export function BodyStats() {
@@ -56,7 +56,7 @@ export function BodyStats() {
             {ratio && zone && (
               <div className="stack gap-4">
                 <span className="tiny muted">Bel / bo‘y</span>
-                <span className="num" style={{ fontSize: 26, fontWeight: 800 }}>
+                <span className="num" style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800 }}>
                   {/* chegaraga juda yaqin bo'lsa — 3 xona, aks holda "0.50 · Sog'lom" chalg'itadi */}
                   {([0.4, 0.5, 0.6].some((b) => Math.abs(ratio - b) < 0.005) ? ratio.toFixed(3) : ratio.toFixed(2)).replace('.', ',')}
                 </span>
@@ -67,7 +67,7 @@ export function BodyStats() {
             )}
             <div className="stack gap-4">
               <span className="tiny muted">Yog‘ foizi (US Navy)</span>
-              <span className="num" style={{ fontSize: 26, fontWeight: 800 }}>
+              <span className="num" style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800 }}>
                 {bf !== null ? `${String(bf).replace('.', ',')}%` : '—'}
               </span>
               <span className="tiny faint">
@@ -103,12 +103,12 @@ export function BodyStats() {
               const d = r.t!.delta;
               const good = d === null || d === 0 ? null : r.key === 'waistCm' ? d < 0 : r.key === 'armCm' || r.key === 'chestCm' ? d > 0 : null;
               return (
-                <div key={r.key} className="row between small" style={{ padding: '9px 0', borderTop: '1px solid var(--line)' }}>
+                <div key={r.key} className="row between small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
                   <span>{r.name}</span>
                   <span className="num">
                     <b>{fmtKg(r.t!.last)} sm</b>
                     {d !== null && (
-                      <span style={{ marginLeft: 8, color: good === null ? 'var(--text-2)' : good ? 'var(--green)' : 'var(--yellow)' }}>
+                      <span style={{ marginLeft: 8, color: good === null ? 'var(--text-2)' : good ? 'var(--accent)' : 'var(--yellow)' }}>
                         {d > 0 ? '+' : ''}
                         {fmtKg(d)}
                       </span>
@@ -120,7 +120,7 @@ export function BodyStats() {
           </div>
           <p className="tiny faint">
             O‘zgarish — taxminan 4 hafta oldingi o‘lchovga nisbatan. Oxirgi o‘lchov: {fmtDate(rows.reduce((a, r) => (r.t!.date > a ? r.t!.date : a), rows[0].t!.date))}.{' '}
-            <Link to="/lesson/tdee-body" className="strong" style={{ color: 'var(--blue-2)' }}>
+            <Link to="/lesson/tdee-body" className="strong" style={{ color: 'var(--accent)' }}>
               Nega bel muhim?
             </Link>
           </p>
@@ -171,7 +171,7 @@ function MeasureSheet({ open, onClose }: { open: boolean; onClose: () => void })
           <div key={m.key} className="stack gap-6">
             <span className="row between small">
               <b>{m.name}</b>
-              {touched.has(m.key) && <span className="tiny" style={{ color: 'var(--green)' }}>yangi</span>}
+              {touched.has(m.key) && <span className="tiny" style={{ color: 'var(--accent)' }}>yangi</span>}
             </span>
             <Stepper
               value={vals[m.key]}

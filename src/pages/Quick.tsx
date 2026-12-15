@@ -17,6 +17,7 @@ import { MAX_MY_ROUTINES, hasGym, newMyRoutine, nextMyTitle } from '../lib/sets'
 import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import { fx } from '../lib/fx';
+import { BackButton } from '../components/ui/BackButton';
 
 /** jihoz: profildagi ro'yxat (zal yoki uydagi jihozlar), faqat gantel yoki jihozsiz (o'z vazni) */
 type Gear = 'mine' | 'db' | 'none';
@@ -81,9 +82,7 @@ export default function Quick() {
   return (
     <div className="page qk">
       <header className="qk-head">
-        <button className="qk-back" onClick={back} aria-label="Orqaga">
-          <Icon name="left" size={24} />
-        </button>
+        <BackButton onClick={back} />
         <h1>{light ? 'Yengil boshlash' : 'Tez mashg‘ulot'}</h1>
       </header>
 

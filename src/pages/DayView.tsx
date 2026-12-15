@@ -21,6 +21,7 @@ import { useBack } from '../lib/useBack';
 import { useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import type { Exercise, MuscleId } from '../types';
+import { BackButton } from '../components/ui/BackButton';
 
 const SHORT: Record<MuscleId, string> = {
   chest: 'Ko‘krak',
@@ -190,9 +191,7 @@ export default function DayView() {
   return (
     <div className="page dv">
       <div className={`dv-top ${scrolled ? 'on' : ''}`}>
-        <button className="dv-cb" onClick={back} aria-label="Orqaga">
-          <Icon name="left" size={22} />
-        </button>
+        <BackButton onClick={back} />
         <b aria-hidden={!scrolled}>{title}</b>
       </div>
 

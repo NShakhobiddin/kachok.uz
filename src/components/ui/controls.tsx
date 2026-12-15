@@ -100,7 +100,7 @@ export function Choice({ on, onClick, title, desc, icon, multi }: { on: boolean;
         <div className="ch-title">{title}</div>
         {desc && <div className="ch-desc">{desc}</div>}
       </div>
-      <span className="check-mark" style={multi ? undefined : { borderRadius: 999 }}>
+      <span className="check-mark" style={multi ? undefined : { borderRadius: 'var(--r-pill)' }}>
         <Icon name="check" size={14} stroke={3} />
       </span>
     </button>

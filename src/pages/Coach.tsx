@@ -10,6 +10,7 @@ import { useStore } from '../store/useStore';
 import type { Goal } from '../types';
 import { useBack } from '../lib/useBack';
 import { SkeletonRows } from '../components/States';
+import { BackButton } from '../components/ui/BackButton';
 
 export interface ClientRow {
   id: string;
@@ -72,9 +73,7 @@ export default function Coach() {
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
       </div>
       <div className="page-head">
         <div className="stack gap-4">
@@ -95,7 +94,7 @@ export default function Coach() {
             <button
               className="mono"
               onClick={copy}
-              style={{ fontSize: 40, fontWeight: 700, letterSpacing: '0.25em', textAlign: 'center', padding: '8px 0', color: 'var(--text)' }}
+              style={{ fontSize: 'var(--fs-4xl)', fontWeight: 700, letterSpacing: '0.25em', textAlign: 'center', padding: '8px 0', color: 'var(--text)' }}
               aria-label="Kodni ulashish"
             >
               {invite.code}
@@ -148,8 +147,8 @@ export default function Coach() {
               const idle = c.lastWorkout ? Math.floor((now - new Date(c.lastWorkout).getTime()) / 86400000) : null;
               const warn = idle === null || idle >= 5;
               return (
-                <Link key={c.id} to={`/coach/${c.id}`} className="row gap-12" style={{ padding: '14px 16px', borderBottom: i < clients.length - 1 ? '1px solid var(--line)' : 0, color: 'inherit' }}>
-                  <span style={{ width: 44, height: 44, borderRadius: 14, background: 'var(--surface-3)', display: 'grid', placeItems: 'center', fontWeight: 800, flexShrink: 0 }}>
+                <Link key={c.id} to={`/coach/${c.id}`} className="row gap-12" style={{ padding: '16px 16px', borderBottom: i < clients.length - 1 ? '1px solid var(--line)' : 0, color: 'inherit' }}>
+                  <span style={{ width: 44, height: 44, borderRadius: 'var(--r-md)', background: 'var(--surface-3)', display: 'grid', placeItems: 'center', fontWeight: 800, flexShrink: 0 }}>
                     {(c.name || '?')[0].toUpperCase()}
                   </span>
                   <div className="grow" style={{ minWidth: 0 }}>

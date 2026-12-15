@@ -164,7 +164,7 @@ function Registered() {
       <div className="row gap-12">
         <span className="avatar">{(cloud.name || 'G')[0].toUpperCase()}</span>
         <div className="grow" style={{ minWidth: 0 }}>
-          <h1 className="title ellipsis">{cloud.name || 'Akkaunt'}</h1>
+          <h1 className="display ellipsis">{cloud.name || 'Akkaunt'}</h1>
           <p className="small muted num">{cloud.phone ? fmtPhone(cloud.phone) : 'Telegram orqali'}</p>
         </div>
       </div>
@@ -188,7 +188,7 @@ function Registered() {
           <span className="row gap-8 strong">
             <Icon name="refresh" size={18} /> Bulutga saqlash
           </span>
-          <span className="small" style={{ color: sync.status === 'error' ? 'var(--danger)' : sync.status === 'syncing' ? 'var(--blue-2)' : 'var(--green)' }} role="status">
+          <span className="small" style={{ color: sync.status === 'error' ? 'var(--danger)' : sync.status === 'syncing' ? 'var(--accent)' : 'var(--accent)' }} role="status">
             {sync.status === 'syncing' ? 'Sinxronlanmoqda...' : sync.status === 'error' ? 'Ulanmadi' : sync.lastSyncAt ? `${timeAgo(sync.lastSyncAt)} saqlandi` : 'Kutilmoqda'}
           </span>
         </div>

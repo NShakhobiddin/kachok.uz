@@ -32,7 +32,7 @@ export function SplitBuilder({ value, onChange, trainingDays, sessionMin }: { va
     <div className="stack gap-12">
       <div className="stack gap-6">
         <span className="tiny strong muted">Tayyor variantlar</span>
-        <div className="hscroll" style={{ gap: 6 }}>
+        <div className="hscroll" style={{ gap: 8 }}>
           {presets.map((pr) => (
             <button key={pr.name} className={`chip sm ${same(pr.days, value) ? 'on' : ''}`} onClick={() => onChange(pr.days.map((d) => [...d]))}>
               {pr.name}
@@ -42,7 +42,7 @@ export function SplitBuilder({ value, onChange, trainingDays, sessionMin }: { va
       </div>
 
       {value.map((groups, i) => (
-        <div key={i} className="card stack gap-8" style={{ padding: 14 }}>
+        <div key={i} className="card stack gap-8" style={{ padding: 16 }}>
           <div className="row between gap-8">
             <span className="strong">
               {i + 1}-kun{wd ? ` · ${DAYS[wd[i]]}` : ''}
@@ -51,7 +51,7 @@ export function SplitBuilder({ value, onChange, trainingDays, sessionMin }: { va
               {groups.length ? splitDayTitle(groups) : 'mushak tanlang'}
             </span>
           </div>
-          <div className="row wrap" style={{ gap: 6 }} role="group" aria-label={`${i + 1}-kun mushaklari`}>
+          <div className="row wrap" style={{ gap: 8 }} role="group" aria-label={`${i + 1}-kun mushaklari`}>
             {GROUP_ORDER.map((g) => {
               const on = groups.includes(g);
               return (

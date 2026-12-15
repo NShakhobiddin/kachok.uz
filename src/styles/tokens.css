@@ -13,7 +13,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2') format('woff2-variations');
+  font-stretch: 62% 125%;
+  /* sarlavha shrifti bilan bitta fayl (wdth) — ikki marta yuklanmaydi */
+  src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
   unicode-range: U+2018, U+02BB;
 }
 
@@ -22,11 +24,12 @@
 
   --bg: #0b0b0c;
   --bg-2: #111113;
-  --surface: #151517;
-  --surface-2: #1d1d20;
-  --surface-3: #27272b;
-  --line: #26262a;
-  --line-2: #35353b;
+  /* sirt qadamlari fondan aniqroq ajralsin (karta, ichki element, bosilgan holat) */
+  --surface: #17171a;
+  --surface-2: #202024;
+  --surface-3: #2a2a2f;
+  --line: #2c2c31;
+  --line-2: #3b3b42;
 
   --text: #f3f2ec;
   --text-2: #aeada5;
@@ -38,17 +41,36 @@
   --accent-ink: #11150a;
   --accent-soft: rgba(212, 250, 80, 0.12);
   --accent-line: rgba(212, 250, 80, 0.34);
-  --blue: var(--accent);
-  --blue-2: var(--accent);
-  --blue-ink: #3a4419;
-  --blue-soft: var(--accent-soft);
+  --accent-deep: #3a4419; /* o'tgan haftalar ustuni */
+  --accent-shade: #8aa62a; /* lime gradiyentining boshi */
+  --tint-accent: #1b1e12; /* lime ohangli to'q fon (karta, rasm o'rni) */
   --red: #ff5a4c;
   --red-soft: rgba(255, 90, 76, 0.14);
   --yellow: #ffb547;
   --yellow-soft: rgba(255, 181, 71, 0.14);
-  --green: var(--accent);
-  --green-soft: var(--accent-soft);
   --danger: #ff5a4c;
+
+  /* ma'noli ranglar — har biri bitta vazifa uchun */
+  --water: #5ab4ff; /* suv */
+  --water-soft: rgba(90, 180, 255, 0.14);
+  --calm: #c9a7ff; /* dam olish, yengil kun */
+  --calm-ink: #1b1030;
+  --tint-calm: #1a1621;
+  --good: #9fe08a; /* foydali, yengil, yaxshi natija */
+  --warn: #ff9a62; /* og'ir, ehtiyot bo'ling */
+  --record: var(--yellow); /* rekord — doim kubok ikonkasi bilan */
+  --avatar-pink: #ffb3c7;
+
+  /* video va rasm sahnasi */
+  --media: #0e0e10;
+  --media-light: #eeeeec;
+  --media-light-ink: #3a3a3c;
+
+  /* Tanlangan holat (bittasini tanlash: tab, segment, chip, variant, karta) — butun ilovada oq.
+     Lime faqat: asosiy tugma, pastki panelda faol bo'lim, mushak yoritishi (va bajarildi/yoqilgan belgilari). */
+  --sel-bg: var(--text);
+  --sel-ink: var(--bg);
+  --ctl-h: 44px;
 
   --plate-red: #e5392e;
   --plate-red-dark: #9e1e17;
@@ -125,17 +147,46 @@
   --font-body: 'Uz Tutuq', 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Uz Tutuq', 'Archivo Variable', 'Arial', sans-serif;
 
-  --r-sm: 12px;
+  /* shrift shkalasi — faqat shu qiymatlar (iOS uslubidagi qadamlar). Eng kichigi 12 px. */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 15px;
+  --fs-md: 17px;
+  --fs-lg: 20px;
+  --fs-xl: 24px;
+  --fs-2xl: 28px; /* ichki sahifa sarlavhasi */
+  --fs-3xl: 34px; /* asosiy bo'lim sarlavhasi (Bugun, Mashqlar, Ovqat, Natija) */
+  --fs-4xl: 44px;
+  --fs-5xl: 60px;
+  --fs-poster: 96px; /* bitta ulkan raqam (ro'yxatdan o'tishdagi tanlov) */
+
+  /* burchak radiusi: 10 · 16 · 20 · 28 · kapsula (--r-xs faqat 12 px dan past chiziq va nuqtalar uchun) */
+  --r-xs: 6px;
+  --r-sm: 10px;
   --r-md: 16px;
-  --r-lg: 24px;
-  --r-xl: 32px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* bo'shliq: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 48 (0–2 px — faqat nozik tekislash) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
 
   --pad: 16px;
   --tabbar-h: 84px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 
-  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  /* soya: 3 daraja — 1 kichik (tugma, belgi), 2 karta va suzuvchi panel, 3 varaq va oyna */
+  --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --shadow-3: 0 16px 40px -16px rgba(0, 0, 0, 0.9);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

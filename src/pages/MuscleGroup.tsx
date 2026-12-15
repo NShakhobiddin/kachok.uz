@@ -23,6 +23,7 @@ import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
 import type { Exercise } from '../types';
 import '../styles/body-groups.css';
+import { BackButton } from '../components/ui/BackButton';
 
 const PAGE = 30;
 const LEVEL = ['', 'Oson', 'O‘rta', 'Murakkab'];
@@ -40,9 +41,7 @@ function Head({ title, sub, right, fallback }: { title: string; sub?: string; ri
   const back = useBack(fallback);
   return (
     <header className="mg-head">
-      <button className="icon-btn filled" onClick={back} aria-label="Orqaga">
-        <Icon name="left" />
-      </button>
+      <BackButton onClick={back} />
       <div className="mg-title">
         <h1 className="display">{title}</h1>
         {sub && <span className="small muted num">{sub}</span>}

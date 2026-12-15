@@ -1,17 +1,15 @@
-import { Icon } from '../components/ui/Icon';
 import { SOURCES } from '../data/sources';
 import { useBack } from '../lib/useBack';
+import { BackButton } from '../components/ui/BackButton';
 
 export default function Sources() {
   const back = useBack();
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
       </div>
-      <h1 className="display display-l">Ilmiy manbalar</h1>
+      <h1 className="display">Ilmiy manbalar</h1>
       <p className="muted mt-8">
         GYMbos’dagi har bir tavsiya — xalqaro tashkilotlar pozitsiyasi (ACSM, ISSN, JSST/WHO, EFSA) yoki meta-tahlillarga asoslangan. Har bir manba mualliflari, jurnali va DOI raqami bilan
         tekshirilgan.

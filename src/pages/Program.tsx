@@ -83,8 +83,8 @@ export default function ProgramPage() {
           {days.map((d, i) => {
             const shown = thisWeek.get(d.id) ?? d;
             return (
-              <div key={d.id} className="row gap-8" style={{ padding: '6px 6px 6px 12px', borderBottom: i < days.length - 1 ? '1px solid var(--line)' : 0 }}>
-                <Link to={`/plan?tab=hafta&day=${movedTo.get(d.id) ?? d.weekday}`} className="row gap-12 grow" style={{ color: 'inherit', minWidth: 0, padding: '6px 0' }}>
+              <div key={d.id} className="row gap-8" style={{ padding: '8px 8px 8px 12px', borderBottom: i < days.length - 1 ? '1px solid var(--line)' : 0 }}>
+                <Link to={`/plan?tab=hafta&day=${movedTo.get(d.id) ?? d.weekday}`} className="row gap-12 grow" style={{ color: 'inherit', minWidth: 0, padding: '8px 0' }}>
                   <span className="pill-num">{DAYS_SHORT[d.weekday]}</span>
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span className="strong" style={{ display: 'block' }}>
@@ -360,7 +360,7 @@ function KeyLifts({ program, profile, meso }: { program: Program; profile: Profi
         Keyingi mashg‘ulotda
       </span>
       {rows.map((r) => (
-        <Link key={r.id} to={`/exercise/${r.id}`} className="row between gap-12 small" style={{ color: 'inherit', padding: '9px 0', borderTop: '1px solid var(--line)' }}>
+        <Link key={r.id} to={`/exercise/${r.id}`} className="row between gap-12 small" style={{ color: 'inherit', padding: '8px 0', borderTop: '1px solid var(--line)' }}>
           <span className="strong">{r.name}</span>
           <span className="num" style={{ textAlign: 'right' }}>
             <b>{r.text}</b>
@@ -490,7 +490,7 @@ function MethodSheet({ open, onClose, profile, current }: { open: boolean; onClo
       <h3 className="title">Dastur uslubi</h3>
       <p className="small muted mt-4">
         Har biri sport ilmida sinalgan metodika. Tanlasangiz, dastur shu uslubda qayta tuziladi — mashg‘ulot tarixi saqlanadi.{' '}
-        <Link to="/lesson/periodization" className="strong" style={{ color: 'var(--blue-2)' }}>
+        <Link to="/lesson/periodization" className="strong" style={{ color: 'var(--accent)' }}>
           Qaysi biri sizga?
         </Link>
       </p>
@@ -510,7 +510,7 @@ function MethodSheet({ open, onClose, profile, current }: { open: boolean; onClo
               <span className="row between gap-8">
                 <b>{info.name}</b>
                 {m === current && (
-                  <span className="tiny strong" style={{ color: 'var(--blue-2)' }}>
+                  <span className="tiny strong" style={{ color: 'var(--accent)' }}>
                     joriy
                   </span>
                 )}

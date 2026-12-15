@@ -52,7 +52,7 @@ export const GI: Record<string, GiInfo> = {
 export type GiLevel = 'low' | 'mid' | 'high';
 export const giLevel = (gi: number): GiLevel => (gi <= 55 ? 'low' : gi < 70 ? 'mid' : 'high');
 export const GI_LABEL: Record<GiLevel, string> = { low: 'past', mid: 'o‘rta', high: 'yuqori' };
-export const GI_COLOR: Record<GiLevel, string> = { low: 'var(--green)', mid: 'var(--yellow)', high: 'var(--red)' };
+export const GI_COLOR: Record<GiLevel, string> = { low: 'var(--accent)', mid: 'var(--yellow)', high: 'var(--red)' };
 
 /** 100 g da uglevod shundan kam bo‘lsa — GI amalda ahamiyatsiz (go‘sht, tuxum, yog‘, ko‘p sut mahsulotlari) */
 export const LOW_CARB = 5;

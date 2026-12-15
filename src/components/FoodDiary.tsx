@@ -336,7 +336,7 @@ function PortionStep({
       <div className="card tight row between">
         <span className="stack" style={{ gap: 2 }}>
           <span className="tiny muted">{label}</span>
-          <span className="num" style={{ fontSize: 28, fontWeight: 800 }}>
+          <span className="num" style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800 }}>
             {v.kcal} <span className="small muted">kkal</span>
           </span>
         </span>
@@ -391,7 +391,7 @@ export function TdeeCard({ est, on, setOn }: { est: TdeeEstimate; on: boolean; s
       <div className="row between gap-12">
         <div className="stack" style={{ gap: 2 }}>
           <span className="eyebrow">Haqiqiy sarfingiz (TDEE)</span>
-          <span className="num" style={{ fontSize: 30, fontWeight: 800 }}>
+          <span className="num" style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800 }}>
             {ready ? est.tdee : '—'} <span className="small muted">kkal/kun</span>
           </span>
         </div>
@@ -421,7 +421,7 @@ export function TdeeCard({ est, on, setOn }: { est: TdeeEstimate; on: boolean; s
       </div>
       <Note label="Qanday hisoblanadi">
         Energiya balansi: sarf = iste’mol − 7700 × vazn o‘zgarishi (Hall 2008). Baho har hafta silliq yangilanadi (±150 kkal dan oshmaydi), kun bo‘yi chala yozilgan kunlar hisobga olinmaydi.{' '}
-        <Link to="/lesson/tdee-body" className="strong" style={{ color: 'var(--blue-2)' }}>
+        <Link to="/lesson/tdee-body" className="strong" style={{ color: 'var(--accent)' }}>
           Batafsil
         </Link>
       </Note>

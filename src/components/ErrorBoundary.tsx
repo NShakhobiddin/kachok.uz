@@ -55,7 +55,7 @@ function ChunkFallback() {
   }, []);
   return (
     <div className="page no-tab" role="alert" style={{ paddingTop: 'calc(var(--safe-t, 0px) + 48px)', maxWidth: 480, margin: '0 auto' }}>
-      <h1 className="display display-m">{online ? 'Bo‘lim ochilmadi' : 'Internet kerak'}</h1>
+      <h1 className="display">{online ? 'Bo‘lim ochilmadi' : 'Internet kerak'}</h1>
       <p className="muted mt-8">
         {online
           ? 'Ilovaning yangi versiyasi chiqqan bo‘lishi mumkin. Qayta yuklang — ma’lumotlaringiz joyida.'
@@ -121,7 +121,7 @@ function Fallback({ error }: { error: Error }) {
   };
   return (
     <div className="page no-tab" role="alert" style={{ paddingTop: 'calc(var(--safe-t, 0px) + 48px)', maxWidth: 480, margin: '0 auto' }}>
-      <h1 className="display display-m">Nimadir noto‘g‘ri ketdi</h1>
+      <h1 className="display">Nimadir noto‘g‘ri ketdi</h1>
       <p className="muted mt-8">Ilovada xatolik yuz berdi. Ma’lumotlaringiz qurilmada saqlangan — avval qayta yuklab ko‘ring.</p>
       <div className="stack gap-8 mt-24">
         <button className="btn btn-primary btn-block" onClick={reload}>

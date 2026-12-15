@@ -22,6 +22,7 @@ import { CAT_INFO, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, copyOfRoutin
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
 import type { Exercise, MyRoutine, PlannedExercise } from '../types';
+import { BackButton } from '../components/ui/BackButton';
 
 /** Haftalik tayyor dasturlar. Avvalgi bo'limlar (uyda, sog'liq, cho'zilish) «To‘plamlar»ga ko'chgan — eski havolalar o'sha yerga yo'naltiriladi */
 export default function Routines() {
@@ -32,9 +33,7 @@ export default function Routines() {
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
         <span className="eyebrow">Haftalik reja</span>
       </div>
       <h1 className="display">Tayyor dasturlar</h1>
@@ -193,13 +192,11 @@ function PresetView({ r }: { r: Routine }) {
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
         <span className="eyebrow">{CAT_INFO[r.kind].title}</span>
       </div>
       <SetMap exercises={rows.map((x) => x.ex)} height={200} className="set-map set-map-l" />
-      <h1 className="display display-l">{r.title}</h1>
+      <h1 className="display">{r.title}</h1>
       <p className="muted mt-8">{r.about}</p>
       <div className="row wrap gap-6 mt-12">
         <span className="tag num">
@@ -380,9 +377,7 @@ function MyView({ m }: { m: MyRoutine }) {
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
         <span className="eyebrow grow">Mening to‘plamim</span>
         <button className="icon-btn" onClick={() => (setName(m.title), setRenaming(true))} aria-label="Nomini o‘zgartirish">
           <Icon name="edit" size={20} />
@@ -392,7 +387,7 @@ function MyView({ m }: { m: MyRoutine }) {
         </button>
       </div>
       {items.length > 0 && <SetMap exercises={items.map((x) => x.ex)} height={200} className="set-map set-map-l" />}
-      <h1 className="display display-l">{m.title}</h1>
+      <h1 className="display">{m.title}</h1>
       <div className="row wrap gap-6 mt-12">
         {items.length > 0 && (
           <span className="tag num">

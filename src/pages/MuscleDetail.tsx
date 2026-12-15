@@ -12,6 +12,7 @@ import { isM3, M3_INFO } from '../data/muscles3d';
 import { heatColor } from '../engine/activation';
 import { useBack } from '../lib/useBack';
 import { NotFound } from '../components/NotFound';
+import { BackButton } from '../components/ui/BackButton';
 
 export default function MuscleDetail() {
   const { key = '' } = useParams();
@@ -32,12 +33,10 @@ export default function MuscleDetail() {
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
         <span className="eyebrow">Mushaklar atlasi · {region}</span>
       </div>
-      <h1 className="display display-l">{info.name}</h1>
+      <h1 className="display">{info.name}</h1>
       <p className="small muted mt-8">
         <i>{info.latin}</i>
       </p>

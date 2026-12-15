@@ -8,6 +8,7 @@ import { fmtDate } from '../lib/date';
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
 import { telegram } from '../lib/telegram';
+import { BackButton } from '../components/ui/BackButton';
 
 interface Plan {
   id: string;
@@ -82,9 +83,7 @@ export default function Premium() {
   return (
     <div className="page">
       <div className="back-bar">
-        <button className="icon-btn" onClick={back} aria-label="Orqaga">
-          <Icon name="left" />
-        </button>
+        <BackButton onClick={back} />
       </div>
       <span className="eyebrow" style={{ color: 'var(--yellow)' }}>
         GYMbos Pro
@@ -118,7 +117,7 @@ export default function Premium() {
         <div className="stack gap-6 mt-8">
           {FREE.map((f) => (
             <div key={f} className="row gap-8 small muted">
-              <Icon name="check" size={14} style={{ color: 'var(--green)' }} /> {f}
+              <Icon name="check" size={14} style={{ color: 'var(--accent)' }} /> {f}
             </div>
           ))}
         </div>
@@ -148,7 +147,7 @@ export default function Premium() {
                   <div className="ch-title row gap-8">
                     {p.name}
                     {save > 0 && (
-                      <span className="tag" style={{ color: 'var(--green)' }}>
+                      <span className="tag" style={{ color: 'var(--accent)' }}>
                         −{save}%
                       </span>
                     )}

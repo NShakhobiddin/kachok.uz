@@ -21,6 +21,7 @@ import { hasEquipment } from '../engine/program';
 import { personalSafety } from '../engine/safety';
 import { useStore } from '../store/useStore';
 import type { MuscleId } from '../types';
+import { BackButton } from '../components/ui/BackButton';
 
 const AREAS: { k: string; label: string; muscles: MuscleId[] }[] = [
   { k: 'all', label: 'Hammasi', muscles: [] },
@@ -60,9 +61,7 @@ export default function Library() {
     return (
       <div className="page">
         <header className="mg-head">
-          <button className="icon-btn filled" onClick={back} aria-label="Orqaga">
-            <Icon name="left" />
-          </button>
+          <BackButton onClick={back} />
           <div className="mg-title">
             <h1 className="display">{view === 'exercises' ? 'Barcha mashqlar' : 'Mushaklar atlasi'}</h1>
           </div>
@@ -76,7 +75,7 @@ export default function Library() {
   return (
     <div className="page">
       <div className="page-head" style={{ alignItems: 'center' }}>
-        <h1 className="display">Mashqlar</h1>
+        <h1 className="display display-root">Mashqlar</h1>
         <button className="icon-btn filled" onClick={() => nav({ search: '?tab=exercises' }, { state: { focus: true } })} aria-label="Mashq qidirish">
           <Icon name="search" />
         </button>
@@ -301,7 +300,7 @@ function Lessons() {
           </div>
         </div>
         <div style={{ width: 90 }} className="progress">
-          <i style={{ width: `${(done.length / LESSONS.length) * 100}%`, background: 'var(--green)' }} />
+          <i style={{ width: `${(done.length / LESSONS.length) * 100}%`, background: 'var(--accent)' }} />
         </div>
       </div>
       {cats.map((c) => (
@@ -320,7 +319,7 @@ function Lessons() {
                     {l.slides.length} slayd · {l.minutes} daq · {l.summary}
                   </div>
                 </div>
-                {isDone ? <Icon name="check" size={20} style={{ color: 'var(--green)' }} /> : <Icon name="play" size={16} style={{ color: 'var(--text-3)' }} />}
+                {isDone ? <Icon name="check" size={20} style={{ color: 'var(--accent)' }} /> : <Icon name="play" size={16} style={{ color: 'var(--text-3)' }} />}
               </Link>
             );
           })}

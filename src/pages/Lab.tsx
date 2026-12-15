@@ -77,9 +77,9 @@ export default function Lab() {
     return (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, padding: 8, background: 'var(--bg)' }}>
         {SCENES.map((id) => (
-          <div key={id} style={{ background: 'var(--stage)', borderRadius: 10, padding: 4 }}>
+          <div key={id} style={{ background: 'var(--stage)', borderRadius: 'var(--r-sm)', padding: 4 }}>
             <div style={{ color: '#fff', font: '12px monospace' }}>{id}</div>
-            <div className="stage" style={{ aspectRatio: '320 / 230', padding: 6 }}>
+            <div className="stage" style={{ aspectRatio: '320 / 230', padding: 8 }}>
               <Scene id={id} />
             </div>
           </div>
@@ -96,7 +96,7 @@ export default function Lab() {
           let acc = 0;
           const ts = spec.frames.map((f) => ((acc += f.dur), acc - f.dur + 1));
           return (
-            <div key={name} style={{ background: 'var(--stage)', borderRadius: 10, padding: 4, gridColumn: '1 / -1' }}>
+            <div key={name} style={{ background: 'var(--stage)', borderRadius: 'var(--r-sm)', padding: 4, gridColumn: '1 / -1' }}>
               <div style={{ color: '#fff', font: '12px monospace' }}>{name}</div>
               <div style={{ display: 'flex' }}>
                 {ts.map((t, i) => (
@@ -108,7 +108,7 @@ export default function Lab() {
         }
         const [t0, t1] = poseTimes(spec);
         return (
-          <div key={name} style={{ background: 'var(--stage)', borderRadius: 10, padding: 4 }}>
+          <div key={name} style={{ background: 'var(--stage)', borderRadius: 'var(--r-sm)', padding: 4 }}>
             <div style={{ color: '#fff', font: '12px monospace' }}>{name}</div>
             <div style={{ display: 'flex' }}>
               <Figure spec={spec} primary={prim} at={t0} className="lab-fig" />

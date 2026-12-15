@@ -50,7 +50,7 @@
 }
 /* tanlangan doira tugma (masalan, tahrirlash yoqilgan) — lime qirra */
 .dv-cb.on {
-  box-shadow: var(--glass-rim), inset 0 0 0 1.5px var(--accent-line), var(--glass-drop);
+  box-shadow: var(--glass-rim), inset 0 0 0 2px var(--accent-line), var(--glass-drop);
 }
 
 /* Pastki menyu: kattaroq oyna — ostidan aylanayotgan kontent xira ko'rinadi.
@@ -135,7 +135,7 @@ html.lite :is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-
   background: var(--glass-sheen), var(--surface-2);
 }
 html.lite .tabbar {
-  background: var(--glass-sheen), #1c1c1f;
+  background: var(--glass-sheen), var(--surface-2);
 }
 html.lite .sheet {
   background: var(--glass-sheen), var(--surface);

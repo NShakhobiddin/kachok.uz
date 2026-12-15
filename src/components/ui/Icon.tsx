@@ -77,24 +77,33 @@ const P: Record<string, string> = {
 
 export type IconName = keyof typeof P;
 
-export function Icon({ name, size = 22, stroke = 2, className, style }: { name: IconName | string; size?: number; stroke?: number; className?: string; style?: React.CSSProperties }) {
+/** Ikonka o‘lchami faqat 16 / 20 / 24 px (28 dan kattasi — bezak, o‘zgarmaydi); chiziq har qanday o‘lchamda 2 px. */
+export function iconSize(n: number) {
+  if (n >= 28) return n;
+  if (n <= 17) return 16;
+  if (n <= 22) return 20;
+  return 24;
+}
+
+export function Icon({ name, size = 20, className, style }: { name: IconName | string; size?: number; stroke?: number; className?: string; style?: React.CSSProperties }) {
   const d = P[name] ?? P.info;
   const filled = name === 'play' || name === 'pause';
+  const px = iconSize(size);
   return (
     <svg
-      width={size}
-      height={size}
+      width={px}
+      height={px}
       viewBox="0 0 24 24"
       fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
-      strokeWidth={stroke}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
       style={style}
       aria-hidden="true"
     >
-      <path d={d} />
+      <path d={d} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

@@ -17,6 +17,22 @@ const commit = (() => {
   }
 })();
 
+// asosiy shriftlar (matn — Manrope, sarlavha — Archivo kenglik o'qi bilan) HTML bilan birga yuklana boshlasin:
+// nomida hash bor, shuning uchun yig'ilgan fayllardan topib <link rel="preload"> qo'shiladi
+const FONT_PRELOAD = [/manrope-latin-wght-normal-[\w-]+\.woff2$/, /archivo-latin-wdth-normal-[\w-]+\.woff2$/];
+const preloadFonts = {
+  name: 'kachok-preload-fonts',
+  transformIndexHtml: {
+    order: 'post' as const,
+    handler(_html: string, ctx: { bundle?: Record<string, unknown> }) {
+      if (!ctx.bundle) return [];
+      return Object.keys(ctx.bundle)
+        .filter((f) => FONT_PRELOAD.some((re) => re.test(f)))
+        .map((f) => ({ tag: 'link', attrs: { rel: 'preload', href: `${base}${f}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' as const }));
+    },
+  },
+};
+
 export default defineConfig({
   base,
   define: {
@@ -25,6 +41,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    preloadFonts,
     !artifact &&
     VitePWA({
       registerType: 'autoUpdate',

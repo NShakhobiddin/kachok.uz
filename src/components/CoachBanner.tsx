@@ -46,7 +46,7 @@ export function CoachBanner() {
             <div className="row gap-16 mt-8">
               <button
                 className="small strong"
-                style={{ color: 'var(--blue-2)' }}
+                style={{ color: 'var(--accent)' }}
                 onClick={() => {
                   ackProgram(newProgram.at);
                   nav('/program');

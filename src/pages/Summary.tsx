@@ -218,7 +218,10 @@ export default function Summary() {
 
       {prs.length > 0 && (
         <section className="yk-card yk-list">
-          <b>{prs.length > 1 ? `${prs.length} ta yangi rekord` : 'Yangi rekord'}</b>
+          <b className="pr-mark">
+            <Icon name="trophy" size={20} />
+            {prs.length > 1 ? `${prs.length} ta yangi rekord` : 'Yangi rekord'}
+          </b>
           {prs.map((p, i) => (
             <div key={i} className="yk-row yk-pr">
               <span>

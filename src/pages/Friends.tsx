@@ -91,7 +91,7 @@ export default function Friends() {
 function Shell({ children, action, intro }: { children: React.ReactNode; action?: React.ReactNode; intro?: boolean }) {
   return (
     <div className="page">
-      <PageBack label="Natija" fallback="/progress" />
+      <PageBack fallback="/progress" />
       <div className="page-head row between">
         <h1 className="display">Do‘stlar</h1>
         {action}
@@ -667,14 +667,16 @@ function FriendSheet({ friend, posts, onClose, onReact, onRemove }: { friend: Fr
               <b className="num">{fmtDuration(week.reduce((s, p) => s + parseMinutes(p.data.stats.find(([k]) => k === 'Vaqt')?.[1]), 0))}</b>
             </div>
             <div>
-              <span>Rekordlar</span>
-              <b className="num">{prs.length}</b>
+              <span className="pr-mark">
+                <Icon name="trophy" size={16} /> Rekordlar
+              </span>
+              <b className="num" style={{ color: 'var(--record)' }}>{prs.length}</b>
             </div>
           </div>
           {prs.length > 0 && (
-            <div className="card flush" style={{ padding: '0 14px' }}>
+            <div className="card flush" style={{ padding: '0 16px' }}>
               {prs.map(({ p, m }) => (
-                <div key={p.id} className="row between gap-8 small" style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}>
+                <div key={p.id} className="row between gap-8 small" style={{ padding: '12px 0', borderTop: '1px solid var(--line)' }}>
                   <span className="stack" style={{ gap: 0, minWidth: 0 }}>
                     <b className="ellipsis">{m!.kind === 'pr' ? m!.name : ''}</b>
                     <span className="tiny muted">{ago(p.created_at)}</span>

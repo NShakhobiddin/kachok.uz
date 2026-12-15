@@ -101,7 +101,7 @@ export function MealIdeasCard({ np, onAll }: { np: NutritionPlan; onAll?: () => 
         ))}
       </div>
       {onAll && (
-        <button className="small strong row gap-6" style={{ color: 'var(--blue-2)', alignSelf: 'flex-start', minHeight: 36 }} onClick={onAll}>
+        <button className="small strong row gap-6" style={{ color: 'var(--accent)', alignSelf: 'flex-start', minHeight: 36 }} onClick={onAll}>
           Barcha retseptlar <Icon name="right" size={14} />
         </button>
       )}
@@ -148,7 +148,7 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
       <div className="card tight row between">
         <span className="stack" style={{ gap: 2 }}>
           <span className="tiny muted">{fmtQty(portion)} porsiya</span>
-          <span className="num" style={{ fontSize: 28, fontWeight: 800 }}>
+          <span className="num" style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800 }}>
             {v.kcal} <span className="small muted">kkal</span>
           </span>
         </span>
@@ -163,7 +163,7 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
       <section className="stack gap-8">
         <div className="row between gap-8" style={{ flexWrap: 'wrap' }}>
           <b>Masalliqlar</b>
-          <div className="row" style={{ gap: 10 }} role="radiogroup" aria-label="Necha kishiga">
+          <div className="row" style={{ gap: 8 }} role="radiogroup" aria-label="Necha kishiga">
             {PEOPLE.map((n) => (
               <button key={n} role="radio" aria-checked={people === n} className={`chip sm ${people === n ? 'on' : ''}`} style={{ minWidth: 36, justifyContent: 'center', padding: '0 8px' }} onClick={() => setPeople(n)}>
                 {n}
@@ -177,7 +177,7 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
             // bir kishiga — tanlangan porsiya miqdorida (1¼ porsiya — masalliq ham 1¼ barobar)
             const l = ingredientLine(i, people === 1 ? portion : people);
             return (
-              <div key={k} className="row between gap-12 small" style={{ padding: '7px 0', borderTop: '1px solid var(--line)' }}>
+              <div key={k} className="row between gap-12 small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
                 <span className={l.amount ? '' : 'muted'}>{l.name}</span>
                 <span className="strong num" style={{ flex: 'none' }}>
                   {l.amount}
