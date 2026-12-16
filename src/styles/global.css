@@ -86,7 +86,6 @@ p {
 .display {
   font-family: var(--font-display);
   font-weight: 800;
-  font-stretch: 112%;
   letter-spacing: -0.025em;
   line-height: 0.98;
 }
@@ -120,14 +119,12 @@ h1.display-root {
 .poster {
   font-family: var(--font-display);
   font-weight: 800;
-  font-stretch: 125%;
   letter-spacing: -0.055em;
   line-height: 0.8;
   font-variant-numeric: lining-nums;
 }
 .eyebrow {
   font-family: var(--font-display);
-  font-stretch: 106%;
   font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -137,7 +134,7 @@ h1.display-root {
 .stat-val small {
   font-family: var(--font-body);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
   color: var(--text-2);
 }
@@ -152,7 +149,6 @@ h1.display-root {
 }
 .title {
   font-family: var(--font-display);
-  font-stretch: 106%;
   font-size: var(--fs-lg);
   font-weight: 800;
   letter-spacing: -0.015em;
@@ -160,7 +156,7 @@ h1.display-root {
 }
 .subtitle {
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 .muted {
@@ -182,7 +178,7 @@ h1.display-root {
   font-variant-numeric: tabular-nums;
 }
 .strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---------- Joylashuv ---------- */
@@ -335,7 +331,7 @@ h1.display-root {
 }
 .sp-title {
   min-width: 0;
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-base);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -385,14 +381,13 @@ h1.display-root {
 }
 .section-head h2 {
   font-family: var(--font-display);
-  font-stretch: 110%;
   font-size: var(--fs-lg);
   font-weight: 800;
   letter-spacing: -0.025em;
 }
 .section-head a {
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .divider {
@@ -411,7 +406,7 @@ h1.display-root {
   height: 54px;
   padding: 0 var(--s-6);
   border-radius: var(--r-pill);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-md);
   transition: transform 0.12s var(--ease-out), background 0.2s, opacity 0.2s;
   user-select: none;
@@ -470,7 +465,6 @@ h1.display-root {
   height: 62px;
   font-size: var(--fs-md);
   font-family: var(--font-display);
-  font-stretch: 112%;
   letter-spacing: -0.01em;
 }
 .btn-secondary {
@@ -633,7 +627,7 @@ h1.display-root {
   box-shadow: inset 0 0 0 1px var(--sel-bg);
 }
 .choice .ch-title {
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-md);
 }
 .choice .ch-desc {
@@ -672,7 +666,7 @@ h1.display-root {
   flex: 1;
   height: var(--ctl-h);
   border-radius: var(--r-pill);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-base);
   color: var(--text-2);
   transition: background 0.15s, color 0.15s;
@@ -752,7 +746,7 @@ h1.display-root {
   border: 0;
   outline: none;
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .stepper .unit {
@@ -822,7 +816,7 @@ h1.display-root {
   gap: var(--s-1);
   color: var(--text-2);
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   transition: color 0.15s, background-color 0.15s;
 }
 /* tanlangan bo'lim — alohida lime kapsula, yozuvi to'q */
@@ -953,7 +947,7 @@ h1.display-root {
   display: inline-grid;
   place-items: center;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   background: var(--surface-2);
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
@@ -1037,7 +1031,6 @@ h1.display-root {
 }
 .set-head {
   font-family: var(--font-display);
-  font-stretch: 110%;
   font-weight: 700;
   font-size: var(--fs-xs);
   letter-spacing: 0.12em;
@@ -1059,7 +1052,6 @@ h1.display-root {
 }
 .set-input {
   font-family: var(--font-display);
-  font-stretch: 112%;
   letter-spacing: -0.02em;
   height: 44px;
   width: 100%;
@@ -1078,7 +1070,7 @@ h1.display-root {
 }
 .set-input::placeholder {
   color: var(--text-3);
-  font-weight: 700;
+  font-weight: 600;
 }
 .set-row.done .set-input {
   background: transparent;
@@ -1150,7 +1142,7 @@ ol.steps li::before {
   background: var(--surface-3);
   color: var(--text-2);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   display: grid;
   place-items: center;
 }
@@ -1171,7 +1163,6 @@ ol.steps li::before {
 /* Tablo raqamlari: vazn va takror — musobaqa tablosidagidek */
 .score {
   font-family: var(--font-display);
-  font-stretch: 125%;
   font-size: var(--fs-5xl);
   font-weight: 800;
   line-height: 0.85;
@@ -1182,7 +1173,7 @@ ol.steps li::before {
   font-size: 0.42em;
   margin-left: var(--s-1);
   color: var(--text-2);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Kuchlanish (RIR) so'rovi dam olish panelida */
@@ -1199,7 +1190,6 @@ ol.steps li::before {
   justify-content: center;
   height: 40px;
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-size: var(--fs-md);
   font-weight: 700;
   color: var(--text);
@@ -1210,7 +1200,7 @@ ol.steps li::before {
 }
 .rir-badge {
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 
@@ -1300,7 +1290,6 @@ ol.steps li::before {
 }
 .meso-col b {
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-size: var(--fs-lg);
   color: var(--text-2);
 }
@@ -1404,7 +1393,7 @@ ol.steps li::before {
   align-items: center;
   justify-content: space-between;
   min-height: 48px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   list-style: none;
 }
@@ -1760,7 +1749,7 @@ ol.steps li::before {
 .pain-scale button {
   height: 42px;
   border-radius: var(--r-sm);
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   background: var(--surface-2);
   border: 2px solid transparent;
@@ -1820,7 +1809,6 @@ ol.steps li::before {
   background: var(--accent);
   color: var(--accent-ink);
   font-family: var(--font-display);
-  font-stretch: 125%;
   font-weight: 800;
   font-size: var(--fs-lg);
   flex: none;
@@ -1864,7 +1852,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .hero-muscle i {
@@ -1893,7 +1881,6 @@ ol.steps li::before {
 }
 .hero-unit {
   font-family: var(--font-display);
-  font-stretch: 110%;
   font-size: var(--fs-sm);
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -1955,7 +1942,7 @@ ol.steps li::before {
   justify-content: center;
   gap: var(--s-1);
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
   transition: background 0.15s, color 0.15s, transform 0.12s;
 }
@@ -2008,21 +1995,19 @@ ol.steps li::before {
   flex: none;
   text-align: center;
   font-family: var(--font-display);
-  font-stretch: 125%;
   font-weight: 800;
   font-size: var(--fs-base);
   color: var(--text-3);
 }
 .ex-name {
   display: block;
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-base);
   line-height: 1.25;
 }
 .ex-meta {
   flex: none;
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-weight: 800;
   font-size: var(--fs-base);
   color: var(--text);
@@ -2042,7 +2027,7 @@ ol.steps li::before {
   padding: var(--s-3) 0;
   border-radius: var(--r-md);
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .wk.today {
@@ -2328,7 +2313,7 @@ ol.steps li::before {
   border: 1px solid var(--line-2);
   font-size: var(--fs-xs);
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .illu-lab {
@@ -2347,7 +2332,6 @@ ol.steps li::before {
 }
 .illu-lab b {
   font-family: var(--font-display);
-  font-stretch: 118%;
   font-weight: 800;
   font-size: var(--fs-base);
   letter-spacing: -0.03em;
@@ -2388,7 +2372,6 @@ ol.steps li::before {
   left: 10px;
   bottom: 8px;
   font-family: var(--font-display);
-  font-stretch: 110%;
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -2400,7 +2383,6 @@ ol.steps li::before {
   left: 12px;
   bottom: 10px;
   font-family: var(--font-display);
-  font-stretch: 110%;
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -2460,7 +2442,7 @@ ol.steps li::before {
 .eq-name {
   font-size: var(--fs-xs);
   overflow-wrap: anywhere;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   min-height: 2.4em;
   display: grid;
@@ -2502,7 +2484,7 @@ ol.steps li::before {
   place-items: center;
   border: 1px solid var(--line-2);
   color: var(--text-3);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-sm);
 }
 .pick-mark.on {
@@ -2571,7 +2553,7 @@ ol.steps li::before {
   gap: 2px;
 }
 .fold-title {
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-base);
 }
 .fold-hint {
@@ -2679,7 +2661,6 @@ ol.steps li::before {
 }
 .illu-leg b {
   font-family: var(--font-display);
-  font-stretch: 118%;
   font-weight: 800;
   font-size: var(--fs-base);
   flex: none;
@@ -2758,7 +2739,7 @@ ol.steps li::before {
   padding: var(--s-1) var(--s-3);
   border-radius: var(--r-pill);
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   background: rgba(11, 11, 12, 0.78);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -2858,7 +2839,7 @@ ol.steps li::before {
   display: grid;
   place-items: center;
   font-size: var(--fs-4xl);
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .sp-prog {
@@ -2877,7 +2858,7 @@ ol.steps li::before {
 /* ---------- Bugun: hafta + tanlangan kun (bitta oynada) ---------- */
 .h-sm {
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 .wk2-strip {
@@ -2899,11 +2880,10 @@ ol.steps li::before {
 }
 .wk2-d {
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 .wk2-n {
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-weight: 800;
   font-size: var(--fs-md);
   color: var(--text-2);
@@ -2987,7 +2967,6 @@ ol.steps li::before {
   min-width: 30px;
   text-align: center;
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-weight: 800;
   font-size: var(--fs-lg);
 }
@@ -3024,7 +3003,7 @@ ol.steps li::before {
 }
 .cta-sub {
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   opacity: 0.65;
   margin-left: var(--s-1);
 }
@@ -3201,7 +3180,7 @@ ol.steps li::before {
   display: grid;
   place-items: center;
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -3235,7 +3214,7 @@ ol.steps li::before {
   border-radius: var(--r-pill);
   border: 1px solid;
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -3304,7 +3283,7 @@ ol.steps li::before {
   background: var(--accent-soft);
   border: 1px solid var(--accent-line);
   color: var(--accent);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-base);
 }
 .say-ic {
@@ -3358,7 +3337,7 @@ ol.steps li::before {
   border-radius: var(--r-pill);
   background: rgba(11, 11, 12, 0.74);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -3391,7 +3370,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2) var(--s-2);
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .h3-meta svg {
@@ -3415,12 +3394,12 @@ ol.steps li::before {
   margin-top: var(--s-2);
   text-align: center;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .link-btn {
   color: var(--accent);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -3450,11 +3429,11 @@ ol.steps li::before {
 .h3-q b {
   margin-top: var(--s-1);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 .h3-q span {
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .h3-ring {
@@ -3497,7 +3476,7 @@ ol.steps li::before {
 }
 .wo-top-mid > b {
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 .wo-dots {
   display: flex;
@@ -3565,7 +3544,7 @@ ol.steps li::before {
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-sm);
   pointer-events: none;
 }
@@ -3590,7 +3569,7 @@ ol.steps li::before {
   gap: var(--s-1);
   margin-top: 2px;
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-2);
   text-align: center;
 }
@@ -3689,7 +3668,7 @@ ol.steps li::before {
 }
 .wo-stepper-v span {
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
   white-space: nowrap;
 }
@@ -3719,7 +3698,6 @@ ol.steps li::before {
 .wo-done-btn {
   height: 72px;
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-size: var(--fs-lg);
   letter-spacing: 0.02em;
 }
@@ -3732,7 +3710,6 @@ ol.steps li::before {
 }
 .hold-n {
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-size: var(--fs-5xl);
   line-height: 1;
   color: var(--accent);
@@ -3772,7 +3749,7 @@ ol.steps li::before {
 .wo-tip b {
   display: block;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
 }
 .wo-tip span span {
@@ -3809,7 +3786,7 @@ ol.steps li::before {
 .wo3-head {
   height: 38px;
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -3862,7 +3839,7 @@ ol.steps li::before {
 .wo3-was {
   min-width: 0;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
   white-space: nowrap;
   overflow: hidden;
@@ -3919,7 +3896,7 @@ ol.steps li::before {
   justify-content: center;
   gap: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 @media (max-width: 360px) {
@@ -3979,7 +3956,7 @@ ol.steps li::before {
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
@@ -4035,7 +4012,7 @@ ol.steps li::before {
   height: var(--ctl-h);
   padding: 0 var(--s-2);
   border-radius: var(--r-pill);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-base);
   color: var(--text-2);
   transition: background 0.15s, color 0.15s;
@@ -4110,7 +4087,6 @@ ol.steps li::before {
 }
 .ix-ring-c b {
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-weight: 800;
   font-size: var(--fs-xl);
   letter-spacing: -0.03em;
@@ -4119,7 +4095,7 @@ ol.steps li::before {
 .ix-ring-c small {
   margin-top: 2px;
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-2);
 }
 .ix-hero-t {
@@ -4150,7 +4126,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-1);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-2);
 }
 .ix-dot i {
@@ -4235,7 +4211,7 @@ ol.steps li::before {
   border-radius: var(--r-md);
   background: var(--water-soft);
   color: var(--water);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-md);
 }
 /* 4 mahal — bitta guruhlangan ro'yxat (alohida kartalar o'rniga), qatorlar orasida ingichka chiziq */
@@ -4283,13 +4259,12 @@ ol.steps li::before {
 .ix-kcal {
   flex: none;
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-weight: 800;
   font-size: var(--fs-base);
 }
 .ix-kcal small {
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .ix-plus {
@@ -4312,7 +4287,6 @@ ol.steps li::before {
 .plate-add {
   height: 58px;
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-size: var(--fs-md);
 }
 .plate-more {
@@ -4375,7 +4349,7 @@ ol.steps li::before {
 }
 .qf-tile span.num {
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .qf-tile.on span.num {
@@ -4405,7 +4379,7 @@ ol.steps li::before {
   border-radius: var(--r-md);
   background: var(--surface-2);
   border: 1px solid transparent;
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-base);
   color: var(--text);
   line-height: 1.15;
@@ -4418,7 +4392,6 @@ ol.steps li::before {
 .qf-add {
   height: 56px;
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-size: var(--fs-md);
 }
 .qf-exact {
@@ -4440,7 +4413,7 @@ ol.steps li::before {
   gap: var(--s-2);
   min-height: 44px;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-2);
 }
 
@@ -4496,7 +4469,6 @@ ol.steps li::before {
 }
 .onb-q {
   font-family: var(--font-display);
-  font-stretch: 106%;
   font-weight: 800;
   font-size: var(--fs-2xl);
   line-height: 1.12;
@@ -4505,7 +4477,7 @@ ol.steps li::before {
 }
 .onb-q em {
   font-style: italic;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent);
 }
 .onb-sub {
@@ -4600,12 +4572,12 @@ ol.steps li::before {
   border: 1px solid var(--accent-line);
   color: var(--text);
   font-size: var(--fs-xl);
-  font-weight: 800;
+  font-weight: 700;
   outline: none;
 }
 .onb-input::placeholder {
   color: var(--text-3);
-  font-weight: 700;
+  font-weight: 600;
 }
 .onb-note {
   margin-top: var(--s-3);
@@ -4613,7 +4585,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .onb-note svg {
@@ -4658,7 +4630,7 @@ ol.steps li::before {
   border-radius: var(--r-pill);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-md);
   color: var(--text);
 }
@@ -4670,10 +4642,10 @@ ol.steps li::before {
 .onb-count {
   margin-top: var(--s-4);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
 }
 .onb-count span {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .onb-big {
@@ -4686,7 +4658,7 @@ ol.steps li::before {
 .onb-big small {
   margin-left: var(--s-2);
   font-size: var(--fs-2xl);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0;
   color: var(--text-2);
 }
@@ -4702,7 +4674,7 @@ ol.steps li::before {
 .onb-seg button {
   height: 52px;
   border-radius: var(--r-pill);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-md);
   color: var(--text);
 }
@@ -4718,7 +4690,7 @@ ol.steps li::before {
 }
 .onb-slider .row > span:first-child {
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .onb-slider b {
@@ -4796,7 +4768,7 @@ ol.steps li::before {
   gap: var(--s-2);
   text-align: center;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .onb-hint svg {
@@ -4856,7 +4828,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-3);
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
   transition: color 0.3s;
 }
 .onb-steps i {
@@ -4933,7 +4905,7 @@ ol.steps li::before {
   justify-content: center;
   gap: var(--s-1);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   text-align: center;
   color: var(--text-2);
@@ -4952,7 +4924,6 @@ ol.steps li::before {
 }
 .fc-h {
   font-family: var(--font-display);
-  font-stretch: 106%;
   font-size: var(--fs-lg);
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -4975,7 +4946,7 @@ ol.steps li::before {
   height: var(--ctl-h);
   padding: 0 var(--s-2);
   border-radius: var(--r-pill);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-base);
   color: var(--text-2);
   transition: background 0.15s, color 0.15s;
@@ -5036,7 +5007,7 @@ ol.steps li::before {
   border-radius: var(--r-pill);
   background: rgba(11, 11, 12, 0.78);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
   display: inline-flex;
   align-items: center;
@@ -5058,7 +5029,7 @@ ol.steps li::before {
 }
 .fc-tx span {
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 /* «+» — rasmning pastki o‘ng burchagida (rasm 16:11, karta kengligiga bog‘liq) */
@@ -5089,7 +5060,7 @@ ol.steps li::before {
   background: var(--bg-2);
   border: 1px solid transparent;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-2);
   text-align: left;
 }
@@ -5107,7 +5078,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
 }
 .weight-tag i {
   width: 8px;
@@ -5142,7 +5113,7 @@ ol.steps li::before {
   background: var(--surface);
   border: 1px solid transparent;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
 }
 .lighter-tip > span:first-child {
   width: 26px;
@@ -5159,7 +5130,7 @@ ol.steps li::before {
 .lighter-tip em {
   flex: none;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--good);
   white-space: nowrap;
 }
@@ -5191,7 +5162,6 @@ ol.steps li::before {
 }
 .cook-tx h3 {
   font-family: var(--font-display);
-  font-stretch: 106%;
   font-size: var(--fs-lg);
   font-weight: 800;
   line-height: 1.12;
@@ -5210,7 +5180,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-1);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
 }
 .cook-facts span.a {
   background: var(--tint-accent);
@@ -5221,7 +5191,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--good);
 }
 .cook-acts {
@@ -5280,14 +5250,13 @@ ol.steps li::before {
   min-width: 78px;
   text-align: center;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
 }
 .eat-btn {
   height: 56px;
   min-width: 0;
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-size: var(--fs-md);
 }
 .eat-meal {
@@ -5297,7 +5266,7 @@ ol.steps li::before {
   gap: var(--s-1);
   min-height: 30px;
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 @media (max-width: 360px) {
@@ -5342,7 +5311,7 @@ ol.steps li::before {
   display: inline-grid;
   place-items: center;
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   font-style: normal;
   color: var(--text-3);
   flex: none;
@@ -5408,7 +5377,7 @@ ol.steps li::before {
   background: var(--surface);
   border: 1px solid transparent;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .nt-rows > div b {
@@ -5434,7 +5403,7 @@ ol.steps li::before {
 }
 .nt-pct span {
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
   line-height: 1.25;
 }
@@ -5564,7 +5533,7 @@ ol.steps li::before {
 .fr-story .lbl {
   margin-top: -4px;
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .fr-story .lbl.on {
@@ -5695,7 +5664,7 @@ ol.steps li::before {
   background: var(--surface-2);
   border: 1px solid transparent;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
 }
 .fr-react button.on {
@@ -5711,7 +5680,7 @@ ol.steps li::before {
   margin-left: auto;
   min-width: 0;
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .fr-board {
@@ -5788,7 +5757,7 @@ ol.steps li::before {
 .fr-stats span {
   display: block;
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .fr-stats b {
@@ -5823,7 +5792,7 @@ ol.steps li::before {
   border: 1px solid transparent;
   text-align: center;
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   color: var(--text-2);
 }
@@ -5938,7 +5907,7 @@ ol.steps li::before {
   background: var(--surface-2);
   border: 1px solid transparent;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
 }
 .h4-ready button.on {
@@ -5973,17 +5942,17 @@ ol.steps li::before {
   background: rgba(0, 0, 0, 0.3);
   color: inherit;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
 }
 .h4-ex-row .tiny {
   flex: none;
   color: var(--text-2);
-  font-weight: 800;
+  font-weight: 700;
 }
 .h4-more {
   min-height: 36px;
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent);
 }
 .h4-move {
@@ -5992,7 +5961,7 @@ ol.steps li::before {
   min-height: 40px;
   margin-top: var(--s-2);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .h4-move b {
@@ -6052,7 +6021,7 @@ ol.steps li::before {
   gap: 2px;
   color: var(--text-2);
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 .h4-days button b {
@@ -6075,7 +6044,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .h4-ready-set b {
@@ -6114,7 +6083,7 @@ ol.steps li::before {
   height: var(--ctl-h);
   padding: 0 var(--s-2);
   border-radius: var(--r-pill);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-base);
   color: var(--text-2);
   transition: background 0.15s, color 0.15s;
@@ -6126,7 +6095,7 @@ ol.steps li::before {
 .pl-line {
   margin-top: var(--s-3);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .pl-line b {
@@ -6138,7 +6107,7 @@ ol.steps li::before {
 .pl-sub {
   margin-top: var(--s-1);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--calm);
 }
 .pl-tip {
@@ -6169,7 +6138,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent);
 }
 .pl-done-link {
@@ -6210,13 +6179,13 @@ ol.steps li::before {
 }
 .pl-row-t b {
   display: block;
-  font-weight: 800;
+  font-weight: 700;
 }
 .pl-row-t > span {
   display: block;
   margin-top: var(--s-1);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .pl-row-t > span.pl-warn {
@@ -6263,13 +6232,13 @@ ol.steps li::before {
   display: flex;
   flex-direction: column;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-2);
   line-height: 1.1;
 }
 .pl-day-d small {
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .pl-day.today .pl-day-d {
@@ -6279,18 +6248,18 @@ ol.steps li::before {
   flex: 1;
   min-width: 0;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 .pl-day-t span {
   display: block;
   margin-top: 1px;
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-3);
 }
 .pl-day.rest .pl-day-t {
   color: var(--text-3);
-  font-weight: 700;
+  font-weight: 600;
 }
 .pl-go {
   flex: none;
@@ -6300,7 +6269,7 @@ ol.steps li::before {
   background: var(--accent);
   color: var(--accent-ink);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 .pl-ok {
   flex: none;
@@ -6332,7 +6301,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 .pl-card {
@@ -6372,7 +6341,7 @@ ol.steps li::before {
 .pl-cal .h {
   text-align: center;
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-3);
 }
 .pl-cal .c {
@@ -6384,7 +6353,7 @@ ol.steps li::before {
   display: grid;
   place-items: center;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-3);
 }
 .pl-cal .c.past {
@@ -6422,7 +6391,7 @@ ol.steps li::before {
   justify-content: center;
   gap: var(--s-2) var(--s-4);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .pl-key span {
@@ -6465,7 +6434,7 @@ ol.steps li::before {
   min-height: 44px;
   text-align: left;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-2);
 }
 .wo2-mid b {
@@ -6526,7 +6495,7 @@ ol.steps li::before {
   display: block;
   margin-top: var(--s-1);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent);
 }
 .wo2-chips {
@@ -6544,7 +6513,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
 }
 .wo2-chips > button svg {
@@ -6580,7 +6549,7 @@ ol.steps li::before {
 .wo2-q {
   margin-top: var(--s-4);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   text-align: center;
 }
 .wo2-3 {
@@ -6600,7 +6569,7 @@ ol.steps li::before {
   justify-content: center;
   gap: 2px;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
 }
 .wo2-3 button span {
@@ -6640,7 +6609,7 @@ ol.steps li::before {
   margin-top: var(--s-4);
   text-align: center;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .wo2-nextset b {
@@ -6657,7 +6626,7 @@ ol.steps li::before {
   margin-top: var(--s-2);
   text-align: center;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--good);
 }
 .wo2-upd.down {
@@ -6677,7 +6646,7 @@ ol.steps li::before {
   background: var(--surface);
   border: 1px solid transparent;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
   text-align: center;
 }
@@ -6716,7 +6685,7 @@ ol.steps li::before {
 }
 .wo2-next-k {
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--accent);
 }
@@ -6729,7 +6698,7 @@ ol.steps li::before {
 .wo2-next-in p {
   margin-top: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .wo2-next-in p.tiny {
@@ -6756,7 +6725,7 @@ ol.steps li::before {
   background: var(--accent);
   color: var(--accent-ink);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 .wo2-fin {
@@ -6781,7 +6750,7 @@ ol.steps li::before {
 .wo2-fin p {
   margin-top: var(--s-1);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .wo2-pr {
@@ -6795,7 +6764,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--record);
 }
 .wo2-pr div {
@@ -6804,12 +6773,12 @@ ol.steps li::before {
   justify-content: space-between;
   gap: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 .wo2-pr div span {
   flex: none;
   color: var(--text-2);
-  font-weight: 700;
+  font-weight: 600;
 }
 .wo2-nextday {
   padding: var(--s-3) var(--s-4);
@@ -6817,7 +6786,7 @@ ol.steps li::before {
   background: var(--surface);
   border: 1px solid transparent;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
   text-align: center;
 }
@@ -6837,7 +6806,7 @@ ol.steps li::before {
   background: var(--surface);
   border: 1px solid transparent;
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
 }
 .wo2-yn button.on {
@@ -6884,7 +6853,6 @@ ol.steps li::before {
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-lg);
 }
@@ -6904,7 +6872,7 @@ ol.steps li::before {
   gap: 1px;
   font-family: var(--font-body);
   font-size: var(--fs-xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 .hb-week {
@@ -6930,7 +6898,7 @@ ol.steps li::before {
 }
 .hb-week small {
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 .hb-d {
   position: relative;
@@ -6971,7 +6939,6 @@ ol.steps li::before {
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-md);
   color: var(--text-2);
@@ -7020,7 +6987,7 @@ ol.steps li::before {
   align-items: center;
   gap: 6px;
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .hb-tile .k i {
@@ -7036,7 +7003,7 @@ ol.steps li::before {
 }
 .hb-tile b {
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
 }
 /* 320 px: plitka 140 px — matn kichrayadi, kerak bo'lsa ikki qatorga o'tadi (qirqilmaydi) */
@@ -7121,13 +7088,12 @@ ol.steps li::before {
   align-items: center;
   gap: 2px;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 .kp-ttl {
   margin-top: var(--s-2);
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-2xl);
   line-height: 1.05;
@@ -7190,7 +7156,7 @@ ol.steps li::before {
 }
 .kp-row-t b {
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 .kp-row-t span {
@@ -7214,7 +7180,7 @@ ol.steps li::before {
   align-items: center;
   gap: 6px;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .kp-foot .num {
@@ -7259,7 +7225,7 @@ ol.steps li::before {
   justify-content: center;
   gap: 2px;
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .kp-under {
@@ -7299,7 +7265,6 @@ ol.steps li::before {
 .dv-top b {
   min-width: 0;
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-weight: 800;
   font-size: var(--fs-lg);
   white-space: nowrap;
@@ -7352,12 +7317,11 @@ ol.steps li::before {
 }
 .dv-hero-t span {
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 .dv-hero-t b {
   font-family: var(--font-display);
-  font-stretch: 125%;
   font-weight: 800;
   font-size: var(--fs-4xl);
   line-height: 1;
@@ -7369,7 +7333,6 @@ ol.steps li::before {
 .dv-h1 {
   margin-top: var(--s-4);
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-2xl);
   line-height: 1.1;
@@ -7399,7 +7362,7 @@ ol.steps li::before {
 }
 .dv-facts b {
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
 }
 .dv-facts span {
@@ -7415,7 +7378,6 @@ ol.steps li::before {
 }
 .dv-sec h2 {
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-lg);
 }
@@ -7426,7 +7388,7 @@ ol.steps li::before {
 .dv-sec button {
   min-height: 44px;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .dv-grp {
@@ -7435,14 +7397,14 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
 }
 .dv-grp svg {
   color: var(--text-2);
 }
 .dv-grp span {
   color: var(--text-3);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-base);
 }
 .dv-tl {
@@ -7481,7 +7443,7 @@ ol.steps li::before {
 }
 .dv-row-t b {
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   color: var(--text);
 }
@@ -7504,7 +7466,7 @@ ol.steps li::before {
   border-radius: var(--r-sm);
   background: var(--surface-2);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .dv-sets span.wu {
@@ -7530,20 +7492,19 @@ ol.steps li::before {
 }
 .dv-vol-h h2 {
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
 }
 .dv-vol-h a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .dv-vol-n {
   margin-top: var(--s-1);
   font-family: var(--font-display);
-  font-stretch: 125%;
   font-weight: 800;
   font-size: var(--fs-4xl);
   line-height: 1;
@@ -7573,7 +7534,7 @@ ol.steps li::before {
   border-radius: var(--r-sm);
   background: var(--surface-2);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .dv-vol-up svg {
@@ -7651,7 +7612,6 @@ ol.steps li::before {
   justify-content: center;
   gap: var(--s-3);
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-lg);
   letter-spacing: -0.01em;
@@ -7676,7 +7636,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .hx-back {
@@ -7715,7 +7675,7 @@ ol.steps li::before {
 .nb-k {
   max-width: 100%;
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
@@ -7745,7 +7705,7 @@ ol.steps li::before {
   margin-top: var(--s-1);
   max-width: 100%;
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   color: var(--text-3);
 }
@@ -7758,7 +7718,7 @@ ol.steps li::before {
 .nb-1 {
   margin-top: var(--s-1);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -7815,7 +7775,7 @@ ol.steps li::before {
   gap: var(--s-2);
   margin-top: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
 }
 .nb-row > span {
   flex: 1;
@@ -7889,7 +7849,6 @@ ol.steps li::before {
 }
 .qk-head h1 {
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-2xl);
   line-height: 1.15;
@@ -7917,7 +7876,7 @@ ol.steps li::before {
   background: var(--surface-2);
   color: var(--text);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
 }
 .qk-opt.on {
   background: var(--sel-bg);
@@ -7937,7 +7896,6 @@ ol.steps li::before {
 }
 .qk-sum b {
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-lg);
   line-height: 1.4;
@@ -7959,7 +7917,7 @@ ol.steps li::before {
   background: var(--surface-2);
   border: 1px solid transparent;
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .qk-mix:disabled {
@@ -7992,7 +7950,7 @@ ol.steps li::before {
 }
 .qk-item b {
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 .qk-item span span {
   font-size: var(--fs-base);
@@ -8004,7 +7962,7 @@ ol.steps li::before {
   padding: 0 var(--s-4);
   border-radius: var(--r-md);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .qk-acts {
@@ -8039,7 +7997,6 @@ ol.steps li::before {
   justify-content: center;
   gap: var(--s-3);
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-lg);
   letter-spacing: -0.01em;
@@ -8069,7 +8026,6 @@ ol.steps li::before {
   flex: 1;
   min-width: 0;
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-2xl);
   line-height: 1.15;
@@ -8122,7 +8078,7 @@ ol.steps li::before {
 .yn-txt b,
 .yn-cell b {
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 .yn-txt span,
@@ -8138,7 +8094,7 @@ ol.steps li::before {
   background: var(--surface-2);
   border: 1px solid transparent;
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .yn-grid {
@@ -8189,7 +8145,7 @@ ol.steps li::before {
   border: 1px solid var(--line-2);
   box-shadow: var(--shadow-2);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
 }
 .hk-toast > svg {
   flex: none;
@@ -8202,7 +8158,7 @@ ol.steps li::before {
 .hk-toast button {
   min-height: 44px;
   padding: 0 var(--s-3);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 /* kayfiyat — butun ekran */
@@ -8247,7 +8203,7 @@ ol.steps li::before {
 .hx-ready-in > p {
   margin-top: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .hx-faces {
@@ -8267,7 +8223,7 @@ ol.steps li::before {
   justify-content: center;
   gap: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
 }
 .hx-faces button span {
@@ -8412,7 +8368,7 @@ ol.steps li::before {
 }
 .st-off-t b {
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 .st-off-t span {
   font-size: var(--fs-base);
@@ -8566,7 +8522,6 @@ ol.steps li::before {
 .mx-head h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-2xl);
   line-height: 1.15;
@@ -8595,7 +8550,7 @@ ol.steps li::before {
   height: var(--ctl-h);
   padding: 0 var(--s-2);
   border-radius: var(--r-pill);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-base);
   color: var(--text-2);
   transition: background 0.15s, color 0.15s;
@@ -8629,7 +8584,7 @@ ol.steps li::before {
   background: var(--surface-2);
   display: grid;
   place-items: center;
-  font-weight: 800;
+  font-weight: 700;
   flex: none;
 }
 .mx-steps span {
@@ -8754,7 +8709,6 @@ ol.steps li::before {
 .yk-head h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-2xl);
   overflow-wrap: anywhere;
@@ -8811,7 +8765,6 @@ ol.steps li::before {
 }
 .yk-two b {
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-2xl);
   line-height: 1.1;
@@ -8836,7 +8789,7 @@ ol.steps li::before {
   align-items: center;
   gap: var(--s-2);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .yk-dots i {
@@ -8901,13 +8854,12 @@ ol.steps li::before {
   animation: yk-pop 0.5s var(--ease-out) both;
 }
 .yk-lv-sub {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .yk-lv-name {
   margin: var(--s-1) 0 0;
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-weight: 800;
   font-size: var(--fs-4xl);
   line-height: 1.05;
@@ -9073,7 +9025,6 @@ ol.steps li::before {
 }
 .shelf-head h2 {
   font-family: var(--font-display);
-  font-stretch: 110%;
   font-size: var(--fs-lg);
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -9087,7 +9038,7 @@ ol.steps li::before {
   min-height: 44px;
   padding-left: var(--s-3);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2);
 }
 .set-tile {
@@ -9140,7 +9091,7 @@ ol.steps li::before {
   border: 1px solid transparent;
   color: var(--text-2);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
 }
 .set-empty {
   display: flex;

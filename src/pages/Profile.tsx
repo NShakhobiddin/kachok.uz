@@ -84,7 +84,6 @@ export default function Profile() {
             fontSize: 'var(--fs-2xl)',
             fontWeight: 800,
             fontFamily: 'var(--font-display)',
-            fontStretch: '125%',
             color: 'var(--accent-ink)',
           }}
         >

@@ -773,7 +773,7 @@ const BASE: Exercise[] = [
     setup: [
       "Skameykaga yoting: ko‘zlar shtanga ostida.",
       "Kuraklarni bir-biriga yaqinlashtirib pastga tushiring, belda kichik tabiiy egilish qoldiring.",
-      'Oyoqlar polga mustahkam; ushlash yelkadan 1.5 barobar keng.',
+      'Oyoqlar polga mustahkam; ushlash yelkadan 1,5 barobar keng.',
     ],
     steps: [
       'Shtangani ramadan olib, yelkalar ustiga keltiring.',

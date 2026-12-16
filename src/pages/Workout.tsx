@@ -548,7 +548,7 @@ export default function Workout() {
               <span className="small strong ellipsis" style={{ maxWidth: 180 }}>
                 {active.log.title}
               </span>
-              <span className="tiny faint num" style={{ fontFamily: 'var(--font-display)', fontStretch: '112%', fontWeight: 700 }}>
+              <span className="tiny faint num" style={{ fontFamily: 'var(--font-display)', fontWeight: 700 }}>
                 {fmtClock(elapsed)} · {doneSets}/{totalSets} set
               </span>
             </div>

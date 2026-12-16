@@ -2,21 +2,35 @@
   Kachok dizayn tizimi — "qora zal, lime chiroq".
   Fon — ko'mir qora, matn — bo'r oq; yagona urg'u — volt-lime: asosiy harakat, ishlayotgan mushak, bajarildi.
   Qizil — faqat xavf va og'riq; amber — ehtiyotkorlik va rekord. Disk ranglari (--plate-*) faqat illyustratsiyalarda.
-  Shrift: Archivo (kenglik o'qi bilan) — poster raqamlar 125% kenglikda, sarlavhalar 112%; matn — Manrope.
+  Shrift: sarlavha va raqamlar — Archivo, hammasi bitta kenglikda (112%); matn — Manrope.
+  Qalinlik: sarlavha 800, matnda urg'u 700, o'rta 600, oddiy 400.
 */
 /*
-  O‘ va g‘ dagi tutuq (‘, U+2018) — hamma joyda Archivo shaklida ("6" ko'rinishidagi vergul).
-  Manrope'da bu belgi ingichka tik chiziq bo'lib chiqadi; unicode-range tufayli faqat shu belgi Archivo'dan olinadi.
+  Sarlavha shrifti — Archivo, kenglik 112% ga qotirilgan.
+  Yuzda bitta font-stretch qiymati bo'lgani uchun brauzer har qanday so'ralgan kenglikni shu yuzga moslaydi:
+  CSS yoki inline uslubda boshqa kenglik yozilsa ham sarlavhalar bir xil chiqadi.
+*/
+@font-face {
+  font-family: 'Archivo Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 112%;
+  /* @fontsource fayli bilan bitta manzil — ikki marta yuklanmaydi */
+  src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+}
+/*
+  Tutuq va apostrof (‘ ’ ʻ ʼ) — matnda ham Archivo shaklida ("6" va "9" ko'rinishidagi vergul).
+  Manrope'da ’ ingichka tik chiziq bo'lib chiqadi va ‘ bilan bir xil emas; unicode-range tufayli faqat shu belgilar Archivo'dan olinadi.
 */
 @font-face {
   font-family: 'Uz Tutuq';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  font-stretch: 62% 125%;
-  /* sarlavha shrifti bilan bitta fayl (wdth) — ikki marta yuklanmaydi */
+  font-stretch: 100%;
   src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
-  unicode-range: U+2018, U+02BB;
+  unicode-range: U+2018, U+2019, U+02BB, U+02BC;
 }
 
 :root {
@@ -146,9 +160,9 @@
   --eq-mat-hi: #2c5288;
 
   /* tipografiya */
-  --font-display: 'Uz Tutuq', 'Archivo Variable', 'Arial', sans-serif;
+  --font-display: 'Archivo Display', 'Archivo Variable', 'Arial', sans-serif;
   --font-body: 'Uz Tutuq', 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Uz Tutuq', 'Archivo Variable', 'Arial', sans-serif;
+  --font-mono: var(--font-display);
 
   /* shrift shkalasi — faqat shu qiymatlar (iOS uslubidagi qadamlar). Eng kichigi 12 px. */
   --fs-xs: 12px;

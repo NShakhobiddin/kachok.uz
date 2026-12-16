@@ -3,7 +3,6 @@
 /* ---------- Mashqlar → Mushaklar ---------- */
 .lib-q {
   font-family: var(--font-display);
-  font-stretch: 110%;
   font-size: var(--fs-lg);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -51,7 +50,6 @@
   border: 1px solid var(--line-2);
   color: var(--text);
   font-family: var(--font-display);
-  font-stretch: 112%;
   font-size: var(--fs-xs);
   font-weight: 800;
   line-height: 1;
@@ -64,7 +62,7 @@
   color: var(--text);
 }
 .bgm-chips .chip .num {
-  font-weight: 700;
+  font-weight: 600;
 }
 .lib-actions {
   display: grid;
@@ -135,7 +133,7 @@
   border: 1px solid var(--line);
   color: var(--text);
   font-size: var(--fs-base);
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
   transition:
     background-color 0.15s,
@@ -143,7 +141,7 @@
 }
 .mg-parts button .num {
   color: var(--text-3);
-  font-weight: 700;
+  font-weight: 600;
 }
 .mg-parts button.on {
   background: var(--sel-bg);
@@ -175,7 +173,6 @@
 }
 .mg-week-n b {
   font-family: var(--font-display);
-  font-stretch: 115%;
   font-size: var(--fs-4xl);
   font-weight: 800;
   line-height: 1;

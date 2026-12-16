@@ -334,7 +334,7 @@ function Signed({ account }: { account: Acc }) {
   return (
     <div className="stack gap-16">
       <div className="row gap-16">
-        <span style={{ width: 64, height: 64, borderRadius: 'var(--r-lg)', background: 'var(--accent)', display: 'grid', placeItems: 'center', fontSize: 'var(--fs-2xl)', fontWeight: 800, fontFamily: 'var(--font-display)', fontStretch: '125%', color: 'var(--accent-ink)' }}>
+        <span style={{ width: 64, height: 64, borderRadius: 'var(--r-lg)', background: 'var(--accent)', display: 'grid', placeItems: 'center', fontSize: 'var(--fs-2xl)', fontWeight: 800, fontFamily: 'var(--font-display)', color: 'var(--accent-ink)' }}>
           {(account.user.name || 'K')[0].toUpperCase()}
         </span>
         <div style={{ minWidth: 0 }}>
