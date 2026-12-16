@@ -606,7 +606,7 @@ export default function Workout() {
                   {shownMuscles(ex).map((m) => MUSCLES[m].name).join(', ')}
                 </span>
                 <button className="icon-btn wo-more" onClick={() => setMenuOpen(true)} aria-label={`${ex.name}: texnika, almashtirish, tarix, eslatma, og‘riq`}>
-                  <Icon name="more" size={22} stroke={3} />
+                  <Icon name="more" size={22} />
                 </button>
               </div>
               <h2 className="display wo-title">{ex.name}</h2>
@@ -623,7 +623,7 @@ export default function Workout() {
               )}
               {allDoneHere && (
                 <motion.span className="wo-fig-done" aria-hidden="true" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}>
-                  <Icon name="check" size={48} stroke={3} />
+                  <Icon name="check" size={48} />
                 </motion.span>
               )}
             </button>
@@ -671,7 +671,7 @@ export default function Workout() {
                   <NumCell decimal max={650} label={`${j + 1}-set vazn`} placeholder={extraBase(j)?.kg ? fmtKg(extraBase(j)!.kg) : sug?.kg ? fmtKg(sug.kg) : '0'} value={s.kg} zero={s.kgSet} onValue={(kg, typed) => st.updateSet(idx, j, { kg, kgSet: typed })} />
                   <NumCell max={ex.timed ? 3600 : 100} label={`${j + 1}-set takror`} placeholder={String(extraBase(j)?.reps || (sug?.reps ?? pe?.repMin ?? ''))} value={s.reps} onValue={(reps) => st.updateSet(idx, j, { reps })} />
                   <button className={`set-check ${s.done ? 'on' : ''}`} onClick={() => completeSet(j)} aria-label={s.done ? 'Bekor qilish' : 'Set bajarildi'} aria-pressed={s.done}>
-                    <Icon name="check" size={18} stroke={3} />
+                    <Icon name="check" size={18} />
                   </button>
                   <SwipeFill />
                 </div>
@@ -698,7 +698,7 @@ export default function Workout() {
       {ex && !table && nextCard && nextEx && (
         <motion.div inert={restFull} key={`next-${idx}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }} className="mt-12 stack gap-12">
           <p className="wo2-was" role="status">
-            <Icon name="check" size={16} stroke={3} />
+            <Icon name="check" size={16} />
             <span>
               {ex.name} bajarildi
               {prSets.some((k) => k.startsWith(`${idx}-`)) && (
@@ -806,7 +806,7 @@ export default function Workout() {
                         aria-label={s.done ? `${name}: belgini olib tashlash` : `${name} bajarildi`}
                         aria-pressed={s.done}
                       >
-                        <Icon name="check" size={20} stroke={3} />
+                        <Icon name="check" size={20} />
                       </button>
                       <SwipeFill />
                     </div>
@@ -894,7 +894,7 @@ export default function Workout() {
                     />
                   )}
                 <button className="btn btn-primary btn-block wo-done-btn" onClick={() => completeSet(cur, { kg: effKg, reps: effReps })}>
-                  <Icon name="check" size={26} stroke={3} />
+                  <Icon name="check" size={26} />
                   BAJARDIM
                 </button>
                 </>
@@ -905,7 +905,7 @@ export default function Workout() {
             exLog.sets.length > 0 && (
               <div className="card wo-alldone">
                 <span className="wo-alldone-ic">
-                  <Icon name="check" size={22} stroke={3} />
+                  <Icon name="check" size={22} />
                 </span>
                 <div className="grow" style={{ minWidth: 0 }}>
                   <b>Mashq bajarildi</b>
@@ -1155,7 +1155,7 @@ export default function Workout() {
                         <span className="wo2-now">HOZIR</span>
                       ) : done ? (
                         <span className="pl-ok" aria-label="bajarildi">
-                          <Icon name="check" size={14} stroke={3.4} />
+                          <Icon name="check" size={14} />
                         </span>
                       ) : (
                         <span className="pl-ring" aria-hidden="true" />
@@ -1181,7 +1181,7 @@ export default function Workout() {
                 setFinishOpen(true);
               }}
             >
-              <Icon name="check" size={18} stroke={3} /> Mashg‘ulotni tugatish
+              <Icon name="check" size={18} /> Mashg‘ulotni tugatish
             </button>
           </div>
         )}
@@ -1389,7 +1389,7 @@ function BigStepper({
   return (
     <div className="wo-stepper">
       <button className="wo-stepper-btn" onClick={() => bump(-step)} disabled={value === null || cur - step < min} aria-label={`${label}: ${fmt(step)} kamaytirish`}>
-        <Icon name="minus" size={22} stroke={2.5} />
+        <Icon name="minus" size={22} />
       </button>
       <label className="wo-stepper-v">
         <input
@@ -1426,7 +1426,7 @@ function BigStepper({
         {note && <small>{note}</small>}
       </label>
       <button className="wo-stepper-btn" onClick={() => (value === null ? onValue(start ?? step) : bump(step))} disabled={cur + step > max} aria-label={`${label}: ${fmt(step)} qo‘shish`}>
-        <Icon name="plus" size={22} stroke={2.5} />
+        <Icon name="plus" size={22} />
       </button>
     </div>
   );
@@ -1594,10 +1594,10 @@ function FinishSheet({
       <div className="stack gap-12">
         <h3 className="title">Setlar belgilanmagan</h3>
         <p className="muted">
-          {filledSets} ta setga vazn va takror yozilgan, lekin <Icon name="check" size={15} stroke={3} className="ico-inline" /> bosilmagan. Ularni bajarilgan deb saqlaymizmi?
+          {filledSets} ta setga vazn va takror yozilgan, lekin <Icon name="check" size={15} className="ico-inline" /> bosilmagan. Ularni bajarilgan deb saqlaymizmi?
         </p>
         <button className="btn btn-success btn-block" onClick={() => onFinish({ muscles: {}, pain }, false, true)}>
-          <Icon name="check" size={18} stroke={3} /> {filledSets} ta setni saqlash
+          <Icon name="check" size={18} /> {filledSets} ta setni saqlash
         </button>
         {/* yozilgan setlar bor — bitta tasodifiy bosish ularni o'chirib yubormasin */}
         {discardAsk ? (
@@ -1621,7 +1621,7 @@ function FinishSheet({
       <div className="stack gap-12">
         <h3 className="title">Hech qanday set belgilanmagan</h3>
         <p className="muted">
-          Mashg‘ulotni saqlash uchun kamida bitta setni <Icon name="check" size={15} stroke={3} className="ico-inline" /> bilan belgilang. Yoki mashg‘ulotni bekor qiling.
+          Mashg‘ulotni saqlash uchun kamida bitta setni <Icon name="check" size={15} className="ico-inline" /> bilan belgilang. Yoki mashg‘ulotni bekor qiling.
         </p>
         <button className="btn btn-danger btn-block" onClick={onDiscard}>
           Mashg‘ulotni bekor qilish
@@ -1638,7 +1638,7 @@ function FinishSheet({
   const saved = doneSets + (withFilled ? filledSets : 0);
   const save = (
     <button className="btn btn-primary btn-xl btn-block" onClick={() => onFinish({ muscles: complete, pain: painAsk ? pain : [] }, canSaveDay && saveDay, filledSets > 0 && withFilled)}>
-      <Icon name="check" size={20} stroke={3} /> Saqlash
+      <Icon name="check" size={20} /> Saqlash
     </button>
   );
   return (
@@ -1680,7 +1680,7 @@ function FinishSheet({
           <span className="small">
             <b>Yozilgan {filledSets} ta setni ham saqlash</b>
             <span className="muted" style={{ display: 'block' }}>
-              Vazn va takror yozilgan, lekin <Icon name="check" size={14} stroke={3} className="ico-inline" /> bosilmagan
+              Vazn va takror yozilgan, lekin <Icon name="check" size={14} className="ico-inline" /> bosilmagan
             </span>
           </span>
           <Toggle on={withFilled} onChange={setWithFilled} label="Yozilgan setlarni saqlash" />
@@ -1929,12 +1929,14 @@ function RestScreen({ remaining, total, at, sugs, head }: { remaining: number; t
         ? 'Yozib qo‘yildi — keyingi safar yuk oshadi'
         : 'Yozib qo‘yildi'
       : diff > 0
-        ? `↑ Oson bo‘ldi — ${k(diff)} kg qo‘shildi`
+        ? `Oson bo‘ldi — ${k(diff)} kg qo‘shildi`
         : diff < 0
-          ? `↓ Qiyin bo‘ldi — ${k(-diff)} kg kamaytirildi`
+          ? `Qiyin bo‘ldi — ${k(-diff)} kg kamaytirildi`
           : choice === 'good'
             ? 'Reja bo‘yicha — vazn o‘zgarmaydi'
             : 'Yozib qo‘yildi — vazn shu qoladi';
+  // yuk o'zgargan bo'lsa — yo'nalish belgisi (matndagi ↑/↓ o'rniga ikonka)
+  const updDir = choice && !fixedKg && nxt && diff !== 0 ? (diff > 0 ? 'up' : 'down') : null;
   const nextEx = at && !nxt ? EXERCISE_MAP[active.log.exercises[at.ex + 1]?.exerciseId] : undefined;
   return (
     <div className="wo2-rest-in">
@@ -1984,7 +1986,7 @@ function RestScreen({ remaining, total, at, sugs, head }: { remaining: number; t
       ) : null}
       {upd && (
         <p className={`wo2-upd ${diff < 0 ? 'down' : ''}`} role="status">
-          {upd}
+          {updDir && <Icon name={updDir} size={20} className="ico-inline" />} {upd}
         </p>
       )}
       <div className="wo2-rest-cta">

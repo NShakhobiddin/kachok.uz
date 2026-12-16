@@ -226,7 +226,7 @@ export default function DayView() {
           </span>
         </div>
         <div>
-          <Icon name="chart" size={20} />
+          <Icon name="level" size={20} />
           <b>{LEVEL[profile.level] ?? 'Boshlovchi'}</b>
           <span className="num">
             {t.week}-hafta{t.deload ? ', yengil' : ''}
@@ -303,7 +303,7 @@ export default function DayView() {
       )}
 
       <h3 className="dv-grp">
-        <Icon name="updown" size={18} /> Cho‘zilish{' '}
+        <Icon name="stretch" size={20} /> Cho‘zilish{' '}
         <span className="num">
           {b.cool.length} · {b.coolMin} daq
         </span>
@@ -332,7 +332,7 @@ export default function DayView() {
             <div className="dv-vol-up">
               {ups.slice(0, 2).map((u) => (
                 <span key={u} className="num">
-                  <Icon name="up" size={14} stroke={2.6} /> {u}
+                  <Icon name="up" size={14} /> {u}
                 </span>
               ))}
             </div>
@@ -349,7 +349,7 @@ export default function DayView() {
 
       {moved && (
         <p className="pl-moved" role="status">
-          <Icon name="check" size={16} stroke={3} /> {moved}
+          <Icon name="check" size={16} /> {moved}
         </p>
       )}
 

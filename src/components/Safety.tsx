@@ -272,7 +272,7 @@ export function PreSetCheck({ ex, injuries, onDone }: { ex: Exercise; injuries: 
           const on = ticked.includes(i);
           return (
             <button key={c} className={`check-row ${on ? 'on' : ''}`} onClick={() => toggle(i)} aria-pressed={on}>
-              <span className="check-box">{on && <Icon name="check" size={13} stroke={3} />}</span>
+              <span className="check-box">{on && <Icon name="check" size={13} />}</span>
               <span className="small">{c}</span>
             </button>
           );
@@ -288,7 +288,7 @@ export function PreSetCheck({ ex, injuries, onDone }: { ex: Exercise; injuries: 
         </>
       )}
       <button className="btn btn-secondary btn-sm btn-block" onClick={onDone}>
-        <Icon name="check" size={16} stroke={3} /> {ticked.length === s.check.length ? 'Hammasi tayyor' : 'Tushunarli'}
+        <Icon name="check" size={16} /> {ticked.length === s.check.length ? 'Hammasi tayyor' : 'Tushunarli'}
       </button>
     </div>
   );

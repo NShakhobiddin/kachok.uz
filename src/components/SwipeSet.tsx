@@ -135,7 +135,7 @@ export function SwipeFill() {
   return (
     <span data-swipe-fill="" aria-hidden="true" className="swipe-fill">
       <span className="swipe-knob">
-        <Icon name="check" size={20} stroke={3} />
+        <Icon name="check" size={20} />
       </span>
     </span>
   );
@@ -167,7 +167,7 @@ export function SwipeHint() {
   return (
     <p className="swipe-hint">
       Qatorni o‘ngga suring
-      <Icon name="right" size={20} stroke={3} />
+      <Icon name="right" size={20} />
     </p>
   );
 }

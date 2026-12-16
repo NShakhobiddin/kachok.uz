@@ -1,52 +1,24 @@
-// Pastki panel ikonkalari («Qalin va o‘zimizniki»): qalinroq chiziq, Mashqlar — qiya gantel, Ovqat — bug‘i chiqayotgan kosa,
-// Natija — ramkadagi o‘sish chizig‘i. Tanlangan bo‘limda ikonka to‘ladi; ichidagi «kesik» chiziqlar lime kapsula rangida (--accent).
+// Pastki panel ikonkalari — Icon bilan bir oila (Tabler Icons, MIT, © 2020-2024 Paweł Kuna).
+// Oddiy holat: chiziqli, 1,5 px. Tanlangan bo‘lim: Tabler «filled» shakli, lime kapsula ichida to‘q rangda.
 export type TabIconName = 'home' | 'dumbbell' | 'food' | 'chart';
 
-const CUT = { stroke: 'var(--accent)' } as const;
-const CUT_FILL = { fill: 'var(--accent)' } as const;
+// [chiziqli, to‘la]
+const TAB: Record<TabIconName, [string, string]> = {
+  home: ['M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6', 'M12.707 2.293l9 9c.63 .63 .184 1.707-.707 1.707h-1v6a3 3 0 0 1-3 3h-1v-7a3 3 0 0 0-2.824-2.995l-.176-.005h-2a3 3 0 0 0-3 3v7h-1a3 3 0 0 1-3-3v-6h-1c-.89 0-1.337-1.077-.707-1.707l9-9a1 1 0 0 1 1.414 0m.293 11.707a1 1 0 0 1 1 1v7h-4v-7a1 1 0 0 1 .883-.993l.117-.007z'],
+  dumbbell: ['M2 12h1M6 8h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-10a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1zM9 12h6M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-10a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1zM18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M22 12h-1', 'M4 7a1 1 0 0 1 1 1v8a1 1 0 0 1-2 0v-3h-1a1 1 0 0 1 0-2h1v-3a1 1 0 0 1 1-1M20 7a1 1 0 0 1 1 1v3h1a1 1 0 0 1 0 2h-1v3a1 1 0 0 1-2 0v-8a1 1 0 0 1 1-1M16 5a2 2 0 0 1 2 2v10a2 2 0 1 1-4 0v-4h-4v4a2 2 0 1 1-4 0v-10a2 2 0 1 1 4 0v4h4v-4a2 2 0 0 1 2-2'],
+  food: ['M4 11h16a1 1 0 0 1 1 1v.5c0 1.5-2.517 5.573-4 6.5v1a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1c-1.687-1.054-4-5-4-6.5v-.5a1 1 0 0 1 1-1zM12 4a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2M16 4a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2M8 4a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2', 'M20 10a2 2 0 0 1 2 2v.5c0 1.694-2.247 5.49-3.983 6.983l-.017 .013v.504a2 2 0 0 1-1.85 1.995l-.15 .005h-8a2 2 0 0 1-2-2v-.496l-.065-.053c-1.76-1.496-3.794-4.965-3.928-6.77l-.007-.181v-.5a2 2 0 0 1 2-2zM11.417 3.188a1 1 0 1 1 1.166 1.624c-.375 .27-.593 .706-.583 1.209a1.4 1.4 0 0 0 .583 1.167a1 1 0 1 1-1.166 1.624a3.38 3.38 0 0 1-1.417-2.791a3.4 3.4 0 0 1 1.417-2.833M15.417 3.188a1 1 0 1 1 1.166 1.624c-.375 .27-.593 .706-.583 1.209a1.4 1.4 0 0 0 .583 1.167a1 1 0 1 1-1.166 1.624a3.38 3.38 0 0 1-1.417-2.791a3.4 3.4 0 0 1 1.417-2.833M7.417 3.188a1 1 0 1 1 1.166 1.624c-.375 .27-.593 .706-.583 1.209a1.4 1.4 0 0 0 .583 1.167a1 1 0 1 1-1.166 1.624a3.38 3.38 0 0 1-1.417-2.791a3.4 3.4 0 0 1 1.417-2.833'],
+  chart: ['M4 19l16 0M4 15l4-6l4 2l4-5l4 4', 'M15.22 9.375a1 1 0 0 1 1.393-.165l.094 .083l4 4a1 1 0 0 1 .284 .576l.009 .131v5a1 1 0 0 1-.883 .993l-.117 .007h-16.022l-.11-.009l-.11-.02l-.107-.034l-.105-.046l-.1-.059l-.094-.07l-.06-.055l-.072-.082l-.064-.089l-.054-.096l-.016-.035l-.04-.103l-.027-.106l-.015-.108l-.004-.11l.009-.11l.019-.105c.01-.04 .022-.077 .035-.112l.046-.105l.059-.1l4-6a1 1 0 0 1 1.165-.39l.114 .05l3.277 1.638l3.495-4.369zM15.232 3.36a1 1 0 0 1 1.382-.15l.093 .083l4 4a1 1 0 0 1-1.32 1.497l-.094-.083l-3.226-3.225l-4.299 5.158a1 1 0 0 1-1.1 .303l-.115-.049l-3.254-1.626l-2.499 3.332a1 1 0 0 1-1.295 .269l-.105-.069a1 1 0 0 1-.269-1.295l.069-.105l3-4a1 1 0 0 1 1.137-.341l.11 .047l3.291 1.645l4.494-5.391z'],
+};
 
-function Glyph({ name, on }: { name: TabIconName; on: boolean }) {
-  const fill = on ? 'currentColor' : 'none';
-  switch (name) {
-    case 'home':
-      return (
-        <>
-          <path d="M4 11.2 12 4.3l8 6.9v8.3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" fill={fill} />
-          <path d="M10 21v-4.2a2 2 0 0 1 4 0V21" style={on ? CUT : undefined} strokeWidth={on ? 2 : undefined} />
-        </>
-      );
-    case 'dumbbell':
-      return (
-        <g transform="rotate(-45 12 12)">
-          <rect x="3" y="9.3" width="2.6" height="5.4" rx="1" fill={fill} />
-          <rect x="5.6" y="7" width="3.2" height="10" rx="1.2" fill={fill} />
-          <path d="M8.8 12h6.4" strokeWidth={on ? 2.8 : undefined} />
-          <rect x="15.2" y="7" width="3.2" height="10" rx="1.2" fill={fill} />
-          <rect x="18.4" y="9.3" width="2.6" height="5.4" rx="1" fill={fill} />
-        </g>
-      );
-    case 'food':
-      return (
-        <>
-          <path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z" fill={fill} />
-          <path d="M9 20.4h6M8.5 3.8c-1 1 .9 1.9 0 3.6M12 3.3c-1 1 .9 1.9 0 3.6M15.5 3.8c-1 1 .9 1.9 0 3.6" />
-        </>
-      );
-    case 'chart':
-      return (
-        <>
-          <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill={fill} />
-          <path d="m7.5 15.5 3-3.2 2.7 2.2 3.6-4.5" style={on ? CUT : undefined} strokeWidth={on ? 2.2 : undefined} />
-          <circle cx="16.8" cy="10" r={on ? 1.3 : 1.2} fill="currentColor" stroke="none" style={on ? CUT_FILL : undefined} />
-        </>
-      );
-  }
-}
-
-export function TabIcon({ name, on, size = 22 }: { name: TabIconName; on: boolean; size?: number }) {
+export function TabIcon({ name, on, size = 24 }: { name: TabIconName; on: boolean; size?: number }) {
+  const [line, solid] = TAB[name];
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <Glyph name={name} on={on} />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
+      {on ? (
+        <path d={solid} fill="currentColor" />
+      ) : (
+        <path d={line} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      )}
     </svg>
   );
 }

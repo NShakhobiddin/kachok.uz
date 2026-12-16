@@ -116,7 +116,7 @@ export default function MuscleDetail() {
             <ul className="safe-list">
               {g.actions.map((a) => (
                 <li key={a}>
-                  <Icon name="check" size={16} stroke={3} />
+                  <Icon name="check" size={16} />
                   <span>{a}</span>
                 </li>
               ))}
@@ -154,11 +154,15 @@ export default function MuscleDetail() {
 
       <nav className="grid-2 section" aria-label="Boshqa mushaklar">
         <Link to={`/muscle/${prev}`} replace className="card tight stack gap-4" style={{ color: 'inherit' }}>
-          <span className="eyebrow">← Oldingi</span>
+          <span className="eyebrow">
+            <Icon name="left" size={16} className="ico-inline" /> Oldingi
+          </span>
           <span className="small strong">{M3_INFO[prev].name}</span>
         </Link>
         <Link to={`/muscle/${next}`} replace className="card tight stack gap-4" style={{ color: 'inherit', textAlign: 'right' }}>
-          <span className="eyebrow">Keyingi →</span>
+          <span className="eyebrow">
+            Keyingi <Icon name="right" size={16} className="ico-inline" />
+          </span>
           <span className="small strong">{M3_INFO[next].name}</span>
         </Link>
       </nav>

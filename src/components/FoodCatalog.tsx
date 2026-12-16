@@ -43,7 +43,7 @@ function Badge({ it }: { it: CatalogItem }) {
     );
   return (
     <span className="fc-badge">
-      <Icon name="clock" size={13} stroke={2.4} />
+      <Icon name="clock" size={13} />
       {it.min} daq
     </span>
   );
@@ -67,7 +67,7 @@ function FoodCard({ it, meal, onOpen, onAdd }: { it: CatalogItem; meal: Meal; on
         </span>
       </button>
       <button className="fc-add" onClick={onAdd} aria-label={`${it.name} — ${MEALS_TO[meal]} qo‘shish`}>
-        <Icon name="plus" size={20} stroke={2.6} />
+        <Icon name="plus" size={20} />
       </button>
     </div>
   );

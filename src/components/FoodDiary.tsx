@@ -212,7 +212,7 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
                     ))}
                   </div>
                   <button className="btn btn-primary btn-block qf-add" onClick={() => add({ foodId: sel.id, name: sel.name, ...(sel.noGram ? {} : { g: opt.g }), label: opt.label, ...v })}>
-                    <Icon name="plus" size={20} stroke={2.5} /> Qo‘shish · {v.kcal} kkal
+                    <Icon name="plus" size={20} /> Qo‘shish · {v.kcal} kkal
                   </button>
                   <button className="small strong qf-exact" onClick={() => setPick(sel)}>
                     Aniqroq: gramm yoki boshqa o‘lchov <Icon name="right" size={14} />

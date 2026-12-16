@@ -254,7 +254,7 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
 
       {/* doim barmoq ostida — pastki menyu ustida yopishib turadi */}
       <button className="btn btn-primary btn-block plate-add sticky-cta" onClick={() => setAdding(isToday ? nextMeal : 1)}>
-        <Icon name="plus" size={22} stroke={2.5} /> Ovqat qo‘shish
+        <Icon name="plus" size={22} /> Ovqat qo‘shish
       </button>
 
       <AddFoodSheet open={adding !== null} meal={adding ?? 0} date={date} onClose={() => setAdding(null)} />

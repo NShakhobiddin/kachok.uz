@@ -282,7 +282,7 @@ export default function Safety() {
               );
             })}
             <Link to="/sources" className="tiny strong" style={{ color: 'var(--accent)' }}>
-              Barcha manbalar →
+              Barcha manbalar <Icon name="right" size={16} className="ico-inline" />
             </Link>
           </div>
         </Fold>

@@ -147,7 +147,7 @@ function TodayTab({ onWeek }: { onWeek: () => void }) {
       {tip?.kind === 'easy' && <p className="pl-tip">Bugun charchagansiz: rekord shart emas. Setlar va vazn biroz kamaytirildi.</p>}
       {done && (
         <p className="pl-done">
-          <Icon name="check" size={16} stroke={3} /> Bugun bajarildi
+          <Icon name="check" size={16} /> Bugun bajarildi
           {log && (
             <Link to={`/summary/${log.id}`} className="pl-done-link">
               Natija
@@ -245,7 +245,7 @@ function WeekTab({ openDay }: { openDay: number | null }) {
                   </button>
                 ) : done ? (
                   <span className="pl-ok" aria-hidden="true">
-                    <Icon name="check" size={14} stroke={3.4} />
+                    <Icon name="check" size={14} />
                   </span>
                 ) : day && !missed ? (
                   <span className="pl-ring" aria-hidden="true" />
@@ -266,7 +266,7 @@ function WeekTab({ openDay }: { openDay: number | null }) {
       </div>
       {moved && (
         <p className="pl-moved" role="status">
-          <Icon name="check" size={16} stroke={3} /> {moved}
+          <Icon name="check" size={16} /> {moved}
         </p>
       )}
       <MoveSheet open={!!moving} onClose={() => setMoving(null)} day={moving} days={t.days} today={t.today} week={week} onMoved={(text) => setMoved(text)} />

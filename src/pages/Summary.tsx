@@ -339,7 +339,7 @@ function AutoPost({ logId, card }: { logId: string; card: CardData }) {
   return (
     <p className="small mt-8" role="status" style={{ textAlign: 'center' }}>
       <Link to="/friends" className="accent-text strong">
-        Do‘stlar lentasiga chiqdi ›
+        Do‘stlar lentasiga chiqdi <Icon name="right" size={16} className="ico-inline" />
       </Link>
     </p>
   );

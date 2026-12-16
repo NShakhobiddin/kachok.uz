@@ -23,7 +23,7 @@ export function EquipmentGrid({ value, onChange }: { value: EquipmentId[]; onCha
             <span className="eq-img">{src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <Icon name="dumbbell" size={26} />}</span>
             <span className="eq-name">{e.name}</span>
             <span className="eq-check" aria-hidden="true">
-              <Icon name="check" size={12} stroke={3.2} />
+              <Icon name="check" size={12} />
             </span>
           </button>
         );

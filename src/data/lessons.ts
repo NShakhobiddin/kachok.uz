@@ -1,4 +1,5 @@
 // Animatsion darsliklar: har bir slayd — animatsiyali sahna + qisqa matn + manba.
+import type { IconName } from '../components/ui/Icon';
 export type SceneId =
   | 'balance-deficit'
   | 'balance-surplus'
@@ -47,7 +48,7 @@ export interface Lesson {
   title: string;
   category: string;
   minutes: number;
-  icon: string;
+  icon: IconName;
   plate: 'red' | 'blue' | 'yellow' | 'green' | 'white';
   summary: string;
   slides: LessonSlide[];

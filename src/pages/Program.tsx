@@ -96,7 +96,7 @@ export default function ProgramPage() {
                   </span>
                 </Link>
                 <button className="icon-btn" onClick={() => setSelId(d.id)} aria-label={`${shown.title}: hafta kuni yoki o‘chirish`}>
-                  <Icon name="more" size={22} stroke={3} />
+                  <Icon name="more" size={22} />
                 </button>
               </div>
             );

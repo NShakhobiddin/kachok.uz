@@ -93,7 +93,7 @@ export function PainCheck({
               </span>
               <span className="tiny muted">{o.text}</span>
             </span>
-            {kind === o.k && <Icon name="check" size={18} stroke={3} />}
+            {kind === o.k && <Icon name="check" size={18} />}
           </button>
         ))}
       </div>

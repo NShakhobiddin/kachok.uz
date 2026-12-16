@@ -81,7 +81,7 @@ export function AddToProgram({ ex }: { ex: Exercise }) {
                   <div className="ch-desc">
                     {added === d.id ? (
                       <span className="accent-text">
-                        <Icon name="check" size={14} stroke={3} className="ico-inline" /> Qo‘shildi
+                        <Icon name="check" size={14} className="ico-inline" /> Qo‘shildi
                       </span>
                     ) : has ? (
                       'Bu kunda bor'

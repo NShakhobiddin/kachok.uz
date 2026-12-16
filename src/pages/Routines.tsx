@@ -68,7 +68,7 @@ function ProgramList() {
                 )}
                 {cur && (
                   <span className="tag" style={{ flex: 'none' }}>
-                    <Icon name="check" size={12} stroke={3} /> Joriy
+                    <Icon name="check" size={12} /> Joriy
                   </span>
                 )}
               </div>
@@ -526,7 +526,7 @@ function HealthBlock({ h }: { h: NonNullable<Routine['health']> }) {
         <b className="small">Kimga mos</b>
         {h.who.map((x) => (
           <span key={x} className="small muted row gap-8" style={{ alignItems: 'flex-start' }}>
-            <Icon name="check" size={15} stroke={3} style={{ color: 'var(--accent)', flex: 'none', marginTop: 2 }} /> {x}
+            <Icon name="check" size={15} style={{ color: 'var(--accent)', flex: 'none', marginTop: 2 }} /> {x}
           </span>
         ))}
       </div>

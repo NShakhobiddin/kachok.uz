@@ -11,7 +11,7 @@ import { ExerciseThumb } from '../components/ExerciseThumb';
 import { Logo } from '../components/Logo';
 import { NetState } from '../components/States';
 import { speakText, useUzVoice } from '../components/SpeakButton';
-import { Icon } from '../components/ui/Icon';
+import { Icon, type IconName } from '../components/ui/Icon';
 import { afterSheetClosed, Sheet } from '../components/ui/Sheet';
 import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
@@ -238,7 +238,7 @@ export default function Home() {
   const mapIds = mode === 'done' && doneIds.length ? doneIds : exIds;
   const regions = mode === 'start' || mode === 'active' ? bodyRegions(mapIds).slice(0, 3) : [];
   // qisqa ma'lumot ikonka bilan: mashq kunida — mashqlar, setlar, vaqt; dam kunida — tiklanish va keyingi mashq
-  type MetaItem = [icon: string, text: string];
+  type MetaItem = [icon: IconName, text: string];
   const workSets = plan.reduce((a, { sug }) => a + sug.sets, 0);
   const doneSets = dayLog ? dayLog.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done && !s.warmup).length, 0) : 0;
   const metaItems: MetaItem[] = comeback
@@ -603,24 +603,26 @@ function HomeAll({
     f();
   };
   // faol mashg'ulotda yangi mashg'ulot boshlanmaydi; «Charchadim» — faqat bugun boshlanadigan mashg'ulot bo'lsa
-  const rows: { id: string; icon: string; q: string; a: string; onClick: () => void }[] = [
-    ...(mode !== 'active' ? [{ id: 'short', icon: 'clock', q: 'Vaqtim kam', a: '15 daqiqalik mashg‘ulot', onClick: () => go('/quick?min=15') }] : []),
+  type Row = { id: string; icon: IconName; q: string; a: string; onClick: () => void };
+  const R = (r: Row) => r;
+  const rows: Row[] = [
+    ...(mode !== 'active' ? [R({ id: 'short', icon: 'clock', q: 'Vaqtim kam', a: '15 daqiqalik mashg‘ulot', onClick: () => go('/quick?min=15') })] : []),
     ...(mode === 'start'
       ? [
           isTired
-            ? { id: 'tired', icon: 'moon', q: 'Charchadim', a: 'Yengillashtirilgan · o‘zgartirish', onClick: () => run(act.mood) }
-            : { id: 'tired', icon: 'moon', q: 'Charchadim', a: 'Mashg‘ulot yengillashadi', onClick: () => run(act.tired) },
+            ? R({ id: 'tired', icon: 'battery', q: 'Charchadim', a: 'Yengillashtirilgan · o‘zgartirish', onClick: () => run(act.mood) })
+            : R({ id: 'tired', icon: 'battery', q: 'Charchadim', a: 'Mashg‘ulot yengillashadi', onClick: () => run(act.tired) }),
         ]
       : []),
-    ...(canMove ? [{ id: 'move', icon: 'swap', q: 'Bugun bora olmayman', a: 'Boshqa kunga ko‘chiramiz', onClick: () => go(planTo) }] : []),
+    ...(canMove ? [R({ id: 'move', icon: 'calendarMove', q: 'Bugun bora olmayman', a: 'Boshqa kunga ko‘chiramiz', onClick: () => go(planTo) })] : []),
     {
       id: 'stretch',
-      icon: stretchId === 'stretch-evening' ? 'updown' : 'sun',
+      icon: 'stretch',
       q: 'Tanam qotib qoldi',
       a: stretchDone ? `Cho‘zilish: ${stretchDone} / ${stretchMin} daqiqa` : `${stretchMin} daqiqalik cho‘zilish`,
       onClick: () => go(`/stretch/${stretchId}`),
     },
-    ...(mode !== 'active' ? [{ id: 'quick', icon: 'dumbbell', q: 'Boshqa mashq qilaman', a: 'Qism, vaqt va jihozni tanlang', onClick: () => go('/quick') }] : []),
+    ...(mode !== 'active' ? [R({ id: 'quick', icon: 'dumbbell', q: 'Boshqa mashq qilaman', a: 'Qism, vaqt va jihozni tanlang', onClick: () => go('/quick') })] : []),
     { id: 'lesson', icon: 'book', q: 'Bir narsa o‘rganay', a: `${lesson.title} · ${lesson.minutes} daqiqa`, onClick: () => go(`/lesson/${lesson.id}`) },
   ];
 

@@ -52,7 +52,7 @@ export function EatBar({
           </button>
         </div>
         <button className={`btn grow eat-btn ${added ? 'btn-secondary' : 'btn-primary'}`} disabled={added} onClick={onAdd}>
-          <Icon name={added ? 'check' : 'plus'} size={20} stroke={2.5} />
+          <Icon name={added ? 'check' : 'plus'} size={20} />
           {added ? (
             'Qo‘shildi'
           ) : (

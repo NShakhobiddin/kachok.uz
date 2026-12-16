@@ -33,8 +33,8 @@ function ExercisePicker(props: ComponentProps<typeof PickerLazy>) {
 
 export type DayPlanItems = { pe: PlannedExercise; sug: Suggestion }[];
 
-export const READY = [
-  { v: 1.8, label: 'Charchagan', hint: 'setlar va vazn biroz kamayadi', icon: 'moon' },
+export const READY: { v: number; label: string; hint: string; icon: IconName }[] = [
+  { v: 1.8, label: 'Charchagan', hint: 'setlar va vazn biroz kamayadi', icon: 'battery' },
   { v: 3.2, label: 'Odatdagidek', hint: 'reja bo‘yicha', icon: 'balance' },
   { v: 4.6, label: 'Zo‘r', hint: 'to‘liq kuch bilan', icon: 'bolt' },
 ];
@@ -78,8 +78,8 @@ export function ReadySheet({ open, onClose, onPick }: { open: boolean; onClose: 
   );
 }
 
-const FACES = [
-  { v: 1.8, icon: 'moon', label: 'Charchagan' },
+const FACES: { v: number; icon: IconName; label: string }[] = [
+  { v: 1.8, icon: 'battery', label: 'Charchagan' },
   { v: 3.2, icon: 'balance', label: 'Odatdagidek' },
   { v: 4.6, icon: 'bolt', label: 'Zo‘r' },
 ];

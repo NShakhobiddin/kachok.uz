@@ -119,7 +119,7 @@ function LabeledIllustration({ ill, layer, act }: { ill: Illustration; layer: Il
         : (ill.checks ?? []).map((k) => (
             <span key={k.text} className={`illu-chk ${k.side}`} data-id={k.text} data-side={k.side} data-ly={k.ly} style={{ top: `${adj[k.text] ?? k.ly}%` }}>
               <i aria-hidden="true">
-                <Icon name="check" size={12} stroke={3.2} />
+                <Icon name="check" size={12} />
               </i>
               {k.text}
             </span>
@@ -167,7 +167,7 @@ function CuesIllustration({ ill, cues }: { ill: Illustration; cues: string[] }) 
         {cues.slice(0, 4).map((c) => (
           <li key={c}>
             <i aria-hidden="true">
-              <Icon name="check" size={15} stroke={3} />
+              <Icon name="check" size={15} />
             </i>
             {c}
           </li>

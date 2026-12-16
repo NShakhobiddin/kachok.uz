@@ -457,7 +457,7 @@ export default function Onboarding() {
                   const ok = built >= (k + 1) * 25;
                   return (
                     <div key={k} className={ok ? '' : 'wait'}>
-                      <i>{ok && <Icon name="check" size={16} stroke={3} />}</i>
+                      <i>{ok && <Icon name="check" size={16} />}</i>
                       {t}
                     </div>
                   );
@@ -531,7 +531,7 @@ function Opt({ icon, img, title, desc, on, onClick, check }: { icon: IconName; i
         <b>{title}</b>
         {desc && <span>{desc}</span>}
       </span>
-      {check ? <span className="onb-ck">{on && <Icon name="check" size={16} stroke={3} />}</span> : <Icon name="right" size={18} className="onb-ar" />}
+      {check ? <span className="onb-ck">{on && <Icon name="check" size={16} />}</span> : <Icon name="right" size={18} className="onb-ar" />}
     </button>
   );
 }

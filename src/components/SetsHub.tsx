@@ -217,7 +217,7 @@ function ShelfHead({ title, sub, more, count }: { title: string; sub?: string; m
       {more && (
         <button className="set-more" onClick={more} aria-label={`${title}: hammasi${count ? `, ${count} ta` : ''}`}>
           Hammasi{count ? <span className="num"> {count}</span> : null}
-          <Icon name="right" size={14} stroke={2.5} />
+          <Icon name="right" size={14} />
         </button>
       )}
     </div>

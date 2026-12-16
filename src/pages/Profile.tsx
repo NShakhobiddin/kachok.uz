@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { EquipmentGrid } from '../components/EquipmentGrid';
 import { Logo } from '../components/Logo';
-import { Icon } from '../components/ui/Icon';
+import { Icon, type IconName } from '../components/ui/Icon';
 import { Sheet } from '../components/ui/Sheet';
 import { Choice, Stepper, Toggle } from '../components/ui/controls';
 import { GROUPS, GROUP_ORDER, INJURIES } from '../data/catalog';
@@ -130,10 +130,10 @@ export default function Profile() {
           <Item icon="scale" label="Tana ko‘rsatkichlari" value={`${fmtKg(profile.weightKg)} kg`} onClick={() => open('body')} />
           <Item icon="target" label="Maqsad va daraja" value={GOALS.find((g) => g.id === profile.goal)?.title.split(' (')[0] ?? ''} onClick={() => open('goal')} />
           <Item icon="calendar" label="Jadval" value={`${profile.daysPerWeek} kun · ${profile.sessionMin} daq`} onClick={() => open('schedule')} />
-          <Item icon="list" label="Reja sozlamalari" value={program?.split ?? ''} onClick={() => nav('/program')} />
+          <Item icon="sliders" label="Reja sozlamalari" value={program?.split ?? ''} onClick={() => nav('/program')} />
           <Item icon="dumbbell" label="Zal jihozlari" value={`${profile.equipment.length} ta`} onClick={() => open('equipment')} />
-          <Item icon="alert" label="Cheklovlar va ustuvorlik" value={profile.injuries.length ? `${profile.injuries.length} ta` : 'Yo‘q'} onClick={() => open('limits')} />
-          <Item icon="bolt" label="Kundalik faollik" value={ACTIVITY[profile.activity].name} onClick={() => open('activity')} />
+          <Item icon="bandage" label="Cheklovlar va ustuvorlik" value={profile.injuries.length ? `${profile.injuries.length} ta` : 'Yo‘q'} onClick={() => open('limits')} />
+          <Item icon="walk" label="Kundalik faollik" value={ACTIVITY[profile.activity].name} onClick={() => open('activity')} />
           <Item icon="shield" label="Xavfsizlik markazi" onClick={() => nav('/safety')} last />
         </div>
       </section>
@@ -494,7 +494,7 @@ export default function Profile() {
   );
 }
 
-function Item({ icon, label, value, onClick, last }: { icon: string; label: string; value?: string; onClick: () => void; last?: boolean }) {
+function Item({ icon, label, value, onClick, last }: { icon: IconName; label: string; value?: string; onClick: () => void; last?: boolean }) {
   return (
     <button className="row gap-12" onClick={onClick} style={{ width: '100%', padding: '16px 16px', borderBottom: last ? 0 : '1px solid var(--line)', textAlign: 'left' }}>
       <Icon name={icon} size={20} style={{ color: 'var(--text-2)' }} />

@@ -128,7 +128,7 @@ export default function Quick() {
         <div className="qk-acts">
           {savedId ? (
             <Link className="qk-own qk-saved" to={`/routine/${savedId}`}>
-              <Icon name="check" size={18} stroke={2.5} /> Saqlandi — to‘plamni ochish
+              <Icon name="check" size={18} /> Saqlandi — to‘plamni ochish
             </Link>
           ) : (
             Object.keys(myRoutines).length < MAX_MY_ROUTINES && (

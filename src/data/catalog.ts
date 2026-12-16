@@ -1,5 +1,6 @@
 // Mushaklar, jihozlar, jarohatlar va sog‘liq foydalari katalogi.
 import type { BenefitId, EquipmentId, Injury, MuscleGroup, MuscleId } from '../types';
+import type { IconName } from '../components/ui/Icon';
 
 /** asosiy mushak guruhi — hajm va set mantig‘i uchun; kardioda asosiy mushak yo‘q (undefined) */
 export const primaryGroup = (ex: { primary: MuscleId[] }): MuscleGroup | undefined => (ex.primary.length ? MUSCLES[ex.primary[0]].group : undefined);
@@ -189,7 +190,7 @@ export const INJURIES: { id: Injury; name: string; note: string }[] = [
 ];
 
 /** Tibbiy foydalar — tanadagi joylashuvi (old ko‘rinish siluetida, 0..100 x 0..220) */
-export const BENEFITS: Record<BenefitId, { name: string; icon: string; x: number; y: number; text: string; source: string }> = {
+export const BENEFITS: Record<BenefitId, { name: string; icon: IconName; x: number; y: number; text: string; source: string }> = {
   bone: {
     name: 'Suyak zichligi',
     icon: 'bone',

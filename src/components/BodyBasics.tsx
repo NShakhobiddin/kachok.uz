@@ -122,7 +122,13 @@ export function BodyTab({ part }: { part?: 'weight' | 'body' } = {}) {
           <span className="tiny muted">Yog‘ foizi</span>
           <b className="num">{bf !== null ? `${num(bf)}%` : '—'}</b>
           <span className="tiny" style={{ color: bf !== null ? TONE_COLOR[bodyFatZone(profile.sex, bf).tone] : 'var(--accent)' }}>
-            {bf !== null ? bodyFatZone(profile.sex, bf).name : 'Lenta bilan o‘lchash ›'}
+            {bf !== null ? (
+              bodyFatZone(profile.sex, bf).name
+            ) : (
+              <>
+                Lenta bilan o‘lchash <Icon name="right" size={16} className="ico-inline" />
+              </>
+            )}
           </span>
           <i className="nt-q" aria-hidden="true">?</i>
         </button>
@@ -319,7 +325,7 @@ function InfoSheet({ info, onClose, bf, ff }: { info: Info | null; onClose: () =
           <h3 className="title">{cur.t}</h3>
           {cur.body}
           <Link to="/nutrition?tab=plan" className="small strong" onClick={onClose}>
-            Ovqat rejasi va hisob-kitob ›
+            Ovqat rejasi va hisob-kitob <Icon name="right" size={16} className="ico-inline" />
           </Link>
         </div>
       )}

@@ -277,7 +277,7 @@ function Feed() {
       intro={friends.length === 0}
       action={
         <button className="icon-btn fr-add" onClick={() => setInvite(true)} aria-label="Do‘st qo‘shish">
-          <Icon name="plus" size={22} stroke={2.6} />
+          <Icon name="plus" size={22} />
         </button>
       }
     >
