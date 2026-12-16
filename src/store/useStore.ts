@@ -243,7 +243,8 @@ interface State {
   addWater: (ml: number) => void;
   /** cho'zilish mashg'uloti tugadi — bugungi daqiqalarga qo'shiladi */
   addStretch: (min: number) => void;
-  setReadiness: (score: number) => void;
+  /** bugungi tayyorlik; undefined — bugungi javob o'chiriladi (bekor qilish uchun) */
+  setReadiness: (score: number | undefined) => void;
   completeLesson: (id: string) => void;
   setKcalAdjust: (n: number) => void;
   markAchievements: (ids: string[]) => void;
@@ -738,7 +739,12 @@ export const useStore = create<State>()(
         const d = isoDate();
         set({ stretchLog: { ...get().stretchLog, [d]: Math.round(((get().stretchLog[d] ?? 0) + Math.max(0, min)) * 10) / 10 } });
       },
-      setReadiness: (score) => set({ readiness: { ...get().readiness, [isoDate()]: score } }),
+      setReadiness: (score) => {
+        const r = { ...get().readiness };
+        if (score === undefined) delete r[isoDate()];
+        else r[isoDate()] = score;
+        set({ readiness: r });
+      },
       completeLesson: (id) => {
         if (!get().lessonsDone.includes(id)) {
           set({ lessonsDone: [...get().lessonsDone, id] });

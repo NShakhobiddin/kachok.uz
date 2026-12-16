@@ -1,12 +1,12 @@
 // Bugun («Hafta halqalari»): tepada GYMbos belgisi, «Eshitish» va «Kayfiyat» tugmalari, profil (burchagida olov).
 // Hafta — 7 kun: mashq kunlarida halqa (bajarilsa to'la), dam kunlari oddiy raqam. Ostida Ovqat va Suv plitkalari,
 // keyin tanlangan kun kartasi (nom, qisqa ma'lumot, tana xaritasi); mashqlar ro'yxati karta tagidagi tugma bilan ochiladi.
-// Pastda bitta katta tugma va yonida «Yana»: suv, tez mashg'ulot, reja, cho'zilish, kayfiyat, dars.
+// Pastda bitta katta tugma va yonida «Boshqacha»: vaqt kam, charchoq, ko'chirish, cho'zilish, boshqa mashq, dars.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { BodyMap2DLazy as BodyMap2D } from '../components/BodyMap2DLazy';
 import { CoachBanner } from '../components/CoachBanner';
-import { ReadyStep, rx, srcIdFor, useStartDay } from '../components/DayPlan';
+import { READY, ReadyStep, rx, srcIdFor, useStartDay } from '../components/DayPlan';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { Logo } from '../components/Logo';
 import { NetState } from '../components/States';
@@ -21,7 +21,7 @@ import { dailyPick } from '../data/motivation';
 import { holdSec, ROUTINE_MAP, routineExercises, routineMinutes } from '../data/routines';
 import { fmtKcal } from '../engine/plate';
 import { estimateMinutes } from '../engine/program';
-import { fmtKg } from '../engine/progression';
+import { EASY_READINESS, fmtKg } from '../engine/progression';
 import { muscleRecovery, weekStreak } from '../engine/stats';
 import { addDays, DAYS, DAYS_SHORT, daysBetween, fmtAbout, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
@@ -212,9 +212,16 @@ export default function Home() {
         <Icon name="left" size={20} /> Bugunga qaytish
       </button>
     );
-  // «Reja»: bugun mashg'ulot kuni bo'lsa — hafta ochiladi, bugungi kun yoyilgan (u yerda ko'chirish), aks holda hafta va oy
+  // hafta rejasi: bugun mashg'ulot kuni bo'lsa — bugungi kun yoyilgan holda ochiladi (u yerda ko'chirish)
   const canMoveToday = !!t.todayDay && !t.doneToday && !t.doneDayIds.has(t.todayDay.id) && !active;
-  const reja = { to: t.todayDay ? `/plan?tab=hafta&day=${t.today}` : '/plan?tab=hafta', sub: canMoveToday ? 'Kunni ko‘chirish' : `Bu hafta ${t.weekLogs.length} / ${profile.daysPerWeek}` };
+  const planTo = t.todayDay ? `/plan?tab=hafta&day=${t.today}` : '/plan?tab=hafta';
+  // «Charchadim» — bitta bosishda: bugungi tayyorlik «charchagan» (setlar va vazn biroz kamayadi); bekor qilsa avvalgi javob qaytadi
+  const tired = () => {
+    const prev = t.readinessToday;
+    fx('select');
+    setReadiness(READY[0].v);
+    setUndo({ text: 'Yengillashtirildi: setlar va vazn biroz kamaydi', revert: () => setReadiness(prev) });
+  };
 
   // 3.1 «Kun plitkalari»: tanlangan kun kartasi (o'ng tomonda tana xaritasi) va o'sha kunning mashqlari
   const rec = useMemo(() => muscleRecovery(logs), [logs]);
@@ -496,12 +503,12 @@ export default function Home() {
 
       </div>
 
-      {/* bitta asosiy tugma va yonida «Yana» (suv, tez mashg'ulot, reja, cho'zilish, kayfiyat, dars) */}
+      {/* bitta asosiy tugma va yonida «Boshqacha» — reja bo'yicha bo'lmasa: vaqt kam, charchoq, ko'chirish, cho'zilish, boshqa mashq, dars */}
       <div className="kp-dock">
         {cta}
-        <button className="kp-yana" onClick={() => setAllOpen(true)} aria-haspopup="dialog" aria-label="Yana: suv, tez mashg‘ulot, reja, cho‘zilish, kayfiyat, bugungi dars">
-          <Icon name="grid" size={22} />
-          <span>Yana</span>
+        <button className="kp-yana" onClick={() => setAllOpen(true)} aria-haspopup="dialog" aria-label="Bugun boshqacha bo‘lsa: vaqt kam, charchoq, kunni ko‘chirish, cho‘zilish, boshqa mashq, bugungi dars">
+          <Icon name="shuffle" size={22} />
+          <span>Boshqacha</span>
         </button>
       </div>
 
@@ -520,24 +527,22 @@ export default function Home() {
         </div>
       )}
 
-      <Sheet open={allOpen} onClose={() => setAllOpen(false)} label="Yana">
+      <Sheet open={allOpen} onClose={() => setAllOpen(false)} label="Bugun boshqacha?">
         {allOpen && (
           <HomeAll
             mode={mode}
-            glasses={glasses}
-            glassesGoal={glassesGoal}
+            canMove={canMoveToday}
+            planTo={planTo}
             stretchId={stretchId}
             stretchMin={stretchMin}
             readiness={t.readinessToday}
-            speech={speech}
-            reja={reja}
             onClose={() => setAllOpen(false)}
-            act={{ mood: () => setMoodOpen(true) }}
+            act={{ mood: () => setMoodOpen(true), tired }}
           />
         )}
       </Sheet>
 
-      {/* kayfiyat — boshlashdan oldin (javob = boshlash) yoki «Yana»dan (faqat moslash) */}
+      {/* kayfiyat — boshlashdan oldin (javob = boshlash) yoki tepadagi tugmadan (faqat moslash) */}
       {readyStep}
       <ReadyStep
         open={moodOpen}
@@ -559,52 +564,35 @@ function muscles(ids: string[], k: 'primary' | 'secondary'): MuscleId[] {
   return [...new Set(ids.flatMap((id) => EXERCISE_MAP[id]?.[k] ?? []))];
 }
 
-/** «Yana» — 6 ta narsa: suv (+1 stakan), tez mashg'ulot, reja, cho'zilish, kayfiyat, bugungi dars.
- * Qolganlari o'z bo'limida: ovqat — «Ovqat», maqsad va hisobot — «Natija», do'stlar — «Do'stlar»,
- * ro'yxat, o'zgartirish, ko'chirish, prognoz va rekord imkoniyati — «Reja», kutubxona va sozlamalar — profil. */
+/** «Bugun boshqacha?» — reja bo'yicha bo'lmasa, odam o'z holatini tanlaydi:
+ * Vaqtim kam → 15 daqiqalik tez mashg'ulot; Charchadim → bugungi mashg'ulot yengillashadi (bekor qilsa bo'ladi);
+ * Bugun bora olmayman → hafta rejasi, bugungi kun ko'chiriladi; Tanam qotib qoldi → cho'zilish;
+ * Boshqa mashq qilaman → tez mashg'ulot (qism, vaqt, jihoz); Bir narsa o'rganay → bugungi dars. Pastda — haftalik reja.
+ * Suv, kayfiyat va «Eshitish» — Bugun ekranining tepasida; ovqat — «Ovqat», maqsad va hisobot — «Natija». */
 function HomeAll({
   mode,
-  glasses,
-  glassesGoal,
+  canMove,
+  planTo,
   stretchId,
   stretchMin,
   readiness,
-  speech,
-  reja,
   onClose,
   act,
 }: {
   mode: Mode;
-  glasses: number;
-  glassesGoal: number;
+  canMove: boolean;
+  planTo: string;
   stretchId: string;
   stretchMin: number;
   readiness: number | undefined;
-  speech: string;
-  reja: { to: string; sub: string };
   onClose: () => void;
-  act: { mood: () => void };
+  act: { mood: () => void; tired: () => void };
 }) {
   const nav = useNavigate();
-  const [toast, setToast] = useState<{ text: string; revert: () => void } | null>(null);
-  useEffect(() => {
-    if (!toast) return;
-    const id = setTimeout(() => setToast(null), 5000);
-    return () => clearTimeout(id);
-  }, [toast]);
-  const addWater = useStore((s) => s.addWater);
   const stretchDone = Math.round(useStore((s) => s.stretchLog[isoDate()] ?? 0));
   const lessonsDone = useStore((s) => s.lessonsDone);
   const lesson = LESSONS.find((l) => !lessonsDone.includes(l.id)) ?? dailyPick(LESSONS);
-  const voice = useUzVoice();
-  const mood = readiness === undefined ? 'Bugun qandaysiz?' : readiness < 2.5 ? 'Charchagan' : readiness < 4 ? 'Odatdagidek' : 'Zo‘r';
-
-  const drink = () => {
-    // stakan qo'shildi — «blup»; kunlik me'yorga yetdi — muvaffaqiyat
-    fx(glasses + 1 === glassesGoal ? 'success' : 'water');
-    addWater(250);
-    setToast({ text: `Suv: ${glasses + 1} / ${glassesGoal} stakan`, revert: () => addWater(-250) });
-  };
+  const isTired = readiness !== undefined && readiness < EASY_READINESS;
   // oyna tarixdan chiqib bo'lgach o'tamiz — aks holda orqaga qaytish bu sahifaga emas, oynaga tushadi
   const go = (to: string) => {
     onClose();
@@ -614,74 +602,53 @@ function HomeAll({
     onClose();
     f();
   };
-  const cells: { id: string; icon: string; label: string; sub: string; onClick: () => void }[] = [
-    mode === 'active'
-      ? { id: 'quick', icon: 'bolt', label: 'Tez mashg‘ulot', sub: 'Mashg‘ulot davom etyapti', onClick: () => go('/workout') }
-      : { id: 'quick', icon: 'bolt', label: 'Tez mashg‘ulot', sub: '15–60 daqiqa', onClick: () => go('/quick') },
-    { id: 'plan', icon: 'calendar', label: 'Reja', sub: reja.sub, onClick: () => go(reja.to) },
-    { id: 'stretch', icon: 'updown', label: 'Cho‘zilish', sub: stretchDone ? `${stretchDone} / ${stretchMin} daqiqa` : `${stretchMin} daqiqa`, onClick: () => go(`/stretch/${stretchId}`) },
-    { id: 'mood', icon: 'smile', label: 'Kayfiyat', sub: mood, onClick: () => run(act.mood) },
+  // faol mashg'ulotda yangi mashg'ulot boshlanmaydi; «Charchadim» — faqat bugun boshlanadigan mashg'ulot bo'lsa
+  const rows: { id: string; icon: string; q: string; a: string; onClick: () => void }[] = [
+    ...(mode !== 'active' ? [{ id: 'short', icon: 'clock', q: 'Vaqtim kam', a: '15 daqiqalik mashg‘ulot', onClick: () => go('/quick?min=15') }] : []),
+    ...(mode === 'start'
+      ? [
+          isTired
+            ? { id: 'tired', icon: 'moon', q: 'Charchadim', a: 'Yengillashtirilgan · o‘zgartirish', onClick: () => run(act.mood) }
+            : { id: 'tired', icon: 'moon', q: 'Charchadim', a: 'Mashg‘ulot yengillashadi', onClick: () => run(act.tired) },
+        ]
+      : []),
+    ...(canMove ? [{ id: 'move', icon: 'swap', q: 'Bugun bora olmayman', a: 'Boshqa kunga ko‘chiramiz', onClick: () => go(planTo) }] : []),
+    {
+      id: 'stretch',
+      icon: stretchId === 'stretch-evening' ? 'updown' : 'sun',
+      q: 'Tanam qotib qoldi',
+      a: stretchDone ? `Cho‘zilish: ${stretchDone} / ${stretchMin} daqiqa` : `${stretchMin} daqiqalik cho‘zilish`,
+      onClick: () => go(`/stretch/${stretchId}`),
+    },
+    ...(mode !== 'active' ? [{ id: 'quick', icon: 'dumbbell', q: 'Boshqa mashq qilaman', a: 'Qism, vaqt va jihozni tanlang', onClick: () => go('/quick') }] : []),
+    { id: 'lesson', icon: 'book', q: 'Bir narsa o‘rganay', a: `${lesson.title} · ${lesson.minutes} daqiqa`, onClick: () => go(`/lesson/${lesson.id}`) },
   ];
 
   return (
     <div className="yn">
       <div className="yn-head">
-        <h3 className="yn-title">Yana</h3>
-        {voice && (
-          <button className="yn-speak" onClick={() => speakText(voice, speech)} aria-label="Ekrandagini ovozda o‘qib berish">
-            <Icon name="volume" size={20} />
-          </button>
-        )}
+        <h3 className="yn-title">Bugun boshqacha?</h3>
+        <p className="yn-sub">Holatingizni tanlang — mos yo‘lni beramiz</p>
       </div>
 
-      <div className="yn-water">
-        <Icon name="drop" size={24} />
-        <div className="yn-txt">
-          <b>Suv</b>
-          <span className="num">
-            {glasses} / {glassesGoal} stakan
-          </span>
-        </div>
-        <button className="yn-add" onClick={drink} aria-label={`Bir stakan suv qo‘shish. Hozir ${glasses} / ${glassesGoal} stakan`}>
-          +1 stakan
-        </button>
-      </div>
-
-      <div className="yn-grid">
-        {cells.map((x) => (
-          <button key={x.id} className="yn-cell" onClick={x.onClick}>
-            <Icon name={x.icon} size={24} />
-            <b>{x.label}</b>
-            <span>{x.sub}</span>
+      <div className="yn-list">
+        {rows.map((r) => (
+          <button key={r.id} className="yn-item" onClick={r.onClick}>
+            <span className="yn-ic">
+              <Icon name={r.icon} size={20} />
+            </span>
+            <span className="yn-txt">
+              <b>{r.q}</b>
+              <span>{r.a}</span>
+            </span>
+            <Icon name="right" size={20} className="yn-chev" />
           </button>
         ))}
       </div>
 
-      <button className="yn-row" onClick={() => go(`/lesson/${lesson.id}`)}>
-        <Icon name="book" size={24} />
-        <span className="yn-txt">
-          <b>Bugungi dars</b>
-          <span>
-            {lesson.title} · {lesson.minutes} daqiqa
-          </span>
-        </span>
-        <Icon name="right" size={20} />
+      <button className="yn-link" onClick={() => go(planTo)}>
+        <Icon name="calendar" size={20} /> Haftalik reja
       </button>
-
-      {toast && (
-        <div className="hk-toast" role="status">
-          <Icon name="check" size={18} />
-          <span>{toast.text}</span>
-          <button
-            onClick={() => {
-              toast.revert();
-              setToast(null);
-            }}
-          >
-            Bekor qilish
-          </button>
-        </div>
-      )}
     </div>
   );
 }

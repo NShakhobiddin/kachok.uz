@@ -185,6 +185,14 @@ describe('profil va jadval', () => {
     S().moveDay(day.id, free);
     expect(S().profile!.trainingDays).toEqual(S().program!.days.map((d) => d.weekday).sort((a, b) => a - b));
   });
+
+  it('«Charchadim» bekor qilinsa — bugungi tayyorlik javobi o‘chadi, boshqa kunlarniki qoladi', () => {
+    useStore.setState({ readiness: { '2000-01-01': 4.6 } });
+    S().setReadiness(1.8);
+    expect(Object.values(S().readiness)).toContain(1.8);
+    S().setReadiness(undefined);
+    expect(S().readiness).toEqual({ '2000-01-01': 4.6 });
+  });
 });
 
 describe('zaxira: eksport / import', () => {

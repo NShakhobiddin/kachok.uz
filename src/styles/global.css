@@ -7215,7 +7215,8 @@ ol.steps li::before {
 }
 .kp-yana {
   flex: none;
-  width: 64px;
+  /* «Boshqacha» bir qatorda sig'sin */
+  width: 80px;
   border-radius: var(--r-lg);
   background: var(--surface-2);
   border: 1px solid var(--line-2);
@@ -8009,40 +8010,30 @@ ol.steps li::before {
   opacity: 0.4;
 }
 /* «Yana» (GYMbos 04): sarlavha, suv qatori, 2×2 kataklar, bugungi dars */
+/* «Bugun boshqacha?» — har qator: holat (savol) va javob, bitta ro'yxatda */
 .yn {
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
 }
 .yn-head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
   min-height: 48px;
   margin-top: -8px;
   padding-right: 56px;
 }
 .yn-title {
-  flex: 1;
-  min-width: 0;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--fs-2xl);
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
-.yn-speak {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--surface-2);
-  border: 1px solid transparent;
+.yn-sub {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
   color: var(--text-2);
 }
-/* yopish tugmasi prototipdagidek 48 px (bosish maydoni ≥ 44) — faqat shu oynada */
+/* yopish tugmasi 48 px (bosish maydoni ≥ 44) — faqat shu oynada */
 .sheet:has(.yn) .sheet-close {
   top: -4px;
   right: 0;
@@ -8051,115 +8042,76 @@ ol.steps li::before {
   border-color: var(--line-2);
   color: var(--text);
 }
-.yn-water,
-.yn-row {
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-  padding: var(--s-4);
+.yn-list {
   border-radius: var(--r-xl);
   background: var(--surface);
-  border: 1px solid transparent;
+  overflow: hidden;
+}
+.yn-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--s-3) var(--s-4);
   color: var(--text);
   text-align: left;
+  transition: background-color 0.12s var(--ease-out);
 }
-.yn-water > svg,
-.yn-row > svg {
+/* ajratuvchi chiziq ikonkadan keyin boshlanadi */
+.yn-item + .yn-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 68px;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+.yn-item:active {
+  background: var(--surface-2);
+}
+.yn-ic {
   flex: none;
-  color: var(--text-2);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text);
 }
 .yn-txt {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
+  gap: 2px;
 }
-.yn-txt b,
-.yn-cell b {
+.yn-txt b {
   font-size: var(--fs-md);
   font-weight: 600;
   line-height: 1.25;
 }
-.yn-txt span,
-.yn-cell span {
-  font-size: var(--fs-base);
+.yn-txt span {
+  font-size: var(--fs-sm);
+  line-height: 1.35;
   color: var(--text-2);
 }
-.yn-add {
+.yn-chev {
   flex: none;
-  min-height: 48px;
-  padding: 0 var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px solid transparent;
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--text);
+  color: var(--text-3);
 }
-.yn-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: var(--s-3);
-}
-.yn-cell {
-  min-height: 112px;
-  padding: var(--s-4);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-  border: 1px solid transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-1);
-  color: var(--text);
-  text-align: left;
-}
-.yn-cell > svg {
-  flex: none;
-  margin-bottom: var(--s-3);
-  color: var(--text-2);
-}
-.yn-add,
-.yn-cell,
-.yn-row {
-  transition: transform 0.12s var(--ease-out);
-}
-.yn-add:active,
-.yn-cell:active,
-.yn-row:active {
-  transform: scale(0.98);
-}
-.hk-toast {
-  position: sticky;
-  bottom: 8px;
-  z-index: 2;
+.yn-link {
+  align-self: center;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  gap: var(--s-2);
-  min-height: 52px;
-  padding: 0 var(--s-1) 0 var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--surface-3);
-  border: 1px solid var(--line-2);
-  box-shadow: var(--shadow-2);
+  gap: 6px;
+  padding: 0 var(--s-3);
   font-size: var(--fs-base);
   font-weight: 600;
-}
-.hk-toast > svg {
-  flex: none;
-  color: var(--accent);
-}
-.hk-toast span {
-  flex: 1;
-  min-width: 0;
-}
-.hk-toast button {
-  min-height: 44px;
-  padding: 0 var(--s-3);
-  font-weight: 600;
-  color: var(--accent);
+  color: var(--text-2);
 }
 /* kayfiyat — butun ekran */
 .hx-ready {
