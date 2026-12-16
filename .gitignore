@@ -20,3 +20,4 @@ _site
 # RepDB videolari (litsenziyali) — faqat yopiq repoda (NShakhobiddin/kachok-media); bu ochiq repoga qo‘shilmasin
 public/media
 .media/
+scripts/bodymap2d/out/

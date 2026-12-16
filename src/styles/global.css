@@ -684,6 +684,8 @@ h1.display-root {
   margin: 0 calc(-1 * var(--pad));
   padding: 2px var(--pad);
   scroll-snap-type: x proximity;
+  /* birinchi element chekkaga «yopishib» qolmasin: tortilish nuqtasi — ichki chekka (16 px) */
+  scroll-padding-inline: var(--pad);
 }
 .hscroll::-webkit-scrollbar {
   display: none;

@@ -38,6 +38,7 @@ const Premium = lazy(() => import('./pages/Premium'));
 const Safety = lazy(() => import('./pages/Safety'));
 const MuscleDetail = lazy(() => import('./pages/MuscleDetail'));
 const MuscleGroup = lazy(() => import('./pages/MuscleGroup'));
+const AreaPage = lazy(() => import('./pages/AreaPage'));
 const MuscleGroupInfo = lazy(() => import('./pages/MuscleGroup').then((m) => ({ default: m.MuscleGroupInfo })));
 const Routines = lazy(() => import('./pages/Routines'));
 const RoutineView = lazy(() => import('./pages/Routines').then((m) => ({ default: m.RoutineView })));
@@ -48,7 +49,7 @@ const Friends = lazy(() => import('./pages/Friends'));
 // Pastki panel (GYMbos): Bugun · Mashqlar · Ovqat · Natija. Do‘stlar va hisobot — Natija ichida, reja va profil — Bugun ichida
 const TABS: { to: string; icon: TabIconName; label: string; also: string[] }[] = [
   { to: '/', icon: 'home', label: 'Bugun', also: ['/plan', '/program', '/profile'] },
-  { to: '/library', icon: 'dumbbell', label: 'Mashqlar', also: ['/muscle', '/routine', '/safety'] },
+  { to: '/library', icon: 'dumbbell', label: 'Mashqlar', also: ['/muscle', '/area', '/routine', '/safety'] },
   { to: '/nutrition', icon: 'food', label: 'Ovqat', also: [] },
   { to: '/progress', icon: 'chart', label: 'Natija', also: ['/friends', '/report'] },
 ];
@@ -74,7 +75,7 @@ function TabBar() {
 
 const NO_TAB = ['/onboarding', '/day/', '/workout', '/quick', '/exercise', '/summary', '/lesson', '/lab', '/account', '/premium', '/stretch', '/report', '/admin'];
 // profil to'ldirilmasdan ham ochiladigan sahifalar
-const NO_PROFILE_OK = ['/onboarding', '/lab', '/exercise', '/library', '/lesson', '/sources', '/account', '/premium', '/coach', '/muscle', '/routine', '/stretch', '/admin'];
+const NO_PROFILE_OK = ['/onboarding', '/lab', '/exercise', '/library', '/lesson', '/sources', '/account', '/premium', '/coach', '/muscle', '/area', '/routine', '/stretch', '/admin'];
 
 type Gate = 'ok' | 'checking' | 'restoring' | 'register';
 /**
@@ -220,6 +221,7 @@ function Shell() {
             <Route path="/muscles" element={<Navigate to="/library" replace />} />
             <Route path="/muscles/:group" element={<MuscleGroup />} />
             <Route path="/muscles/:group/info" element={<MuscleGroupInfo />} />
+            <Route path="/area/:id" element={<AreaPage />} />
             <Route path="/account" element={<Account />} />
             <Route path="/premium" element={<Premium />} />
             <Route path="/coach" element={<Coach />} />

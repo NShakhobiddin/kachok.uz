@@ -1,11 +1,12 @@
 // Tana xaritasi (Mashqlar → Mushaklar) hisoblari: guruh mashqlari, qism bo'yicha EMG tartibi, haftalik set holati, mos to'plamlar.
 import { ACTIVATION } from '../data/activation';
-import type { BodyGroup } from '../data/bodyGroups';
+import { AREA_TITLE, BODY_CAT, catMuscles, type AreaId, type BodyCat } from '../data/bodyCats';
+import { BODY_GROUP, type BodyGroup } from '../data/bodyGroups';
 import { WEEKLY_TARGET } from '../data/catalog';
-import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
+import { EXERCISE_MAP, EXERCISES, LIB_STRETCHES } from '../data/exercises';
 import type { M3 } from '../data/muscles3d';
-import { ROUTINES, type Routine } from '../data/routines';
-import type { Exercise } from '../types';
+import { isHomeExercise, ROUTINES, type Routine } from '../data/routines';
+import type { Exercise, MuscleId } from '../types';
 
 /** qism tanlanganda mashq ro'yxatiga kirishi uchun eng kam faollik (% MVIC) */
 export const PART_MIN = 40;
@@ -29,15 +30,42 @@ const partKeys = (g: BodyGroup) => g.parts.map(([k]) => k);
  * keyin qolgani samaradorlik bahosi (score) bo'yicha.
  */
 export function groupExercises(g: BodyGroup, list: Exercise[] = EXERCISES): Exercise[] {
-  const keys = partKeys(g);
+  return rankFor(partKeys(g), g.muscles, list);
+}
+
+/** asosiy mushagi shulardan biri bo'lgan mashqlar: avval shu qismlarda EMG bilan o'lchangani (≥ PART_MIN), keyin score bo'yicha */
+function rankFor(keys: M3[], muscles: MuscleId[], list: Exercise[]): Exercise[] {
   const rank = new Map<string, number>();
-  const out = list.filter((e) => e.primary.some((m) => g.muscles.includes(m)));
+  const out = list.filter((e) => e.primary.some((m) => muscles.includes(m)));
   for (const e of out) {
     const { mvic } = maxAct(e.id, keys);
     rank.set(e.id, mvic >= PART_MIN ? 1000 + mvic : e.score);
   }
   return out.sort((a, b) => rank.get(b.id)! - rank.get(a.id)! || b.score - a.score);
 }
+
+/** kuch mashqlari (kardio — o'z bo'limida, tana qismlarida takrorlanmaydi) */
+const strength = (list: Exercise[]) => list.filter((e) => e.pattern !== 'cardio');
+
+/** tana qismining bitta guruhi (masalan, «Oyoq va dumba» → «Dumba») mashqlari */
+export const catGroupExercises = (g: BodyGroup, list: Exercise[] = EXERCISES): Exercise[] => groupExercises(g, strength(list));
+
+/** tana qismi mashqlari: guruhlaridan birining asosiy mushagini ishlatadi, har mashq bir marta */
+export function catExercises(c: BodyCat, list: Exercise[] = EXERCISES): Exercise[] {
+  const gs = c.groups.map((id) => BODY_GROUP[id]);
+  return rankFor(gs.flatMap(partKeys), catMuscles(c), strength(list));
+}
+
+/** plitka yoki qism sahifasi ro'yxati: tana qismi, kardio yoki cho'zilish */
+export function areaExercises(id: AreaId): Exercise[] {
+  if (id === 'stretch') return [...LIB_STRETCHES].sort((a, b) => b.score - a.score);
+  if (id === 'cardio') return EXERCISES.filter((e) => e.pattern === 'cardio').sort((a, b) => b.score - a.score);
+  return catExercises(BODY_CAT[id]);
+}
+
+export type Place = 'gym' | 'home';
+/** zalda hamma mashq bo'ladi; uyda — faqat uy jihozlari bilan bajariladiganlari */
+export const inPlace = (e: Exercise, at: Place) => at === 'gym' || isHomeExercise(e);
 
 /** qismni kuchli ishlatadigan mashqlar (≥ PART_MIN % MVIC), kamayish tartibida; o'lchangani teng qiymatda oldinda */
 export function partExercises(m: M3, list: Exercise[] = EXERCISES): { ex: Exercise; mvic: number; est: boolean }[] {
@@ -79,4 +107,13 @@ export const WEEK_STATE_TEXT: Record<WeekState, string> = { low: 'Kam', ok: 'Me�
 export function weekState(g: BodyGroup, sets: number): { target: [number, number]; state: WeekState } {
   const target = WEEKLY_TARGET[g.vol];
   return { target, state: sets < target[0] ? 'low' : sets > target[1] ? 'high' : 'ok' };
+}
+
+let areaN: Record<Place, Record<AreaId, number>> | null = null;
+/** plitkalardagi sonlar: zalda / uyda (mashqlar ro'yxati o'zgarmaydi — bir marta hisoblanadi) */
+export function areaCounts(at: Place): Record<AreaId, number> {
+  areaN ??= Object.fromEntries(
+    (['gym', 'home'] as Place[]).map((p) => [p, Object.fromEntries((Object.keys(AREA_TITLE) as AreaId[]).map((id) => [id, areaExercises(id).filter((e) => inPlace(e, p)).length]))]),
+  ) as Record<Place, Record<AreaId, number>>;
+  return areaN[at];
 }
