@@ -9067,6 +9067,139 @@ ol.steps li::before {
   font-weight: 700;
   line-height: 1.25;
 }
+/* «Polvon»: «Nimani xohlaysiz?» — maqsad kartalari (chapda matn, o‘ngda muqova chapga so‘nadi) */
+.set-goals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.set-goal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100px;
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--media);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+  overflow: hidden;
+  color: inherit;
+}
+.set-goal > img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.set-goal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(14, 14, 16, 0.92) 40%, rgba(14, 14, 16, 0.2) 80%, rgba(14, 14, 16, 0));
+}
+.set-goal-tx {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 70%;
+}
+.set-goal-tx b {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.set-goal-sub {
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.set-goal-m {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s-1);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.set-goal-m svg {
+  flex: none;
+  color: var(--text-3);
+}
+/* «Hammasi» — maqsad kartalari ostida bir qator */
+.set-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+}
+.set-all > svg {
+  flex: none;
+  color: var(--text-3);
+}
+.set-all b {
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+.set-all .num {
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  text-align: right;
+}
+/* maqsad sahifasi: 1-qadam izohi, bo‘lim osti qatori va yopiq «Tajribalilar uchun» */
+.set-why {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.set-sh {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.set-more-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: var(--s-4);
+  padding: 0 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.set-more-btn > svg {
+  flex: none;
+  color: var(--text-3);
+}
+.set-more-btn b {
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+.set-more-btn .num {
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
 /* plitkalar: 2 ustun, o‘ngda muqova (chapga so‘nadi), pastda nomi va soni; toq sonda oxirgisi — butun qator */
 .set-tiles {
   display: grid;

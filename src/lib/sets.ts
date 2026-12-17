@@ -11,7 +11,7 @@ import type { EquipmentId, Exercise, MyRoutine, PlannedExercise, Profile, Sex } 
 /* ---------- guruhlar ---------- */
 
 /** Guruh: Kuch (zal, uy va tezkor bitta joyda), Kardio, Cho'zilish, Sog'liq va jinsga xos ikkitasi: «Ayollar uchun» (dumba va oyoq,
- *  qomat, onalik, menopauza) va erkaklarniki — «Polvon» (yelka, 5×5, turnik, qorin yog'i, erkak sog'lig'i). Ulardagi kuch to'plamlari
+ *  qomat, onalik, menopauza) va erkaklarniki — «Polvon» (mushak, og'ir kuch, turnik, ozish, erkak sog'lig'i). Ulardagi kuch to'plamlari
  *  o'z guruhida ham chiqadi (masalan, zaldagi dumba — Kuch'da ham); jinsga xos sog'liq to'plamlari — faqat o'z bo'limida */
 export type SetGroup = 'strength' | 'cardio' | 'stretch' | 'health' | 'women' | 'men';
 export const SET_GROUPS: SetGroup[] = ['strength', 'cardio', 'stretch', 'health', 'women', 'men'];
@@ -35,8 +35,8 @@ export const GROUP_INFO: Record<SetGroup, { title: string; cover: AreaId; sub: s
   men: {
     title: 'Polvon',
     cover: 'arms',
-    sub: 'Yelka, 5×5, turnik, qorin yog‘i',
-    text: 'Keng yelka, og‘ir kuch, turnik, qorin yog‘i va erkak sog‘lig‘i — erkaklar ko‘p so‘raydigan to‘plamlar bir joyda.',
+    sub: 'Mushak, og‘ir kuch, turnik, ozish',
+    text: 'Mushak o‘stirish, og‘ir kuch, turnik, ozish va erkak sog‘lig‘i — har maqsadda oson boshlanish bor.',
   },
 };
 /** Jinsga xos guruh: «Ayollar uchun» — faqat ayol profilida, «Polvon» — faqat erkak profilida (profil yo'q — hech biri) */
@@ -134,21 +134,28 @@ export const momStages = (list: Routine[] = ROUTINES) => ({ pre: list.filter((r)
 
 export type MenSec = 'shape' | 'power' | 'bar' | 'belly' | 'health';
 export const MEN_SECS: MenSec[] = ['shape', 'power', 'bar', 'belly', 'health'];
-export const MEN_SEC: Record<MenSec, { chip: string; title: string; note?: string }> = {
-  shape: { chip: 'Yelka va ko‘krak', title: 'Yelka, ko‘krak va qo‘l' },
-  power: { chip: '5×5', title: 'Og‘ir kuch: 5×5' },
-  bar: { chip: 'Turnik', title: 'Turnik va jihozsiz' },
-  belly: { chip: 'Qorin yog‘i', title: 'Qorin yog‘ini kamaytirish', note: 'Press mashqining o‘zi qorindagi yog‘ni yoqmaydi. Yog‘ butun tanadan kamayadi: kuch, kardio va ovqat birga.' },
-  health: { chip: 'Sog‘liq', title: 'Tos tubi va 40 yoshdan keyin' },
+/** Maqsad: oddiy so'z bilan nomi (plitka, chip, sahifa sarlavhasi), ostidagi qator, 1-qadam izohi (why), 2-qadam izohi (next) va bo'lim izohi */
+export const MEN_SEC: Record<MenSec, { name: string; sub: string; why?: string; next?: string; note?: string }> = {
+  shape: { name: 'Mushak o‘stirish', sub: 'Ko‘krak, yelka, orqa, qo‘l', why: 'Birinchi haftalarda butun tana: trenajyor harakat yo‘lini ushlab turadi, texnikani o‘rganish oson.', next: '3–4 haftadan keyin, haftasiga 2–3 marta navbatlab' },
+  power: { name: 'Og‘ir ko‘tarish', sub: 'Har safar biroz og‘irroq', why: 'Shtangadan oldin o‘tirish, jim va tortishni gantel bilan o‘rganing.', next: '3–4 haftadan keyin: 1- va 2-kunni navbatlab, haftasiga 3 marta' },
+  bar: { name: 'Turnik va jihozsiz', sub: 'O‘z vazningiz bilan, uyda ham', why: 'Jihoz kerak emas: gilamcha yetarli. Keyin turnikka o‘tasiz.', next: '3–4 haftadan keyin, haftasiga 2–3 marta' },
+  belly: {
+    name: 'Qorin va ozish',
+    sub: 'Yog‘ butun tanadan ketadi',
+    why: 'Yengil kardiodan boshlang: tizza va bo‘g‘imlarga og‘ir emas.',
+    next: '3–4 haftadan keyin, haftasiga 2–3 marta',
+    note: 'Press mashqining o‘zi qorindagi yog‘ni yoqmaydi. Yog‘ butun tanadan kamayadi: kuch, kardio va ovqat birga.',
+  },
+  health: { name: 'Sog‘liq', sub: 'Tos tubi, 40 yoshdan keyin' },
 };
 export const isMenSec = (v: unknown): v is MenSec => typeof v === 'string' && v in MEN_SEC;
 /** «Polvon»dagi umumiy to'plamlar (Kuch va Kardio guruhida ham chiqadi), bo'lim ichida shu tartibda.
  *  Erkak sog'lig'i to'plamlari — `men` belgisi bilan (routines.ts) */
 export const MEN_PICKS: Record<Exclude<MenSec, 'health'>, string[]> = {
-  shape: ['gym-vshape', 'gym-push', 'gym-pull', 'gym-chest-triceps', 'gym-back-biceps', 'gym-shoulders-arms', 'gym-arms'],
-  power: ['gym-5x5-a', 'gym-5x5-b'],
-  bar: ['home-pullup-zero', 'home-turnik', 'home-upper'],
-  belly: ['home-belly', 'cardio-12-3-30', 'cardio-hiit'],
+  shape: ['gym-full-start', 'gym-push', 'gym-pull', 'gym-shoulders-arms', 'gym-arms', 'gym-vshape', 'gym-chest-triceps', 'gym-back-biceps'],
+  power: ['gym-dumbbells', 'gym-5x5-a', 'gym-5x5-b'],
+  bar: ['home-beginner', 'home-pullup-zero', 'home-upper', 'home-turnik'],
+  belly: ['cardio-12-3-30', 'cardio-low-impact', 'cardio-hiit', 'home-belly'],
 };
 const MEN_OF = new Map<string, MenSec>(Object.entries(MEN_PICKS).flatMap(([s, ids]) => ids.map((id) => [id, s as MenSec] as const)));
 const menRank = (r: Routine) => (r.men ? 0 : MEN_PICKS[MEN_OF.get(r.id) as Exclude<MenSec, 'health'>]?.indexOf(r.id) ?? 0);
@@ -156,6 +163,27 @@ const menRank = (r: Routine) => (r.men ? 0 : MEN_PICKS[MEN_OF.get(r.id) as Exclu
 export const menSec = (r: Routine): MenSec | undefined => (r.men ? 'health' : MEN_OF.get(r.id));
 /** bo'lim to'plamlari — MEN_PICKS tartibida */
 export const menSecList = (all: Routine[], s: MenSec) => all.filter((r) => menSec(r) === s).sort((a, b) => menRank(a) - menRank(b));
+/** Maqsad sahifasidagi qadamlar: 1-qadam — oson to'plam (bir nechtasi bo'lsa, tanlangan joyga mosi), 2-qadam — 3–4 haftadan keyingilari.
+ *  Sog'liq — qadamsiz (tos tubi va 40 yoshdan keyin — bir-birining davomi emas) */
+export const MEN_STEPS: Partial<Record<MenSec, { first: string[]; next: string[] }>> = {
+  shape: { first: ['gym-full-start'], next: ['gym-push', 'gym-pull', 'gym-shoulders-arms'] },
+  power: { first: ['gym-dumbbells'], next: ['gym-5x5-a', 'gym-5x5-b'] },
+  bar: { first: ['home-beginner'], next: ['home-pullup-zero', 'home-upper'] },
+  belly: { first: ['cardio-12-3-30', 'cardio-low-impact'], next: ['cardio-hiit', 'home-belly'] },
+};
+/** maqsad sahifasi: start (1-qadam), next (2-qadam), qolganlari — easy (yana oson) va more (tajribalilar uchun, yopiq).
+ *  Qadamsiz bo'lim yoki 1-qadam to'plami yo'q (katalogsiz yig'ilish) — null: oddiy ro'yxat */
+export function menSteps(all: Routine[], s: MenSec, at: Place) {
+  const st = MEN_STEPS[s];
+  const list = menSecList(all, s);
+  const pick = (ids: string[]) => ids.flatMap((id) => list.filter((r) => r.id === id));
+  const first = st ? pick(st.first) : [];
+  const start = first.find((r) => inPlace(r, at)) ?? first[0];
+  if (!st || !start) return null;
+  const next = pick(st.next);
+  const rest = list.filter((r) => r !== start && !next.includes(r));
+  return { start, next, easy: rest.filter((r) => r.level === 1), more: rest.filter((r) => r.level > 1) };
+}
 
 export interface RoutineRow {
   item: RoutineItem;

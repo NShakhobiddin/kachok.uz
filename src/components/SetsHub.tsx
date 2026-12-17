@@ -37,6 +37,7 @@ import {
   isWomenSec,
   legacySet,
   menSecList,
+  menSteps,
   momStages,
   myRoutineExercises,
   myRoutineMinutes,
@@ -209,26 +210,33 @@ function PlaceSwitch({ value, onChange }: { value: Place; onChange: (p: Place) =
 }
 
 /** «Sizga mos»: mashq kadri, nomi, «Boshlash» (ekrandagi yagona lime tugma) va «Boshqasi» — navbatdagi mos to'plam (tanlov URL'da: ?h=) */
-function Hero({ list, at, setAt }: { list: Routine[]; at: Place; setAt: (p: Place) => void }) {
+/** to'plamni darhol boshlash; tugallanmagan mashg'ulot bor — to'plam sahifasiga (u yerda «davom ettirish» havolasi chiqadi) */
+function useStartRoutine() {
   const nav = useNavigate();
-  const [params, setParams] = useSearchParams();
   const profile = useStore((s) => s.profile);
-  const active = useStore((s) => s.active);
+  const active = useStore((s) => !!s.active);
   const startWorkout = useStore((s) => s.startWorkout);
   const readiness = useStore((s) => s.readiness[isoDate()]);
-  // ?h= — qo'lda o'zgartirilgan havolada ham (manfiy, kasr, matn) birinchisiga qaytadi
-  const h = Math.trunc(Number(params.get('h')));
-  const i = h > 0 ? h % list.length : 0;
-  const r = list[i];
-  const items = routineExercises(r);
-  const ex = items.find((x) => repdbMotion(x.ex.id, profile?.sex)?.poster)?.ex ?? items[0]?.ex;
-  const start = () => {
-    // tugallanmagan mashg'ulot bor — to'plam sahifasida «davom ettirish» havolasi chiqadi
+  const start = (r: Routine) => {
     if (active) return nav(`/routine/${r.id}`);
     fx('start');
     startWorkout(null, routinePlan(r, profile), readiness, undefined, r.title);
     nav('/workout');
   };
+  return { active, start };
+}
+
+function Hero({ list, at, setAt }: { list: Routine[]; at: Place; setAt: (p: Place) => void }) {
+  const [params, setParams] = useSearchParams();
+  const sex = useStore((s) => s.profile?.sex);
+  const { active, start: run } = useStartRoutine();
+  // ?h= — qo'lda o'zgartirilgan havolada ham (manfiy, kasr, matn) birinchisiga qaytadi
+  const h = Math.trunc(Number(params.get('h')));
+  const i = h > 0 ? h % list.length : 0;
+  const r = list[i];
+  const items = routineExercises(r);
+  const ex = items.find((x) => repdbMotion(x.ex.id, sex)?.poster)?.ex ?? items[0]?.ex;
+  const start = () => run(r);
   const next = () => {
     fx('select');
     setParams(
@@ -375,14 +383,14 @@ function GroupPage({ g }: { g: SetGroup }) {
   const chip = (o: Record<string, string | null>) => patch({ ...o, sec: 'all' });
   const sub =
     g === 'men' && sec
-      ? `${MEN_SEC[sec as MenSec].chip}: ${menSecList(all, sec as MenSec).length} ta to‘plam`
+      ? `${MEN_SEC[sec as MenSec].sub} · ${menSecList(all, sec as MenSec).length} ta`
       : g === 'women' && sec
         ? `${WOMEN_SEC[sec as WomenSec].chip}: ${all.filter((r) => womenSec(r) === sec).length} ta to‘plam`
         : `${shown.length} ta to‘plam${place ? (at === 'home' ? ' · uyda' : ' · zalda') : ''}`;
 
   return (
     <div className="page">
-      <PageHead title={info.title} sub={sub} back={back} />
+      <PageHead title={g === 'men' && sec ? MEN_SEC[sec as MenSec].name : info.title} sub={sub} back={back} />
       {/* muqova — ro'yxat guruhlarida; plitkali guruhlarda rasm plitkalarning o'zida */}
       {(g === 'cardio' || g === 'stretch' || g === 'health') && (
         <div className="area-banner" aria-hidden="true">
@@ -460,7 +468,7 @@ function GroupPage({ g }: { g: SetGroup }) {
         )}
 
         {g === 'women' && <WomenList all={all} sec={full ? 'all' : (sec as WomenSec | null)} />}
-        {g === 'men' && <MenList all={all} sec={full ? 'all' : (sec as MenSec | null)} />}
+        {g === 'men' && <MenList all={all} sec={full ? 'all' : (sec as MenSec | null)} at={at} />}
 
         {(g === 'cardio' || g === 'stretch' || g === 'health') && (
           <>
@@ -492,11 +500,18 @@ function GroupPage({ g }: { g: SetGroup }) {
 }
 
 /** bo'lim: sarlavha, ko'pi bo'lsa — «Hammasi N» (yangi qadam), ichida to'plam qatorlari */
-function Section({ title, n, more, note, children }: { title: string; n: number; more?: string; note?: ReactNode; children: ReactNode }) {
+function Section({ title, sub, n, more, note, children }: { title: string; sub?: string; n: number; more?: string; note?: ReactNode; children: ReactNode }) {
   return (
     <section className="stack gap-8 mt-8">
       <div className="section-head" style={{ marginBottom: 0, alignItems: 'center' }}>
-        <h2>{title}</h2>
+        {sub ? (
+          <span className="set-sh">
+            <h2>{title}</h2>
+            <span className="small muted">{sub}</span>
+          </span>
+        ) : (
+          <h2>{title}</h2>
+        )}
         {more && n > SEC_SHOWN && (
           <Link to={more} className="set-more" aria-label={`${title}: hammasi, ${n} ta`}>
             Hammasi <span className="num">{n}</span>
@@ -590,9 +605,11 @@ function WomenList({ all, sec }: { all: Routine[]; sec: WomenSec | 'all' | null 
   );
 }
 
-/** «Polvon» (erkaklar): bo'lim plitkalari (Yelka va ko'krak, 5×5, Turnik, Qorin yog'i, Sog'liq, Hammasi) va «Boshlash uchun oson»;
- *  bo'lim — o'z ro'yxati, «Hammasi» — hamma bo'limlar */
-function MenList({ all, sec }: { all: Routine[]; sec: MenSec | 'all' | null }) {
+/** «Polvon» (erkaklar): «Nimani xohlaysiz?» — 5 ta maqsad kartasi va «Hammasi»; maqsad sahifasi — 1-qadam (oson, «Boshlash»),
+ *  2-qadam (3–4 haftadan keyin), qolgan osonlari va yopiq «Tajribalilar uchun»; «Hammasi» — hamma maqsadlar to'liq ro'yxati */
+function MenList({ all, sec, at }: { all: Routine[]; sec: MenSec | 'all' | null; at: Place }) {
+  const [params] = useSearchParams();
+  const patch = usePatch();
   const by = (s: MenSec) => menSecList(all, s);
   const secs = MEN_SECS.filter((s) => by(s).length > 0);
   // bo'lim izohi: qorin yog'i — halol izoh, sog'liq — manba va ogohlantirish haqida
@@ -608,31 +625,152 @@ function MenList({ all, sec }: { all: Routine[]; sec: MenSec | 'all' | null }) {
   if (!sec)
     return (
       <>
-        <nav className="set-tiles" aria-label="Bo‘limlar">
-          {secs.map((s) => {
-            const rep = repdbMotion(MEN_REP[s], 'male')?.poster;
-            return <Tile key={s} to={`?set=men&sec=${s}`} title={MEN_SEC[s].chip} n={`${by(s).length} ta`} img={tileCover(`men-${s}`, 'male') ?? rep} icon={MEN_ICON[s]} />;
-          })}
-          <Tile to="?set=men&sec=all" title="Hammasi" n={`${all.length} ta`} label={`Hamma to‘plamlar: ${all.length} ta`} icon="list" />
+        <h2 className="set-lab">Nimani xohlaysiz?</h2>
+        <nav className="set-goals" aria-label="Maqsadlar">
+          {secs.map((s) => (
+            <GoalCard key={s} s={s} list={by(s)} />
+          ))}
         </nav>
-        <Easy list={secs.flatMap(by)} max={3} where />
+        <Link to="?set=men&sec=all" className="set-all" aria-label={`Hamma to‘plamlar: ${all.length} ta`}>
+          <Icon name="list" size={20} />
+          <b>Hammasi</b>
+          <span className="num">{all.length} ta to‘plam</span>
+          <Icon name="right" size={20} />
+        </Link>
+      </>
+    );
+  if (sec === 'all')
+    return (
+      <>
+        <p className="small muted">{GROUP_INFO.men.text}</p>
+        {secs.map((s) => (
+          <Section key={s} title={MEN_SEC[s].name} n={by(s).length} note={note(s)}>
+            {by(s).map((r) => (
+              <SetRow key={r.id} r={r} where />
+            ))}
+          </Section>
+        ))}
+      </>
+    );
+  const steps = menSteps(all, sec, at);
+  // «Tajribalilar uchun» ochiq-yopiqligi URL'da: to'plamdan «orqaga» qaytilganda ochiq qoladi
+  const open = params.get('more') === '1';
+  if (!steps)
+    return (
+      <>
+        {note(sec)}
+        {by(sec).map((r) => (
+          <SetRow key={r.id} r={r} where />
+        ))}
       </>
     );
   return (
     <>
-      <SecChips secs={secs} sec={sec} total={all.length} count={(s) => by(s).length} label={(s) => MEN_SEC[s].chip} />
-      {sec === 'all' && <p className="small muted">{GROUP_INFO.men.text}</p>}
-      {(sec === 'all' ? secs : [sec]).map((s) => {
-        const list = by(s);
-        return (
-          <Section key={s} title={MEN_SEC[s].title} n={list.length} more={sec === 'all' ? `?set=men&sec=${s}` : undefined} note={note(s)}>
-            {(sec === 'all' ? list.slice(0, SEC_SHOWN) : list).map((r) => (
+      {note(sec)}
+      <StepCard r={steps.start} why={MEN_SEC[sec].why} />
+      {steps.next.length > 0 && (
+        <Section title="2-qadam: keyinroq" sub={MEN_SEC[sec].next} n={steps.next.length}>
+          {steps.next.map((r) => (
+            <SetRow key={r.id} r={r} where />
+          ))}
+        </Section>
+      )}
+      {steps.easy.length > 0 && (
+        <Section title="Qo‘shimcha" n={steps.easy.length}>
+          {steps.easy.map((r) => (
+            <SetRow key={r.id} r={r} where />
+          ))}
+        </Section>
+      )}
+      {steps.more.length > 0 && (
+        <>
+          <button type="button" className="set-more-btn" aria-expanded={open} onClick={() => patch({ more: open ? null : '1' })}>
+            <Icon name="plus" size={20} />
+            <b>Tajribalilar uchun</b>
+            <span className="num">{open ? `${steps.more.length} ta` : `yana ${steps.more.length} ta`}</span>
+            <Icon name={open ? 'up' : 'down'} size={20} />
+          </button>
+          {open &&
+            steps.more.map((r) => (
               <SetRow key={r.id} r={r} where />
             ))}
-          </Section>
-        );
-      })}
+        </>
+      )}
     </>
+  );
+}
+
+const PLACE_TXT: Record<Place, string> = { gym: 'Zal', home: 'Uy' };
+/** ro'yxatning joyi: hammasi faqat zal yoki faqat uy uchun — o'sha joy, aralash yoki ikkalasiga ham — null */
+const placeOfAll = (list: Routine[]): Place | null => {
+  const ps = new Set(list.map(placeOf));
+  return ps.size === 1 ? [...ps][0] : null;
+};
+
+/** «Polvon» maqsad kartasi: chapda nomi, ostidagi qator va «joy · soni · nechtasi oson», o'ngda muqova (yuklanmasa — ikonka) */
+function GoalCard({ s, list }: { s: MenSec; list: Routine[] }) {
+  const [bad, setBad] = useState(false);
+  const info = MEN_SEC[s];
+  const img = tileCover(`men-${s}`, 'male') ?? repdbMotion(MEN_REP[s], 'male')?.poster;
+  const wh = placeOfAll(list);
+  const easy = list.filter((r) => r.level === 1).length;
+  const meta = `${wh ? PLACE_TXT[wh] : 'Zal va uy'} · ${list.length} ta${easy ? ` · ${easy} tasi oson` : ''}`;
+  return (
+    <Link to={`?set=men&sec=${s}`} className="set-goal" aria-label={`${info.name}: ${info.sub}. ${meta}`}>
+      {img && !bad ? (
+        <img src={img} alt="" crossOrigin="anonymous" decoding="async" onError={() => setBad(true)} />
+      ) : (
+        <span className="set-t-ic">
+          <Icon name={MEN_ICON[s]} />
+        </span>
+      )}
+      <span className="set-goal-tx">
+        <b>{info.name}</b>
+        <span className="set-goal-sub">{info.sub}</span>
+        <span className="set-goal-m num">
+          <Icon name={wh === 'gym' ? 'dumbbell' : wh === 'home' ? 'home' : 'swap'} size={16} />
+          {meta}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/** maqsad sahifasidagi 1-qadam: kadr, nomi, joy · vaqt · soni, izoh va «Boshlash» (ekrandagi yagona lime tugma) */
+function StepCard({ r, why }: { r: Routine; why?: string }) {
+  const sex = useStore((s) => s.profile?.sex);
+  const { active, start } = useStartRoutine();
+  const items = routineExercises(r);
+  const ex = items.find((x) => repdbMotion(x.ex.id, sex)?.poster)?.ex ?? items[0]?.ex;
+  const wh = placeOf(r);
+  return (
+    <section className="set-hero" aria-label="1-qadam: shundan boshlang">
+      <span className="set-eb">
+        <Icon name="star" size={16} /> 1-qadam: shundan boshlang
+      </span>
+      <Link to={`/routine/${r.id}`} className="set-hero-body">
+        {ex ? <ExerciseThumb ex={ex} size={72} /> : <SetMap exercises={items.map((x) => x.ex)} />}
+        <span className="set-hero-tx">
+          <b>{r.title}</b>
+          <span className="num">
+            {wh && (
+              <span className="set-where">
+                <Icon name={wh === 'gym' ? 'dumbbell' : 'home'} size={16} />
+                {PLACE_TXT[wh]}
+              </span>
+            )}
+            {wh && ' · '}
+            {routineMinutes(r)} daq · {items.length} ta {unit(r)}
+          </span>
+        </span>
+      </Link>
+      {why && <p className="set-why">{why}</p>}
+      <div className="set-hero-act one">
+        <button className="btn btn-primary" onClick={() => start(r)} aria-label={active ? `${r.title}: to‘plamni ochish` : `${r.title}: boshlash`}>
+          <Icon name={active ? 'right' : 'play'} size={20} /> {active ? 'Ochish' : 'Boshlash'}
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -710,9 +848,10 @@ function SetRow({ r, women, where }: { r: Routine; women?: boolean; where?: bool
           {wh && (
             <span className="set-where">
               <Icon name={wh === 'gym' ? 'dumbbell' : 'home'} size={16} />
-              {wh === 'gym' ? 'Zal' : 'Uy'} ·{' '}
+              {wh === 'gym' ? 'Zal' : 'Uy'}
             </span>
           )}
+          {wh && ' · '}
           {wh ? `${routineMinutes(r)} daq · ${SET_LEVEL[r.level]}` : setMeta(r, items.length)}
         </span>
         {women && <span className="set-tag">Ayollar uchun</span>}

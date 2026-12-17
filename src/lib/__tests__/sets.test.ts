@@ -6,7 +6,9 @@ import { ROUTINES, ROUTINE_MAP } from '../../data/routines';
 import { hasEquipment, isSafe } from '../../engine/program';
 import {
   MEN_PICKS,
+  MEN_SEC,
   MEN_SECS,
+  MEN_STEPS,
   MY_TITLE_MAX,
   SET_GROUPS,
   copyOfRoutine,
@@ -24,6 +26,7 @@ import {
   legacySet,
   menSec,
   menSecList,
+  menSteps,
   placeOf,
   momStages,
   myRoutineExercises,
@@ -141,7 +144,7 @@ describe('jinsga xos guruhlar', () => {
     expect(MEN_SECS.reduce((a, s) => a + menSecList(men, s).length, 0)).toBe(men.length);
     // MEN_PICKS dagi har id — mavjud to'plam (katalogsiz yig'ilishda kardio katalog mashqlari bilan yo'q bo'lishi mumkin)
     for (const id of Object.values(MEN_PICKS).flat()) if (CATALOG_ON) expect(ROUTINE_MAP[id], id).toBeTruthy();
-    expect(menSecList(men, 'shape')[0]?.id).toBe('gym-vshape');
+    expect(menSecList(men, 'shape')[0]?.id).toBe('gym-full-start');
     const health = men.filter((r) => r.men);
     expect(health.map((r) => r.id)).toEqual(['health-men-pelvic', 'health-men-40'].filter((id) => ROUTINE_MAP[id]));
     expect(health.length).toBeGreaterThan(0);
@@ -153,7 +156,39 @@ describe('jinsga xos guruhlar', () => {
     }
     // umumiy to'plamlar o'z guruhida ham chiqadi (V-shakl — Kuch'da), erkak belgisisiz
     expect(inGroup(ROUTINE_MAP['gym-vshape'], 'strength') && !ROUTINE_MAP['gym-vshape'].men).toBe(true);
-    if (CATALOG_ON) expect(men.length).toBe(17);
+    if (CATALOG_ON) expect(men.length).toBe(21);
+  });
+  it('Polvon maqsad sahifasi: 1-qadam — oson va joyga mos, har to‘plam bir marta, sog‘liqda qadamlar yo‘q', () => {
+    const men = groupRoutines('men');
+    for (const id of Object.values(MEN_STEPS).flatMap((st) => [...st!.first, ...st!.next])) {
+      if (CATALOG_ON) expect(ROUTINE_MAP[id], id).toBeTruthy();
+      if (ROUTINE_MAP[id]) expect(men.includes(ROUTINE_MAP[id]), id).toBe(true);
+    }
+    for (const s of MEN_SECS)
+      for (const at of ['gym', 'home'] as const) {
+        const st = menSteps(men, s, at);
+        if (s === 'health') {
+          expect(st).toBeNull();
+          continue;
+        }
+        if (!st) continue;
+        expect(st.start.level, `${s}/${at}`).toBe(1);
+        expect(st.easy.every((r) => r.level === 1) && st.more.every((r) => r.level > 1)).toBe(true);
+        // har to'plam to'rt qismdan birida, faqat bir marta
+        const ids = [st.start, ...st.next, ...st.easy, ...st.more].map((r) => r.id);
+        expect(new Set(ids).size, s).toBe(ids.length);
+        expect([...ids].sort(), s).toEqual(menSecList(men, s).map((r) => r.id).sort());
+        expect(MEN_SEC[s].why && MEN_SEC[s].next, s).toBeTruthy();
+      }
+    // qorin: zalda — qiya yo'lakcha, uyda — sakrashsiz kardio
+    if (CATALOG_ON) {
+      expect(menSteps(men, 'belly', 'gym')?.start.id).toBe('cardio-12-3-30');
+      expect(menSteps(men, 'belly', 'home')?.start.id).toBe('cardio-low-impact');
+      expect(menSteps(men, 'shape', 'home')?.start.id).toBe('gym-full-start');
+    }
+  });
+  it('Polvon nomlari sodda: jargon yo‘q (5×5, V-shakl, itarish/tortish kuni, 12–3–30)', () => {
+    for (const r of groupRoutines('men')) expect(r.title, r.id).not.toMatch(/5×5|V-shakl|Itarish|Tortish kuni|12–3–30|HIIT/i);
   });
 });
 

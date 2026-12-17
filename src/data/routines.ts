@@ -62,8 +62,8 @@ export interface Routine {
   rest?: number;
   /** ayollar uchun tuzilgan: «Ayollar» toifasida ham chiqadi, ayol profilida birinchi tavsiya qilinadi */
   women?: boolean;
-  /** erkaklar uchun tuzilgan (hozir — erkak sog'lig'i): faqat «Erkaklar uchun» bo'limida, erkak profilida ko'rinadi.
-   *  «Erkaklar uchun»dagi umumiy to'plamlar (yelka, 5×5, turnik…) — lib/sets.ts → MEN_PICKS */
+  /** erkaklar uchun tuzilgan (hozir — erkak sog'lig'i): faqat «Polvon» bo'limida, erkak profilida ko'rinadi.
+   *  «Polvon»dagi umumiy to'plamlar (mushak, og'ir kuch, turnik…) — lib/sets.ts → MEN_PICKS */
   men?: boolean;
   /** asos: qaysi tavsiya, tadqiqot yoki uslub bo'yicha */
   basis?: string;
