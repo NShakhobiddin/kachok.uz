@@ -485,9 +485,9 @@ function SetRow({ r, women }: { r: Routine; women?: boolean }) {
   // kadr: videosi bor birinchi mashq (cho'zilish pozalarining ayrimida ayol kadri yo'q)
   const ex = items.find((x) => repdbMotion(x.ex.id, sex)?.poster)?.ex ?? items[0]?.ex;
   return (
-    <Link to={`/routine/${r.id}`} className="set-row">
+    <Link to={`/routine/${r.id}`} className="rt-row">
       {ex && <ExerciseThumb ex={ex} size={64} />}
-      <span className="set-row-tx">
+      <span className="rt-row-tx">
         <b>{r.title}</b>
         <span className="num">{setMeta(r, items.length)}</span>
         {women && <span className="set-tag">Ayollar uchun</span>}

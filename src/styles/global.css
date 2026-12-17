@@ -9063,7 +9063,7 @@ ol.steps li::before {
   color: var(--text-2);
 }
 /* to‘plam qatori: birinchi mashq kadri, nomi, vaqt · soni · daraja */
-.set-row {
+.rt-row {
   display: flex;
   align-items: center;
   gap: var(--s-3);
@@ -9074,26 +9074,26 @@ ol.steps li::before {
   color: inherit;
   transition: transform 0.12s var(--ease-out);
 }
-.set-row:active {
+.rt-row:active {
   transform: scale(0.99);
 }
-.set-row-tx {
+.rt-row-tx {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.set-row-tx b {
+.rt-row-tx b {
   font-size: var(--fs-md);
   font-weight: 600;
   line-height: 1.25;
 }
-.set-row-tx .num {
+.rt-row-tx .num {
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
-.set-row > svg {
+.rt-row > svg {
   flex: none;
   color: var(--text-3);
 }
