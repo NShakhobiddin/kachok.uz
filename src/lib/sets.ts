@@ -226,6 +226,43 @@ export const MEN_STEPS: Partial<Record<MenSec, GoalPlan>> = {
 };
 export const menSteps = (all: Routine[], s: MenSec, at: Place) => goalSteps(menSecList(all, s), MEN_STEPS[s], at);
 
+/* ---------- Kuch: qism sahifasi (Polvon kabi 1-qadam va 2-qadam, joyga qarab) ---------- */
+
+/** Kuch qismlari: kartadagi nomi va ostidagi qator, 2-qadam izohi va bo'lim izohi */
+export const STRENGTH_SEC: Record<StrengthFocus, GoalInfo> = {
+  full: { name: FOCUS_LABEL.full, sub: 'Hamma mushak bir mashg‘ulotda', next: '3–4 haftadan keyin, haftasiga 2–3 marta' },
+  upper: { name: FOCUS_LABEL.upper, sub: 'Ko‘krak, orqa, yelka, qo‘l', next: '3–4 haftadan keyin, haftasiga 2 marta' },
+  lower: { name: FOCUS_LABEL.lower, sub: 'Son, dumba, boldir', next: '3–4 haftadan keyin, haftasiga 2 marta' },
+  core: { name: FOCUS_LABEL.core, sub: 'Press va bel', next: '3–4 haftadan keyin', note: 'Press mushakni kuchaytiradi, lekin qorindagi yog‘ni o‘zi yoqmaydi: yog‘ butun tanadan kamayadi.' },
+};
+/** qism sahifasidagi qadamlar — zal va uy uchun alohida (1-qadam — oson to'plam, izohi — shu to'plam haqida) */
+export const STRENGTH_STEPS: Record<StrengthFocus, Record<Place, GoalPlan & { why: string }>> = {
+  full: {
+    gym: { first: ['gym-full-start'], next: ['gym-dumbbells', 'gym-full-barbell'], why: 'Trenajyor harakat yo‘lini ushlab turadi: texnikani o‘rganish oson. Hamma katta mushak bir mashg‘ulotda — haftasiga 2–3 marta yetarli.' },
+    home: { first: ['home-beginner'], next: ['home-full-2', 'home-dumbbells'], why: 'Jihozsiz, gilamchada: o‘tirish, tizzada otjimaniya, ko‘prikcha va planka. Haftasiga 2–3 marta yetarli.' },
+  },
+  upper: {
+    gym: { first: ['w-upper'], next: ['gym-upper', 'gym-push', 'gym-pull'], why: 'Blokda tortish, gantel jimi va yelka mashqlari: ko‘krak, orqa va yelka birga. Yengil vazndan boshlang.' },
+    home: { first: ['home-pullup-zero'], next: ['home-upper', 'home-turnik'], why: 'Turnikka sakrab chiqing yoki stulga turing va 3–5 soniyada sekin tushing. Bu birinchi tortilishgacha olib boradi.' },
+  },
+  lower: {
+    gym: { first: ['gym-lower-machines'], next: ['gym-legs', 'w-glutes'], why: 'Trenajyorlarda: harakat yo‘li tayin, texnikani o‘rganish oson. Shtanga bilan o‘tirishga keyin o‘tasiz.' },
+    home: { first: ['home-glutes'], next: ['home-band-glutes', 'w-home-legs'], why: 'Jihozsiz: o‘tirish, hamla va ko‘prikcha. Oson bo‘lib qolsa — mini-lenta yoki gantel qo‘shasiz.' },
+  },
+  core: {
+    gym: { first: ['x-core'], next: ['gym-core'], why: 'Gilamchada 12 daqiqa: planka, «o‘lik qo‘ng‘iz», «velosiped». Asosiy mashg‘ulotdan keyin qo‘shsa ham bo‘ladi.' },
+    home: { first: ['home-core'], next: [], why: 'Gilamchada, jihozsiz: planka, «o‘lik qo‘ng‘iz», «qush-it». Haftasiga 2–3 marta yetarli.' },
+  },
+};
+/** qism sahifasi: shu joydagi (all — joy bo'yicha saralangan) qism to'plamlari, qadamlar va izoh (1-qadam izohi — joyga qarab) */
+export const strengthSteps = (all: Routine[], f: StrengthFocus, at: Place) =>
+  goalSteps(
+    all.filter((r) => focusOf(r) === f),
+    STRENGTH_STEPS[f][at],
+    at,
+  );
+export const strengthInfo = (f: StrengthFocus, at: Place): GoalInfo => ({ ...STRENGTH_SEC[f], why: STRENGTH_STEPS[f][at].why });
+
 export interface RoutineRow {
   item: RoutineItem;
   /** bajariladigan mashq (almashtirilgan bo'lsa — muqobili) */

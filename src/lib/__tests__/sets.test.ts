@@ -9,6 +9,8 @@ import {
   MEN_SEC,
   MEN_SECS,
   MEN_STEPS,
+  STRENGTH_SEC,
+  STRENGTH_STEPS,
   WOMEN_PICKS,
   WOMEN_SEC,
   WOMEN_SECS,
@@ -42,6 +44,8 @@ import {
   routinePlan,
   routineRows,
   setHref,
+  strengthInfo,
+  strengthSteps,
   womenSec,
   womenSecList,
   womenSteps,
@@ -125,6 +129,36 @@ describe('guruhlar', () => {
     for (const f of ['full', 'upper', 'lower'] as const) expect(strength.some((r) => focusOf(r) === f), f).toBe(true);
     expect(focusOf({ ...strength[0], focus: 'glutes' })).toBe('lower');
     expect(focusOf({ ...strength[0], focus: 'push' })).toBe('upper');
+  });
+  it('Kuch qism sahifasi: 1-qadam — oson, shu joyda va shu qismda; har to‘plam bir marta; izoh joyga qarab', () => {
+    const FOCUSES = ['full', 'upper', 'lower', 'core'] as const;
+    for (const f of FOCUSES)
+      for (const at of ['gym', 'home'] as const) {
+        const plan = STRENGTH_STEPS[f][at];
+        // qadamdagi to'plam — shu qismda va shu joyda (boshqa joyning to'plami ro'yxatga tushmaydi)
+        for (const id of [...plan.first, ...plan.next]) {
+          if (CATALOG_ON) expect(ROUTINE_MAP[id], id).toBeTruthy();
+          const r = ROUTINE_MAP[id];
+          if (!r) continue;
+          expect(focusOf(r), `${f}/${at}/${id}`).toBe(f);
+          expect(inPlace(r, at), `${f}/${at}/${id}`).toBe(true);
+          expect(groupRoutines('strength').includes(r), id).toBe(true);
+        }
+        const all = groupRoutines('strength', at);
+        const st = strengthSteps(all, f, at);
+        if (CATALOG_ON) expect(st, `${f}/${at}`).toBeTruthy();
+        if (!st) continue;
+        expect(st.start.level, `${f}/${at}`).toBe(1);
+        expect(st.start.id, `${f}/${at}`).toBe(plan.first[0]);
+        expect(st.easy.every((r) => r.level === 1) && st.more.every((r) => r.level > 1)).toBe(true);
+        const ids = [st.start, ...st.next, ...st.easy, ...st.more].map((r) => r.id);
+        expect(new Set(ids).size, `${f}/${at}`).toBe(ids.length);
+        expect([...ids].sort(), `${f}/${at}`).toEqual(all.filter((r) => focusOf(r) === f).map((r) => r.id).sort());
+        const info = strengthInfo(f, at);
+        expect(info.name && info.sub && info.why && info.next, `${f}/${at}`).toBeTruthy();
+        expect(info.why).toBe(plan.why);
+      }
+    expect(FOCUSES.map((f) => STRENGTH_SEC[f].name)).toEqual(['Butun tana', 'Yuqori tana', 'Oyoq va dumba', 'Qorin']);
   });
   it('eski manzillar yangi guruhga olib boradi; to‘plamdan orqaga — o‘z guruhiga', () => {
     expect(legacySet('gym')).toEqual({ set: 'strength', at: 'gym' });
