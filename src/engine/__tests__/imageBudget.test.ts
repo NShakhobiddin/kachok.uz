@@ -51,6 +51,20 @@ describe('rasm hajmi chegarasi', () => {
     }
   });
 
+  it('to‘plam plitkasi muqovalari (Flow): ro‘yxatdagi har biri bor, kvadrat va kichik', () => {
+    const src = readFileSync(resolve(__dirname, '../../components/SetsHub.tsx'), 'utf8');
+    const keys = [...(/TILE_COVERS = new Set<string>\(\[([^\]]*)\]/.exec(src)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    expect(keys.length).toBeGreaterThan(0);
+    for (const k of keys) {
+      const file = resolve(PUB, 'toplam', `${k}.webp`);
+      expect(existsSync(file), k).toBe(true);
+      const [w, h] = webpSize(file);
+      expect(w, k).toBe(h);
+      expect(w, k).toBeLessThanOrEqual(512);
+      expect(statSync(file).size / 1024, `${k} KB`).toBeLessThanOrEqual(12);
+    }
+  });
+
   it('taom va bezak rasmlari o‘rnatishda yuklanmaydi (faqat ochilganda)', () => {
     const cfg = readFileSync(resolve(__dirname, '../../../vite.config.ts'), 'utf8');
     const globs = /globPatterns:\s*\[([^\]]*)\]/.exec(cfg)?.[1] ?? '';

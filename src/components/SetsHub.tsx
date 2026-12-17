@@ -96,7 +96,7 @@ export function NeedTags({ r, have }: { r: Routine; have?: string[] }) {
 /* ===================== Plitkalar ===================== */
 
 /** Flow muqovalari (public/toplam/{m|f}-{kalit}.webp): tayyorlari shu ro'yxatga qo'shiladi. Yo'g'ida — mashq kadri, qism muqovasi yoki ikonka */
-const TILE_COVERS = new Set<string>([]);
+const TILE_COVERS = new Set<string>(['m-men', 'f-women', 'm-health', 'f-health', 'm-programs', 'f-programs', 'm-focus-full', 'f-focus-full', 'm-short', 'f-short', 'm-men-shape', 'm-men-power', 'm-men-bar', 'm-men-belly', 'm-men-health', 'f-women-mom', 'f-women-legs', 'f-women-shape', 'f-women-light', 'f-women-meno']);
 const tileCover = (key: string, body: Body2D) => {
   const k = `${body === 'female' ? 'f' : 'm'}-${key}`;
   return TILE_COVERS.has(k) ? `toplam/${k}.webp` : undefined;

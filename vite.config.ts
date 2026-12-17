@@ -64,7 +64,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'bodymap/*.webp', 'bodymap2d/*.webp', 'qism/*.webp', 'illustrations/thumb/*.webp'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'bodymap/*.webp', 'bodymap2d/*.webp', 'qism/*.webp', 'toplam/*.webp', 'illustrations/thumb/*.webp'],
         // PDF eksporti kutubxonalari (~770 KB) birinchi yuklanishda kerak emas — faqat PDF so'ralganda yuklanadi va keyin keshda qoladi
         globIgnores: ['**/assets/jspdf*.js', '**/assets/html2canvas*.js', '**/assets/purify*.js', '**/assets/index.es-*.js'],
         navigateFallback: `${base}index.html`,
