@@ -1,4 +1,4 @@
-// Tayyor to'plamlar mantiqi: 5 ta guruh (Kuch, Kardio, Cho'zilish, Sog'liq, Ayollar uchun), joy va filtrlar, foydalanuvchi jihozi va cheklovlariga moslash (mashqni eng yaqin muqobiliga almashtirish),
+// Tayyor to'plamlar mantiqi: guruhlar (Kuch, Kardio, Cho'zilish, Sog'liq va jinsga xos «Ayollar uchun» / «Erkaklar uchun»), joy va filtrlar, foydalanuvchi jihozi va cheklovlariga moslash (mashqni eng yaqin muqobiliga almashtirish),
 // mashg'ulot rejasi, «Sizga mos» tavsiyasi va foydalanuvchining o'z to'plamlari.
 import { HOME_EQUIPMENT, ROUTINES, itemRest, routineExercises, routineMinutes, type Routine, type RoutineFocus, type RoutineItem, type RoutineKind } from '../data/routines';
 import type { AreaId } from '../data/bodyCats';
@@ -6,42 +6,55 @@ import type { Place } from '../engine/bodyGroups';
 import { alternatives, exerciseMinutes, hasEquipment, isSafe, swapPlanned } from '../engine/program';
 import { EXERCISE_MAP } from '../data/exercises';
 import { MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX } from '../store/sanitize';
-import type { EquipmentId, Exercise, MyRoutine, PlannedExercise, Profile } from '../types';
+import type { EquipmentId, Exercise, MyRoutine, PlannedExercise, Profile, Sex } from '../types';
 
-/* ---------- 5 ta guruh ---------- */
+/* ---------- guruhlar ---------- */
 
-/** Guruh: Kuch (zal, uy va tezkor bitta joyda), Kardio, Cho'zilish, Sog'liq va Ayollar uchun (har xil turdagi, ayollar uchun tuzilgan
- *  to'plamlar: dumba va oyoq, qomat, onalik, menopauza). Ayollar to'plami o'z guruhida ham chiqadi (masalan, zaldagi dumba — Kuch'da ham) */
-export type SetGroup = 'strength' | 'cardio' | 'stretch' | 'health' | 'women';
-export const SET_GROUPS: SetGroup[] = ['strength', 'cardio', 'stretch', 'health', 'women'];
-export const GROUP_INFO: Record<SetGroup, { title: string; cover: AreaId; text: string }> = {
-  strength: { title: 'Kuch', cover: 'back', text: 'Zal, uy va tezkor to‘plamlar bitta joyda. Zal to‘plamida zalingizda yo‘q jihozli mashq eng yaqin muqobiliga almashadi.' },
-  cardio: { title: 'Kardio', cover: 'cardio', text: 'Intervallar, arg‘amchi va yurish. Kuch mashg‘ulotidan keyin yoki alohida kuni.' },
-  stretch: { title: 'Cho‘zilish', cover: 'stretch', text: 'Taymer bilan, gilamcha ustida. Har pozada sekin nafas oling: og‘riq emas, yoqimli tortilish (10 balldan 4–6).' },
+/** Guruh: Kuch (zal, uy va tezkor bitta joyda), Kardio, Cho'zilish, Sog'liq va jinsga xos ikkitasi: «Ayollar uchun» (dumba va oyoq,
+ *  qomat, onalik, menopauza) va «Erkaklar uchun» (yelka, 5×5, turnik, qorin yog'i, erkak sog'lig'i). Ulardagi kuch to'plamlari
+ *  o'z guruhida ham chiqadi (masalan, zaldagi dumba — Kuch'da ham); jinsga xos sog'liq to'plamlari — faqat o'z bo'limida */
+export type SetGroup = 'strength' | 'cardio' | 'stretch' | 'health' | 'women' | 'men';
+export const SET_GROUPS: SetGroup[] = ['strength', 'cardio', 'stretch', 'health', 'women', 'men'];
+export const GROUP_INFO: Record<SetGroup, { title: string; cover: AreaId; sub: string; text: string }> = {
+  strength: { title: 'Kuch', cover: 'back', sub: 'Butun tana, yuqori tana, oyoq', text: 'Zal, uy va tezkor to‘plamlar bitta joyda. Zal to‘plamida zalingizda yo‘q jihozli mashq eng yaqin muqobiliga almashadi.' },
+  cardio: { title: 'Kardio', cover: 'cardio', sub: 'Yurak va chidamlilik: yurish, interval', text: 'Intervallar, arg‘amchi va yurish. Kuch mashg‘ulotidan keyin yoki alohida kuni.' },
+  stretch: { title: 'Cho‘zilish', cover: 'stretch', sub: 'Egiluvchanlik, 5–10 daqiqa', text: 'Taymer bilan, gilamcha ustida. Har pozada sekin nafas oling: og‘riq emas, yoqimli tortilish (10 balldan 4–6).' },
   health: {
     title: 'Sog‘liq',
     cover: 'core',
+    sub: 'Bel, tizza, qon bosimi, bo‘yin',
     text: 'Shifokor va fizioterapevtlar tavsiyasiga asoslangan to‘plamlar. Har birida manba, kimga mumkin emasligi va qachon to‘xtash kerakligi yozilgan. Ular davolash o‘rnini bosmaydi — shifokoringiz bilan kelishing.',
   },
   women: {
     title: 'Ayollar uchun',
     cover: 'legs',
+    sub: 'Onalik, dumba, qomat, menopauza',
     text: 'Dumba, oyoq, qomat, onalik va menopauza. Mushak ayollarda ham xuddi shu tamoyil bilan o‘sadi — «yengil vazn bilan tonus» degan alohida usul yo‘q.',
   },
+  men: {
+    title: 'Erkaklar uchun',
+    cover: 'arms',
+    sub: 'Yelka, 5×5, turnik, qorin yog‘i',
+    text: 'Keng yelka, og‘ir kuch, turnik, qorin yog‘i va erkak sog‘lig‘i — erkaklar ko‘p so‘raydigan to‘plamlar bir joyda.',
+  },
 };
+/** Jinsga xos guruh: «Ayollar uchun» — faqat ayol profilida, «Erkaklar uchun» — faqat erkak profilida (profil yo'q — hech biri) */
+export const SEX_GROUP: Record<Sex, 'women' | 'men'> = { female: 'women', male: 'men' };
+export const groupVisible = (g: SetGroup, sex?: Sex | null) => (g === 'women' ? sex === 'female' : g === 'men' ? sex === 'male' : true);
 export const isSetGroup = (v: unknown): v is SetGroup => typeof v === 'string' && (SET_GROUPS as string[]).includes(v);
 const STRENGTH_KINDS: RoutineKind[] = ['gym', 'home', 'express'];
 export const isStrength = (r: Routine) => STRENGTH_KINDS.includes(r.kind);
 
 export function inGroup(r: Routine, g: SetGroup): boolean {
   if (g === 'women') return !!r.women;
+  if (g === 'men') return !!r.men || MEN_OF.has(r.id);
   if (g === 'strength') return isStrength(r);
-  // ayollarning sog'liq to'plamlari (homiladorlik, tug'ruqdan keyin, menopauza) — faqat «Ayollar uchun»da
-  if (g === 'health') return r.kind === 'health' && !r.women;
+  // jinsga xos sog'liq to'plamlari (homiladorlik, menopauza; tos tubi, 40 yoshdan keyin) — faqat o'z bo'limida
+  if (g === 'health') return r.kind === 'health' && !r.women && !r.men;
   return r.kind === g;
 }
 
-/** Zal va uy farq qiladigan guruhlar. «Ayollar uchun», cho'zilish va sog'liq — joydan qat'i nazar */
+/** Zal va uy farq qiladigan guruhlar. Jinsga xos guruhlar, cho'zilish va sog'liq — joydan qat'i nazar */
 export const PLACE_GROUPS: SetGroup[] = ['strength', 'cardio'];
 /** Zalda: zal to'plamlari, tezkor (jihozsiz) va hamma kardio; uyda: uy, tezkor va trenajyorsiz kardio */
 export function inPlace(r: Routine, at: Place): boolean {
@@ -52,12 +65,13 @@ export function inPlace(r: Routine, at: Place): boolean {
 }
 export const groupRoutines = (g: SetGroup, at?: Place, list: Routine[] = ROUTINES) =>
   list.filter((r) => inGroup(r, g) && (!at || !PLACE_GROUPS.includes(g) || inPlace(r, at)));
-/** Shu joyda ko'rinadigan barcha to'plamlar soni (Zalda / Uyda tanlovidagi raqam) */
-export const placeCount = (at: Place, list: Routine[] = ROUTINES) => list.filter((r) => r.women || !PLACE_GROUPS.some((g) => inGroup(r, g)) || inPlace(r, at)).length;
+/** Shu joyda va shu jinsda bosh oynadagi guruhlarda ko'rinadigan to'plamlar soni (Zalda / Uyda tanlovidagi raqam) */
+export const placeCount = (at: Place, sex?: Sex | null, list: Routine[] = ROUTINES) =>
+  list.filter((r) => SET_GROUPS.some((g) => groupVisible(g, sex) && inGroup(r, g) && (!PLACE_GROUPS.includes(g) || inPlace(r, at)))).length;
 
 /** To'plam qaysi guruh sahifasidan ochiladi (sarlavha va «orqaga» uchun) */
 export function groupOf(r: Routine): SetGroup {
-  if (r.kind === 'health') return r.women ? 'women' : 'health';
+  if (r.kind === 'health') return r.women ? 'women' : r.men ? 'men' : 'health';
   if (r.kind === 'cardio' || r.kind === 'stretch') return r.kind;
   return 'strength';
 }
@@ -108,6 +122,33 @@ export function womenSec(r: Routine): WomenSec {
 }
 /** Onalik bosqichlari: tug'ruqdan oldin va keyin, ma'lumotda yozilgan tartibda */
 export const momStages = (list: Routine[] = ROUTINES) => ({ pre: list.filter((r) => r.mom?.phase === 'pre'), post: list.filter((r) => r.mom?.phase === 'post') });
+
+/* ---------- Erkaklar uchun: bo'limlar ---------- */
+
+export type MenSec = 'shape' | 'power' | 'bar' | 'belly' | 'health';
+export const MEN_SECS: MenSec[] = ['shape', 'power', 'bar', 'belly', 'health'];
+export const MEN_SEC: Record<MenSec, { chip: string; title: string; note?: string }> = {
+  shape: { chip: 'Yelka va ko‘krak', title: 'Yelka, ko‘krak va qo‘l' },
+  power: { chip: '5×5', title: 'Og‘ir kuch: 5×5' },
+  bar: { chip: 'Turnik', title: 'Turnik va jihozsiz' },
+  belly: { chip: 'Qorin yog‘i', title: 'Qorin yog‘ini kamaytirish', note: 'Press mashqining o‘zi qorindagi yog‘ni yoqmaydi. Yog‘ butun tanadan kamayadi: kuch, kardio va ovqat birga.' },
+  health: { chip: 'Sog‘liq', title: 'Erkak sog‘lig‘i' },
+};
+export const isMenSec = (v: unknown): v is MenSec => typeof v === 'string' && v in MEN_SEC;
+/** «Erkaklar uchun»dagi umumiy to'plamlar (Kuch va Kardio guruhida ham chiqadi), bo'lim ichida shu tartibda.
+ *  Erkak sog'lig'i to'plamlari — `men` belgisi bilan (routines.ts) */
+export const MEN_PICKS: Record<Exclude<MenSec, 'health'>, string[]> = {
+  shape: ['gym-vshape', 'gym-push', 'gym-pull', 'gym-chest-triceps', 'gym-back-biceps', 'gym-shoulders-arms', 'gym-arms'],
+  power: ['gym-5x5-a', 'gym-5x5-b'],
+  bar: ['home-pullup-zero', 'home-turnik', 'home-upper'],
+  belly: ['home-belly', 'cardio-12-3-30', 'cardio-hiit'],
+};
+const MEN_OF = new Map<string, MenSec>(Object.entries(MEN_PICKS).flatMap(([s, ids]) => ids.map((id) => [id, s as MenSec] as const)));
+const menRank = (r: Routine) => (r.men ? 0 : MEN_PICKS[MEN_OF.get(r.id) as Exclude<MenSec, 'health'>]?.indexOf(r.id) ?? 0);
+/** to'plam qaysi bo'limda (erkak sog'lig'i yoki MEN_PICKS bo'yicha) */
+export const menSec = (r: Routine): MenSec | undefined => (r.men ? 'health' : MEN_OF.get(r.id));
+/** bo'lim to'plamlari — MEN_PICKS tartibida */
+export const menSecList = (all: Routine[], s: MenSec) => all.filter((r) => menSec(r) === s).sort((a, b) => menRank(a) - menRank(b));
 
 export interface RoutineRow {
   item: RoutineItem;

@@ -62,6 +62,9 @@ export interface Routine {
   rest?: number;
   /** ayollar uchun tuzilgan: «Ayollar» toifasida ham chiqadi, ayol profilida birinchi tavsiya qilinadi */
   women?: boolean;
+  /** erkaklar uchun tuzilgan (hozir — erkak sog'lig'i): faqat «Erkaklar uchun» bo'limida, erkak profilida ko'rinadi.
+   *  «Erkaklar uchun»dagi umumiy to'plamlar (yelka, 5×5, turnik…) — lib/sets.ts → MEN_PICKS */
+  men?: boolean;
   /** asos: qaysi tavsiya, tadqiqot yoki uslub bo'yicha */
   basis?: string;
   focus?: RoutineFocus;
@@ -472,6 +475,87 @@ const BASE_ROUTINES: Routine[] = [
         { title: 'Har kuni: zarba va muvozanat', text: 'Bo‘g‘imlar og‘rimasa — kuniga 50 ga yaqin yengil sakrash yoki zinadan tez chiqish. Tish yuvayotganda bir oyoqda 10–30 soniya turing. Umurtqa singan bo‘lsa — sakramang.' },
         { title: 'Qilmang', text: 'Belni kuchli bukib press (krunch, «sit-up»), oyoqni tik ushlab yerga egilib tegish, burilib og‘ir ko‘tarish — umurtqa uchun xavfli.' },
         { title: 'Ovqat', text: 'Har ovqatda oqsil, har kuni sut mahsuloti (kaltsiy). D vitamini darajasini shifokor bilan tekshiring.' },
+      ],
+    },
+  },
+
+  /* ---------- erkaklar sog'lig'i (faqat «Erkaklar uchun») ---------- */
+  {
+    id: 'health-men-pelvic',
+    kind: 'health',
+    men: true,
+    title: 'Tos tubi: erkaklar uchun',
+    about: 'Tos tubi mushaklari siydikni ushlab turadi va erektsiyada ishtirok etadi. Asosiysi — Kegel mashqi (pastda yozilgan), qolganlari dumba, qorin va belni mustahkamlaydi. Prostata operatsiyasidan oldin va keyin — shifokor ruxsati bilan.',
+    level: 1,
+    needs: [],
+    rest: 30,
+    items: [
+      { id: 'glute-bridge', sets: 3, reps: [10, 12] },
+      { id: 'bird-dog', sets: 2, reps: [8, 10] },
+      { id: 'dead-bug', sets: 2, reps: [8, 10] },
+      { id: 'side-plank', sets: 2, reps: [15, 30] },
+      { id: 'bw-squat', sets: 2, reps: [10, 12] },
+    ],
+    health: {
+      condition: 'Siydik tuta olmaslik (prostata operatsiyasidan keyin) va erektsiyaning susayishi',
+      source: 'Cochrane sharhi: prostata operatsiyasidan keyingi siydik tuta olmaslikni jarrohliksiz davolash (Anderson va boshq., 2015); tos tubi mashqi va erektil disfunksiya — randomizatsiyalangan tadqiqot (Dorey va boshq., Buyuk Britaniya, 2005)',
+      who: [
+        'Prostata operatsiyasiga tayyorlanayotgan yoki undan keyingi erkaklar (shifokor ruxsati bilan)',
+        'Yo‘talganda, aksirganda yoki og‘ir ko‘targanda siydik tomib ketadigan erkaklar',
+        'Erektsiyasi susaygan erkaklar — shifokor ko‘rigidan keyin, davolashga qo‘shimcha sifatida',
+      ],
+      caution: [
+        'Operatsiyadan keyin kateter olinguncha Kegel qilmang — keyin shifokor yoki fizioterapevt aytganidek boshlang',
+        'Tos sohasida doimiy og‘riq bo‘lsa — avval shifokor',
+        'Erektsiyaning susayishi yurak va qon tomir kasalligi belgisi bo‘lishi mumkin — shifokorga ko‘rining',
+      ],
+      stop: ['Tos, oraliq yoki belda og‘riq', 'Siydikda qon, siyganda achishish', 'Siydik tuta olmaslik kuchaysa'],
+      freq: 'Kegel — har kuni, kuniga 3 mahal. Qolgan mashqlar — haftasiga 2–3 marta. Natija odatda 6–12 haftada seziladi.',
+      extras: [
+        {
+          title: 'Kegel: mushakni topish',
+          text: 'Siydikni yarmida to‘xtatayotgandek yoki yel chiqarmaslikka harakat qilayotgandek siqing — jinsiy a’zo asosi biroz tortiladi. Buni faqat bir marta, mushakni topish uchun qiling: siyish paytida mashq qilmang. Qorin, dumba va sonni bo‘sh qo‘ying, nafasni ushlamang.',
+        },
+        { title: 'Kegel: mashq', text: '5–10 soniya siqib ushlang, shuncha soniya to‘liq bo‘shating — 10 marta, kuniga 3 mahal: yotib, o‘tirib va tik turib. Oxirida 10 ta tez siqish.' },
+        {
+          title: 'Dalil haqida',
+          text: 'Operatsiyadan keyin mashq hamma erkaklarga berilganda 1 yildan keyin siydik tuta olmaslik kamroq uchragan; muammo allaqachon boshlangan bo‘lsa, foydasi aniq emas. Erektsiya bo‘yicha bitta tadqiqotda 6 oyda 40 % erkakda to‘liq tiklangan. Dalil kuchli emas — davolash o‘rnini bosmaydi.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'health-men-40',
+    kind: 'health',
+    men: true,
+    title: '40 yoshdan keyin: mushak va kuch',
+    about: 'Yosh bilan mushak va kuch asta kamayadi, og‘irlik bilan mashq buni sekinlashtiradi va qisman qaytaradi. Oyoq, orqa, itarish va yuk ko‘tarib yurish — kundalik hayotdagi harakatlar. Boshida yengil gantel bilan texnikani o‘rganing.',
+    level: 2,
+    needs: ['dumbbells'],
+    rest: 75,
+    items: [
+      { id: 'goblet-squat', sets: 3, reps: [8, 12] },
+      { id: 'db-rdl', sets: 3, reps: [8, 10] },
+      { id: 'bent-over-db-row', sets: 3, reps: [8, 12] },
+      { id: 'incline-push-up', sets: 3, reps: [8, 12] },
+      { id: 'step-up', sets: 2, reps: [8, 10] },
+      { id: 'farmers-carry', sets: 2, reps: [30, 40] },
+      { id: 'side-plank', sets: 2, reps: [20, 30], rest: 30 },
+    ],
+    health: {
+      condition: 'Yosh bilan mushak va kuchning kamayishi (sarkopeniya)',
+      source: 'Meta-tahlil: 50 yoshdan katta odamlarda og‘irlik mashqi o‘rtacha 1,1 kg mushak qo‘shgan (Peterson va boshq., 2011); keksa yoshdagilar uchun ACSM tavsiyasi (2009)',
+      who: ['40 yoshdan oshgan, mashqni endi boshlayotgan yoki uzoq tanaffusdan qaytayotgan erkaklar', 'Zinadan chiqish, yuk ko‘tarish og‘irlashganini sezayotganlar'],
+      caution: [
+        'Yuqori qon bosimi yoki yurak kasalligi — shifokor ruxsati bilan',
+        'Bel yoki tizzada jarohat — vaznni kamaytiring, og‘rimaydigan oraliqda bajaring',
+        'Ko‘tarayotganda nafasni ushlamang — kuch sarflaganda nafas chiqaring',
+      ],
+      stop: ['Ko‘krak og‘rig‘i, kuchli hansirash, bosh aylanishi', 'Yurakning notekis urishi', 'Bo‘g‘imda keskin og‘riq'],
+      freq: 'Haftasiga 2–3 kun, kun oralatib. Vaznni asta oshiring: oxirgi 2–3 takror qiyin bo‘lsin, texnika toza. Qolgan kunlari — 30 daqiqa tez yurish.',
+      extras: [
+        { title: 'Ovqat', text: 'Har ovqatda oqsil: go‘sht, tuxum, baliq, tvorog yoki dukkaklilar. Yosh oshgan sari mushak oqsilga sustroq javob beradi — bir ovqatda 25–30 g atrofida.' },
+        { title: 'Yurak uchun', text: 'Kuch mashqiga qo‘shimcha haftasiga 150 daqiqa o‘rtacha kardio, masalan tez yurish (JSST tavsiyasi).' },
       ],
     },
   },

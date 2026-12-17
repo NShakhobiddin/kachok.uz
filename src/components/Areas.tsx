@@ -41,12 +41,13 @@ export function usePlace(): [Place, (p: Place) => void] {
   return [at, set];
 }
 
-export function PlacePick({ value, onChange, counts }: { value: Place; onChange: (p: Place) => void; counts: Record<Place, number> }) {
+/** compact — bir qatorli (48 px): To‘plamlar bosh oynasi bitta ekranga sig‘ishi uchun */
+export function PlacePick({ value, onChange, counts, compact }: { value: Place; onChange: (p: Place) => void; counts: Record<Place, number>; compact?: boolean }) {
   return (
-    <div className="area-place" role="radiogroup" aria-label="Qayerda shug‘ullanasiz">
+    <div className={`area-place${compact ? ' sm' : ''}`} role="radiogroup" aria-label="Qayerda shug‘ullanasiz">
       {PLACES.map((p) => (
         <button key={p.value} type="button" role="radio" aria-checked={value === p.value} className={value === p.value ? 'on' : ''} onClick={() => onChange(p.value)}>
-          <Icon name={p.icon} size={24} />
+          <Icon name={p.icon} size={compact ? 20 : 24} />
           <span>
             <b>{p.label}</b>
             <span className="num">{counts[p.value]} ta</span>

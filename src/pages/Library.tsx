@@ -32,10 +32,10 @@ const AREAS: { k: string; label: string; muscles: MuscleId[] }[] = [{ k: 'all', 
 
 /** Mashqlar ro'yxati filtrlari — URL'da shulardan biri bo'lsa, bo'lim ko'rsatilmagan eski havola ham ro'yxatni ochadi */
 const EX_PARAMS = ['q', 'cat', 'area', 'mine', 'safe', 'n'];
-/** asosiy bo'limlar (segment); «Barcha mashqlar», «Tana xaritasi» va «Mushaklar atlasi» — ichki oynalar, orqaga tugmasi bilan */
+/** asosiy bo'limlar (segment, To‘plamlar — birinchi); «Barcha mashqlar», «Tana xaritasi» va «Mushaklar atlasi» — ichki oynalar, orqaga tugmasi bilan */
 type Tab = 'muscles' | 'sets' | 'lessons';
 type View = Tab | 'exercises' | 'atlas' | 'map';
-const TAB_TITLE: Record<Tab, string> = { muscles: 'Mashqlar', sets: 'To‘plamlar', lessons: 'Darslar' };
+const TAB_TITLE: Record<Tab, string> = { sets: 'To‘plamlar', muscles: 'Mashqlar', lessons: 'Darslar' };
 const INNER_TITLE = { exercises: 'Barcha mashqlar', atlas: 'Mushaklar atlasi', map: 'Tana xaritasi' } as const;
 const VIEWS: View[] = ['muscles', 'sets', 'lessons', 'exercises', 'atlas', 'map'];
 
@@ -48,17 +48,17 @@ export default function Library() {
   if (params.get('view') === 'mushak') {
     const mm = params.get('mm');
     const g = (mm && isM3(mm) && groupOfMuscle(mm)) || undefined;
-    return <Navigate to={g ? `/muscles/${g.id}?p=${mm}` : '/library'} replace />;
+    return <Navigate to={g ? `/muscles/${g.id}?p=${mm}` : '/library?tab=muscles'} replace />;
   }
-  // birinchi oyna — 8 ta plitka; ?set= — to'plamlar; filtrli eski havola — mashqlar ro'yxati
-  const view: View = VIEWS.includes(raw as View) ? (raw as View) : params.has('set') ? 'sets' : EX_PARAMS.some((k) => params.has(k)) ? 'exercises' : 'muscles';
+  // birinchi oyna — To‘plamlar; ?tab=muscles — 8 ta tana qismi plitkasi; filtrli eski havola — mashqlar ro'yxati
+  const view: View = VIEWS.includes(raw as View) ? (raw as View) : EX_PARAMS.some((k) => params.has(k)) && !params.has('set') ? 'exercises' : 'sets';
 
   // ?set= — to'plamlar guruhi (Kuch, Kardio, Cho'zilish, Sog'liq, Ayollar uchun) yoki «Meniki»: ichki oyna, orqaga tugmasi bilan
   if (view === 'sets' && params.get('set')) return <SetsPage />;
 
   if (view === 'exercises' || view === 'atlas' || view === 'map') {
-    // ilova ichidan ochilgan — oldingi oynaga; havola bilan to'g'ridan-to'g'ri ochilgan — birinchi oynaga
-    const back = () => (loc.key === 'default' ? setParams({}, { replace: true }) : nav(-1));
+    // ilova ichidan ochilgan — oldingi oynaga; havola bilan to'g'ridan-to'g'ri ochilgan — tana qismlari oynasiga
+    const back = () => (loc.key === 'default' ? setParams({ tab: 'muscles' }, { replace: true }) : nav(-1));
     return (
       <div className="page">
         <header className="mg-head">
@@ -85,7 +85,7 @@ export default function Library() {
       <Segmented
         label="Bo‘lim"
         value={view}
-        onChange={(v) => setParams(v === 'muscles' ? {} : { tab: v })}
+        onChange={(v) => setParams(v === 'sets' ? {} : { tab: v })}
         options={(Object.keys(TAB_TITLE) as Tab[]).map((value) => ({ value, label: TAB_TITLE[value] }))}
       />
       <div className="mt-16">{view === 'lessons' ? <Lessons /> : view === 'sets' ? <SetsHub /> : <Areas />}</div>

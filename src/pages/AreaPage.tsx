@@ -26,12 +26,12 @@ const LEVEL = ['', 'Oson', 'O‘rta', 'Murakkab'];
 
 export default function AreaPage() {
   const { id } = useParams();
-  if (!isAreaId(id)) return <Navigate to="/library" replace />;
+  if (!isAreaId(id)) return <Navigate to="/library?tab=muscles" replace />;
   return <Area key={id} id={id} />;
 }
 
 function Area({ id }: { id: AreaId }) {
-  const back = useBack('/library');
+  const back = useBack('/library?tab=muscles');
   const body = useBody2D();
   const profile = useStore((s) => s.profile);
   const injuries = profile?.injuries ?? [];

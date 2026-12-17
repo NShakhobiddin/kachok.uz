@@ -17,7 +17,7 @@ import { BackButton } from '../components/ui/BackButton';
 export default function MuscleDetail() {
   const { key = '' } = useParams();
   const nav = useNavigate();
-  const back = useBack(isM3(key) ? `/muscles/${groupOfMuscle(key)?.id ?? 'chest'}/info` : '/library');
+  const back = useBack(isM3(key) ? `/muscles/${groupOfMuscle(key)?.id ?? 'chest'}/info` : '/library?tab=muscles');
   const [viewOverride, setViewOverride] = useState<{ key: string; view: BodyView } | null>(null);
   if (!isM3(key)) return <NotFound text="Mushak topilmadi" />;
   const info = M3_INFO[key];

@@ -303,6 +303,21 @@
 .area-place button.on .num {
   opacity: 0.72;
 }
+/* ixcham: bir qator — «Zalda 63 ta» */
+.area-place.sm button {
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: 0 var(--s-3);
+}
+.area-place.sm button > span {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+}
+.area-place.sm b {
+  font-size: var(--fs-base);
+}
 .area-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

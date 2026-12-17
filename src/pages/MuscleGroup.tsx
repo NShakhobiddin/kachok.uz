@@ -53,7 +53,7 @@ function Head({ title, sub, right, fallback }: { title: string; sub?: string; ri
 
 export default function MuscleGroup() {
   const { group } = useParams();
-  if (!isBodyGroup(group)) return <Navigate to="/library" replace />;
+  if (!isBodyGroup(group)) return <Navigate to="/library?tab=muscles" replace />;
   return <GroupExercises g={BODY_GROUP[group]} />;
 }
 
@@ -98,7 +98,7 @@ function GroupExercises({ g }: { g: BodyGroup }) {
     <div className="page">
       <Head
         title={g.title}
-        fallback="/library"
+        fallback="/library?tab=muscles"
         sub={`${all.length} ta mashq · ${sideText(g)}`}
         right={
           <Link to={`/muscles/${g.id}/info`} className="icon-btn filled" aria-label={`${g.full} haqida`}>
@@ -197,7 +197,7 @@ function GroupExercises({ g }: { g: BodyGroup }) {
 
 export function MuscleGroupInfo() {
   const { group } = useParams();
-  if (!isBodyGroup(group)) return <Navigate to="/library" replace />;
+  if (!isBodyGroup(group)) return <Navigate to="/library?tab=muscles" replace />;
   return <GroupInfo g={BODY_GROUP[group]} />;
 }
 

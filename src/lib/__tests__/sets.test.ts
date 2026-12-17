@@ -5,12 +5,15 @@ import { CATALOG_ON } from '../../data/katalog';
 import { ROUTINES, ROUTINE_MAP } from '../../data/routines';
 import { hasEquipment, isSafe } from '../../engine/program';
 import {
+  MEN_PICKS,
+  MEN_SECS,
   MY_TITLE_MAX,
   SET_GROUPS,
   copyOfRoutine,
   focusOf,
   groupOf,
   groupRoutines,
+  groupVisible,
   hasGym,
   heroRoutine,
   inGroup,
@@ -18,6 +21,8 @@ import {
   isSetGroup,
   isShort,
   legacySet,
+  menSec,
+  menSecList,
   momStages,
   myRoutineExercises,
   myRoutineMinutes,
@@ -55,7 +60,7 @@ const ALL = EQUIPMENT.map((e) => e.id);
 const HOME = EQUIPMENT_PRESETS.find((x) => x.id === 'home')!.items;
 const gymSets = ROUTINES.filter((r) => r.kind === 'gym');
 
-describe('5 ta guruh', () => {
+describe('guruhlar', () => {
   it('har to‘plam kamida bitta guruhda; har guruhda to‘plam bor; «Ayollar uchun» — har xil turdagi', () => {
     for (const r of ROUTINES) expect(SET_GROUPS.some((g) => inGroup(r, g)), r.id).toBe(true);
     // kardio to'plamlari katalog mashqlari bilan: katalogsiz yig'ilishda ko'rsatilmaydi
@@ -78,13 +83,19 @@ describe('5 ta guruh', () => {
     expect(groupRoutines('strength').length).toBe(new Set([...gym, ...home]).size);
     expect(groupRoutines('cardio', 'gym')).toEqual(groupRoutines('cardio'));
     expect(groupRoutines('cardio', 'home').every((r) => !r.needs.includes('cardio'))).toBe(true);
-    for (const g of ['stretch', 'health', 'women'] as const) expect(groupRoutines(g, 'home')).toEqual(groupRoutines(g, 'gym'));
-    // joy raqami: shu joyda ochiladigan to'plamlar (ayollar to'plamlari — har ikkalasida)
-    for (const at of ['gym', 'home'] as const) {
-      const n = placeCount(at);
-      expect(n).toBe(ROUTINES.filter((r) => r.women || SET_GROUPS.some((g) => groupRoutines(g, at).includes(r))).length);
-      expect(n).toBeLessThan(ROUTINES.length);
-    }
+    for (const g of ['stretch', 'health', 'women', 'men'] as const) expect(groupRoutines(g, 'home')).toEqual(groupRoutines(g, 'gym'));
+    // joy raqami: shu joyda va shu jinsda bosh oynadagi guruhlarda ochiladigan to'plamlar (jinsga xos guruh — har ikki joyda)
+    for (const sex of ['female', 'male', null] as const)
+      for (const at of ['gym', 'home'] as const) {
+        const n = placeCount(at, sex);
+        expect(n).toBe(ROUTINES.filter((r) => SET_GROUPS.some((g) => groupVisible(g, sex) && groupRoutines(g, at).includes(r))).length);
+        expect(n).toBeLessThan(ROUTINES.length);
+      }
+    // jinsga xos sog'liq to'plamlari boshqa jins raqamiga kirmaydi
+    const momN = ROUTINES.filter((r) => r.kind === 'health' && r.women).length;
+    const menN = ROUTINES.filter((r) => r.men).length;
+    expect(placeCount('gym', 'female') - placeCount('gym', null)).toBeGreaterThanOrEqual(momN);
+    expect(placeCount('gym', 'male') - placeCount('gym', null)).toBeGreaterThanOrEqual(menN);
     expect(inPlace(ROUTINE_MAP['stretch-full'] ?? ROUTINES.find((r) => r.kind === 'stretch')!, 'home')).toBe(true);
   });
   it('Kuch filtrlari: qism, 15 daqiqagacha (avvalgi «Tezkor»)', () => {
@@ -103,6 +114,35 @@ describe('5 ta guruh', () => {
       const q = new URLSearchParams(setHref(r).split('?')[1]);
       expect(isSetGroup(q.get('set')), r.id).toBe(true);
     }
+  });
+});
+
+describe('jinsga xos guruhlar', () => {
+  it('«Ayollar uchun» — faqat ayol profilida, «Erkaklar uchun» — faqat erkak profilida, profil yo‘q — hech biri', () => {
+    expect(groupVisible('women', 'female') && groupVisible('men', 'male')).toBe(true);
+    expect(groupVisible('women', 'male') || groupVisible('men', 'female')).toBe(false);
+    expect(groupVisible('women', null) || groupVisible('men', undefined)).toBe(false);
+    for (const g of ['strength', 'cardio', 'stretch', 'health'] as const) expect(groupVisible(g, 'male') && groupVisible(g, 'female') && groupVisible(g, null)).toBe(true);
+  });
+  it('Erkaklar uchun: 5 bo‘lim, har to‘plam bitta bo‘limda, sog‘liq to‘plamlari faqat shu yerda, manbali', () => {
+    const men = groupRoutines('men');
+    for (const r of men) expect(MEN_SECS.includes(menSec(r)!), r.id).toBe(true);
+    expect(MEN_SECS.reduce((a, s) => a + menSecList(men, s).length, 0)).toBe(men.length);
+    // MEN_PICKS dagi har id — mavjud to'plam (katalogsiz yig'ilishda kardio katalog mashqlari bilan yo'q bo'lishi mumkin)
+    for (const id of Object.values(MEN_PICKS).flat()) if (CATALOG_ON) expect(ROUTINE_MAP[id], id).toBeTruthy();
+    expect(menSecList(men, 'shape')[0]?.id).toBe('gym-vshape');
+    const health = men.filter((r) => r.men);
+    expect(health.map((r) => r.id)).toEqual(['health-men-pelvic', 'health-men-40'].filter((id) => ROUTINE_MAP[id]));
+    expect(health.length).toBeGreaterThan(0);
+    for (const r of health) {
+      expect(r.kind === 'health' && !!r.health?.source && r.health.stop.length > 0 && r.health.caution.length > 0, r.id).toBe(true);
+      expect(groupOf(r)).toBe('men');
+      expect(setHref(r)).toBe('/library?set=men');
+      expect(inGroup(r, 'health') || inGroup(r, 'women')).toBe(false);
+    }
+    // umumiy to'plamlar o'z guruhida ham chiqadi (V-shakl — Kuch'da), erkak belgisisiz
+    expect(inGroup(ROUTINE_MAP['gym-vshape'], 'strength') && !ROUTINE_MAP['gym-vshape'].men).toBe(true);
+    if (CATALOG_ON) expect(men.length).toBe(17);
   });
 });
 

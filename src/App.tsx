@@ -218,7 +218,7 @@ function Shell() {
             <Route path="/report" element={<Report />} />
             <Route path="/friends" element={<Friends />} />
             <Route path="/muscle/:key" element={<MuscleDetail />} />
-            <Route path="/muscles" element={<Navigate to="/library" replace />} />
+            <Route path="/muscles" element={<Navigate to="/library?tab=muscles" replace />} />
             <Route path="/muscles/:group" element={<MuscleGroup />} />
             <Route path="/muscles/:group/info" element={<MuscleGroupInfo />} />
             <Route path="/area/:id" element={<AreaPage />} />

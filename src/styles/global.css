@@ -8963,57 +8963,102 @@ ol.steps li::before {
 }
 
 /* ---------- To‘plamlar (Mashqlar → To‘plamlar): bosh oyna, guruh sahifasi, ayollar uchun, onalik bosqichlari ---------- */
-/* bosh oyna: keng «Ayollar uchun» plitkasi (plitkalar — .area-tile, body-groups.css) */
-.area-tile.set-wide {
-  grid-column: 1 / -1;
-}
-.area-tile.set-wide .area-cv {
-  aspect-ratio: 13 / 5;
-}
-/* «Sizga mos»: 3 ta mashq kadri, nomi va bitta asosiy tugma */
-.set-hero {
+/* bosh oyna: guruhlar — izohli qatorlar (muqova, nomi, nima borligi, soni) */
+.set-groups {
   display: flex;
   flex-direction: column;
+  gap: var(--s-2);
+}
+.set-g {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 68px;
+  padding: 6px var(--s-3) 6px 6px;
   border-radius: var(--r-lg);
   background: var(--surface);
-  overflow: hidden;
-  outline: 1px solid var(--line);
+  color: inherit;
+  transition: transform 0.12s var(--ease-out);
+}
+.set-g:active {
+  transform: scale(0.99);
+}
+.set-g img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  background: #0c0c0c;
+}
+.set-g-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.set-g-tx b {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.set-g-tx span {
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.set-g-n {
+  flex: none;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.set-g > svg {
+  flex: none;
+  color: var(--text-3);
+}
+/* «Sizga mos»: mashq kadri, nomi va yumaloq «Boshlash» */
+.set-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 10px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  outline: 1px solid var(--accent-line);
   outline-offset: -1px;
 }
 .set-hero-main {
-  display: flex;
-  flex-direction: column;
-  color: inherit;
-}
-.set-col {
-  display: flex;
-  gap: 2px;
-  height: 138px;
-  background: #0c0c0c;
-  overflow: hidden;
-}
-.set-col img {
   flex: 1;
   min-width: 0;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 40%;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: inherit;
+}
+.set-hero-main > :first-child {
+  flex: none;
 }
 .set-hero .set-map {
-  border-radius: 0;
+  width: 64px;
+  height: 64px;
 }
 .set-hero-tx {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
-  padding: var(--s-3) var(--s-4) 0;
+  gap: 2px;
 }
 .set-hero-tx b {
-  font-family: var(--font-display);
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1.25;
 }
 .set-hero-tx .num {
   font-size: var(--fs-sm);
@@ -9022,45 +9067,65 @@ ol.steps li::before {
 .set-eb {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--s-1);
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--accent);
 }
 .set-go {
-  margin: var(--s-3) var(--s-4) var(--s-4);
-  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 50%;
 }
-/* tez tuzish, dasturlar, o‘z to‘plamlari */
+/* tez tuzish, dasturlar, o‘z to‘plamlari — bir qator */
 .set-qk {
   display: grid;
   gap: var(--s-2);
 }
 .set-qk a {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
   min-width: 0;
-  min-height: 76px;
-  padding: var(--s-3);
+  min-height: 48px;
+  padding: 0 var(--s-2);
   border-radius: var(--r-md);
   background: var(--surface);
   color: var(--text);
 }
 .set-qk a > svg {
+  flex: none;
   color: var(--text-2);
 }
 .set-qk b {
-  display: block;
-  font-size: var(--fs-base);
-  font-weight: 600;
-  line-height: 1.2;
-}
-.set-qk small {
-  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--fs-sm);
-  color: var(--text-2);
+  font-weight: 600;
+}
+.set-qk .num {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+/* tor ekran (320): ikonka ustida nom, raqamsiz */
+@media (max-width: 359px) {
+  .set-qk a {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 56px;
+    padding: 6px var(--s-1);
+  }
+  .set-qk .num {
+    display: none;
+  }
 }
 /* to‘plam qatori: birinchi mashq kadri, nomi, vaqt · soni · daraja */
 .rt-row {
