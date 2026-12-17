@@ -28,8 +28,8 @@ export const GROUP_INFO: Record<SetGroup, { title: string; cover: AreaId; sub: s
   women: {
     title: 'Ayollar uchun',
     cover: 'legs',
-    sub: 'Onalik, dumba, qomat, menopauza',
-    text: 'Dumba, oyoq, qomat, onalik va menopauza. Mushak ayollarda ham xuddi shu tamoyil bilan o‘sadi — «yengil vazn bilan tonus» degan alohida usul yo‘q.',
+    sub: 'Dumba, qomat, ozish, onalik',
+    text: 'Dumba va oyoq, qomat, ozish, onalik va menopauza — har maqsadda oson boshlanish bor. Mushak ayollarda ham xuddi shu tamoyil bilan o‘sadi — «yengil vazn bilan tonus» degan alohida usul yo‘q.',
   },
   // «Erkaklar uchun» emas: o'zbekchada bu ibora ko'pincha dori reklamasini eslatadi; «Polvon» — bitta so'z, boshqa guruhlar kabi
   men: {
@@ -47,7 +47,7 @@ const STRENGTH_KINDS: RoutineKind[] = ['gym', 'home', 'express'];
 export const isStrength = (r: Routine) => STRENGTH_KINDS.includes(r.kind);
 
 export function inGroup(r: Routine, g: SetGroup): boolean {
-  if (g === 'women') return !!r.women;
+  if (g === 'women') return !!r.women || WOMEN_OF.has(r.id);
   if (g === 'men') return !!r.men || MEN_OF.has(r.id);
   if (g === 'strength') return isStrength(r);
   // jinsga xos sog'liq to'plamlari (homiladorlik, menopauza; tos tubi, 40 yoshdan keyin) — faqat o'z bo'limida
@@ -108,20 +108,73 @@ export const focusOf = (r: Routine): StrengthFocus | undefined => (r.focus ? FOC
 export const SHORT_MIN = 15;
 export const isShort = (r: Routine) => routineMinutes(r) <= SHORT_MIN;
 
+/* ---------- Maqsad sahifasi (Polvon, Ayollar uchun): nomi, 1-qadam va 2-qadam ---------- */
+
+/** Maqsad: oddiy so'z bilan nomi (karta, sahifa sarlavhasi), ostidagi qator, 1-qadam izohi (why), 2-qadam izohi (next) va bo'lim izohi */
+export interface GoalInfo {
+  name: string;
+  sub: string;
+  why?: string;
+  next?: string;
+  note?: string;
+}
+/** 1-qadam — oson to'plam (bir nechtasi bo'lsa, tanlangan joyga mosi), 2-qadam — 3–4 haftadan keyingilari */
+export interface GoalPlan {
+  first: string[];
+  next: string[];
+}
+/** maqsad sahifasi: start (1-qadam), next (2-qadam), qolganlari — easy (yana oson) va more (tajribalilar uchun, yopiq).
+ *  Qadamsiz bo'lim yoki 1-qadam to'plami yo'q (katalogsiz yig'ilish) — null: oddiy ro'yxat */
+function goalSteps(list: Routine[], st: GoalPlan | undefined, at: Place) {
+  const pick = (ids: string[]) => ids.flatMap((id) => list.filter((r) => r.id === id));
+  const first = st ? pick(st.first) : [];
+  const start = first.find((r) => inPlace(r, at)) ?? first[0];
+  if (!st || !start) return null;
+  const next = pick(st.next);
+  const rest = list.filter((r) => r !== start && !next.includes(r));
+  return { start, next, easy: rest.filter((r) => r.level === 1), more: rest.filter((r) => r.level > 1) };
+}
+export type GoalSteps = NonNullable<ReturnType<typeof goalSteps>>;
+
 /* ---------- Ayollar uchun: bo'limlar va onalik bosqichlari ---------- */
 
 export type WomenSec = 'mom' | 'legs' | 'shape' | 'light' | 'meno';
 export const WOMEN_SECS: WomenSec[] = ['mom', 'legs', 'shape', 'light', 'meno'];
-export const WOMEN_SEC: Record<WomenSec, { chip: string; title: string }> = {
-  mom: { chip: 'Onalik', title: 'Homiladorlik va tug‘ruqdan keyin' },
-  legs: { chip: 'Dumba va oyoq', title: 'Dumba va oyoq' },
-  shape: { chip: 'Qomat', title: 'Qomat va butun tana' },
-  light: { chip: 'Yengil kunlar', title: 'Yengil kunlar' },
-  meno: { chip: 'Menopauza', title: 'Menopauza' },
+export const WOMEN_SEC: Record<WomenSec, GoalInfo> = {
+  mom: { name: 'Onalik', sub: 'Homiladorlik va tug‘ruqdan keyin' },
+  legs: {
+    name: 'Dumba va oyoq',
+    sub: 'Zalda, uyda, mini-lenta bilan',
+    why: 'O‘tirish, ko‘prikcha va dumbaning yon mushagi. Avval texnika, og‘irlikni keyin qo‘shasiz.',
+    next: '3–4 haftadan keyin, haftasiga 2 marta navbatlab',
+  },
+  shape: { name: 'Qomat', sub: 'Butun tana: yelka, orqa, qorin, oyoq', why: 'Butun tana bir mashg‘ulotda — haftasiga 2–3 marta yetarli. Yengil vazndan boshlang.', next: '3–4 haftadan keyin, haftasiga 2–3 marta' },
+  light: {
+    name: 'Ozish',
+    sub: 'Yurish, kardio, cho‘zilish',
+    why: 'Yurishdan boshlang: bo‘g‘imlarga og‘ir emas. Haftasiga jami 150 daqiqa harakat — JSST tavsiyasi.',
+    next: '2–3 haftadan keyin, haftasiga 2–3 marta',
+    note: 'Yog‘ bir joydan emas, butun tanadan kamayadi: kardio, kuch mashqi va ovqat birga. Og‘ir kunlarda — yengil cho‘zilish.',
+  },
+  meno: { name: 'Menopauza', sub: 'Suyak va mushakni saqlash' },
 };
 export const isWomenSec = (v: unknown): v is WomenSec => typeof v === 'string' && v in WOMEN_SEC;
+/** «Ayollar uchun»dagi umumiy to'plamlar (Kuch va Kardio guruhida ham chiqadi): uyda boshlash va yurish uchun */
+export const WOMEN_PICKS: Partial<Record<WomenSec, string[]>> = {
+  shape: ['home-beginner', 'home-bands'],
+  light: ['cardio-walk', 'cardio-low-impact'],
+};
+const WOMEN_OF = new Map<string, WomenSec>(Object.entries(WOMEN_PICKS).flatMap(([s, ids]) => ids.map((id) => [id, s as WomenSec] as const)));
+/** Ayollar maqsad sahifasidagi qadamlar. Onalik — bosqichlar bo'yicha (homiladorlik, tug'ruqdan keyin), menopauza — bitta to'plam */
+export const WOMEN_STEPS: Partial<Record<WomenSec, GoalPlan>> = {
+  legs: { first: ['w-glutes-hams', 'home-glutes'], next: ['home-band-glutes', 'w-glutes'] },
+  shape: { first: ['w-full', 'home-beginner'], next: ['w-upper', 'home-bands', 'w-shape'] },
+  light: { first: ['cardio-12-3-30', 'cardio-walk'], next: ['cardio-low-impact'] },
+};
 /** onalik bosqichlari — homiladorlik va tug'ruqdan keyin; qolgan sog'liq to'plami (hozir — menopauza) alohida bo'lim */
 export function womenSec(r: Routine): WomenSec {
+  const pick = WOMEN_OF.get(r.id);
+  if (pick) return pick;
   if (r.mom) return 'mom';
   if (r.kind === 'health') return 'meno';
   if (r.kind === 'stretch' || r.kind === 'cardio') return 'light';
@@ -129,13 +182,14 @@ export function womenSec(r: Routine): WomenSec {
 }
 /** Onalik bosqichlari: tug'ruqdan oldin va keyin, ma'lumotda yozilgan tartibda */
 export const momStages = (list: Routine[] = ROUTINES) => ({ pre: list.filter((r) => r.mom?.phase === 'pre'), post: list.filter((r) => r.mom?.phase === 'post') });
+export const womenSecList = (all: Routine[], s: WomenSec) => all.filter((r) => womenSec(r) === s);
+export const womenSteps = (all: Routine[], s: WomenSec, at: Place) => goalSteps(womenSecList(all, s), WOMEN_STEPS[s], at);
 
 /* ---------- Polvon (erkaklar): bo'limlar ---------- */
 
 export type MenSec = 'shape' | 'power' | 'bar' | 'belly' | 'health';
 export const MEN_SECS: MenSec[] = ['shape', 'power', 'bar', 'belly', 'health'];
-/** Maqsad: oddiy so'z bilan nomi (plitka, chip, sahifa sarlavhasi), ostidagi qator, 1-qadam izohi (why), 2-qadam izohi (next) va bo'lim izohi */
-export const MEN_SEC: Record<MenSec, { name: string; sub: string; why?: string; next?: string; note?: string }> = {
+export const MEN_SEC: Record<MenSec, GoalInfo> = {
   shape: { name: 'Mushak o‘stirish', sub: 'Ko‘krak, yelka, orqa, qo‘l', why: 'Birinchi haftalarda butun tana: trenajyor harakat yo‘lini ushlab turadi, texnikani o‘rganish oson.', next: '3–4 haftadan keyin, haftasiga 2–3 marta navbatlab' },
   power: { name: 'Og‘ir ko‘tarish', sub: 'Har safar biroz og‘irroq', why: 'Shtangadan oldin o‘tirish, jim va tortishni gantel bilan o‘rganing.', next: '3–4 haftadan keyin: 1- va 2-kunni navbatlab, haftasiga 3 marta' },
   bar: { name: 'Turnik va jihozsiz', sub: 'O‘z vazningiz bilan, uyda ham', why: 'Jihoz kerak emas: gilamcha yetarli. Keyin turnikka o‘tasiz.', next: '3–4 haftadan keyin, haftasiga 2–3 marta' },
@@ -163,27 +217,14 @@ const menRank = (r: Routine) => (r.men ? 0 : MEN_PICKS[MEN_OF.get(r.id) as Exclu
 export const menSec = (r: Routine): MenSec | undefined => (r.men ? 'health' : MEN_OF.get(r.id));
 /** bo'lim to'plamlari — MEN_PICKS tartibida */
 export const menSecList = (all: Routine[], s: MenSec) => all.filter((r) => menSec(r) === s).sort((a, b) => menRank(a) - menRank(b));
-/** Maqsad sahifasidagi qadamlar: 1-qadam — oson to'plam (bir nechtasi bo'lsa, tanlangan joyga mosi), 2-qadam — 3–4 haftadan keyingilari.
- *  Sog'liq — qadamsiz (tos tubi va 40 yoshdan keyin — bir-birining davomi emas) */
-export const MEN_STEPS: Partial<Record<MenSec, { first: string[]; next: string[] }>> = {
+/** Polvon maqsad sahifasidagi qadamlar. Sog'liq — qadamsiz (tos tubi va 40 yoshdan keyin — bir-birining davomi emas) */
+export const MEN_STEPS: Partial<Record<MenSec, GoalPlan>> = {
   shape: { first: ['gym-full-start'], next: ['gym-push', 'gym-pull', 'gym-shoulders-arms'] },
   power: { first: ['gym-dumbbells'], next: ['gym-5x5-a', 'gym-5x5-b'] },
   bar: { first: ['home-beginner'], next: ['home-pullup-zero', 'home-upper'] },
   belly: { first: ['cardio-12-3-30', 'cardio-low-impact'], next: ['cardio-hiit', 'home-belly'] },
 };
-/** maqsad sahifasi: start (1-qadam), next (2-qadam), qolganlari — easy (yana oson) va more (tajribalilar uchun, yopiq).
- *  Qadamsiz bo'lim yoki 1-qadam to'plami yo'q (katalogsiz yig'ilish) — null: oddiy ro'yxat */
-export function menSteps(all: Routine[], s: MenSec, at: Place) {
-  const st = MEN_STEPS[s];
-  const list = menSecList(all, s);
-  const pick = (ids: string[]) => ids.flatMap((id) => list.filter((r) => r.id === id));
-  const first = st ? pick(st.first) : [];
-  const start = first.find((r) => inPlace(r, at)) ?? first[0];
-  if (!st || !start) return null;
-  const next = pick(st.next);
-  const rest = list.filter((r) => r !== start && !next.includes(r));
-  return { start, next, easy: rest.filter((r) => r.level === 1), more: rest.filter((r) => r.level > 1) };
-}
+export const menSteps = (all: Routine[], s: MenSec, at: Place) => goalSteps(menSecList(all, s), MEN_STEPS[s], at);
 
 export interface RoutineRow {
   item: RoutineItem;

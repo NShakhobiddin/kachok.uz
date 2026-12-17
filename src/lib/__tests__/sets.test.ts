@@ -9,6 +9,10 @@ import {
   MEN_SEC,
   MEN_SECS,
   MEN_STEPS,
+  WOMEN_PICKS,
+  WOMEN_SEC,
+  WOMEN_SECS,
+  WOMEN_STEPS,
   MY_TITLE_MAX,
   SET_GROUPS,
   copyOfRoutine,
@@ -39,6 +43,8 @@ import {
   routineRows,
   setHref,
   womenSec,
+  womenSecList,
+  womenSteps,
 } from '../sets';
 import type { Profile } from '../../types';
 
@@ -71,7 +77,8 @@ describe('guruhlar', () => {
     // kardio to'plamlari katalog mashqlari bilan: katalogsiz yig'ilishda ko'rsatilmaydi
     for (const g of SET_GROUPS) expect(groupRoutines(g).length, g).toBeGreaterThanOrEqual(CATALOG_ON ? 4 : g === 'cardio' ? 0 : 3);
     const women = groupRoutines('women');
-    expect(women.every((r) => r.women)).toBe(true);
+    // ayollar belgili to'plamlar va WOMEN_PICKS dagi umumiy to'plamlar (uyda boshlash, yurish)
+    expect(women.every((r) => r.women || Object.values(WOMEN_PICKS).flat().includes(r.id))).toBe(true);
     expect(new Set(women.map((r) => r.kind)).size).toBeGreaterThanOrEqual(3);
     // ayollarning sog'liq to'plamlari umumiy «Sog‘liq»da takrorlanmaydi
     expect(groupRoutines('health').some((r) => r.women)).toBe(false);
@@ -211,6 +218,38 @@ describe('Ayollar uchun: bo‘limlar va onalik', () => {
     expect(by('light').every((r) => r.kind === 'stretch' || r.kind === 'cardio')).toBe(true);
     if (CATALOG_ON) expect(by('meno').map((r) => r.id)).toEqual(['health-meno']);
     for (const s of ['legs', 'shape', 'light']) expect(by(s).length, s).toBeGreaterThan(0);
+  });
+  it('Ayollar uchun maqsad sahifasi: 1-qadam — oson va joyga mos, har to‘plam bir marta; onalik va menopauzada qadamlar yo‘q', () => {
+    const women = groupRoutines('women');
+    for (const id of [...Object.values(WOMEN_PICKS).flat(), ...Object.values(WOMEN_STEPS).flatMap((st) => [...st!.first, ...st!.next])]) {
+      if (CATALOG_ON) expect(ROUTINE_MAP[id], id).toBeTruthy();
+      if (ROUTINE_MAP[id]) expect(women.includes(ROUTINE_MAP[id]), id).toBe(true);
+    }
+    // umumiy to'plamlar «Ayollar uchun» belgisisiz — Kuch va Kardioda ham o'z joyida
+    for (const id of Object.values(WOMEN_PICKS).flat()) if (ROUTINE_MAP[id]) expect(ROUTINE_MAP[id].women, id).toBeFalsy();
+    expect(WOMEN_SECS.reduce((a, s) => a + womenSecList(women, s).length, 0)).toBe(women.length);
+    for (const s of WOMEN_SECS)
+      for (const at of ['gym', 'home'] as const) {
+        const st = womenSteps(women, s, at);
+        if (s === 'mom' || s === 'meno') {
+          expect(st, s).toBeNull();
+          continue;
+        }
+        if (!st) continue;
+        expect(st.start.level, `${s}/${at}`).toBe(1);
+        expect(st.easy.every((r) => r.level === 1) && st.more.every((r) => r.level > 1)).toBe(true);
+        const ids = [st.start, ...st.next, ...st.easy, ...st.more].map((r) => r.id);
+        expect(new Set(ids).size, s).toBe(ids.length);
+        expect([...ids].sort(), s).toEqual(womenSecList(women, s).map((r) => r.id).sort());
+        expect(WOMEN_SEC[s].why && WOMEN_SEC[s].next, s).toBeTruthy();
+      }
+    if (CATALOG_ON) {
+      const start = (s: 'legs' | 'shape' | 'light', at: 'gym' | 'home') => womenSteps(women, s, at)?.start.id;
+      expect([start('legs', 'gym'), start('legs', 'home')]).toEqual(['w-glutes-hams', 'home-glutes']);
+      expect([start('shape', 'gym'), start('shape', 'home')]).toEqual(['w-full', 'home-beginner']);
+      expect([start('light', 'gym'), start('light', 'home')]).toEqual(['cardio-12-3-30', 'cardio-walk']);
+      expect(women.length).toBe(24);
+    }
   });
   it('yangi to‘plamlardagi mashqlar katalogda bor', () => {
     for (const id of ['health-preg-1', 'health-preg-prep', 'health-pp-early', 'health-pp-strong', 'health-mom-posture', 'health-meno']) {

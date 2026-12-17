@@ -46,7 +46,10 @@ import {
   placeCount,
   placeOf,
   routinePlan,
-  womenSec,
+  womenSecList,
+  womenSteps,
+  type GoalInfo,
+  type GoalSteps,
   type MenSec,
   type SetGroup,
   type StrengthFocus,
@@ -385,12 +388,12 @@ function GroupPage({ g }: { g: SetGroup }) {
     g === 'men' && sec
       ? `${MEN_SEC[sec as MenSec].sub} · ${menSecList(all, sec as MenSec).length} ta`
       : g === 'women' && sec
-        ? `${WOMEN_SEC[sec as WomenSec].chip}: ${all.filter((r) => womenSec(r) === sec).length} ta to‘plam`
+        ? `${WOMEN_SEC[sec as WomenSec].sub} · ${womenSecList(all, sec as WomenSec).length} ta`
         : `${shown.length} ta to‘plam${place ? (at === 'home' ? ' · uyda' : ' · zalda') : ''}`;
 
   return (
     <div className="page">
-      <PageHead title={g === 'men' && sec ? MEN_SEC[sec as MenSec].name : info.title} sub={sub} back={back} />
+      <PageHead title={g === 'men' && sec ? MEN_SEC[sec as MenSec].name : g === 'women' && sec ? WOMEN_SEC[sec as WomenSec].name : info.title} sub={sub} back={back} />
       {/* muqova — ro'yxat guruhlarida; plitkali guruhlarda rasm plitkalarning o'zida */}
       {(g === 'cardio' || g === 'stretch' || g === 'health') && (
         <div className="area-banner" aria-hidden="true">
@@ -467,7 +470,7 @@ function GroupPage({ g }: { g: SetGroup }) {
           </>
         )}
 
-        {g === 'women' && <WomenList all={all} sec={full ? 'all' : (sec as WomenSec | null)} />}
+        {g === 'women' && <WomenList all={all} sec={full ? 'all' : (sec as WomenSec | null)} at={at} />}
         {g === 'men' && <MenList all={all} sec={full ? 'all' : (sec as MenSec | null)} at={at} />}
 
         {(g === 'cardio' || g === 'stretch' || g === 'health') && (
@@ -543,64 +546,64 @@ function StretchWeek() {
   );
 }
 
-/** bo'limli guruh (Ayollar uchun, Polvon) — bo'lim chiplari: ro'yxat ko'rinishida joyida almashadi */
-function SecChips<S extends string>({ secs, sec, total, count, label }: { secs: S[]; sec: S | 'all'; total: number; count: (s: S) => number; label: (s: S) => string }) {
-  const patch = usePatch();
+/** sog'liq bo'limlari (Polvon: tos tubi, 40 yosh; Ayollar uchun: menopauza) — manba va ogohlantirish haqida */
+function HealthNote() {
   return (
-    <div className="hscroll" role="group" aria-label="Bo‘lim">
-      <button className={`chip ${sec === 'all' ? 'on' : ''}`} aria-pressed={sec === 'all'} onClick={() => patch({ sec: 'all' })}>
-        Hammasi <span className="num faint">{total}</span>
-      </button>
-      {secs.map((s) => (
-        <button key={s} className={`chip ${sec === s ? 'on' : ''}`} aria-pressed={sec === s} onClick={() => patch({ sec: s })}>
-          {label(s)} <span className="num faint">{count(s)}</span>
-        </button>
-      ))}
+    <div className="notice">
+      <Icon name="heart" />
+      <span>Har birida manba, kimga mumkin emasligi va qachon to‘xtash kerakligi yozilgan. Davolash o‘rnini bosmaydi — shifokoringiz bilan kelishing.</span>
     </div>
   );
 }
 
-/** «Ayollar uchun»: bo'lim plitkalari (Onalik, Dumba va oyoq, Qomat, Yengil kunlar, Menopauza, Hammasi) va «Boshlash uchun oson»;
- *  bo'lim — o'z ro'yxati (Onalik — bosqichlar), «Hammasi» — hamma bo'limlar */
-function WomenList({ all, sec }: { all: Routine[]; sec: WomenSec | 'all' | null }) {
-  const by = (s: WomenSec) => all.filter((r) => womenSec(r) === s);
+/** «Ayollar uchun»: «Nimani xohlaysiz?» — 5 ta maqsad kartasi va «Hammasi»; maqsad sahifasi — 1-qadam va 2-qadam (Polvon kabi),
+ *  Onalik — bosqichlar (homiladorlik, tug'ruqdan keyin), Menopauza — ogohlantirish bilan ro'yxat; «Hammasi» — hamma maqsadlar */
+function WomenList({ all, sec, at }: { all: Routine[]; sec: WomenSec | 'all' | null; at: Place }) {
+  const by = (s: WomenSec) => womenSecList(all, s);
   const secs = WOMEN_SECS.filter((s) => by(s).length > 0);
+  const note = (s: WomenSec) => (s === 'meno' ? <HealthNote /> : WOMEN_SEC[s].note ? <p className="small muted">{WOMEN_SEC[s].note}</p> : null);
   if (!sec)
     return (
       <>
-        <nav className="set-tiles" aria-label="Bo‘limlar">
-          {secs.map((s) => {
-            const rep = repdbMotion(WOMEN_REP[s], 'female')?.poster;
-            return <Tile key={s} to={`?set=women&sec=${s}`} title={WOMEN_SEC[s].chip} n={`${by(s).length} ta`} img={tileCover(`women-${s}`, 'female') ?? rep} icon={WOMEN_ICON[s]} />;
-          })}
-          <Tile to="?set=women&sec=all" title="Hammasi" n={`${all.length} ta`} label={`Hamma to‘plamlar: ${all.length} ta`} icon="list" />
+        <h2 className="set-lab">Nimani xohlaysiz?</h2>
+        <nav className="set-goals" aria-label="Maqsadlar">
+          {secs.map((s) => (
+            <GoalCard
+              key={s}
+              to={`?set=women&sec=${s}`}
+              info={WOMEN_SEC[s]}
+              list={by(s)}
+              img={tileCover(`women-${s}`, 'female') ?? repdbMotion(WOMEN_REP[s], 'female')?.poster}
+              icon={WOMEN_ICON[s]}
+              meta={s === 'mom' ? { icon: 'heart', text: `Bosqichma-bosqich · ${by(s).length} ta` } : undefined}
+            />
+          ))}
         </nav>
-        <Easy list={all.filter((r) => !r.mom)} max={3} where />
+        <AllRow to="?set=women&sec=all" n={all.length} />
       </>
     );
+  if (sec === 'all')
+    return (
+      <>
+        <p className="small muted">{GROUP_INFO.women.text}</p>
+        {by('mom').length > 0 && <MomCard list={by('mom')} />}
+        {secs
+          .filter((s) => s !== 'mom')
+          .map((s) => (
+            <Section key={s} title={WOMEN_SEC[s].name} n={by(s).length} note={note(s)}>
+              {by(s).map((r) => (
+                <SetRow key={r.id} r={r} where />
+              ))}
+            </Section>
+          ))}
+      </>
+    );
+  if (sec === 'mom') return <MomTimeline />;
+  const steps = womenSteps(all, sec, at);
   return (
     <>
-      <SecChips secs={secs} sec={sec} total={all.length} count={(s) => by(s).length} label={(s) => WOMEN_SEC[s].chip} />
-      {sec === 'all' && (
-        <>
-          <p className="small muted">{GROUP_INFO.women.text}</p>
-          {by('mom').length > 0 && <MomCard list={by('mom')} />}
-          {secs
-            .filter((s) => s !== 'mom')
-            .map((s) => {
-              const list = by(s);
-              return (
-                <Section key={s} title={WOMEN_SEC[s].title} n={list.length} more={`?set=women&sec=${s}`}>
-                  {list.slice(0, SEC_SHOWN).map((r) => (
-                    <SetRow key={r.id} r={r} where />
-                  ))}
-                </Section>
-              );
-            })}
-        </>
-      )}
-      {sec === 'mom' && <MomTimeline />}
-      {sec !== 'all' && sec !== 'mom' && by(sec).map((r) => <SetRow key={r.id} r={r} where />)}
+      {note(sec)}
+      {steps ? <GoalStepsView steps={steps} info={WOMEN_SEC[sec]} /> : by(sec).map((r) => <SetRow key={r.id} r={r} where />)}
     </>
   );
 }
@@ -608,35 +611,20 @@ function WomenList({ all, sec }: { all: Routine[]; sec: WomenSec | 'all' | null 
 /** «Polvon» (erkaklar): «Nimani xohlaysiz?» — 5 ta maqsad kartasi va «Hammasi»; maqsad sahifasi — 1-qadam (oson, «Boshlash»),
  *  2-qadam (3–4 haftadan keyin), qolgan osonlari va yopiq «Tajribalilar uchun»; «Hammasi» — hamma maqsadlar to'liq ro'yxati */
 function MenList({ all, sec, at }: { all: Routine[]; sec: MenSec | 'all' | null; at: Place }) {
-  const [params] = useSearchParams();
-  const patch = usePatch();
   const by = (s: MenSec) => menSecList(all, s);
   const secs = MEN_SECS.filter((s) => by(s).length > 0);
   // bo'lim izohi: qorin yog'i — halol izoh, sog'liq — manba va ogohlantirish haqida
-  const note = (s: MenSec) =>
-    s === 'health' ? (
-      <div className="notice">
-        <Icon name="heart" />
-        <span>Har birida manba, kimga mumkin emasligi va qachon to‘xtash kerakligi yozilgan. Davolash o‘rnini bosmaydi — shifokoringiz bilan kelishing.</span>
-      </div>
-    ) : MEN_SEC[s].note ? (
-      <p className="small muted">{MEN_SEC[s].note}</p>
-    ) : null;
+  const note = (s: MenSec) => (s === 'health' ? <HealthNote /> : MEN_SEC[s].note ? <p className="small muted">{MEN_SEC[s].note}</p> : null);
   if (!sec)
     return (
       <>
         <h2 className="set-lab">Nimani xohlaysiz?</h2>
         <nav className="set-goals" aria-label="Maqsadlar">
           {secs.map((s) => (
-            <GoalCard key={s} s={s} list={by(s)} />
+            <GoalCard key={s} to={`?set=men&sec=${s}`} info={MEN_SEC[s]} list={by(s)} img={tileCover(`men-${s}`, 'male') ?? repdbMotion(MEN_REP[s], 'male')?.poster} icon={MEN_ICON[s]} />
           ))}
         </nav>
-        <Link to="?set=men&sec=all" className="set-all" aria-label={`Hamma to‘plamlar: ${all.length} ta`}>
-          <Icon name="list" size={20} />
-          <b>Hammasi</b>
-          <span className="num">{all.length} ta to‘plam</span>
-          <Icon name="right" size={20} />
-        </Link>
+        <AllRow to="?set=men&sec=all" n={all.length} />
       </>
     );
   if (sec === 'all')
@@ -653,23 +641,36 @@ function MenList({ all, sec, at }: { all: Routine[]; sec: MenSec | 'all' | null;
       </>
     );
   const steps = menSteps(all, sec, at);
-  // «Tajribalilar uchun» ochiq-yopiqligi URL'da: to'plamdan «orqaga» qaytilganda ochiq qoladi
-  const open = params.get('more') === '1';
-  if (!steps)
-    return (
-      <>
-        {note(sec)}
-        {by(sec).map((r) => (
-          <SetRow key={r.id} r={r} where />
-        ))}
-      </>
-    );
   return (
     <>
       {note(sec)}
-      <StepCard r={steps.start} why={MEN_SEC[sec].why} />
+      {steps ? <GoalStepsView steps={steps} info={MEN_SEC[sec]} /> : by(sec).map((r) => <SetRow key={r.id} r={r} where />)}
+    </>
+  );
+}
+
+/** «Hammasi» — maqsad kartalari ostida bir qator */
+function AllRow({ to, n }: { to: string; n: number }) {
+  return (
+    <Link to={to} className="set-all" aria-label={`Hamma to‘plamlar: ${n} ta`}>
+      <Icon name="list" size={20} />
+      <b>Hammasi</b>
+      <span className="num">{n} ta to‘plam</span>
+      <Icon name="right" size={20} />
+    </Link>
+  );
+}
+
+/** maqsad sahifasi: 1-qadam, 2-qadam, «Qo‘shimcha» va yopiq «Tajribalilar uchun» (ochiq-yopiqligi URL'da: to'plamdan «orqaga» qaytilganda ochiq qoladi) */
+function GoalStepsView({ steps, info }: { steps: GoalSteps; info: GoalInfo }) {
+  const [params] = useSearchParams();
+  const patch = usePatch();
+  const open = params.get('more') === '1';
+  return (
+    <>
+      <StepCard r={steps.start} why={info.why} />
       {steps.next.length > 0 && (
-        <Section title="2-qadam: keyinroq" sub={MEN_SEC[sec].next} n={steps.next.length}>
+        <Section title="2-qadam: keyinroq" sub={info.next} n={steps.next.length}>
           {steps.next.map((r) => (
             <SetRow key={r.id} r={r} where />
           ))}
@@ -707,29 +708,27 @@ const placeOfAll = (list: Routine[]): Place | null => {
   return ps.size === 1 ? [...ps][0] : null;
 };
 
-/** «Polvon» maqsad kartasi: chapda nomi, ostidagi qator va «joy · soni · nechtasi oson», o'ngda muqova (yuklanmasa — ikonka) */
-function GoalCard({ s, list }: { s: MenSec; list: Routine[] }) {
+/** maqsad kartasi: chapda nomi, ostidagi qator va «joy · soni · nechtasi oson» (yoki o'z qatori), o'ngda muqova (yuklanmasa — ikonka) */
+function GoalCard({ to, info, list, img, icon, meta }: { to: string; info: GoalInfo; list: Routine[]; img?: string; icon: IconName; meta?: { icon: IconName; text: string } }) {
   const [bad, setBad] = useState(false);
-  const info = MEN_SEC[s];
-  const img = tileCover(`men-${s}`, 'male') ?? repdbMotion(MEN_REP[s], 'male')?.poster;
   const wh = placeOfAll(list);
   const easy = list.filter((r) => r.level === 1).length;
-  const meta = `${wh ? PLACE_TXT[wh] : 'Zal va uy'} · ${list.length} ta${easy ? ` · ${easy} tasi oson` : ''}`;
+  const m = meta ?? { icon: wh === 'gym' ? 'dumbbell' : wh === 'home' ? 'home' : 'swap', text: `${wh ? PLACE_TXT[wh] : 'Zal va uy'} · ${list.length} ta${easy ? ` · ${easy} tasi oson` : ''}` };
   return (
-    <Link to={`?set=men&sec=${s}`} className="set-goal" aria-label={`${info.name}: ${info.sub}. ${meta}`}>
+    <Link to={to} className="set-goal" aria-label={`${info.name}: ${info.sub}. ${m.text}`}>
       {img && !bad ? (
         <img src={img} alt="" crossOrigin="anonymous" decoding="async" onError={() => setBad(true)} />
       ) : (
         <span className="set-t-ic">
-          <Icon name={MEN_ICON[s]} />
+          <Icon name={icon} />
         </span>
       )}
       <span className="set-goal-tx">
         <b>{info.name}</b>
         <span className="set-goal-sub">{info.sub}</span>
         <span className="set-goal-m num">
-          <Icon name={wh === 'gym' ? 'dumbbell' : wh === 'home' ? 'home' : 'swap'} size={16} />
-          {meta}
+          <Icon name={m.icon} size={16} />
+          {m.text}
         </span>
       </span>
     </Link>
@@ -784,7 +783,7 @@ function MomCard({ list }: { list: Routine[] }) {
       <span className="set-mom-h">
         <Icon name="heart" size={24} />
         <span className="set-mom-tx">
-          <b>{WOMEN_SEC.mom.title}</b>
+          <b>{WOMEN_SEC.mom.sub}</b>
           <span className="num">{list.length} ta to‘plam · bosqichma-bosqich</span>
         </span>
         <Icon name="right" size={20} />
