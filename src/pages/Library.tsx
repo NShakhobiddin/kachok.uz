@@ -5,7 +5,7 @@ import { BodyGroupMap } from '../components/BodyGroupMap';
 import { useBody2D } from '../components/BodyMap2D';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { MuscleAtlas } from '../components/MuscleAtlas';
-import { SetsHub } from '../components/SetsHub';
+import { SetsHub, SetsPage } from '../components/SetsHub';
 import { ExSafetyTags } from '../components/Safety';
 import { OfflineBanner } from '../components/States';
 import { artImg } from '../data/artImages';
@@ -52,6 +52,9 @@ export default function Library() {
   }
   // birinchi oyna — 8 ta plitka; ?set= — to'plamlar; filtrli eski havola — mashqlar ro'yxati
   const view: View = VIEWS.includes(raw as View) ? (raw as View) : params.has('set') ? 'sets' : EX_PARAMS.some((k) => params.has(k)) ? 'exercises' : 'muscles';
+
+  // ?set= — to'plamlar guruhi (Kuch, Kardio, Cho'zilish, Sog'liq, Ayollar uchun) yoki «Meniki»: ichki oyna, orqaga tugmasi bilan
+  if (view === 'sets' && params.get('set')) return <SetsPage />;
 
   if (view === 'exercises' || view === 'atlas' || view === 'map') {
     // ilova ichidan ochilgan — oldingi oynaga; havola bilan to'g'ridan-to'g'ri ochilgan — birinchi oynaga

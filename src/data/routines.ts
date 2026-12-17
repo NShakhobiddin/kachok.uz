@@ -65,7 +65,31 @@ export interface Routine {
   /** asos: qaysi tavsiya, tadqiqot yoki uslub bo'yicha */
   basis?: string;
   focus?: RoutineFocus;
+  /** onalik bosqichi: homiladorlik (pre) yoki tug'ruqdan keyin (post) va haftalar. Bosqichlar ro'yxatda yozilgan tartibda chiqadi */
+  mom?: { phase: 'pre' | 'post'; weeks: string };
 }
+
+/* Homiladorlikdagi umumiy ogohlantirishlar (ACOG 804, 2020; Kanada yo'riqnomasi, 2019) — har uch bosqichda bir xil */
+const PREG_CAUTION = [
+  'Yurak yoki o‘pka kasalligi',
+  'Bachadon bo‘yni yetishmovchiligi yoki serklyaj',
+  '2–3-trimestrda qon ketishi; 26 haftadan keyin yo‘ldosh pastda (previa)',
+  'Muddatidan oldin tug‘ruq xavfi yoki suv ketishi',
+  'Preeklampsiya yoki homiladorlikdagi yuqori qon bosimi; og‘ir kamqonlik',
+];
+const PREG_STOP = [
+  'Qindan qon ketishi yoki suv kelishi',
+  'Muntazam og‘riqli qisqarishlar',
+  'Mashqdan oldin ham hansirash, ko‘krak og‘rig‘i',
+  'Bosh aylanishi, kuchli bosh og‘rig‘i',
+  'Boldir og‘rig‘i yoki shishi, muvozanatni buzadigan holsizlik',
+];
+const KEGEL = {
+  title: 'Tos tubi mashqi (Kegel)',
+  text: 'Siydikni to‘xtatayotgandek tos tubini siqib torting, 5–10 soniya ushlang, to‘liq bo‘shating. 10 marta, kuniga 3 mahal. Homiladorlikda va tug‘ruqdan keyin siydik tuta olmaslik xavfini kamaytiradi (Cochrane, 2020).',
+};
+const PREG_SOURCE = 'Amerika akusher-ginekologlar kolleji (ACOG), 804-xulosa, 2020; Kanada homiladorlikda jismoniy faollik yo‘riqnomasi (Mottola va boshq., 2019)';
+const POST_STOP = ['Qon ketishi kuchaysa yoki yana qizil bo‘lib qolsa', 'Siydik oqishi, tos sohasida og‘irlik yoki bosim', 'Chok sohasida og‘riq'];
 
 const BASE_ROUTINES: Routine[] = [
   /* ===================== SOG'LIQ UCHUN ===================== */
@@ -102,11 +126,45 @@ const BASE_ROUTINES: Routine[] = [
       ],
     },
   },
+  /* --- Onalik: homiladorlik va tug'ruqdan keyin (bosqichlar shu tartibda chiqadi) --- */
+  {
+    id: 'health-preg-1',
+    kind: 'health',
+    women: true,
+    mom: { phase: 'pre', weeks: '1–13 hafta' },
+    title: '1-trimestr: kuchni saqlash',
+    about: 'Homiladorlikning boshida mushak kuchi va chidamlilikni saqlaydi. Yengil gantel bilan, nafasni ushlamasdan — avval shug‘ullanmaganlar ham boshlasa bo‘ladi.',
+    level: 1,
+    needs: ['dumbbells'],
+    rest: 60,
+    items: [
+      { id: 'goblet-squat', sets: 2, reps: [10, 12] },
+      { id: 'bent-over-db-row', sets: 2, reps: [10, 12] },
+      { id: 'glute-bridge', sets: 2, reps: [12, 15] },
+      { id: 'incline-push-up', sets: 2, reps: [8, 12] },
+      { id: 'bird-dog', sets: 2, reps: [6, 8] },
+      { id: 'calf-raise', sets: 2, reps: [12, 15] },
+    ],
+    health: {
+      condition: 'Asoratsiz homiladorlik — 1-trimestr',
+      source: PREG_SOURCE,
+      who: ['Asoratsiz homiladorlik, shifokor yoki akusher ruxsat bergan', 'Avval shug‘ullanganlar — odatiy yukni biroz yengillatib', 'Endi boshlayotganlar — yengil vazn bilan, asta oshirib'],
+      caution: [...PREG_CAUTION, 'Ko‘ngil aynishi va holsizlik kuchli kunlarda — faqat yengil yurish'],
+      stop: PREG_STOP,
+      freq: 'Haftasiga 2–3 kun kuch mashqi + deyarli har kuni yurish (haftasiga jami kamida 150 daqiqa). Vazn — 10–12 marta bemalol ko‘tariladigan, tezlik — «gaplasha oladigan» darajada.',
+      extras: [
+        KEGEL,
+        { title: 'Qilmang', text: 'Yiqilish yoki zarba xavfi bor sport (ot, chang‘i, kurash), issiq xonada mashq, nafasni ushlab kuchanish, och qoringa mashq.' },
+        { title: 'Suv va harorat', text: 'Mashqdan oldin va keyin suv iching, salqin xonada shug‘ullaning — qizib ketmang.' },
+      ],
+    },
+  },
   {
     id: 'health-pregnancy',
     kind: 'health',
     women: true,
-    title: 'Homiladorlikda: kuch va qulaylik',
+    mom: { phase: 'pre', weeks: '14–33 hafta' },
+    title: '2–3-trimestr: kuch va qulaylik',
     about: 'Bel og‘rig‘i, shish va charchoqni kamaytiradi, tug‘ruqqa tayyorlaydi. Chalqancha yotib bajariladigan mashqlarsiz — 2–3-trimestrga mos.',
     level: 1,
     needs: ['bands'],
@@ -123,35 +181,88 @@ const BASE_ROUTINES: Routine[] = [
       condition: 'Asoratsiz homiladorlik',
       source: 'Amerika akusher-ginekologlar kolleji (ACOG), 804-xulosa, 2020; JSST (WHO) jismoniy faollik tavsiyasi, 2020',
       who: ['Asoratsiz homiladorlik, shifokor yoki akusher ruxsat bergan', 'Avval ham, endi boshlayotganlar ham — yengil boshlab, asta oshirib'],
-      caution: [
-        'Yurak yoki o‘pka kasalligi',
-        'Bachadon bo‘yni yetishmovchiligi yoki serklyaj',
-        '2–3-trimestrda qon ketishi; 26 haftadan keyin yo‘ldosh pastda (previa)',
-        'Muddatidan oldin tug‘ruq xavfi yoki suv ketishi',
-        'Preeklampsiya yoki homiladorlikdagi yuqori qon bosimi; og‘ir kamqonlik',
-      ],
-      stop: [
-        'Qindan qon ketishi yoki suv kelishi',
-        'Muntazam og‘riqli qisqarishlar',
-        'Mashqdan oldin ham hansirash, ko‘krak og‘rig‘i',
-        'Bosh aylanishi, kuchli bosh og‘rig‘i',
-        'Boldir og‘rig‘i yoki shishi, muvozanatni buzadigan holsizlik',
-      ],
+      caution: PREG_CAUTION,
+      stop: PREG_STOP,
       freq: 'Haftasiga 2–3 kun kuch mashqi + deyarli har kuni yurish yoki suzish (haftasiga jami 150 daqiqa). Tezlik — «gaplasha oladigan» darajada.',
       extras: [
-        {
-          title: 'Tos tubi mashqi (Kegel)',
-          text: 'Siydikni to‘xtatayotgandek tos tubini siqib torting, 5–10 soniya ushlang, to‘liq bo‘shating. 10 marta, kuniga 3 mahal. Homiladorlikda va tug‘ruqdan keyin siydik tuta olmaslik xavfini kamaytiradi (Cochrane, 2020).',
-        },
+        KEGEL,
         { title: 'Qilmang', text: '2-trimestrdan chalqancha uzoq yotib mashq, qorinni bukuvchi press, yiqilish xavfi bor sport (ot, chang‘i), issiq xonada mashq, nafasni ushlab kuchanish.' },
         { title: 'Suv va harorat', text: 'Mashqdan oldin va keyin suv iching, salqin xonada shug‘ullaning — qizib ketmang.' },
       ],
     },
   },
   {
+    id: 'health-preg-prep',
+    kind: 'health',
+    women: true,
+    mom: { phase: 'pre', weeks: '34 haftadan' },
+    title: 'Tug‘ruqqa tayyorgarlik: tos va nafas',
+    about: 'Oxirgi haftalar uchun yengil to‘plam: tos, son va belni qo‘llab-quvvatlaydigan mushaklarni ishlatadi, nafasni tos tubi bilan birga ishlatishni o‘rgatadi.',
+    level: 1,
+    needs: [],
+    rest: 45,
+    items: [
+      { id: 'box-squat', sets: 2, reps: [8, 10] },
+      { id: 'standing-hip-abduction', sets: 2, reps: [10, 12] },
+      { id: 'wall-push-ups', sets: 2, reps: [10, 12] },
+      { id: 'bird-dog', sets: 2, reps: [6, 8] },
+      { id: 'clamshell', sets: 2, reps: [10, 12] },
+    ],
+    health: {
+      condition: 'Homiladorlikning oxirgi haftalari (34 haftadan)',
+      source: PREG_SOURCE,
+      who: ['Asoratsiz homiladorlik, shifokor yoki akusher ruxsat bergan', 'Katta mashqlar og‘ir bo‘lib qolgan kunlar uchun'],
+      caution: PREG_CAUTION,
+      stop: PREG_STOP,
+      freq: 'Har kuni yoki kunora 15–20 daqiqa + yengil yurish. Har harakat sekin, nafas bilan birga.',
+      extras: [
+        { title: 'Oxirida: mushuk–sigir va bola pozasi', text: 'To‘rt oyoqda belni sekin yuqoriga va pastga 8 marta. Keyin tizzalarni keng ochib «bola pozasi» — qorin tizzalar orasida, 30–60 soniya sekin nafas.' },
+        { title: 'Diafragma nafasi', text: 'Yonboshlab yoki o‘tirib, burun orqali sekin nafas oling — qovurg‘alar yonga kengaysin, tos tubi bo‘shashsin. Og‘iz orqali uzoq chiqaring. 5 daqiqa, kuniga 1–2 mahal.' },
+        { title: 'Tos tubini bo‘shatish', text: 'Tug‘ruqda tos tubi siqilishi emas, bo‘shay olishi muhim. Nafas olganda tos tubini «ochilayotgandek» qo‘yib yuboring. Kegelni davom ettiring, lekin har gal to‘liq bo‘shating.' },
+        { title: 'Qilmang', text: 'Chalqancha uzoq yotib mashq, nafasni ushlab kuchanish, muvozanat talab qiladigan baland platforma va sakrash.' },
+      ],
+    },
+  },
+  {
+    id: 'health-pp-early',
+    kind: 'health',
+    women: true,
+    mom: { phase: 'post', weeks: '0–6 hafta' },
+    title: 'Tug‘ruqdan keyin: ilk haftalar',
+    about: 'Nafas, tos tubi va yurish bilan sekin tiklanish boshlanadi: belni bo‘shatadi, tos va dumba mushaklarini uyg‘otadi. Og‘irlik ko‘tarishsiz.',
+    level: 1,
+    needs: [],
+    rest: 30,
+    items: [
+      { id: 'walking', sets: 1, reps: [300, 600] },
+      { id: 'glute-bridge', sets: 2, reps: [8, 10] },
+      { id: 'clamshell', sets: 2, reps: [10, 12] },
+      { id: 'bird-dog', sets: 2, reps: [5, 6] },
+    ],
+    health: {
+      condition: 'Tug‘ruqdan keyingi ilk haftalar (0–6 hafta)',
+      source: 'ACOG, 804-xulosa, 2020 — asoratsiz tug‘ruqdan keyin o‘zini yaxshi his qilganda boshlash mumkin; Goom, Donnelly, Brockwell (Buyuk Britaniya, 2019); Cochrane sharhi (Woodley va boshq., 2020) — tos tubi mashqlari',
+      who: ['Tabiiy, asoratsiz tug‘ruqdan keyin, o‘zini yaxshi his qilganda', 'Kesar kesishdan keyin — faqat shifokor ruxsati bilan'],
+      caution: [
+        'Kesar kesishdan keyin — shifokor ruxsatigacha faqat yurish, nafas va tos tubi mashqi',
+        'Og‘ir yirtiq, ko‘p qon yo‘qotish yoki kamqonlik — avval shifokor',
+        'Qorin o‘rtasida bo‘rtiq (diastaz) — chalqancha yotib boshni ko‘tarmang, fizioterapevtga ko‘rining',
+      ],
+      stop: [...POST_STOP, 'Chok qizarsa yoki isitma chiqsa', 'Boldir og‘rig‘i yoki shishi, hansirash'],
+      freq: 'Har kuni 15–20 daqiqa, yurishni asta uzaytiring. Tos tubi va nafas — kuniga 3 mahal. Og‘irlik ko‘tarish, yugurish va sakrash — hali yo‘q.',
+      extras: [
+        { title: 'Tos tubi mashqi (Kegel)', text: 'Siydikni to‘xtatayotgandek siqing, 5–10 soniya ushlang, to‘liq bo‘shating. 10 marta, kuniga 3 mahal. Tug‘ruqdan keyingi birinchi kunlardan boshlasa bo‘ladi.' },
+        { title: 'Qorin nafasi', text: 'Chalqancha, tizzalar bukik. Nafas chiqarganda qorin pastini ichkariga torting va tos tubini ko‘taring, 3–5 soniya. 10 marta.' },
+        { title: 'Chaqaloqni ko‘tarishda', text: 'Ko‘tarishdan oldin nafas chiqarib, qorin pastini va tos tubini yengil torting. Belni emas, tizzani bukib ko‘taring.' },
+      ],
+      stretch: 'stretch-gentle',
+    },
+  },
+  {
     id: 'health-postpartum',
     kind: 'health',
     women: true,
+    mom: { phase: 'post', weeks: '6–12 hafta' },
     title: 'Tug‘ruqdan keyin: tos tubi va qorin',
     about: 'Tos tubi va qorinning chuqur mushaklarini tiklaydi, belni qo‘llab-quvvatlaydi. Krunch va plankasiz — qorin mushaklari ajralgan (diastaz) bo‘lsa ham xavfsiz boshlanish.',
     level: 1,
@@ -173,12 +284,77 @@ const BASE_ROUTINES: Routine[] = [
         'Qorin o‘rtasida bo‘rtiq yoki chuqurcha (diastaz) aniq bo‘lsa — fizioterapevt ko‘rigi',
         'Siydik tuta olmaslik yoki tos sohasida og‘irlik hissi — avval tos tubi mutaxassisi',
       ],
-      stop: ['Qon ketishi kuchaysa', 'Siydik oqishi, tos sohasida og‘irlik yoki bosim', 'Chok sohasida og‘riq'],
+      stop: POST_STOP,
       freq: 'Haftasiga 3–4 kun, 6–12 hafta. Tos tubi mashqi — har kuni. Yugurish va sakrashga — 12 haftadan oldin emas.',
       extras: [
         { title: 'Tos tubi mashqi (Kegel)', text: 'Siydikni to‘xtatayotgandek siqing, 5–10 soniya ushlang, to‘liq bo‘shating. 10 marta, kuniga 3 mahal. Keyin tez siqib-bo‘shatish ham 10 marta.' },
         { title: 'Qorin nafasi', text: 'Chalqancha, tizzalar bukik. Nafas chiqarganda qorin pastini ichkariga torting va tos tubini ko‘taring, 3–5 soniya. 10 marta — har mashqdan oldin.' },
       ],
+    },
+  },
+  {
+    id: 'health-pp-strong',
+    kind: 'health',
+    women: true,
+    mom: { phase: 'post', weeks: '12 haftadan' },
+    title: 'Tug‘ruqdan keyin: kuchga qaytish',
+    about: 'Oyoq, dumba, orqa va qorinni gantel bilan kuchaytiradi — chaqaloqni ko‘tarish va yugurishga qaytish uchun asos.',
+    level: 2,
+    needs: ['dumbbells'],
+    rest: 60,
+    items: [
+      { id: 'goblet-squat', sets: 3, reps: [8, 12] },
+      { id: 'bent-over-db-row', sets: 3, reps: [10, 12] },
+      { id: 'step-up', sets: 2, reps: [8, 10] },
+      { id: 'single-leg-bridge', sets: 2, reps: [8, 10] },
+      { id: 'side-plank', sets: 2, reps: [15, 25] },
+      { id: 'farmers-carry', sets: 2, reps: [30, 40] },
+    ],
+    health: {
+      condition: 'Tug‘ruqdan 12 hafta o‘tgach — kuch mashqlariga qaytish',
+      source: 'Goom, Donnelly, Brockwell — tug‘ruqdan keyin yugurishga qaytish yo‘riqnomasi (Buyuk Britaniya, 2019); ACOG, 804-xulosa, 2020',
+      who: ['Tug‘ruqdan 12 hafta o‘tgan, «6–12 hafta» to‘plamini bemalol bajara oladigan', 'Siydik oqishi, tos sohasida og‘irlik va og‘riq yo‘q'],
+      caution: [
+        'Diastaz yoki siydik tuta olmaslik saqlanib qolsa — fizioterapevt bilan',
+        'Kesar kesishdan keyin chok sohasi og‘risa — vaznni kamaytiring',
+        'Emizish davrida — mashqdan oldin emizish qulayroq, suvni ko‘proq iching',
+      ],
+      stop: [...POST_STOP.slice(1), 'Qorin o‘rtasida bo‘rtiq paydo bo‘lsa', 'Bel og‘rig‘i kuchaysa'],
+      freq: 'Haftasiga 2–3 kun. Vaznni asta oshiring: 12 marta bemalol bo‘lsa — keyingi safar biroz og‘irroq. Har setda nafas chiqarib turib kuch bering.',
+      extras: [
+        { title: 'Yugurishdan oldin tekshiring', text: '30 daqiqa yurish, har oyoqda 10 soniya turish, har oyoqda 10 marta o‘tirish va 1 daqiqa joyida yengil yugurish — og‘riqsiz va siydik oqmasdan bo‘lsa, yugurishni asta boshlasa bo‘ladi (Goom, 2019).' },
+        KEGEL,
+      ],
+    },
+  },
+  {
+    id: 'health-mom-posture',
+    kind: 'health',
+    women: true,
+    mom: { phase: 'post', weeks: 'istalgan vaqt' },
+    title: 'Ona qomati: yelka va bo‘yin',
+    about: 'Emizish va chaqaloqni ko‘tarishdan oldinga egilgan yelka va charchagan bo‘yin uchun: kuraklarni kuchaytiradi, keyin — ko‘krak va bo‘yinni cho‘zish.',
+    level: 1,
+    needs: ['bands'],
+    rest: 30,
+    items: [
+      { id: 'banded-standing-row', sets: 2, reps: [12, 15] },
+      { id: 'band-shoulder-external-rotation', sets: 2, reps: [12, 15] },
+      { id: 'wall-slide', sets: 2, reps: [8, 10] },
+      { id: 'reverse-fly', sets: 2, reps: [12, 15] },
+    ],
+    health: {
+      condition: 'Emizish va chaqaloqni ko‘tarishdan bo‘yin va yelka charchashi',
+      source: 'Andersen va boshq. (Daniya, 2008) — yelka va kurak mushaklarini kuchaytirish bo‘yin–yelka og‘rig‘ini sezilarli kamaytirgan',
+      who: ['Emizayotgan va chaqaloq ko‘tarib yuradigan onalar', 'Tug‘ruqdan keyin istalgan bosqichda — o‘zini yaxshi his qilganda'],
+      caution: ['Og‘riq qo‘lga tarqalsa yoki qo‘l uvishsa — avval nevrolog', 'Kesar kesishdan keyingi ilk haftalarda — faqat yengil lenta bilan'],
+      stop: ['Qo‘lda uvishish yoki holsizlik', 'Bosh aylanishi, ko‘z oldi qorong‘ilashishi'],
+      freq: 'Haftasiga 3 kun, 10–15 daqiqa. Lentani yengil tanlang: oxirgi 2–3 marta qiyin, lekin yelka ko‘tarilmasin.',
+      extras: [
+        { title: 'Emizganda', text: 'Chaqaloqni yostiq bilan ko‘krak balandligiga ko‘taring — siz unga egilmang. Yelkani tushirib, orqani suyab o‘tiring.' },
+        { title: 'Iyakni orqaga tortish', text: 'Boshni to‘g‘ri tutib, iyakni ichkariga torting, 5 soniya ushlang. 10 marta, kuniga 2–3 mahal.' },
+      ],
+      stretch: 'stretch-office',
     },
   },
   {
@@ -260,6 +436,43 @@ const BASE_ROUTINES: Routine[] = [
         { title: 'Har 30–45 daqiqada', text: 'Turib, yelkalarni orqaga 10 marta aylantiring va ekrandan uzoqqa qarang.' },
       ],
       stretch: 'stretch-office',
+    },
+  },
+
+  {
+    id: 'health-meno',
+    kind: 'health',
+    women: true,
+    title: 'Menopauza: suyak va mushak',
+    about: 'Menopauzada suyak va mushak tez kamayadi. Og‘irlik bilan kuch mashqi, muvozanat va umurtqani yozuvchi harakat suyakni mustahkamlab, yiqilish xavfini kamaytiradi.',
+    level: 2,
+    needs: ['dumbbells'],
+    rest: 60,
+    items: [
+      { id: 'goblet-squat', sets: 3, reps: [8, 10] },
+      { id: 'db-rdl', sets: 3, reps: [8, 10] },
+      { id: 'bent-over-db-row', sets: 3, reps: [8, 10] },
+      { id: 'step-up', sets: 2, reps: [8, 10] },
+      { id: 'superman', sets: 2, reps: [8, 10] },
+      { id: 'heel-to-toe-walk', sets: 2, reps: [10, 15] },
+      { id: 'farmers-carry', sets: 2, reps: [30, 40] },
+    ],
+    health: {
+      condition: 'Menopauza va suyak zichligining kamayishi (osteopeniya)',
+      source: 'Buyuk Britaniya osteoporoz konsensusi «Strong, steady and straight» (Brooke-Wavell va boshq., 2022); LIFTMOR tadqiqoti (Watson va boshq., Avstraliya, 2018)',
+      who: ['Menopauzadagi va undan keyingi ayollar', 'Suyak zichligi kamaygan (osteopeniya), umurtqa sinmagan'],
+      caution: [
+        'Osteoporoz tashxisi bor yoki ilgari umurtqa singan bo‘lsa — avval shifokor yoki fizioterapevt',
+        'Yuqori qon bosimi yoki yurak kasalligi — shifokor ruxsati bilan',
+        'Bo‘g‘imlarda kuchli og‘riq — vaznni kamaytiring',
+      ],
+      stop: ['Belda yoki ko‘krak qafasida keskin og‘riq', 'Bosh aylanishi, ko‘krak og‘rig‘i, kuchli hansirash', 'Muvozanatni yo‘qotib yiqilay deyish'],
+      freq: 'Haftasiga 2–3 kun. Vaznni asta oshiring — oxirgi 2–3 marta qiyin bo‘lsin, texnika toza. Boshida yengil vazn bilan texnikani o‘rganing.',
+      extras: [
+        { title: 'Har kuni: zarba va muvozanat', text: 'Bo‘g‘imlar og‘rimasa — kuniga 50 ga yaqin yengil sakrash yoki zinadan tez chiqish. Tish yuvayotganda bir oyoqda 10–30 soniya turing. Umurtqa singan bo‘lsa — sakramang.' },
+        { title: 'Qilmang', text: 'Belni kuchli bukib press (krunch, «sit-up»), oyoqni tik ushlab yerga egilib tegish, burilib og‘ir ko‘tarish — umurtqa uchun xavfli.' },
+        { title: 'Ovqat', text: 'Har ovqatda oqsil, har kuni sut mahsuloti (kaltsiy). D vitamini darajasini shifokor bilan tekshiring.' },
+      ],
     },
   },
 

@@ -18,7 +18,7 @@ import { fmtDose, inMinutes } from '../engine/progression';
 import { personalSafety } from '../engine/safety';
 import { isoDate } from '../lib/date';
 import { fx } from '../lib/fx';
-import { CAT_INFO, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, copyOfRoutine, isSetCat, myRoutineExercises, myRoutineMinutes, routineRows } from '../lib/sets';
+import { GROUP_INFO, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, copyOfRoutine, groupOf, isSetGroup, legacySet, myRoutineExercises, myRoutineMinutes, routineRows, setHref } from '../lib/sets';
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
 import type { Exercise, MyRoutine, PlannedExercise } from '../types';
@@ -29,7 +29,8 @@ export default function Routines() {
   const [params] = useSearchParams();
   const tab = params.get('tab');
   const back = useBack('/library?tab=sets');
-  if (tab !== 'programs') return <Navigate to={isSetCat(tab) ? `/library?set=${tab}` : '/library?tab=sets'} replace />;
+  const legacy = legacySet(tab);
+  if (tab !== 'programs') return <Navigate to={legacy ? `/library?${new URLSearchParams(legacy)}` : isSetGroup(tab) ? `/library?set=${tab}` : '/library?tab=sets'} replace />;
   return (
     <div className="page">
       <div className="back-bar">
@@ -150,7 +151,7 @@ export function RoutineView() {
 /** Tayyor to'plam: mashqlar ro'yxati va boshlash */
 function PresetView({ r }: { r: Routine }) {
   const nav = useNavigate();
-  const back = useBack(`/library?set=${r.kind}`);
+  const back = useBack(setHref(r));
   const seenNotes = useStore((s) => s.seenNotes);
   const markNote = useStore((s) => s.markNote);
   const [ack, setAck] = useState(false);
@@ -193,7 +194,7 @@ function PresetView({ r }: { r: Routine }) {
     <div className="page">
       <div className="back-bar">
         <BackButton onClick={back} />
-        <span className="eyebrow">{CAT_INFO[r.kind].title}</span>
+        <span className="eyebrow">{r.mom ? `${r.mom.phase === 'pre' ? 'Homiladorlik' : 'Tug‘ruqdan keyin'} · ${r.mom.weeks}` : GROUP_INFO[groupOf(r)].title}</span>
       </div>
       <SetMap exercises={rows.map((x) => x.ex)} height={200} className="set-map set-map-l" />
       <h1 className="display">{r.title}</h1>
@@ -228,7 +229,7 @@ function PresetView({ r }: { r: Routine }) {
           <Icon name="info" />
           <span>
             {noGear} ta mashq uchun jihozingiz yo‘q va o‘xshash muqobili topilmadi. Zalda bajaring yoki nusxa olib, o‘sha mashqlarni o‘zingiz almashtiring.{' '}
-            <Link to="/library?set=home">Uyda bajariladigan to‘plamlar</Link>
+            <Link to="/library?set=strength&at=home">Uyda bajariladigan to‘plamlar</Link>
           </span>
         </div>
       )}

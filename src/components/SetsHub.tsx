@@ -1,17 +1,54 @@
-// «To‘plamlar» (Mashqlar bo'limining birinchi oynasi): tez tuzish, foydalanuvchining o'z to'plamlari, «Sizga mos» va
-// toifalar bo'yicha tayyor to'plamlar. «Hammasi» ko'rinishida — har toifadan gorizontal javon, toifa tanlansa — to'liq ro'yxat.
-// Tanlangan toifa URL'da (?set=gym): to'plamdan «orqaga» qaytilganda joyida qoladi.
-import { lazy, Suspense, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+// «To‘plamlar» (Mashqlar bo'limining ikkinchi oynasi): Zalda / Uyda, «Sizga mos» (bitta to'plam, darhol boshlash), 5 ta guruh
+// plitkasi — Kuch, Kardio, Cho'zilish, Sog'liq va keng «Ayollar uchun» (ayol profilida eng tepada) — hamda tez tuzish, haftalik
+// dasturlar va o'z to'plamlari. Guruh sahifasi URL'da (?set=strength&at=home&f=lower&q=1): to'plamdan «orqaga» qaytilganda joyida qoladi.
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
+import type { Body2D } from '../data/bodymap2d';
 import { EQUIPMENT } from '../data/catalog';
 import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
+import { PROGRAM_TEMPLATES } from '../data/programTemplates';
+import { repdbMotion } from '../data/repdb';
 import { routineExercises, routineMinutes, type Routine } from '../data/routines';
+import type { Place } from '../engine/bodyGroups';
 import { hasEquipment, manualPlanned } from '../engine/program';
 import { isoDate } from '../lib/date';
-import { CAT_INFO, MAX_MY_ROUTINES, catOrder, isSetCat, myRoutineExercises, myRoutineMinutes, newMyRoutine, nextMyTitle, recommendRoutines, routinesIn, type SetCat } from '../lib/sets';
+import { fx } from '../lib/fx';
+import {
+  FOCUS_LABEL,
+  GROUP_INFO,
+  MAX_MY_ROUTINES,
+  PLACE_GROUPS,
+  SHORT_MIN,
+  WOMEN_SEC,
+  WOMEN_SECS,
+  focusOf,
+  groupRoutines,
+  heroRoutine,
+  isSetGroup,
+  isShort,
+  isStrengthFocus,
+  isWomenSec,
+  legacySet,
+  momStages,
+  myRoutineExercises,
+  myRoutineMinutes,
+  newMyRoutine,
+  nextMyTitle,
+  placeCount,
+  routinePlan,
+  womenSec,
+  type SetGroup,
+  type StrengthFocus,
+  type WomenSec,
+} from '../lib/sets';
 import { useStore } from '../store/useStore';
-import type { Exercise, MyRoutine } from '../types';
+import type { MyRoutine } from '../types';
+import { coverSrc, PlacePick, usePlace } from './Areas';
+import { useBody2D } from './BodyMap2D';
+import { ExerciseThumb } from './ExerciseThumb';
 import { SetMap } from './SetMap';
+import { OfflineBanner } from './States';
+import { BackButton } from './ui/BackButton';
 import { Icon } from './ui/Icon';
 import { Sheet } from './ui/Sheet';
 
@@ -26,9 +63,10 @@ function ExercisePicker(props: ComponentProps<typeof PickerLazy>) {
 
 export const SET_LEVEL = ['', 'Oson', 'O‘rta', 'Murakkab'];
 export const eqName = (id: string) => EQUIPMENT.find((e) => e.id === id)?.name ?? id;
-/** javonda nechta to'plam ko'rinadi (qolgani — «Hammasi») */
-const SHELF = 6;
-type View = 'all' | 'mine' | SetCat;
+/** «Ayollar uchun» umumiy ko'rinishida har bo'limdan nechta qator (qolgani — «Hammasi») */
+const SEC_SHOWN = 3;
+const unit = (r: Routine) => (r.kind === 'stretch' ? 'poza' : 'mashq');
+const setMeta = (r: Routine, n = routineExercises(r).length) => `${routineMinutes(r)} daq · ${n} ta ${unit(r)} · ${SET_LEVEL[r.level]}`;
 
 /** To'plam jihozi belgilari: zal to'plami — «Zal», jihozsiz — «Jihozsiz», aks holda kerakli jihozlar (yo'g'i sariq) */
 export function NeedTags({ r, have }: { r: Routine; have?: string[] }) {
@@ -45,152 +83,455 @@ export function NeedTags({ r, have }: { r: Routine; have?: string[] }) {
   );
 }
 
+/* ===================== Bosh oyna ===================== */
+
 export function SetsHub() {
-  const [params, setParams] = useSearchParams();
+  const profile = useStore((s) => s.profile);
+  const myCount = useStore((s) => Object.keys(s.myRoutines).length);
+  const body = useBody2D();
+  const [at, setAt] = usePlace();
+  const female = profile?.sex === 'female';
+  const hero = useMemo(() => (profile ? heroRoutine(profile, at) : undefined), [profile, at]);
+  // bo'sh guruh ko'rsatilmaydi (kardio to'plamlari katalog mashqlari bilan — katalogsiz yig'ilishda yo'q)
+  const groups = (['strength', 'cardio', 'stretch', 'health'] as const).map((g) => ({ g, n: groupRoutines(g, at).length })).filter((x) => x.n > 0);
+  const women = groupRoutines('women').length;
+  const womenTile = women > 0 && <GroupTile g="women" n={women} at={at} body="female" sub="onalik, dumba, qomat" wide />;
+  const links = [
+    profile && { to: '/quick', icon: 'bolt' as const, title: 'Tez tuzish', sub: 'Bir zumda' },
+    { to: '/routines?tab=programs', icon: 'calendar' as const, title: 'Dasturlar', sub: `${PROGRAM_TEMPLATES.length} ta` },
+    profile && { to: '?set=mine', icon: 'user' as const, title: 'Meniki', sub: `${myCount} ta` },
+  ].filter((x) => !!x);
+  return (
+    <div className="stack gap-16">
+      <PlacePick value={at} onChange={setAt} counts={{ gym: placeCount('gym'), home: placeCount('home') }} />
+      {/* ayol profilida — eng tepada, erkak profilida — guruhlardan keyin */}
+      {female && womenTile}
+      {hero && <Hero r={hero} />}
+      <div className="area-grid">
+        {groups.map(({ g, n }) => (
+          <GroupTile key={g} g={g} n={n} at={at} body={body} />
+        ))}
+        {!female && womenTile}
+      </div>
+      <nav className="set-qk" aria-label="Yana" style={{ gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))` }}>
+        {links.map((l) => (
+          <Link key={l.to} to={l.to}>
+            <Icon name={l.icon} />
+            <span>
+              <b>{l.title}</b>
+              <small className="num">{l.sub}</small>
+            </span>
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function GroupTile({ g, n, at, body, sub, wide }: { g: SetGroup; n: number; at: Place; body: Body2D; sub?: string; wide?: boolean }) {
+  return (
+    <Link to={`?set=${g}${PLACE_GROUPS.includes(g) ? `&at=${at}` : ''}`} className={`area-tile${wide ? ' set-wide' : ''}`}>
+      <span className="area-cv" aria-hidden="true">
+        <img src={coverSrc(GROUP_INFO[g].cover, body)} alt="" decoding="async" />
+      </span>
+      <span className="area-tt">
+        <b>{GROUP_INFO[g].title}</b>
+        <span className="num">
+          {n} ta{sub ? ` · ${sub}` : ''}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/** «Sizga mos»: 3 ta mashq kadri, nomi va darhol boshlash (ekrandagi yagona asosiy tugma) */
+function Hero({ r }: { r: Routine }) {
+  const nav = useNavigate();
+  const profile = useStore((s) => s.profile);
+  const active = useStore((s) => s.active);
+  const startWorkout = useStore((s) => s.startWorkout);
+  const readiness = useStore((s) => s.readiness[isoDate()]);
+  const items = routineExercises(r);
+  const pics = items.flatMap(({ ex }) => repdbMotion(ex.id, profile?.sex)?.poster ?? []).slice(0, 3);
+  const start = () => {
+    // tugallanmagan mashg'ulot bor — to'plam sahifasida «davom ettirish» havolasi chiqadi
+    if (active) return nav(`/routine/${r.id}`);
+    fx('start');
+    startWorkout(null, routinePlan(r, profile), readiness, undefined, r.title);
+    nav('/workout');
+  };
+  return (
+    <div className="set-hero">
+      <Link to={`/routine/${r.id}`} className="set-hero-main">
+        {pics.length > 0 ? (
+          <span className="set-col" aria-hidden="true">
+            {pics.map((src) => (
+              <img key={src} src={src} alt="" crossOrigin="anonymous" decoding="async" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+            ))}
+          </span>
+        ) : (
+          <SetMap exercises={items.map((x) => x.ex)} />
+        )}
+        <span className="set-hero-tx">
+          <span className="set-eb">
+            <Icon name="star" size={16} /> Sizga mos
+          </span>
+          <b>{r.title}</b>
+          <span className="num">{setMeta(r, items.length)}</span>
+        </span>
+      </Link>
+      <button className="btn btn-primary set-go" onClick={start}>
+        <Icon name="play" size={16} /> {active ? 'To‘plamni ochish' : 'Boshlash'}
+      </button>
+    </div>
+  );
+}
+
+/* ===================== Ichki sahifalar ===================== */
+
+/** ilova ichidan ochilgan — oldingi oynaga; havola bilan to'g'ridan-to'g'ri ochilgan — berilgan oynaga */
+function useInnerBack(fallback: Record<string, string>) {
+  const loc = useLocation();
+  const nav = useNavigate();
+  const [, setParams] = useSearchParams();
+  return () => (loc.key === 'default' ? setParams(fallback, { replace: true }) : nav(-1));
+}
+/** bir sahifa ichida yangi qadam ochilganda (guruh, bo'lim) — tepadan; «orqaga»da joy App'da tiklanadi */
+function useTopOnPush(dep: unknown) {
+  const type = useNavigationType();
+  useEffect(() => {
+    if (type === 'PUSH') window.scrollTo(0, 0);
+  }, [dep, type]);
+}
+function usePatch() {
+  const [, setParams] = useSearchParams();
+  return (next: Record<string, string | null>) =>
+    setParams(
+      (prev) => {
+        const n = new URLSearchParams(prev);
+        for (const [k, v] of Object.entries(next)) if (v === null) n.delete(k);
+        else n.set(k, v);
+        return n;
+      },
+      { replace: true },
+    );
+}
+
+/** ?set= — guruh sahifasi, «Meniki» yoki eski manzil (zal, uy, tezkor) */
+export function SetsPage() {
+  const [params] = useSearchParams();
+  const profile = useStore((s) => s.profile);
+  const raw = params.get('set');
+  const legacy = legacySet(raw);
+  if (legacy) return <Navigate to={{ search: `?${new URLSearchParams(legacy)}` }} replace />;
+  if (raw === 'mom') return <Navigate to={{ search: '?set=women&sec=mom' }} replace />;
+  // profil yo'q (anketadan oldin): o'z to'plami profil bilan ishlaydi
+  if (raw === 'mine' && profile) return <MinePage />;
+  if (!isSetGroup(raw)) return <Navigate to={{ search: '?tab=sets' }} replace />;
+  return <GroupPage key={raw} g={raw} />;
+}
+
+function PageHead({ title, sub, back }: { title: string; sub: string; back: () => void }) {
+  return (
+    <>
+      <header className="mg-head">
+        <BackButton onClick={back} />
+        <div className="mg-title">
+          <h1 className="display">{title}</h1>
+          <span className="small muted num">{sub}</span>
+        </div>
+      </header>
+      <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />
+    </>
+  );
+}
+
+function GroupPage({ g }: { g: SetGroup }) {
+  const [params] = useSearchParams();
+  const patch = usePatch();
+  const body = useBody2D();
+  const [at, setAt] = usePlace();
+  const sec = g === 'women' && isWomenSec(params.get('sec')) ? (params.get('sec') as WomenSec) : null;
+  const back = useInnerBack(sec ? { set: 'women' } : { tab: 'sets' });
+  useTopOnPush(sec);
+  const info = GROUP_INFO[g];
+  const counts = { gym: groupRoutines(g, 'gym').length, home: groupRoutines(g, 'home').length };
+  // zal va uy farq qilmasa (cho'zilish, sog'liq, ayollar uchun) tanlov ko'rsatilmaydi
+  const place = PLACE_GROUPS.includes(g) && counts.gym !== counts.home;
+  const all = groupRoutines(g, place ? at : undefined);
+  // Kuch filtrlari: qism (f), 15 daqiqagacha (q), ayollar uchun (w)
+  const raw = params.get('f');
+  const f: StrengthFocus | null = g === 'strength' && isStrengthFocus(raw) ? raw : null;
+  const q = g === 'strength' && params.get('q') === '1';
+  const w = g === 'strength' && params.get('w') === '1';
+  const pass = (r: Routine, o: { f: StrengthFocus | null; q: boolean; w: boolean }) => (!o.f || focusOf(r) === o.f) && (!o.q || isShort(r)) && (!o.w || !!r.women);
+  const shown = all.filter((r) => pass(r, { f, q, w }));
+  const n = (o: Partial<{ f: StrengthFocus | null; q: boolean; w: boolean }>) => all.filter((r) => pass(r, { f, q, w, ...o })).length;
+  // boshqa filtrlar bilan 0 chiqadigan qism chipi ko'rsatilmaydi (tanlangani qoladi)
+  const focuses = (Object.keys(FOCUS_LABEL) as StrengthFocus[]).filter((x) => x === f || n({ f: x }) > 0);
+
+  return (
+    <div className="page">
+      <PageHead title={info.title} sub={`${shown.length} ta to‘plam${place ? (at === 'home' ? ' · uyda' : ' · zalda') : ''}`} back={back} />
+      <div className="area-banner" aria-hidden="true">
+        <img src={coverSrc(info.cover, g === 'women' ? 'female' : body)} alt="" decoding="async" />
+      </div>
+
+      <div className="stack gap-12">
+        {place && <PlacePick value={at} onChange={setAt} counts={counts} />}
+
+        {g === 'strength' && (
+          <>
+            <div className="hscroll" role="group" aria-label="Qaysi qism">
+              <button className={`chip ${!f ? 'on' : ''}`} aria-pressed={!f} onClick={() => patch({ f: null })}>
+                Hammasi <span className="num faint">{n({ f: null })}</span>
+              </button>
+              {focuses.map((x) => (
+                <button key={x} className={`chip ${f === x ? 'on' : ''}`} aria-pressed={f === x} onClick={() => patch({ f: x })}>
+                  {FOCUS_LABEL[x]} <span className="num faint">{n({ f: x })}</span>
+                </button>
+              ))}
+            </div>
+            {(q || w || n({ q: true }) > 0 || n({ w: true }) > 0) && (
+              <div className="hscroll" role="group" aria-label="Qo‘shimcha filtr">
+                {(q || n({ q: true }) > 0) && (
+                  <button className={`chip set-chip ${q ? 'on' : ''}`} aria-pressed={q} onClick={() => patch({ q: q ? null : '1' })}>
+                    <Icon name="clock" size={16} /> {SHORT_MIN} daqiqagacha <span className="num faint">{n({ q: true })}</span>
+                  </button>
+                )}
+                {(w || n({ w: true }) > 0) && (
+                  <button className={`chip ${w ? 'on' : ''}`} aria-pressed={w} onClick={() => patch({ w: w ? null : '1' })}>
+                    Ayollar uchun <span className="num faint">{n({ w: true })}</span>
+                  </button>
+                )}
+              </div>
+            )}
+            {shown.map((r) => (
+              <SetRow key={r.id} r={r} women={!w && !!r.women} />
+            ))}
+            {shown.length === 0 && (
+              <div className="set-none">
+                <span className="small muted">Bu filtrlar bo‘yicha to‘plam yo‘q.</span>
+                <button className="btn btn-secondary" onClick={() => patch({ f: null, q: null, w: null })}>
+                  Filtrlarni tozalash
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {g === 'women' && <WomenList all={all} sec={sec} />}
+
+        {(g === 'cardio' || g === 'stretch' || g === 'health') && (
+          <>
+            <p className="small muted">{info.text}</p>
+            {g === 'stretch' && <StretchWeek />}
+            {all.map((r) => (
+              <SetRow key={r.id} r={r} />
+            ))}
+            {g === 'health' && groupRoutines('women').some((r) => r.kind === 'health') && (
+              <Link to="?set=women" className="card tight row gap-12" style={{ color: 'inherit' }}>
+                <span className="lib-safety-ico" style={{ background: 'var(--surface-2)', color: 'var(--accent)' }}>
+                  <Icon name="heart" />
+                </span>
+                <span className="grow" style={{ minWidth: 0 }}>
+                  <b className="small" style={{ display: 'block' }}>
+                    Homiladorlik, tug‘ruqdan keyin, menopauza
+                  </b>
+                  <span className="tiny muted">«Ayollar uchun» bo‘limida</span>
+                </span>
+                <Icon name="right" size={18} style={{ color: 'var(--text-3)' }} />
+              </Link>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Cho'zilish: shu hafta necha daqiqa */
+function StretchWeek() {
+  const stretchLog = useStore((s) => s.stretchLog);
+  const weekMin = useMemo(() => {
+    const from = new Date();
+    from.setDate(from.getDate() - 6);
+    const f = isoDate(from);
+    return Math.round(Object.entries(stretchLog).reduce((a, [d, m]) => (d >= f ? a + m : a), 0));
+  }, [stretchLog]);
+  if (weekMin <= 0) return null;
+  return (
+    <div className="notice info">
+      <Icon name="check" />
+      <span>Shu hafta cho‘zilish: {weekMin} daqiqa</span>
+    </div>
+  );
+}
+
+/** «Ayollar uchun»: bo'limlar (Onalik, Dumba va oyoq, Qomat, Yengil kunlar, Menopauza) */
+function WomenList({ all, sec }: { all: Routine[]; sec: WomenSec | null }) {
+  const patch = usePatch();
+  const by = (s: WomenSec) => all.filter((r) => womenSec(r) === s);
+  const secs = WOMEN_SECS.filter((s) => by(s).length > 0);
+  return (
+    <>
+      <div className="hscroll" role="group" aria-label="Bo‘lim">
+        <button className={`chip ${!sec ? 'on' : ''}`} aria-pressed={!sec} onClick={() => patch({ sec: null })}>
+          Hammasi <span className="num faint">{all.length}</span>
+        </button>
+        {secs.map((s) => (
+          <button key={s} className={`chip ${sec === s ? 'on' : ''}`} aria-pressed={sec === s} onClick={() => patch({ sec: s })}>
+            {WOMEN_SEC[s].chip} <span className="num faint">{by(s).length}</span>
+          </button>
+        ))}
+      </div>
+
+      {!sec && (
+        <>
+          <p className="small muted">{GROUP_INFO.women.text}</p>
+          {by('mom').length > 0 && <MomCard list={by('mom')} />}
+          {secs
+            .filter((s) => s !== 'mom')
+            .map((s) => {
+              const list = by(s);
+              return (
+                <section key={s} className="stack gap-8 mt-8">
+                  <div className="section-head" style={{ marginBottom: 0, alignItems: 'center' }}>
+                    <h2>{WOMEN_SEC[s].title}</h2>
+                    {list.length > SEC_SHOWN && (
+                      <Link to={`?set=women&sec=${s}`} className="set-more" aria-label={`${WOMEN_SEC[s].title}: hammasi, ${list.length} ta`}>
+                        Hammasi <span className="num">{list.length}</span>
+                        <Icon name="right" size={16} />
+                      </Link>
+                    )}
+                  </div>
+                  {list.slice(0, SEC_SHOWN).map((r) => (
+                    <SetRow key={r.id} r={r} />
+                  ))}
+                </section>
+              );
+            })}
+        </>
+      )}
+
+      {sec === 'mom' && <MomTimeline />}
+      {sec && sec !== 'mom' && by(sec).map((r) => <SetRow key={r.id} r={r} />)}
+    </>
+  );
+}
+
+/** bosqich nomi: homiladorlikda — trimestr (sarlavhadan), tug'ruqdan keyin — haftalar */
+const stageLabel = (r: Routine) => (r.mom?.phase === 'pre' ? r.title.split(':')[0] : r.mom?.weeks);
+
+function MomCard({ list }: { list: Routine[] }) {
+  const steps = list.filter((r) => r.mom && r.mom.weeks !== 'istalgan vaqt');
+  return (
+    <Link to="?set=women&sec=mom" className="set-mom">
+      <span className="set-mom-h">
+        <Icon name="heart" size={24} />
+        <span className="set-mom-tx">
+          <b>{WOMEN_SEC.mom.title}</b>
+          <span className="num">{list.length} ta to‘plam · bosqichma-bosqich</span>
+        </span>
+        <Icon name="right" size={20} />
+      </span>
+      <span className="set-steps" aria-hidden="true">
+        {steps.map((r) => (
+          <span key={r.id}>{stageLabel(r)}</span>
+        ))}
+      </span>
+    </Link>
+  );
+}
+
+/** Onalik bosqichlari: tug'ruqdan oldin va keyin, haftalar bo'yicha */
+function MomTimeline() {
+  const { pre, post } = momStages();
+  const parts: [string, Routine[]][] = [
+    ['Tug‘ruqdan oldin', pre],
+    ['Tug‘ruqdan keyin', post],
+  ];
+  return (
+    <>
+      <div className="notice warn">
+        <Icon name="alert" />
+        <span>Har bosqichni shifokor yoki akusher ruxsati bilan boshlang. Kesar kesishdan keyin ruxsatgacha — faqat yurish, nafas va tos tubi mashqi.</span>
+      </div>
+      {parts
+        .filter(([, list]) => list.length > 0)
+        .map(([title, list]) => (
+          <section key={title} className="mt-8">
+            <div className="section-head">
+              <h2>{title}</h2>
+            </div>
+            <ol className="set-tl">
+              {list.map((r) => (
+                <li key={r.id} className="set-st">
+                  <span className="set-wk num">{r.mom?.weeks}</span>
+                  <SetRow r={r} />
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+    </>
+  );
+}
+
+/** To'plam qatori: birinchi mashq kadri, nomi, vaqt · soni · daraja */
+function SetRow({ r, women }: { r: Routine; women?: boolean }) {
+  const sex = useStore((s) => s.profile?.sex);
+  const items = routineExercises(r);
+  // kadr: videosi bor birinchi mashq (cho'zilish pozalarining ayrimida ayol kadri yo'q)
+  const ex = items.find((x) => repdbMotion(x.ex.id, sex)?.poster)?.ex ?? items[0]?.ex;
+  return (
+    <Link to={`/routine/${r.id}`} className="set-row">
+      {ex && <ExerciseThumb ex={ex} size={64} />}
+      <span className="set-row-tx">
+        <b>{r.title}</b>
+        <span className="num">{setMeta(r, items.length)}</span>
+        {women && <span className="set-tag">Ayollar uchun</span>}
+      </span>
+      <Icon name="right" size={20} />
+    </Link>
+  );
+}
+
+/* ===================== Meniki ===================== */
+
+function MinePage() {
   const nav = useNavigate();
   const profile = useStore((s) => s.profile);
   const myRoutines = useStore((s) => s.myRoutines);
   const saveMyRoutine = useStore((s) => s.saveMyRoutine);
   const [creating, setCreating] = useState(false);
-  const raw = params.get('set');
-  // profil yo'q (anketadan oldin): faqat tayyor to'plamlar — o'z to'plami va tez tuzish profil bilan ishlaydi
-  // bo'sh toifa ko'rsatilmaydi (kardio to'plamlari katalog mashqlari bilan — katalogsiz yig'ilishda yo'q)
-  const cats = catOrder(profile?.sex).filter((c) => routinesIn(c).length > 0);
-  const view: View = (raw === 'mine' && profile) || (isSetCat(raw) && cats.includes(raw)) ? (raw as View) : 'all';
+  const back = useInnerBack({ tab: 'sets' });
+  useTopOnPush('mine');
   const mine = useMemo(() => Object.values(myRoutines).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), [myRoutines]);
   const full = mine.length >= MAX_MY_ROUTINES;
-  const forYou = useMemo(() => (profile ? recommendRoutines(profile) : []), [profile]);
-  // chip — filtr (tarixda yangi qadam ochilmaydi); javondagi «Hammasi» — yangi qadam: «orqaga» umumiy ko'rinishga qaytaradi
-  const go = (v: View, push = false) => {
-    setParams(v === 'all' ? { tab: 'sets' } : { set: v }, { replace: !push });
-    if (push) window.scrollTo({ top: 0 });
-  };
   const create = (ids: string[]) => {
     const m = newMyRoutine(nextMyTitle(mine), ids.flatMap((id) => (EXERCISE_MAP[id] ? [manualPlanned(EXERCISE_MAP[id], profile)] : [])));
     if (!saveMyRoutine(m)) return;
     setCreating(false);
     nav(`/routine/${m.id}`);
   };
-  const newBtn = (cls: string) =>
-    full ? (
-      <p className="small muted">Eng ko‘pi {MAX_MY_ROUTINES} ta to‘plam. Yangisini qo‘shish uchun keraksizini o‘chiring.</p>
-    ) : (
-      <button className={cls} onClick={() => setCreating(true)}>
-        <Icon name="plus" size={18} /> Yangi to‘plam
-      </button>
-    );
-
   return (
-    <div className="stack gap-16">
-      <div className="hscroll" role="group" aria-label="To‘plam turi">
-        {(['all', ...(profile ? ['mine'] : []), ...cats] as View[]).map((v) => (
-          <button key={v} className={`chip ${view === v ? 'on' : ''}`} aria-pressed={view === v} onClick={() => go(v)}>
-            {v === 'all' ? 'Hammasi' : v === 'mine' ? 'Meniki' : CAT_INFO[v].label}
-          </button>
+    <div className="page">
+      <PageHead title="Mening to‘plamlarim" sub={`${mine.length} ta to‘plam`} back={back} />
+      <div className="stack gap-12">
+        <p className="small muted">Mashqlarni o‘zingiz tanlab to‘plam tuzing yoki tayyor to‘plamdan nusxa olib o‘zgartiring. Akkauntga kirgan bo‘lsangiz, boshqa qurilmangizda ham chiqadi.</p>
+        {mine.map((m) => (
+          <MyCard key={m.id} m={m} />
         ))}
+        {mine.length === 0 && <p className="empty">Hali to‘plam yo‘q.</p>}
+        {full ? (
+          <p className="small muted">Eng ko‘pi {MAX_MY_ROUTINES} ta to‘plam. Yangisini qo‘shish uchun keraksizini o‘chiring.</p>
+        ) : (
+          <button className={`btn ${mine.length ? 'btn-secondary' : 'btn-primary'} btn-block`} onClick={() => setCreating(true)}>
+            <Icon name="plus" size={18} /> Yangi to‘plam
+          </button>
+        )}
       </div>
-
-      {view === 'all' && (
-        <>
-          {profile && (
-            <Link to="/quick" className="card tight row gap-12" style={{ color: 'inherit' }}>
-              <span className="lib-safety-ico" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                <Icon name="bolt" />
-              </span>
-              <span className="grow" style={{ minWidth: 0 }}>
-                <b className="small" style={{ display: 'block' }}>
-                  Tez tuzish
-                </b>
-                <span className="tiny muted">Qism, vaqt va jihozni tanlang — mashqlar darhol tayyor</span>
-              </span>
-              <Icon name="right" size={18} style={{ color: 'var(--text-3)' }} />
-            </Link>
-          )}
-
-          {profile && (
-          <section>
-            <ShelfHead title="Mening to‘plamlarim" more={mine.length > 2 ? () => go('mine', true) : undefined} count={mine.length} />
-            {mine.length === 0 ? (
-              <div className="set-empty">
-                <span className="small muted">Mashqlarni o‘zingiz tanlab to‘plam tuzing yoki tayyor to‘plamdan nusxa olib o‘zgartiring.</span>
-                {newBtn('btn btn-secondary')}
-              </div>
-            ) : (
-              <div className="hscroll">
-                {mine.slice(0, SHELF).map((m) => (
-                  <MyTile key={m.id} m={m} />
-                ))}
-                {!full && (
-                  <button className="set-tile set-new" onClick={() => setCreating(true)}>
-                    <Icon name="plus" size={24} />
-                    <span>Yangi to‘plam</span>
-                  </button>
-                )}
-              </div>
-            )}
-          </section>
-          )}
-
-          {forYou.length > 0 && (
-            <section>
-              <ShelfHead title="Sizga mos" sub="Darajangiz, jihozingiz va maqsadingizga qarab" />
-              <div className="hscroll">
-                {forYou.map((r) => (
-                  <SetTile key={r.id} r={r} />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {cats.map((c) => {
-            const list = routinesIn(c);
-            if (!list.length) return null;
-            return (
-              <section key={c}>
-                <ShelfHead title={CAT_INFO[c].title} sub={CAT_INFO[c].sub} more={() => go(c, true)} count={list.length} />
-                <div className="hscroll">
-                  {list.slice(0, SHELF).map((r) => (
-                    <SetTile key={r.id} r={r} />
-                  ))}
-                  {list.length > SHELF && (
-                    <button className="set-tile set-new" onClick={() => go(c, true)}>
-                      <Icon name="right" size={24} />
-                      <span>Yana {list.length - SHELF} ta</span>
-                    </button>
-                  )}
-                </div>
-              </section>
-            );
-          })}
-
-          <Link to="/routines?tab=programs" className="card tight row gap-12" style={{ color: 'inherit' }}>
-            <span className="lib-safety-ico" style={{ background: 'var(--surface-2)', color: 'var(--text)' }}>
-              <Icon name="calendar" />
-            </span>
-            <span className="grow" style={{ minWidth: 0 }}>
-              <b className="small" style={{ display: 'block' }}>
-                Haftalik tayyor dasturlar
-              </b>
-              <span className="tiny muted">Bir kunlik to‘plam emas — butun hafta rejasi: 5×5, yuqori va pastki, itarish, tortish, oyoq</span>
-            </span>
-            <Icon name="right" size={18} style={{ color: 'var(--text-3)' }} />
-          </Link>
-        </>
-      )}
-
-      {view === 'mine' && (
-        <div className="stack gap-12">
-          <p className="small muted">O‘zingiz tuzgan to‘plamlar. Akkauntga kirgan bo‘lsangiz, boshqa qurilmangizda ham chiqadi.</p>
-          {mine.map((m) => (
-            <MyCard key={m.id} m={m} />
-          ))}
-          {mine.length === 0 && <p className="empty">Hali to‘plam yo‘q.</p>}
-          {newBtn(`btn ${mine.length ? 'btn-secondary' : 'btn-primary'} btn-block`)}
-        </div>
-      )}
-
-      {view !== 'all' && view !== 'mine' && <CatList cat={view} have={profile?.equipment} />}
-
       <Sheet open={creating} onClose={() => setCreating(false)} label="Yangi to‘plam">
         {creating && (
           <ExercisePicker
@@ -207,60 +548,7 @@ export function SetsHub() {
   );
 }
 
-function ShelfHead({ title, sub, more, count }: { title: string; sub?: string; more?: () => void; count?: number }) {
-  return (
-    <div className="shelf-head">
-      <div>
-        <h2>{title}</h2>
-        {sub && <span className="tiny muted">{sub}</span>}
-      </div>
-      {more && (
-        <button className="set-more" onClick={more} aria-label={`${title}: hammasi${count ? `, ${count} ta` : ''}`}>
-          Hammasi{count ? <span className="num"> {count}</span> : null}
-          <Icon name="right" size={14} />
-        </button>
-      )}
-    </div>
-  );
-}
-
-function Tile({ to, title, exercises, meta, tags }: { to: string; title: string; exercises: Exercise[]; meta: string; tags?: ReactNode }) {
-  return (
-    <Link to={to} className="set-tile">
-      <SetMap exercises={exercises} />
-      <b className="clamp-2">{title}</b>
-      <span className="set-meta num">{meta}</span>
-      {tags && <span className="row wrap gap-6">{tags}</span>}
-    </Link>
-  );
-}
-
-const unit = (r: Routine) => (r.kind === 'stretch' ? 'poza' : 'mashq');
-
-function SetTile({ r }: { r: Routine }) {
-  const items = routineExercises(r);
-  return (
-    <Tile
-      to={`/routine/${r.id}`}
-      title={r.title}
-      exercises={items.map((x) => x.ex)}
-      meta={`${routineMinutes(r)} daq · ${items.length} ta ${unit(r)}`}
-      tags={
-        <>
-          <span className="tag">{SET_LEVEL[r.level]}</span>
-          <NeedTags r={r} />
-        </>
-      }
-    />
-  );
-}
-
 const myMeta = (m: MyRoutine, n: number) => (n ? `~${myRoutineMinutes(m)} daq · ${n} ta mashq` : 'Hali mashq yo‘q');
-
-function MyTile({ m }: { m: MyRoutine }) {
-  const items = myRoutineExercises(m);
-  return <Tile to={`/routine/${m.id}`} title={m.title} exercises={items.map((x) => x.ex)} meta={myMeta(m, items.length)} />;
-}
 
 function MyCard({ m }: { m: MyRoutine }) {
   const items = myRoutineExercises(m);
@@ -273,32 +561,7 @@ function MyCard({ m }: { m: MyRoutine }) {
   );
 }
 
-/** Bitta toifaning to'liq ro'yxati */
-function CatList({ cat, have }: { cat: SetCat; have?: string[] }) {
-  const stretchLog = useStore((s) => s.stretchLog);
-  const weekMin = useMemo(() => {
-    const from = new Date();
-    from.setDate(from.getDate() - 6);
-    const f = isoDate(from);
-    return Math.round(Object.entries(stretchLog).reduce((a, [d, m]) => (d >= f ? a + m : a), 0));
-  }, [stretchLog]);
-  const list = routinesIn(cat);
-  return (
-    <div className="stack gap-12">
-      <p className="small muted">{CAT_INFO[cat].text}</p>
-      {cat === 'stretch' && weekMin > 0 && (
-        <div className="notice info">
-          <Icon name="check" />
-          <span>Shu hafta cho‘zilish: {weekMin} daqiqa</span>
-        </div>
-      )}
-      {list.map((r) => (
-        <RoutineCard key={r.id} r={r} have={have} />
-      ))}
-    </div>
-  );
-}
-
+/** To'plam kartasi (mushak guruhi sahifasida): tana xaritasi, nomi, vaqti, tavsif va belgilar */
 export function RoutineCard({ r, have }: { r: Routine; have?: string[] }) {
   const items = routineExercises(r);
   return (

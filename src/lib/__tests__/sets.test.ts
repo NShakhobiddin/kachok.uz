@@ -4,7 +4,32 @@ import { EXERCISE_MAP } from '../../data/exercises';
 import { CATALOG_ON } from '../../data/katalog';
 import { ROUTINES, ROUTINE_MAP } from '../../data/routines';
 import { hasEquipment, isSafe } from '../../engine/program';
-import { CAT_INFO, MY_TITLE_MAX, catOrder, copyOfRoutine, hasGym, inCat, isSetCat, myRoutineExercises, myRoutineMinutes, newMyRoutine, nextMyTitle, recommendRoutines, routinePlan, routineRows, routinesIn, type SetCat } from '../sets';
+import {
+  MY_TITLE_MAX,
+  SET_GROUPS,
+  copyOfRoutine,
+  focusOf,
+  groupOf,
+  groupRoutines,
+  hasGym,
+  heroRoutine,
+  inGroup,
+  inPlace,
+  isSetGroup,
+  isShort,
+  legacySet,
+  momStages,
+  myRoutineExercises,
+  myRoutineMinutes,
+  newMyRoutine,
+  nextMyTitle,
+  placeCount,
+  recommendRoutines,
+  routinePlan,
+  routineRows,
+  setHref,
+  womenSec,
+} from '../sets';
 import type { Profile } from '../../types';
 
 const base: Profile = {
@@ -30,22 +55,83 @@ const ALL = EQUIPMENT.map((e) => e.id);
 const HOME = EQUIPMENT_PRESETS.find((x) => x.id === 'home')!.items;
 const gymSets = ROUTINES.filter((r) => r.kind === 'gym');
 
-describe('toifalar', () => {
-  it('har toifada to‘plam bor; «Ayollar» — har xil turdagi, ayollar uchun belgilanganlari', () => {
-    // kardio va ayrim tezkor to'plamlar katalog mashqlari bilan: katalogsiz yig'ilishda ko'rsatilmaydi
-    for (const c of Object.keys(CAT_INFO) as SetCat[]) expect(routinesIn(c).length, c).toBeGreaterThanOrEqual(CATALOG_ON ? 4 : c === 'cardio' ? 0 : 3);
-    const women = routinesIn('women');
+describe('5 ta guruh', () => {
+  it('har to‘plam kamida bitta guruhda; har guruhda to‘plam bor; «Ayollar uchun» — har xil turdagi', () => {
+    for (const r of ROUTINES) expect(SET_GROUPS.some((g) => inGroup(r, g)), r.id).toBe(true);
+    // kardio to'plamlari katalog mashqlari bilan: katalogsiz yig'ilishda ko'rsatilmaydi
+    for (const g of SET_GROUPS) expect(groupRoutines(g).length, g).toBeGreaterThanOrEqual(CATALOG_ON ? 4 : g === 'cardio' ? 0 : 3);
+    const women = groupRoutines('women');
     expect(women.every((r) => r.women)).toBe(true);
     expect(new Set(women.map((r) => r.kind)).size).toBeGreaterThanOrEqual(3);
-    // har to'plam o'z turi toifasida chiqadi
-    for (const r of ROUTINES) expect(inCat(r, r.kind), r.id).toBe(true);
-    expect(isSetCat('gym') && isSetCat('women')).toBe(true);
-    expect(isSetCat('mine') || isSetCat(null) || isSetCat(undefined)).toBe(false);
+    // ayollarning sog'liq to'plamlari umumiy «Sog‘liq»da takrorlanmaydi
+    expect(groupRoutines('health').some((r) => r.women)).toBe(false);
+    // to'plam o'z guruhida chiqadi (sarlavha va «orqaga» shu guruhga)
+    for (const r of ROUTINES) expect(inGroup(r, groupOf(r)), r.id).toBe(true);
+    expect(isSetGroup('strength') && isSetGroup('women')).toBe(true);
+    expect(isSetGroup('gym') || isSetGroup('mine') || isSetGroup(null)).toBe(false);
   });
-  it('tartib: ayol profilida «Ayollar» birinchi, erkak profilida oxirida', () => {
-    expect(catOrder('female')[0]).toBe('women');
-    expect(catOrder('male').at(-1)).toBe('women');
-    for (const s of ['female', 'male', undefined] as const) expect([...catOrder(s)].sort()).toEqual((Object.keys(CAT_INFO) as SetCat[]).sort());
+  it('joy: zalda — zal, tezkor va hamma kardio; uyda — uy, tezkor va trenajyorsiz kardio; qolganlari joydan qat’i nazar', () => {
+    const gym = groupRoutines('strength', 'gym');
+    const home = groupRoutines('strength', 'home');
+    expect(gym.some((r) => r.kind === 'home') || home.some((r) => r.kind === 'gym')).toBe(false);
+    expect(gym.filter((r) => r.kind === 'express')).toEqual(home.filter((r) => r.kind === 'express'));
+    expect(groupRoutines('strength').length).toBe(new Set([...gym, ...home]).size);
+    expect(groupRoutines('cardio', 'gym')).toEqual(groupRoutines('cardio'));
+    expect(groupRoutines('cardio', 'home').every((r) => !r.needs.includes('cardio'))).toBe(true);
+    for (const g of ['stretch', 'health', 'women'] as const) expect(groupRoutines(g, 'home')).toEqual(groupRoutines(g, 'gym'));
+    // joy raqami: shu joyda ochiladigan to'plamlar (ayollar to'plamlari — har ikkalasida)
+    for (const at of ['gym', 'home'] as const) {
+      const n = placeCount(at);
+      expect(n).toBe(ROUTINES.filter((r) => r.women || SET_GROUPS.some((g) => groupRoutines(g, at).includes(r))).length);
+      expect(n).toBeLessThan(ROUTINES.length);
+    }
+    expect(inPlace(ROUTINE_MAP['stretch-full'] ?? ROUTINES.find((r) => r.kind === 'stretch')!, 'home')).toBe(true);
+  });
+  it('Kuch filtrlari: qism, 15 daqiqagacha (avvalgi «Tezkor»)', () => {
+    const strength = groupRoutines('strength');
+    expect(strength.filter((r) => r.kind === 'express').every(isShort)).toBe(true);
+    for (const f of ['full', 'upper', 'lower'] as const) expect(strength.some((r) => focusOf(r) === f), f).toBe(true);
+    expect(focusOf({ ...strength[0], focus: 'glutes' })).toBe('lower');
+    expect(focusOf({ ...strength[0], focus: 'push' })).toBe('upper');
+  });
+  it('eski manzillar yangi guruhga olib boradi; to‘plamdan orqaga — o‘z guruhiga', () => {
+    expect(legacySet('gym')).toEqual({ set: 'strength', at: 'gym' });
+    expect(legacySet('home')).toEqual({ set: 'strength', at: 'home' });
+    expect(legacySet('express')).toEqual({ set: 'strength', q: '1' });
+    expect(legacySet('women') ?? legacySet('stretch') ?? legacySet(null)).toBeNull();
+    for (const r of ROUTINES) {
+      const q = new URLSearchParams(setHref(r).split('?')[1]);
+      expect(isSetGroup(q.get('set')), r.id).toBe(true);
+    }
+  });
+});
+
+describe('Ayollar uchun: bo‘limlar va onalik', () => {
+  it('onalik bosqichlari: homiladorlikda 3 ta, tug‘ruqdan keyin 4 ta — hammasi sog‘liq to‘plami, manbali', () => {
+    const { pre, post } = momStages();
+    expect(pre.map((r) => r.id)).toEqual(['health-preg-1', 'health-pregnancy', 'health-preg-prep'].filter((id) => ROUTINE_MAP[id]));
+    expect(post.map((r) => r.id)).toEqual(['health-pp-early', 'health-postpartum', 'health-pp-strong', 'health-mom-posture'].filter((id) => ROUTINE_MAP[id]));
+    for (const r of [...pre, ...post]) {
+      expect(r.kind === 'health' && r.women && !!r.health?.source && r.health.stop.length > 0, r.id).toBe(true);
+      expect(womenSec(r)).toBe('mom');
+      expect(setHref(r)).toBe('/library?set=women&sec=mom');
+    }
+    if (CATALOG_ON) expect(pre.length + post.length).toBe(7);
+  });
+  it('har ayollar to‘plami bitta bo‘limda: dumba va oyoq, qomat, yengil kunlar, menopauza', () => {
+    const women = groupRoutines('women');
+    const by = (s: string) => women.filter((r) => womenSec(r) === s);
+    expect(by('legs').every((r) => ['glutes', 'lower'].includes(r.focus ?? ''))).toBe(true);
+    expect(by('light').every((r) => r.kind === 'stretch' || r.kind === 'cardio')).toBe(true);
+    if (CATALOG_ON) expect(by('meno').map((r) => r.id)).toEqual(['health-meno']);
+    for (const s of ['legs', 'shape', 'light']) expect(by(s).length, s).toBeGreaterThan(0);
+  });
+  it('yangi to‘plamlardagi mashqlar katalogda bor', () => {
+    for (const id of ['health-preg-1', 'health-preg-prep', 'health-pp-early', 'health-pp-strong', 'health-mom-posture', 'health-meno']) {
+      const r = ROUTINE_MAP[id];
+      if (!r) continue; // katalogsiz yig'ilishda katalog mashqli to'plam ko'rsatilmaydi
+      for (const i of r.items) expect(EXERCISE_MAP[i.id], `${id}: ${i.id}`).toBeTruthy();
+    }
   });
 });
 
@@ -152,6 +238,19 @@ describe('«Sizga mos» tavsiyalar', () => {
     expect(ids({ ...base, sex: 'male', equipment: ALL, level: 'intermediate', goal: 'strength' })[0]).toMatch(/^gym-(5x5|full-barbell)/);
     const [a, b] = recommendRoutines({ ...base, sex: 'male', equipment: ALL, level: 'intermediate', goal: 'muscle' });
     expect([a.focus, b.focus]).toEqual(['upper', 'lower']);
+  });
+  it('bosh oynadagi bitta tavsiya — tanlangan joydagi kuch to‘plami (zalda zal, uyda uy to‘plami)', () => {
+    for (const sex of ['female', 'male'] as const)
+      for (const level of ['beginner', 'intermediate', 'advanced'] as const)
+        for (const equipment of [[], ['dumbbells'], HOME, ALL] as Profile['equipment'][])
+          for (const at of ['gym', 'home'] as const) {
+            const r = heroRoutine({ ...base, sex, level, equipment }, at);
+            const label = `${sex} ${level} ${equipment.length} ${at}`;
+            expect(r, label).toBeTruthy();
+            expect(r!.kind, label).toBe(at);
+            if (level === 'beginner') expect(r!.level, label).toBeLessThan(3);
+            if (sex === 'male') expect(r!.women, label).toBeFalsy();
+          }
   });
 });
 
