@@ -1,4 +1,4 @@
-// Tayyor to'plamlar mantiqi: guruhlar (Kuch, Kardio, Cho'zilish, Sog'liq va jinsga xos «Ayollar uchun» / «Erkaklar uchun»), joy va filtrlar, foydalanuvchi jihozi va cheklovlariga moslash (mashqni eng yaqin muqobiliga almashtirish),
+// Tayyor to'plamlar mantiqi: guruhlar (Kuch, Kardio, Cho'zilish, Sog'liq va jinsga xos «Ayollar uchun» / «Polvon»), joy va filtrlar, foydalanuvchi jihozi va cheklovlariga moslash (mashqni eng yaqin muqobiliga almashtirish),
 // mashg'ulot rejasi, «Sizga mos» tavsiyasi va foydalanuvchining o'z to'plamlari.
 import { HOME_EQUIPMENT, ROUTINES, itemRest, routineExercises, routineMinutes, type Routine, type RoutineFocus, type RoutineItem, type RoutineKind } from '../data/routines';
 import type { AreaId } from '../data/bodyCats';
@@ -11,7 +11,7 @@ import type { EquipmentId, Exercise, MyRoutine, PlannedExercise, Profile, Sex } 
 /* ---------- guruhlar ---------- */
 
 /** Guruh: Kuch (zal, uy va tezkor bitta joyda), Kardio, Cho'zilish, Sog'liq va jinsga xos ikkitasi: «Ayollar uchun» (dumba va oyoq,
- *  qomat, onalik, menopauza) va «Erkaklar uchun» (yelka, 5×5, turnik, qorin yog'i, erkak sog'lig'i). Ulardagi kuch to'plamlari
+ *  qomat, onalik, menopauza) va erkaklarniki — «Polvon» (yelka, 5×5, turnik, qorin yog'i, erkak sog'lig'i). Ulardagi kuch to'plamlari
  *  o'z guruhida ham chiqadi (masalan, zaldagi dumba — Kuch'da ham); jinsga xos sog'liq to'plamlari — faqat o'z bo'limida */
 export type SetGroup = 'strength' | 'cardio' | 'stretch' | 'health' | 'women' | 'men';
 export const SET_GROUPS: SetGroup[] = ['strength', 'cardio', 'stretch', 'health', 'women', 'men'];
@@ -31,14 +31,15 @@ export const GROUP_INFO: Record<SetGroup, { title: string; cover: AreaId; sub: s
     sub: 'Onalik, dumba, qomat, menopauza',
     text: 'Dumba, oyoq, qomat, onalik va menopauza. Mushak ayollarda ham xuddi shu tamoyil bilan o‘sadi — «yengil vazn bilan tonus» degan alohida usul yo‘q.',
   },
+  // «Erkaklar uchun» emas: o'zbekchada bu ibora ko'pincha dori reklamasini eslatadi; «Polvon» — bitta so'z, boshqa guruhlar kabi
   men: {
-    title: 'Erkaklar uchun',
+    title: 'Polvon',
     cover: 'arms',
     sub: 'Yelka, 5×5, turnik, qorin yog‘i',
     text: 'Keng yelka, og‘ir kuch, turnik, qorin yog‘i va erkak sog‘lig‘i — erkaklar ko‘p so‘raydigan to‘plamlar bir joyda.',
   },
 };
-/** Jinsga xos guruh: «Ayollar uchun» — faqat ayol profilida, «Erkaklar uchun» — faqat erkak profilida (profil yo'q — hech biri) */
+/** Jinsga xos guruh: «Ayollar uchun» — faqat ayol profilida, «Polvon» — faqat erkak profilida (profil yo'q — hech biri) */
 export const SEX_GROUP: Record<Sex, 'women' | 'men'> = { female: 'women', male: 'men' };
 export const groupVisible = (g: SetGroup, sex?: Sex | null) => (g === 'women' ? sex === 'female' : g === 'men' ? sex === 'male' : true);
 export const isSetGroup = (v: unknown): v is SetGroup => typeof v === 'string' && (SET_GROUPS as string[]).includes(v);
@@ -62,6 +63,12 @@ export function inPlace(r: Routine, at: Place): boolean {
   if (r.kind === 'home') return at === 'home';
   if (r.kind === 'cardio') return at === 'gym' || !r.needs.includes('cardio');
   return true;
+}
+/** faqat bitta joyga mos to'plam — o'sha joy (qator belgisi uchun); ikkalasiga ham mos (tezkor, cho'zilish, sog'liq) — null */
+export function placeOf(r: Routine): Place | null {
+  const gym = inPlace(r, 'gym');
+  const home = inPlace(r, 'home');
+  return gym === home ? null : gym ? 'gym' : 'home';
 }
 export const groupRoutines = (g: SetGroup, at?: Place, list: Routine[] = ROUTINES) =>
   list.filter((r) => inGroup(r, g) && (!at || !PLACE_GROUPS.includes(g) || inPlace(r, at)));
@@ -123,7 +130,7 @@ export function womenSec(r: Routine): WomenSec {
 /** Onalik bosqichlari: tug'ruqdan oldin va keyin, ma'lumotda yozilgan tartibda */
 export const momStages = (list: Routine[] = ROUTINES) => ({ pre: list.filter((r) => r.mom?.phase === 'pre'), post: list.filter((r) => r.mom?.phase === 'post') });
 
-/* ---------- Erkaklar uchun: bo'limlar ---------- */
+/* ---------- Polvon (erkaklar): bo'limlar ---------- */
 
 export type MenSec = 'shape' | 'power' | 'bar' | 'belly' | 'health';
 export const MEN_SECS: MenSec[] = ['shape', 'power', 'bar', 'belly', 'health'];
@@ -132,10 +139,10 @@ export const MEN_SEC: Record<MenSec, { chip: string; title: string; note?: strin
   power: { chip: '5×5', title: 'Og‘ir kuch: 5×5' },
   bar: { chip: 'Turnik', title: 'Turnik va jihozsiz' },
   belly: { chip: 'Qorin yog‘i', title: 'Qorin yog‘ini kamaytirish', note: 'Press mashqining o‘zi qorindagi yog‘ni yoqmaydi. Yog‘ butun tanadan kamayadi: kuch, kardio va ovqat birga.' },
-  health: { chip: 'Sog‘liq', title: 'Erkak sog‘lig‘i' },
+  health: { chip: 'Sog‘liq', title: 'Tos tubi va 40 yoshdan keyin' },
 };
 export const isMenSec = (v: unknown): v is MenSec => typeof v === 'string' && v in MEN_SEC;
-/** «Erkaklar uchun»dagi umumiy to'plamlar (Kuch va Kardio guruhida ham chiqadi), bo'lim ichida shu tartibda.
+/** «Polvon»dagi umumiy to'plamlar (Kuch va Kardio guruhida ham chiqadi), bo'lim ichida shu tartibda.
  *  Erkak sog'lig'i to'plamlari — `men` belgisi bilan (routines.ts) */
 export const MEN_PICKS: Record<Exclude<MenSec, 'health'>, string[]> = {
   shape: ['gym-vshape', 'gym-push', 'gym-pull', 'gym-chest-triceps', 'gym-back-biceps', 'gym-shoulders-arms', 'gym-arms'],
@@ -273,21 +280,28 @@ export function recommendRoutines(p: Profile, list: Routine[] = ROUTINES): Routi
   return out;
 }
 
-/** «Sizga mos» (To‘plamlar bosh oynasi): tanlangan joyga mos bitta kuch to'plami — avval tavsiyadan, bo'lmasa daraja bo'yicha */
-export function heroRoutine(p: Profile, at: Place, list: Routine[] = ROUTINES): Routine | undefined {
+/**
+ * «Sizga mos» (To‘plamlar bosh oynasi): tanlangan joyga mos kuch to'plamlari, 5 tagacha — avval tavsiyadagilar, keyin daraja, jihoz va
+ * jins bo'yicha. Birinchisi — asosiy taklif, qolganlari — «Boshqasi» tugmasi uchun.
+ */
+export function heroRoutines(p: Profile, at: Place, list: Routine[] = ROUTINES, max = 5): Routine[] {
   // uyda tanlansa — zal jihozlari hisobga olinmaydi (tavsiya uy to'plamlaridan)
   const prof = at === 'home' && hasGym(p) ? { ...p, equipment: p.equipment.filter((e) => HOME_LIKE.includes(e)) } : p;
-  // to'liq mashg'ulot: zalda — zal, uyda — uy to'plami (tezkor emas)
-  const fits = (r: Routine) => r.kind === at;
-  const own = recommendRoutines(prof, list).find(fits);
-  if (own) return own;
+  // to'liq mashg'ulot: zalda — zal, uyda — uy to'plami (tezkor emas); erkak profilida ayollar to'plami taklif qilinmaydi
+  const fits = (r: Routine) => r.kind === at && !(r.women && p.sex === 'male');
+  const out = recommendRoutines(prof, list).filter(fits);
   const lvl = p.level === 'beginner' ? 1 : p.level === 'intermediate' ? 2 : 3;
-  const score = (r: Routine) => (r.level === lvl ? 2 : r.level < lvl ? 1 : 0) + (r.focus === 'full' ? 1 : 0) + (r.women ? (p.sex === 'female' ? 1 : -3) : 0);
-  return list
-    .filter(fits)
+  // uy to'plamida yo'q jihoz kerak bo'lsa — oxiriga
+  const lacks = (r: Routine) => r.kind !== 'gym' && r.needs.some((n) => !prof.equipment.includes(n));
+  const score = (r: Routine) => (r.level === lvl ? 2 : r.level < lvl ? 1 : 0) + (r.focus === 'full' ? 1 : 0) + (r.women && p.sex === 'female' ? 1 : 0) - (lacks(r) ? 3 : 0);
+  const rest = list
+    .filter((r) => fits(r) && !out.includes(r))
     .map((r, i) => ({ r, s: score(r), i }))
-    .sort((a, b) => b.s - a.s || a.i - b.i)[0]?.r;
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .map((x) => x.r);
+  return [...out, ...rest].slice(0, max);
 }
+export const heroRoutine = (p: Profile, at: Place, list: Routine[] = ROUTINES): Routine | undefined => heroRoutines(p, at, list, 1)[0];
 
 /* ---------- foydalanuvchining o'z to'plamlari ---------- */
 

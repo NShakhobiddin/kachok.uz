@@ -16,6 +16,7 @@ import {
   groupVisible,
   hasGym,
   heroRoutine,
+  heroRoutines,
   inGroup,
   inPlace,
   isSetGroup,
@@ -23,6 +24,7 @@ import {
   legacySet,
   menSec,
   menSecList,
+  placeOf,
   momStages,
   myRoutineExercises,
   myRoutineMinutes,
@@ -98,6 +100,15 @@ describe('guruhlar', () => {
     expect(placeCount('gym', 'male') - placeCount('gym', null)).toBeGreaterThanOrEqual(menN);
     expect(inPlace(ROUTINE_MAP['stretch-full'] ?? ROUTINES.find((r) => r.kind === 'stretch')!, 'home')).toBe(true);
   });
+  it('qatordagi joy belgisi: zal yoki uy to‘plami — o‘z joyi; tezkor, cho‘zilish, sog‘liq — belgisiz', () => {
+    for (const r of ROUTINES) {
+      const p = placeOf(r);
+      if (r.kind === 'gym') expect(p, r.id).toBe('gym');
+      else if (r.kind === 'home') expect(p, r.id).toBe('home');
+      else if (r.kind !== 'cardio') expect(p, r.id).toBeNull();
+      if (p) expect(inPlace(r, p) && !inPlace(r, p === 'gym' ? 'home' : 'gym'), r.id).toBe(true);
+    }
+  });
   it('Kuch filtrlari: qism, 15 daqiqagacha (avvalgi «Tezkor»)', () => {
     const strength = groupRoutines('strength');
     expect(strength.filter((r) => r.kind === 'express').every(isShort)).toBe(true);
@@ -118,13 +129,13 @@ describe('guruhlar', () => {
 });
 
 describe('jinsga xos guruhlar', () => {
-  it('«Ayollar uchun» — faqat ayol profilida, «Erkaklar uchun» — faqat erkak profilida, profil yo‘q — hech biri', () => {
+  it('«Ayollar uchun» — faqat ayol profilida, «Polvon» — faqat erkak profilida, profil yo‘q — hech biri', () => {
     expect(groupVisible('women', 'female') && groupVisible('men', 'male')).toBe(true);
     expect(groupVisible('women', 'male') || groupVisible('men', 'female')).toBe(false);
     expect(groupVisible('women', null) || groupVisible('men', undefined)).toBe(false);
     for (const g of ['strength', 'cardio', 'stretch', 'health'] as const) expect(groupVisible(g, 'male') && groupVisible(g, 'female') && groupVisible(g, null)).toBe(true);
   });
-  it('Erkaklar uchun: 5 bo‘lim, har to‘plam bitta bo‘limda, sog‘liq to‘plamlari faqat shu yerda, manbali', () => {
+  it('Polvon (erkaklar): 5 bo‘lim, har to‘plam bitta bo‘limda, sog‘liq to‘plamlari faqat shu yerda, manbali', () => {
     const men = groupRoutines('men');
     for (const r of men) expect(MEN_SECS.includes(menSec(r)!), r.id).toBe(true);
     expect(MEN_SECS.reduce((a, s) => a + menSecList(men, s).length, 0)).toBe(men.length);
@@ -290,6 +301,22 @@ describe('«Sizga mos» tavsiyalar', () => {
             expect(r!.kind, label).toBe(at);
             if (level === 'beginner') expect(r!.level, label).toBeLessThan(3);
             if (sex === 'male') expect(r!.women, label).toBeFalsy();
+          }
+  });
+  it('«Boshqasi»: 5 tagacha nomzod — birinchisi asosiy tavsiya, takrorsiz, hammasi shu joyda; erkakka ayollar to‘plami yo‘q', () => {
+    for (const sex of ['female', 'male'] as const)
+      for (const level of ['beginner', 'advanced'] as const)
+        for (const equipment of [[], HOME, ALL] as Profile['equipment'][])
+          for (const at of ['gym', 'home'] as const) {
+            const p = { ...base, sex, level, equipment };
+            const list = heroRoutines(p, at);
+            const label = `${sex} ${level} ${equipment.length} ${at}`;
+            expect(list.length, label).toBeGreaterThan(1);
+            expect(list.length, label).toBeLessThanOrEqual(5);
+            expect(list[0], label).toBe(heroRoutine(p, at));
+            expect(new Set(list).size, label).toBe(list.length);
+            for (const r of list) expect(r.kind, `${label} ${r.id}`).toBe(at);
+            if (sex === 'male') expect(list.some((r) => r.women), label).toBe(false);
           }
   });
 });

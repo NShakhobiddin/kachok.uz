@@ -35,7 +35,7 @@ const EX_PARAMS = ['q', 'cat', 'area', 'mine', 'safe', 'n'];
 /** asosiy bo'limlar (segment, To‘plamlar — birinchi); «Barcha mashqlar», «Tana xaritasi» va «Mushaklar atlasi» — ichki oynalar, orqaga tugmasi bilan */
 type Tab = 'muscles' | 'sets' | 'lessons';
 type View = Tab | 'exercises' | 'atlas' | 'map';
-const TAB_TITLE: Record<Tab, string> = { sets: 'To‘plamlar', muscles: 'Mashqlar', lessons: 'Darslar' };
+const TAB_TITLE: Record<Tab, string> = { sets: 'To‘plamlar', muscles: 'Mushaklar', lessons: 'Darslar' };
 const INNER_TITLE = { exercises: 'Barcha mashqlar', atlas: 'Mushaklar atlasi', map: 'Tana xaritasi' } as const;
 const VIEWS: View[] = ['muscles', 'sets', 'lessons', 'exercises', 'atlas', 'map'];
 

@@ -1,8 +1,9 @@
-// «To‘plamlar» (Mashqlar bo'limining birinchi oynasi): Zalda / Uyda, guruhlar ro'yxati — jinsga xos «Ayollar uchun» yoki «Erkaklar
-// uchun» (faqat o'z jinsida, eng tepada), Kuch, Kardio, Cho'zilish, Sog'liq — hammasi bitta ekranda; «Sizga mos» (darhol boshlash),
-// tez tuzish, haftalik dasturlar va o'z to'plamlari. Guruh sahifasi URL'da (?set=strength&at=home&f=lower&q=1): to'plamdan «orqaga» qaytilganda joyida qoladi.
+// «To‘plamlar» (Mashqlar bo'limining birinchi oynasi): avval boshlash — «Sizga mos» (Zal / Uy, «Boshlash», «Boshqasi»), keyin
+// «Yo‘nalishlar» plitkalari — jinsga xos «Ayollar uchun» yoki «Polvon» (faqat o'z jinsida, birinchi), Kuch, Kardio, Cho'zilish, Sog'liq,
+// Dasturlar — va tez tuzish / o'z to'plamlari. Guruh sahifasi URL'da (?set=strength&at=home&f=lower&q=1): to'plamdan «orqaga» qaytilganda joyida qoladi.
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
+import type { AreaId } from '../data/bodyCats';
 import type { Body2D } from '../data/bodymap2d';
 import { EQUIPMENT } from '../data/catalog';
 import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
@@ -27,7 +28,7 @@ import {
   focusOf,
   groupRoutines,
   groupVisible,
-  heroRoutine,
+  heroRoutines,
   inGroup,
   isMenSec,
   isSetGroup,
@@ -42,6 +43,7 @@ import {
   newMyRoutine,
   nextMyTitle,
   placeCount,
+  placeOf,
   routinePlan,
   womenSec,
   type MenSec,
@@ -57,7 +59,7 @@ import { ExerciseThumb } from './ExerciseThumb';
 import { SetMap } from './SetMap';
 import { OfflineBanner } from './States';
 import { BackButton } from './ui/BackButton';
-import { Icon } from './ui/Icon';
+import { Icon, type IconName } from './ui/Icon';
 import { Sheet } from './ui/Sheet';
 
 const PickerLazy = lazy(() => import('./DayEditor').then((m) => ({ default: m.ExercisePicker })));
@@ -71,7 +73,7 @@ function ExercisePicker(props: ComponentProps<typeof PickerLazy>) {
 
 export const SET_LEVEL = ['', 'Oson', 'O‘rta', 'Murakkab'];
 export const eqName = (id: string) => EQUIPMENT.find((e) => e.id === id)?.name ?? id;
-/** bo'limlarga bo'lingan ko'rinishda (Kuch, Ayollar va Erkaklar uchun) har bo'limdan nechta qator (qolgani — «Hammasi») */
+/** bo'limlarga bo'lingan ko'rinishda (Kuch, Ayollar uchun, Polvon) har bo'limdan nechta qator (qolgani — «Hammasi») */
 const SEC_SHOWN = 3;
 const unit = (r: Routine) => (r.kind === 'stretch' ? 'poza' : 'mashq');
 const setMeta = (r: Routine, n = routineExercises(r).length) => `${routineMinutes(r)} daq · ${n} ta ${unit(r)} · ${SET_LEVEL[r.level]}`;
@@ -91,70 +93,133 @@ export function NeedTags({ r, have }: { r: Routine; have?: string[] }) {
   );
 }
 
+/* ===================== Plitkalar ===================== */
+
+/** Flow muqovalari (public/toplam/{m|f}-{kalit}.webp): tayyorlari shu ro'yxatga qo'shiladi. Yo'g'ida — mashq kadri, qism muqovasi yoki ikonka */
+const TILE_COVERS = new Set<string>([]);
+const tileCover = (key: string, body: Body2D) => {
+  const k = `${body === 'female' ? 'f' : 'm'}-${key}`;
+  return TILE_COVERS.has(k) ? `toplam/${k}.webp` : undefined;
+};
+/** bo'lim plitkasidagi kadr: shu bo'limni yaxshi ko'rsatadigan mashq */
+const MEN_REP: Record<MenSec, string> = { shape: 'db-shoulder-press', power: 'back-squat', bar: 'pull-up', belly: 'mountain-climber', health: 'glute-bridge' };
+const WOMEN_REP: Record<WomenSec, string> = { mom: 'bird-dog', legs: 'hip-thrust', shape: 'goblet-squat', light: 'cat-cow', meno: 'db-rdl' };
+const MEN_ICON: Record<MenSec, IconName> = { shape: 'biceps', power: 'dumbbell', bar: 'hand', belly: 'flame', health: 'heart' };
+const WOMEN_ICON: Record<WomenSec, IconName> = { mom: 'heart', legs: 'dumbbell', shape: 'spark', light: 'stretch', meno: 'sun' };
+/** Kuch qismlari plitkasi — tana xaritasi muqovalari */
+const FOCUS_COVER: Record<StrengthFocus, AreaId> = { full: 'back', upper: 'chest', lower: 'legs', core: 'core' };
+const GROUP_ICON: Record<SetGroup, IconName> = { strength: 'dumbbell', cardio: 'pulse', stretch: 'stretch', health: 'heart', women: 'user', men: 'user' };
+const sexBody = (g: SetGroup, body: Body2D): Body2D => (g === 'women' ? 'female' : g === 'men' ? 'male' : body);
+
+/** plitka: nomi, soni, o'ngda muqova (yuklanmasa yoki yo'q bo'lsa — ikonka). Toq sonli ro'yxatda oxirgisi — butun qator */
+function Tile({ to, title, n, img, icon, label }: { to: string; title: string; n: string; img?: string; icon: IconName; label?: string }) {
+  const [bad, setBad] = useState<string>();
+  return (
+    <Link to={to} className="set-t" aria-label={label ?? `${title}: ${n}`}>
+      {img && bad !== img ? (
+        <img src={img} alt="" crossOrigin="anonymous" decoding="async" onError={() => setBad(img)} />
+      ) : (
+        <span className="set-t-ic">
+          <Icon name={icon} />
+        </span>
+      )}
+      <b>{title}</b>
+      <span className="num">{n}</span>
+    </Link>
+  );
+}
+
+/** «Boshlash uchun oson»: 1-darajali to'plamlar (sog'liq va onalik to'plamlari — o'z bo'limida) */
+function Easy({ list, max, where }: { list: Routine[]; max: number; where?: boolean }) {
+  const easy = list.filter((r) => r.level === 1 && r.kind !== 'health').slice(0, max);
+  if (easy.length === 0) return null;
+  return (
+    <section className="stack gap-8">
+      <h2 className="set-lab">Boshlash uchun oson</h2>
+      {easy.map((r) => (
+        <SetRow key={r.id} r={r} where={where} />
+      ))}
+    </section>
+  );
+}
+
 /* ===================== Bosh oyna ===================== */
 
-/** Bosh oyna: Zalda / Uyda, guruhlar ro'yxati (izohli qatorlar — hammasi bitta ekranga sig'adi; jinsga xos guruh eng tepada,
- *  faqat o'z jinsida), «Sizga mos» va tez tuzish / dasturlar / o'z to'plamlari */
+/** Bosh oyna: avval «Sizga mos» (darhol boshlash), keyin yo'nalishlar plitkalari (jinsga xos guruh — birinchi, faqat o'z jinsida;
+ *  oxirida — haftalik dasturlar) va tez tuzish / o'z to'plamlari */
 export function SetsHub() {
   const profile = useStore((s) => s.profile);
   const myCount = useStore((s) => Object.keys(s.myRoutines).length);
   const body = useBody2D();
   const [at, setAt] = usePlace();
   const sex = profile?.sex;
-  const hero = useMemo(() => (profile ? heroRoutine(profile, at) : undefined), [profile, at]);
+  const hero = useMemo(() => (profile ? heroRoutines(profile, at) : []), [profile, at]);
   // bo'sh guruh ko'rsatilmaydi (kardio to'plamlari katalog mashqlari bilan — katalogsiz yig'ilishda yo'q)
   const order: SetGroup[] = [...(sex ? [SEX_GROUP[sex]] : []), 'strength', 'cardio', 'stretch', 'health'];
   const groups = order.map((g) => ({ g, n: groupRoutines(g, at).length })).filter((x) => x.n > 0);
-  const links = [
-    profile && { to: '/quick', icon: 'bolt' as const, title: 'Tez tuzish', n: null },
-    { to: '/routines?tab=programs', icon: 'calendar' as const, title: 'Dasturlar', n: PROGRAM_TEMPLATES.length },
-    profile && { to: '?set=mine', icon: 'user' as const, title: 'Meniki', n: myCount },
-  ].filter((x) => !!x);
   return (
     <div className="stack gap-12">
-      <PlacePick value={at} onChange={setAt} counts={{ gym: placeCount('gym', sex), home: placeCount('home', sex) }} compact />
-      <nav className="set-groups" aria-label="Guruhlar">
-        {groups.map(({ g, n }) => (
-          <GroupRow key={g} g={g} n={n} at={at} body={g === 'women' ? 'female' : g === 'men' ? 'male' : body} />
-        ))}
+      {/* profil yo'q (anketadan oldin) — tavsiya yo'q: joy tanlovi alohida */}
+      {hero.length > 0 ? <Hero list={hero} at={at} setAt={setAt} /> : <PlacePick value={at} onChange={setAt} counts={{ gym: placeCount('gym', sex), home: placeCount('home', sex) }} compact />}
+      <h2 className="set-lab">Yo‘nalishlar</h2>
+      <nav className="set-tiles" aria-label="Yo‘nalishlar">
+        {groups.map(({ g, n }) => {
+          const info = GROUP_INFO[g];
+          const b = sexBody(g, body);
+          return (
+            <Tile
+              key={g}
+              to={`?set=${g}${PLACE_GROUPS.includes(g) ? `&at=${at}` : ''}`}
+              title={info.title}
+              n={`${n} ta`}
+              label={`${info.title}: ${n} ta to‘plam. ${info.sub}`}
+              img={tileCover(g, b) ?? coverSrc(info.cover, b)}
+              icon={GROUP_ICON[g]}
+            />
+          );
+        })}
+        <Tile to="/routines?tab=programs" title="Dasturlar" n={`${PROGRAM_TEMPLATES.length} ta, haftalik`} label={`Dasturlar: ${PROGRAM_TEMPLATES.length} ta haftalik dastur`} img={tileCover('programs', body)} icon="calendar" />
       </nav>
-      {hero && <Hero r={hero} />}
-      <nav className="set-qk" aria-label="Yana" style={{ gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))` }}>
-        {links.map((l) => (
-          <Link key={l.to} to={l.to} aria-label={l.n === null ? l.title : `${l.title}: ${l.n} ta`}>
-            <Icon name={l.icon} />
-            <b>{l.title}</b>
-            {l.n !== null && <span className="num">{l.n}</span>}
+      {profile && (
+        <nav className="set-lk" aria-label="Yana">
+          <Link to="/quick">
+            <Icon name="bolt" size={20} /> Tez tuzish
           </Link>
-        ))}
-      </nav>
+          <Link to="?set=mine" aria-label={`Meniki: ${myCount} ta to‘plam`}>
+            <Icon name="user" size={20} /> Meniki <span className="num faint">{myCount}</span>
+          </Link>
+        </nav>
+      )}
     </div>
   );
 }
 
-/** guruh qatori: muqova, nomi, nima borligi, soni */
-function GroupRow({ g, n, at, body }: { g: SetGroup; n: number; at: Place; body: Body2D }) {
-  const info = GROUP_INFO[g];
+/** Zal / Uy — «Sizga mos» kartasi ichida (Kuch va Kardio plitkalaridagi son ham shunga qarab) */
+function PlaceSwitch({ value, onChange }: { value: Place; onChange: (p: Place) => void }) {
   return (
-    <Link to={`?set=${g}${PLACE_GROUPS.includes(g) ? `&at=${at}` : ''}`} className="set-g" aria-label={`${info.title}: ${n} ta to‘plam. ${info.sub}`}>
-      <img src={coverSrc(info.cover, body)} alt="" decoding="async" />
-      <span className="set-g-tx">
-        <b>{info.title}</b>
-        <span>{info.sub}</span>
-      </span>
-      <span className="set-g-n num">{n}</span>
-      <Icon name="right" size={20} />
-    </Link>
+    <div className="set-pl" role="radiogroup" aria-label="Qayerda">
+      {(['gym', 'home'] as const).map((p) => (
+        <button key={p} type="button" role="radio" aria-checked={value === p} className={value === p ? 'on' : ''} onClick={() => onChange(p)}>
+          <Icon name={p === 'gym' ? 'dumbbell' : 'home'} size={16} />
+          {p === 'gym' ? 'Zal' : 'Uy'}
+        </button>
+      ))}
+    </div>
   );
 }
 
-/** «Sizga mos»: mashq kadri, nomi va darhol boshlash — yumaloq lime tugma (ekrandagi yagona asosiy tugma) */
-function Hero({ r }: { r: Routine }) {
+/** «Sizga mos»: mashq kadri, nomi, «Boshlash» (ekrandagi yagona lime tugma) va «Boshqasi» — navbatdagi mos to'plam (tanlov URL'da: ?h=) */
+function Hero({ list, at, setAt }: { list: Routine[]; at: Place; setAt: (p: Place) => void }) {
   const nav = useNavigate();
+  const [params, setParams] = useSearchParams();
   const profile = useStore((s) => s.profile);
   const active = useStore((s) => s.active);
   const startWorkout = useStore((s) => s.startWorkout);
   const readiness = useStore((s) => s.readiness[isoDate()]);
+  // ?h= — qo'lda o'zgartirilgan havolada ham (manfiy, kasr, matn) birinchisiga qaytadi
+  const h = Math.trunc(Number(params.get('h')));
+  const i = h > 0 ? h % list.length : 0;
+  const r = list[i];
   const items = routineExercises(r);
   const ex = items.find((x) => repdbMotion(x.ex.id, profile?.sex)?.poster)?.ex ?? items[0]?.ex;
   const start = () => {
@@ -164,22 +229,47 @@ function Hero({ r }: { r: Routine }) {
     startWorkout(null, routinePlan(r, profile), readiness, undefined, r.title);
     nav('/workout');
   };
+  const next = () => {
+    fx('select');
+    setParams(
+      (prev) => {
+        const n = new URLSearchParams(prev);
+        const k = (i + 1) % list.length;
+        if (k) n.set('h', String(k));
+        else n.delete('h');
+        return n;
+      },
+      { replace: true },
+    );
+  };
   return (
-    <div className="set-hero">
-      <Link to={`/routine/${r.id}`} className="set-hero-main">
-        {ex ? <ExerciseThumb ex={ex} size={64} /> : <SetMap exercises={items.map((x) => x.ex)} />}
-        <span className="set-hero-tx">
-          <span className="set-eb">
-            <Icon name="star" size={16} /> Sizga mos
-          </span>
-          <b>{r.title}</b>
-          <span className="num">{setMeta(r, items.length)}</span>
+    <section className="set-hero" aria-label="Sizga mos">
+      <div className="set-hero-top">
+        <span className="set-eb">
+          <Icon name="star" size={16} /> Sizga mos
         </span>
-      </Link>
-      <button className="btn btn-primary set-go" onClick={start} aria-label={active ? `${r.title}: to‘plamni ochish` : `${r.title}: boshlash`}>
-        <Icon name={active ? 'right' : 'play'} size={20} />
-      </button>
-    </div>
+        <PlaceSwitch value={at} onChange={setAt} />
+      </div>
+      <div aria-live="polite">
+        <Link to={`/routine/${r.id}`} className="set-hero-body">
+          {ex ? <ExerciseThumb ex={ex} size={72} /> : <SetMap exercises={items.map((x) => x.ex)} />}
+          <span className="set-hero-tx">
+            <b>{r.title}</b>
+            <span className="num">{setMeta(r, items.length)}</span>
+          </span>
+        </Link>
+      </div>
+      <div className={`set-hero-act${list.length > 1 ? '' : ' one'}`}>
+        <button className="btn btn-primary" onClick={start} aria-label={active ? `${r.title}: to‘plamni ochish` : `${r.title}: boshlash`}>
+          <Icon name={active ? 'right' : 'play'} size={20} /> {active ? 'Ochish' : 'Boshlash'}
+        </button>
+        {list.length > 1 && (
+          <button className="btn btn-secondary" onClick={next} aria-label={`Boshqa to‘plam: ${list.length} tadan ${i + 1}-si ko‘rsatilmoqda`}>
+            <Icon name="shuffle" size={20} /> Boshqasi
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -250,15 +340,18 @@ function GroupPage({ g }: { g: SetGroup }) {
   const sex = useStore((s) => s.profile?.sex);
   const [at, setAt] = usePlace();
   const rawSec = params.get('sec');
+  // ?sec=all — guruhning to'liq ro'yxati (bo'limlar yoki qismlar bo'yicha); bo'lim yoki filtr yo'q — plitkalar
+  const full = (g === 'strength' || g === 'women' || g === 'men') && rawSec === 'all';
   const sec = g === 'women' && isWomenSec(rawSec) ? rawSec : g === 'men' && isMenSec(rawSec) ? rawSec : null;
-  // Kuch filtrlari: qism (f), 15 daqiqagacha (q), o'z jinsi uchun (w — ayol profilida «Ayollar uchun», erkakda «Erkaklar uchun»)
+  // Kuch filtrlari: qism (f), 15 daqiqagacha (q), o'z jinsi uchun (w — ayol profilida «Ayollar uchun», erkakda «Polvon»)
   const raw = params.get('f');
   const f: StrengthFocus | null = g === 'strength' && isStrengthFocus(raw) ? raw : null;
   const q = g === 'strength' && params.get('q') === '1';
   const own = sex ? SEX_GROUP[sex] : null;
   const w = g === 'strength' && !!own && params.get('w') === '1';
-  const back = useInnerBack(sec ? { set: g } : f ? { set: 'strength', ...(params.get('at') ? { at: params.get('at')! } : {}) } : { tab: 'sets' });
-  useTopOnPush(`${sec}${f}`);
+  const inner = !!(sec || full || f || q || w);
+  const back = useInnerBack(inner ? { set: g, ...(params.get('at') ? { at: params.get('at')! } : {}) } : { tab: 'sets' });
+  useTopOnPush(`${sec}${f}${q}${w}${full}`);
   const info = GROUP_INFO[g];
   const counts = { gym: groupRoutines(g, 'gym').length, home: groupRoutines(g, 'home').length };
   // zal va uy farq qilmasa (cho'zilish, sog'liq, jinsga xos guruhlar) tanlov ko'rsatilmaydi
@@ -271,31 +364,59 @@ function GroupPage({ g }: { g: SetGroup }) {
   const focuses = (Object.keys(FOCUS_LABEL) as StrengthFocus[]).filter((x) => x === f || n({ f: x }) > 0);
   // «Ayollar uchun» belgisi — faqat ayol profilida
   const tag = (r: Routine) => sex === 'female' && !w && !!r.women;
-  // qismga o'tish (bo'limdagi «Hammasi») — yangi qadam: «orqaga» bo'limlarga qaytaradi
-  const focusHref = (x: StrengthFocus) => {
+  // yangi qadam (plitka, bo'limdagi «Hammasi»): «orqaga» oldingi ko'rinishga qaytaradi
+  const href = (next: Record<string, string | null>) => {
     const n2 = new URLSearchParams(params);
-    n2.set('f', x);
+    for (const [k, v] of Object.entries(next)) if (v === null) n2.delete(k);
+    else n2.set(k, v);
     return `?${n2}`;
   };
+  // ro'yxat ko'rinishidagi chiplar — joyida almashadi; filtr olib tashlansa ham ro'yxatda qoladi (plitkalarga — «orqaga» bilan)
+  const chip = (o: Record<string, string | null>) => patch({ ...o, sec: 'all' });
+  const sub =
+    g === 'men' && sec
+      ? `${MEN_SEC[sec as MenSec].chip}: ${menSecList(all, sec as MenSec).length} ta to‘plam`
+      : g === 'women' && sec
+        ? `${WOMEN_SEC[sec as WomenSec].chip}: ${all.filter((r) => womenSec(r) === sec).length} ta to‘plam`
+        : `${shown.length} ta to‘plam${place ? (at === 'home' ? ' · uyda' : ' · zalda') : ''}`;
 
   return (
     <div className="page">
-      <PageHead title={info.title} sub={`${shown.length} ta to‘plam${place ? (at === 'home' ? ' · uyda' : ' · zalda') : ''}`} back={back} />
-      <div className="area-banner" aria-hidden="true">
-        <img src={coverSrc(info.cover, g === 'women' ? 'female' : g === 'men' ? 'male' : body)} alt="" decoding="async" />
-      </div>
+      <PageHead title={info.title} sub={sub} back={back} />
+      {/* muqova — ro'yxat guruhlarida; plitkali guruhlarda rasm plitkalarning o'zida */}
+      {(g === 'cardio' || g === 'stretch' || g === 'health') && (
+        <div className="area-banner" aria-hidden="true">
+          <img src={coverSrc(info.cover, body)} alt="" decoding="async" />
+        </div>
+      )}
 
       <div className="stack gap-12">
         {place && <PlacePick value={at} onChange={setAt} counts={counts} />}
 
-        {g === 'strength' && (
+        {g === 'strength' && !inner && (
+          <>
+            <nav className="set-tiles" aria-label="Qaysi qism">
+              {focuses.map((x) => (
+                <Tile key={x} to={href({ f: x })} title={FOCUS_LABEL[x]} n={`${n({ f: x })} ta`} img={tileCover(`focus-${x}`, body) ?? coverSrc(FOCUS_COVER[x], body)} icon="dumbbell" />
+              ))}
+              {n({ q: true }) > 0 && <Tile to={href({ q: '1' })} title={`${SHORT_MIN} daqiqagacha`} n={`${n({ q: true })} ta`} img={tileCover('short', body)} icon="clock" />}
+              {own && n({ w: true }) > 0 && (
+                <Tile to={href({ w: '1' })} title={GROUP_INFO[own].title} n={`${n({ w: true })} ta`} img={tileCover(own, sexBody(own, body)) ?? coverSrc(GROUP_INFO[own].cover, sexBody(own, body))} icon="user" />
+              )}
+              <Tile to={href({ sec: 'all' })} title="Hammasi" n={`${all.length} ta`} label={`Hamma to‘plamlar: ${all.length} ta`} icon="list" />
+            </nav>
+            <Easy list={all} max={2} />
+          </>
+        )}
+
+        {g === 'strength' && inner && (
           <>
             <div className="hscroll" role="group" aria-label="Qaysi qism">
-              <button className={`chip ${!f ? 'on' : ''}`} aria-pressed={!f} onClick={() => patch({ f: null })}>
+              <button className={`chip ${!f ? 'on' : ''}`} aria-pressed={!f} onClick={() => chip({ f: null })}>
                 Hammasi <span className="num faint">{n({ f: null })}</span>
               </button>
               {focuses.map((x) => (
-                <button key={x} className={`chip ${f === x ? 'on' : ''}`} aria-pressed={f === x} onClick={() => patch({ f: x })}>
+                <button key={x} className={`chip ${f === x ? 'on' : ''}`} aria-pressed={f === x} onClick={() => chip({ f: x })}>
                   {FOCUS_LABEL[x]} <span className="num faint">{n({ f: x })}</span>
                 </button>
               ))}
@@ -303,12 +424,12 @@ function GroupPage({ g }: { g: SetGroup }) {
             {(q || w || n({ q: true }) > 0 || (!!own && n({ w: true }) > 0)) && (
               <div className="hscroll" role="group" aria-label="Qo‘shimcha filtr">
                 {(q || n({ q: true }) > 0) && (
-                  <button className={`chip set-chip ${q ? 'on' : ''}`} aria-pressed={q} onClick={() => patch({ q: q ? null : '1' })}>
+                  <button className={`chip set-chip ${q ? 'on' : ''}`} aria-pressed={q} onClick={() => chip({ q: q ? null : '1' })}>
                     <Icon name="clock" size={16} /> {SHORT_MIN} daqiqagacha <span className="num faint">{n({ q: true })}</span>
                   </button>
                 )}
                 {own && (w || n({ w: true }) > 0) && (
-                  <button className={`chip ${w ? 'on' : ''}`} aria-pressed={w} onClick={() => patch({ w: w ? null : '1' })}>
+                  <button className={`chip ${w ? 'on' : ''}`} aria-pressed={w} onClick={() => chip({ w: w ? null : '1' })}>
                     {GROUP_INFO[own].title} <span className="num faint">{n({ w: true })}</span>
                   </button>
                 )}
@@ -319,7 +440,7 @@ function GroupPage({ g }: { g: SetGroup }) {
               ? focuses.map((x) => {
                   const list = shown.filter((r) => focusOf(r) === x);
                   return (
-                    <Section key={x} title={FOCUS_LABEL[x]} n={list.length} more={focusHref(x)}>
+                    <Section key={x} title={FOCUS_LABEL[x]} n={list.length} more={href({ f: x })}>
                       {list.slice(0, SEC_SHOWN).map((r) => (
                         <SetRow key={r.id} r={r} women={tag(r)} />
                       ))}
@@ -330,7 +451,7 @@ function GroupPage({ g }: { g: SetGroup }) {
             {shown.length === 0 && (
               <div className="set-none">
                 <span className="small muted">Bu filtrlar bo‘yicha to‘plam yo‘q.</span>
-                <button className="btn btn-secondary" onClick={() => patch({ f: null, q: null, w: null })}>
+                <button className="btn btn-secondary" onClick={() => chip({ f: null, q: null, w: null })}>
                   Filtrlarni tozalash
                 </button>
               </div>
@@ -338,8 +459,8 @@ function GroupPage({ g }: { g: SetGroup }) {
           </>
         )}
 
-        {g === 'women' && <WomenList all={all} sec={sec as WomenSec | null} />}
-        {g === 'men' && <MenList all={all} sec={sec as MenSec | null} />}
+        {g === 'women' && <WomenList all={all} sec={full ? 'all' : (sec as WomenSec | null)} />}
+        {g === 'men' && <MenList all={all} sec={full ? 'all' : (sec as MenSec | null)} />}
 
         {(g === 'cardio' || g === 'stretch' || g === 'health') && (
           <>
@@ -407,25 +528,45 @@ function StretchWeek() {
   );
 }
 
-/** «Ayollar uchun»: bo'limlar (Onalik, Dumba va oyoq, Qomat, Yengil kunlar, Menopauza) */
-function WomenList({ all, sec }: { all: Routine[]; sec: WomenSec | null }) {
+/** bo'limli guruh (Ayollar uchun, Polvon) — bo'lim chiplari: ro'yxat ko'rinishida joyida almashadi */
+function SecChips<S extends string>({ secs, sec, total, count, label }: { secs: S[]; sec: S | 'all'; total: number; count: (s: S) => number; label: (s: S) => string }) {
   const patch = usePatch();
+  return (
+    <div className="hscroll" role="group" aria-label="Bo‘lim">
+      <button className={`chip ${sec === 'all' ? 'on' : ''}`} aria-pressed={sec === 'all'} onClick={() => patch({ sec: 'all' })}>
+        Hammasi <span className="num faint">{total}</span>
+      </button>
+      {secs.map((s) => (
+        <button key={s} className={`chip ${sec === s ? 'on' : ''}`} aria-pressed={sec === s} onClick={() => patch({ sec: s })}>
+          {label(s)} <span className="num faint">{count(s)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** «Ayollar uchun»: bo'lim plitkalari (Onalik, Dumba va oyoq, Qomat, Yengil kunlar, Menopauza, Hammasi) va «Boshlash uchun oson»;
+ *  bo'lim — o'z ro'yxati (Onalik — bosqichlar), «Hammasi» — hamma bo'limlar */
+function WomenList({ all, sec }: { all: Routine[]; sec: WomenSec | 'all' | null }) {
   const by = (s: WomenSec) => all.filter((r) => womenSec(r) === s);
   const secs = WOMEN_SECS.filter((s) => by(s).length > 0);
+  if (!sec)
+    return (
+      <>
+        <nav className="set-tiles" aria-label="Bo‘limlar">
+          {secs.map((s) => {
+            const rep = repdbMotion(WOMEN_REP[s], 'female')?.poster;
+            return <Tile key={s} to={`?set=women&sec=${s}`} title={WOMEN_SEC[s].chip} n={`${by(s).length} ta`} img={tileCover(`women-${s}`, 'female') ?? rep} icon={WOMEN_ICON[s]} />;
+          })}
+          <Tile to="?set=women&sec=all" title="Hammasi" n={`${all.length} ta`} label={`Hamma to‘plamlar: ${all.length} ta`} icon="list" />
+        </nav>
+        <Easy list={all.filter((r) => !r.mom)} max={3} where />
+      </>
+    );
   return (
     <>
-      <div className="hscroll" role="group" aria-label="Bo‘lim">
-        <button className={`chip ${!sec ? 'on' : ''}`} aria-pressed={!sec} onClick={() => patch({ sec: null })}>
-          Hammasi <span className="num faint">{all.length}</span>
-        </button>
-        {secs.map((s) => (
-          <button key={s} className={`chip ${sec === s ? 'on' : ''}`} aria-pressed={sec === s} onClick={() => patch({ sec: s })}>
-            {WOMEN_SEC[s].chip} <span className="num faint">{by(s).length}</span>
-          </button>
-        ))}
-      </div>
-
-      {!sec && (
+      <SecChips secs={secs} sec={sec} total={all.length} count={(s) => by(s).length} label={(s) => WOMEN_SEC[s].chip} />
+      {sec === 'all' && (
         <>
           <p className="small muted">{GROUP_INFO.women.text}</p>
           {by('mom').length > 0 && <MomCard list={by('mom')} />}
@@ -436,23 +577,22 @@ function WomenList({ all, sec }: { all: Routine[]; sec: WomenSec | null }) {
               return (
                 <Section key={s} title={WOMEN_SEC[s].title} n={list.length} more={`?set=women&sec=${s}`}>
                   {list.slice(0, SEC_SHOWN).map((r) => (
-                    <SetRow key={r.id} r={r} />
+                    <SetRow key={r.id} r={r} where />
                   ))}
                 </Section>
               );
             })}
         </>
       )}
-
       {sec === 'mom' && <MomTimeline />}
-      {sec && sec !== 'mom' && by(sec).map((r) => <SetRow key={r.id} r={r} />)}
+      {sec !== 'all' && sec !== 'mom' && by(sec).map((r) => <SetRow key={r.id} r={r} where />)}
     </>
   );
 }
 
-/** «Erkaklar uchun»: bo'limlar (Yelka va ko'krak, 5×5, Turnik, Qorin yog'i, Erkak sog'lig'i) */
-function MenList({ all, sec }: { all: Routine[]; sec: MenSec | null }) {
-  const patch = usePatch();
+/** «Polvon» (erkaklar): bo'lim plitkalari (Yelka va ko'krak, 5×5, Turnik, Qorin yog'i, Sog'liq, Hammasi) va «Boshlash uchun oson»;
+ *  bo'lim — o'z ro'yxati, «Hammasi» — hamma bo'limlar */
+function MenList({ all, sec }: { all: Routine[]; sec: MenSec | 'all' | null }) {
   const by = (s: MenSec) => menSecList(all, s);
   const secs = MEN_SECS.filter((s) => by(s).length > 0);
   // bo'lim izohi: qorin yog'i — halol izoh, sog'liq — manba va ogohlantirish haqida
@@ -465,25 +605,29 @@ function MenList({ all, sec }: { all: Routine[]; sec: MenSec | null }) {
     ) : MEN_SEC[s].note ? (
       <p className="small muted">{MEN_SEC[s].note}</p>
     ) : null;
+  if (!sec)
+    return (
+      <>
+        <nav className="set-tiles" aria-label="Bo‘limlar">
+          {secs.map((s) => {
+            const rep = repdbMotion(MEN_REP[s], 'male')?.poster;
+            return <Tile key={s} to={`?set=men&sec=${s}`} title={MEN_SEC[s].chip} n={`${by(s).length} ta`} img={tileCover(`men-${s}`, 'male') ?? rep} icon={MEN_ICON[s]} />;
+          })}
+          <Tile to="?set=men&sec=all" title="Hammasi" n={`${all.length} ta`} label={`Hamma to‘plamlar: ${all.length} ta`} icon="list" />
+        </nav>
+        <Easy list={secs.flatMap(by)} max={3} where />
+      </>
+    );
   return (
     <>
-      <div className="hscroll" role="group" aria-label="Bo‘lim">
-        <button className={`chip ${!sec ? 'on' : ''}`} aria-pressed={!sec} onClick={() => patch({ sec: null })}>
-          Hammasi <span className="num faint">{all.length}</span>
-        </button>
-        {secs.map((s) => (
-          <button key={s} className={`chip ${sec === s ? 'on' : ''}`} aria-pressed={sec === s} onClick={() => patch({ sec: s })}>
-            {MEN_SEC[s].chip} <span className="num faint">{by(s).length}</span>
-          </button>
-        ))}
-      </div>
-      {!sec && <p className="small muted">{GROUP_INFO.men.text}</p>}
-      {(sec ? [sec] : secs).map((s) => {
+      <SecChips secs={secs} sec={sec} total={all.length} count={(s) => by(s).length} label={(s) => MEN_SEC[s].chip} />
+      {sec === 'all' && <p className="small muted">{GROUP_INFO.men.text}</p>}
+      {(sec === 'all' ? secs : [sec]).map((s) => {
         const list = by(s);
         return (
-          <Section key={s} title={MEN_SEC[s].title} n={list.length} more={sec ? undefined : `?set=men&sec=${s}`} note={note(s)}>
-            {(sec ? list : list.slice(0, SEC_SHOWN)).map((r) => (
-              <SetRow key={r.id} r={r} />
+          <Section key={s} title={MEN_SEC[s].title} n={list.length} more={sec === 'all' ? `?set=men&sec=${s}` : undefined} note={note(s)}>
+            {(sec === 'all' ? list.slice(0, SEC_SHOWN) : list).map((r) => (
+              <SetRow key={r.id} r={r} where />
             ))}
           </Section>
         );
@@ -550,18 +694,27 @@ function MomTimeline() {
   );
 }
 
-/** To'plam qatori: birinchi mashq kadri, nomi, vaqt · soni · daraja */
-function SetRow({ r, women }: { r: Routine; women?: boolean }) {
+/** To'plam qatori: birinchi mashq kadri, nomi, vaqt · soni · daraja; where — joy tanlanmagan sahifada faqat zal yoki faqat uy uchun belgisi */
+function SetRow({ r, women, where }: { r: Routine; women?: boolean; where?: boolean }) {
   const sex = useStore((s) => s.profile?.sex);
   const items = routineExercises(r);
   // kadr: videosi bor birinchi mashq (cho'zilish pozalarining ayrimida ayol kadri yo'q)
   const ex = items.find((x) => repdbMotion(x.ex.id, sex)?.poster)?.ex ?? items[0]?.ex;
+  const wh = where ? placeOf(r) : null;
   return (
     <Link to={`/routine/${r.id}`} className="rt-row">
       {ex && <ExerciseThumb ex={ex} size={64} />}
       <span className="rt-row-tx">
         <b>{r.title}</b>
-        <span className="num">{setMeta(r, items.length)}</span>
+        <span className="num">
+          {wh && (
+            <span className="set-where">
+              <Icon name={wh === 'gym' ? 'dumbbell' : 'home'} size={16} />
+              {wh === 'gym' ? 'Zal' : 'Uy'} ·{' '}
+            </span>
+          )}
+          {wh ? `${routineMinutes(r)} daq · ${SET_LEVEL[r.level]}` : setMeta(r, items.length)}
+        </span>
         {women && <span className="set-tag">Ayollar uchun</span>}
       </span>
       <Icon name="right" size={20} />

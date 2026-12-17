@@ -33,7 +33,9 @@ export function usePlace(): [Place, (p: Place) => void] {
       (prev) => {
         const n = new URLSearchParams(prev);
         n.set('at', p);
+        // ro'yxat uzunligi (n) va «Sizga mos»dagi tanlov (h) — joy almashganda boshidan
         n.delete('n');
+        n.delete('h');
         return n;
       },
       { replace: true },
