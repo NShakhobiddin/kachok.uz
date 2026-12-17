@@ -115,7 +115,6 @@ const MEN_ICON: Record<MenSec, IconName> = { shape: 'biceps', power: 'dumbbell',
 const WOMEN_ICON: Record<WomenSec, IconName> = { mom: 'heart', legs: 'dumbbell', shape: 'spark', light: 'stretch', meno: 'sun' };
 /** Kuch qismlari plitkasi — tana xaritasi muqovalari */
 const FOCUS_COVER: Record<StrengthFocus, AreaId> = { full: 'back', upper: 'chest', lower: 'legs', core: 'core' };
-const FOCUS_ICON: Record<StrengthFocus, IconName> = { full: 'user', upper: 'biceps', lower: 'walk', core: 'core' };
 const GROUP_ICON: Record<SetGroup, IconName> = { strength: 'dumbbell', cardio: 'pulse', stretch: 'stretch', health: 'heart', women: 'user', men: 'user' };
 const sexBody = (g: SetGroup, body: Body2D): Body2D => (g === 'women' ? 'female' : g === 'men' ? 'male' : body);
 
@@ -134,6 +133,20 @@ function Tile({ to, title, n, img, icon, label }: { to: string; title: string; n
       <b>{title}</b>
       <span className="num">{n}</span>
     </Link>
+  );
+}
+
+/** «Boshlash uchun oson»: 1-darajali to'plamlar (sog'liq va onalik to'plamlari — o'z bo'limida) */
+function Easy({ list, max, where }: { list: Routine[]; max: number; where?: boolean }) {
+  const easy = list.filter((r) => r.level === 1 && r.kind !== 'health').slice(0, max);
+  if (easy.length === 0) return null;
+  return (
+    <section className="stack gap-8">
+      <h2 className="set-lab">Boshlash uchun oson</h2>
+      {easy.map((r) => (
+        <SetRow key={r.id} r={r} where={where} />
+      ))}
+    </section>
   );
 }
 
@@ -401,25 +414,17 @@ function GroupPage({ g }: { g: SetGroup }) {
 
         {g === 'strength' && !inner && (
           <>
-            <h2 className="set-lab">Nimani xohlaysiz?</h2>
-            <nav className="set-goals" aria-label="Qaysi qism">
+            <nav className="set-tiles" aria-label="Qaysi qism">
               {focuses.map((x) => (
-                <GoalCard
-                  key={x}
-                  to={href({ f: x })}
-                  info={STRENGTH_SEC[x]}
-                  list={all.filter((r) => focusOf(r) === x)}
-                  img={tileCover(`focus-${x}`, body) ?? coverSrc(FOCUS_COVER[x], body)}
-                  icon={FOCUS_ICON[x]}
-                  at={place ? at : undefined}
-                />
+                <Tile key={x} to={href({ f: x })} title={FOCUS_LABEL[x]} n={`${n({ f: x })} ta`} img={tileCover(`focus-${x}`, body) ?? coverSrc(FOCUS_COVER[x], body)} icon="dumbbell" />
               ))}
+              {n({ q: true }) > 0 && <Tile to={href({ q: '1' })} title={`${SHORT_MIN} daqiqagacha`} n={`${n({ q: true })} ta`} img={tileCover('short', body)} icon="clock" />}
+              {own && n({ w: true }) > 0 && (
+                <Tile to={href({ w: '1' })} title={GROUP_INFO[own].title} n={`${n({ w: true })} ta`} img={tileCover(own, sexBody(own, body)) ?? coverSrc(GROUP_INFO[own].cover, sexBody(own, body))} icon="user" />
+              )}
+              <Tile to={href({ sec: 'all' })} title="Hammasi" n={`${all.length} ta`} label={`Hamma to‘plamlar: ${all.length} ta`} icon="list" />
             </nav>
-            <nav className="stack gap-8" aria-label="Yana">
-              {n({ q: true }) > 0 && <LinkRow to={href({ q: '1' })} icon="clock" title={`${SHORT_MIN} daqiqagacha`} n={n({ q: true })} />}
-              {own && n({ w: true }) > 0 && <LinkRow to={href({ w: '1' })} icon="user" title={GROUP_INFO[own].title} n={n({ w: true })} />}
-              <AllRow to={href({ sec: 'all' })} n={all.length} />
-            </nav>
+            <Easy list={all} max={2} />
           </>
         )}
 
@@ -654,20 +659,16 @@ function MenList({ all, sec, at }: { all: Routine[]; sec: MenSec | 'all' | null;
   );
 }
 
-/** maqsad kartalari ostidagi qator: ikonka, nomi, soni (Kuch: «15 daqiqagacha», o'z jinsi uchun, «Hammasi») */
-function LinkRow({ to, icon, title, n, label }: { to: string; icon: IconName; title: string; n: number; label?: string }) {
+/** «Hammasi» — maqsad kartalari ostida bir qator */
+function AllRow({ to, n }: { to: string; n: number }) {
   return (
-    <Link to={to} className="set-all" aria-label={label ?? `${title}: ${n} ta to‘plam`}>
-      <Icon name={icon} size={20} />
-      <b>{title}</b>
+    <Link to={to} className="set-all" aria-label={`Hamma to‘plamlar: ${n} ta`}>
+      <Icon name="list" size={20} />
+      <b>Hammasi</b>
       <span className="num">{n} ta to‘plam</span>
       <Icon name="right" size={20} />
     </Link>
   );
-}
-/** «Hammasi» — maqsad kartalari ostida bir qator */
-function AllRow({ to, n }: { to: string; n: number }) {
-  return <LinkRow to={to} icon="list" title="Hammasi" n={n} label={`Hamma to‘plamlar: ${n} ta`} />;
 }
 
 /** Kuch qism sahifasi: tanlangan joydagi 1-qadam (izohi joyga qarab), 2-qadam, qolgan osonlari va yopiq «Tajribalilar uchun».
@@ -740,12 +741,10 @@ const placeOfAll = (list: Routine[]): Place | null => {
   return ps.size === 1 ? [...ps][0] : null;
 };
 
-/** maqsad kartasi: chapda nomi, ostidagi qator va «joy · soni · nechtasi oson» (yoki o'z qatori), o'ngda muqova (yuklanmasa — ikonka).
- *  at — sahifada tanlangan joy (Kuch) */
-function GoalCard({ to, info, list, img, icon, meta, at }: { to: string; info: GoalInfo; list: Routine[]; img?: string; icon: IconName; meta?: { icon: IconName; text: string }; at?: Place }) {
+/** maqsad kartasi: chapda nomi, ostidagi qator va «joy · soni · nechtasi oson» (yoki o'z qatori), o'ngda muqova (yuklanmasa — ikonka) */
+function GoalCard({ to, info, list, img, icon, meta }: { to: string; info: GoalInfo; list: Routine[]; img?: string; icon: IconName; meta?: { icon: IconName; text: string } }) {
   const [bad, setBad] = useState(false);
-  // joy tanlangan sahifada (Kuch) — o'sha joy: ikkala joyga mos to'plamlar ham shu joyda
-  const wh = at ?? placeOfAll(list);
+  const wh = placeOfAll(list);
   const easy = list.filter((r) => r.level === 1).length;
   const m = meta ?? { icon: wh === 'gym' ? 'dumbbell' : wh === 'home' ? 'home' : 'swap', text: `${wh ? PLACE_TXT[wh] : 'Zal va uy'} · ${list.length} ta${easy ? ` · ${easy} tasi oson` : ''}` };
   return (
