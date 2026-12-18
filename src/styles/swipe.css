@@ -36,9 +36,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  font-size: var(--fs-md);
+  font-size: var(--fs-base);
   font-weight: 600;
-  color: var(--text);
+  color: var(--text-2);
 }
 .swipe-hint svg {
   color: var(--accent);
