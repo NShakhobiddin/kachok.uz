@@ -179,6 +179,27 @@ export const EQUIPMENT_PRESETS: { id: string; name: string; desc: string; items:
   },
 ];
 
+/** Profil → «Jihozlar»: tez tanlash (bir bosishda butun ro'yxat). «Jihozsiz» — hech narsa, dastur o'z vazni bilan tuziladi */
+export const EQUIPMENT_QUICK: { id: string; name: string; items: EquipmentId[] }[] = [
+  { id: 'full', name: 'To‘liq zal', items: EQUIPMENT_PRESETS[0].items },
+  { id: 'basic', name: 'Oddiy zal', items: EQUIPMENT_PRESETS[1].items },
+  { id: 'home', name: 'Uyda', items: EQUIPMENT_PRESETS[2].items },
+  { id: 'none', name: 'Jihozsiz', items: [] },
+];
+
+/** Profil → «Jihozlar»: 46 ta jihoz 4 guruhda, uy jihozlari birinchi (har jihoz faqat bitta guruhda) */
+export const EQUIPMENT_GROUPS: { id: string; name: string; hint: string; items: EquipmentId[] }[] = [
+  { id: 'home', name: 'Uy uchun', hint: 'Turnik, gantel, lenta, skameyka, fitbol', items: ['pullupBar', 'dumbbells', 'bands', 'miniBand', 'bench', 'inclineBench', 'kettlebell', 'dipBars', 'fitball'] },
+  { id: 'bar', name: 'Shtanga va skameykalar', hint: 'Shtanga, disk, rama, EZ, trap-bar', items: ['barbell', 'plates', 'rack', 'ezBar', 'trapBar', 'landmine', 'declineBench', 'preacher'] },
+  {
+    id: 'machines',
+    name: 'Trenajyorlar va bloklar',
+    hint: 'Bloklar, oyoq press, smit, batterflay',
+    items: ['cable', 'latPulldown', 'seatedRow', 'smith', 'legPress', 'hackSquat', 'legExtension', 'legCurl', 'chestPress', 'pecDeck', 'shoulderPress', 'hyperext', 'hipAbAd', 'seatedCalf', 'assistedPullup', 'tbar', 'machine'],
+  },
+  { id: 'func', name: 'Funksional va kardio', hint: 'Platforma, TRX, arqon, kardio', items: ['box', 'cardio', 'abWheel', 'trx', 'rings', 'bosu', 'medBall', 'battleRope', 'sled', 'sandbag', 'jumpRope', 'climbRope'] },
+];
+
 export const INJURIES: { id: Injury; name: string; note: string }[] = [
   { id: 'lowerBack', name: 'Bel', note: "Og‘ir o‘q yuklamasi va engashib ko‘tarish cheklanadi" },
   { id: 'knee', name: 'Tizza', note: "Chuqur o‘tirish va sakrashlar kamaytiriladi" },

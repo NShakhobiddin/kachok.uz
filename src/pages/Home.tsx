@@ -23,7 +23,7 @@ import { fmtKcal } from '../engine/plate';
 import { estimateMinutes } from '../engine/program';
 import { EASY_READINESS, fmtKg } from '../engine/progression';
 import { muscleRecovery, weekStreak } from '../engine/stats';
-import { addDays, DAYS, DAYS_SHORT, daysBetween, fmtAbout, fmtDuration, isoDate, startOfWeek } from '../lib/date';
+import { addDays, DAYS, DAYS_SHORT, daysBetween, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
 import { bodyRegions, plainTitle } from '../lib/plainTitle';
 import { recoverySummary } from '../lib/recovery';
@@ -77,6 +77,8 @@ export default function Home() {
   const isToday = sel === t.today;
   const streak = useMemo(() => weekStreak(logs, profile.daysPerWeek), [logs, profile.daysPerWeek]);
   const estMin = useMemo(() => (plan.length ? estimateMinutes(plan.map(({ pe, sug }) => ({ ...pe, sets: sug.sets }))) : 0), [plan]);
+  // Reja va kun sahifasidagi bilan bir xil son (5 ga yaxlitlanmaydi): «32 daqiqa»
+  const estText = `${Math.max(1, Math.round(estMin))} daqiqa`;
 
   // rasm: faol / tanlangan kun mashqlaridan birinchisi — videosi bo‘lsa uning kadri (mashq sahifasidagi personaj), bo‘lmasa eski rasm
   const exIds = active ? active.log.exercises.map((e) => e.exerciseId) : (day?.exercises.map((pe) => pe.exerciseId) ?? []);
@@ -134,7 +136,7 @@ export default function Home() {
     : mode === 'active'
       ? `Mashg‘ulot davom etyapti. ${activeDone} ta set bajarildi, ${Math.max(0, activeTotal - activeDone)} ta qoldi. Davom ettirish uchun yashil tugmani bosing.`
       : mode === 'start'
-        ? `Salom${profile.name ? ', ' + profile.name : ''}! ${isToday ? 'Bugun' : DAYS[sel]} ${title.toLowerCase()} mashqi: ${day!.exercises.length} ta mashq, taxminan ${fmtAbout(estMin)}.${first ? ` Birinchisi — ${first.name}.` : ''} Boshlash uchun katta yashil tugmani bosing.`
+        ? `Salom${profile.name ? ', ' + profile.name : ''}! ${isToday ? 'Bugun' : DAYS[sel]} ${title.toLowerCase()} mashqi: ${day!.exercises.length} ta mashq, taxminan ${estText}.${first ? ` Birinchisi — ${first.name}.` : ''} Boshlash uchun katta yashil tugmani bosing.`
         : mode === 'done' || mode === 'trained'
           ? 'Barakalla! Bugungi mashq bajarildi. Endi suv iching, oqsilli ovqat yeng va kechqurun cho‘ziling.'
           : !isToday
@@ -174,7 +176,7 @@ export default function Home() {
     : mode === 'active'
       ? `${activeDone} / ${activeTotal} set bajarildi`
       : mode === 'start'
-        ? `${day!.exercises.length} ta mashq, taxminan ${fmtAbout(estMin)}${t.deload ? ', yengil hafta' : ''}`
+        ? `${day!.exercises.length} ta mashq, taxminan ${estText}${t.deload ? ', yengil hafta' : ''}`
         : mode === 'empty'
           ? 'Bitta bosishda dastur mos mashqni o‘zi tanlaydi'
           : mode === 'done'
@@ -244,7 +246,7 @@ export default function Home() {
   const metaItems: MetaItem[] = comeback
     ? [['timer', meta]]
     : mode === 'start'
-      ? [['dumbbell', `${day!.exercises.length} ta mashq`], ['list', `${workSets} set`], ['clock', fmtAbout(estMin)], ...(t.deload ? [['trendDown', 'yengil hafta'] as MetaItem] : [])]
+      ? [['dumbbell', `${day!.exercises.length} ta mashq`], ['list', `${workSets} set`], ['clock', estText], ...(t.deload ? [['trendDown', 'yengil hafta'] as MetaItem] : [])]
       : mode === 'done' && dayLog
         ? [['list', `${doneSets} set`], ['clock', fmtDuration(dayLog.durationMin)]]
         : restLike

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { EquipmentGrid } from '../components/EquipmentGrid';
+import { EquipmentPicker } from '../components/EquipmentGrid';
 import { Logo } from '../components/Logo';
 import { Icon, type IconName } from '../components/ui/Icon';
 import { Sheet } from '../components/ui/Sheet';
@@ -131,7 +131,7 @@ export default function Profile() {
           <Item icon="target" label="Maqsad va daraja" value={GOALS.find((g) => g.id === profile.goal)?.title.split(' (')[0] ?? ''} onClick={() => open('goal')} />
           <Item icon="calendar" label="Jadval" value={`${profile.daysPerWeek} kun · ${profile.sessionMin} daq`} onClick={() => open('schedule')} />
           <Item icon="sliders" label="Reja sozlamalari" value={program?.split ?? ''} onClick={() => nav('/program')} />
-          <Item icon="dumbbell" label="Zal jihozlari" value={`${profile.equipment.length} ta`} onClick={() => open('equipment')} />
+          <Item icon="dumbbell" label="Jihozlar" value={profile.equipment.length ? `${profile.equipment.length} ta` : 'Jihozsiz'} onClick={() => open('equipment')} />
           <Item icon="bandage" label="Cheklovlar va ustuvorlik" value={profile.injuries.length ? `${profile.injuries.length} ta` : 'Yo‘q'} onClick={() => open('limits')} />
           <Item icon="walk" label="Kundalik faollik" value={ACTIVITY[profile.activity].name} onClick={() => open('activity')} />
           <Item icon="shield" label="Xavfsizlik markazi" onClick={() => nav('/safety')} last />
@@ -151,16 +151,19 @@ export default function Profile() {
             <span>Tebranish (vibratsiya)</span>
             <Toggle on={settings.vibrate} onChange={(v) => setSettings({ vibrate: v })} label="Tebranish" />
           </label>
-          <div className="row between">
-            <span>Shtanga grifi</span>
-            <div className="row gap-6">
-              {[20, 15, 10].map((k) => (
-                <button key={k} className={`chip sm ${settings.barKg === k ? 'on' : ''}`} onClick={() => setSettings({ barKg: k })}>
-                  {k} kg
-                </button>
-              ))}
+          {/* grif vazni — faqat shtanga bo'lsa (disklar hisobi uchun) */}
+          {profile.equipment.includes('barbell') && (
+            <div className="row between">
+              <span>Shtanga grifi</span>
+              <div className="row gap-6">
+                {[20, 15, 10].map((k) => (
+                  <button key={k} className={`chip sm ${settings.barKg === k ? 'on' : ''}`} onClick={() => setSettings({ barKg: k })}>
+                    {k} kg
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -412,8 +415,8 @@ export default function Profile() {
           )}
           {panel === 'equipment' && (
             <>
-              <h3 className="title">Zal jihozlari</h3>
-              <EquipmentGrid value={draft.equipment} onChange={(eq) => setDraft({ ...draft, equipment: eq })} />
+              <h3 className="title">Jihozlar</h3>
+              <EquipmentPicker value={draft.equipment} onChange={(eq) => setDraft({ ...draft, equipment: eq })} />
             </>
           )}
           {panel === 'limits' && (

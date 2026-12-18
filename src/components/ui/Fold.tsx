@@ -7,6 +7,7 @@ export function Fold({
   title,
   hint,
   icon,
+  aside,
   open,
   className = '',
   children,
@@ -15,6 +16,8 @@ export function Fold({
   /** yig'iq holatda sarlavha ostidagi qisqa mazmun */
   hint?: React.ReactNode;
   icon?: React.ReactNode;
+  /** o'ng tomonda, o'q oldida (masalan, «2/9») */
+  aside?: React.ReactNode;
   open?: boolean;
   className?: string;
   children: React.ReactNode;
@@ -28,6 +31,7 @@ export function Fold({
           <span className="fold-title">{title}</span>
           {hint && <span className="fold-hint">{hint}</span>}
         </span>
+        {aside}
         <Icon name="down" size={18} className="fold-chev" />
       </summary>
       <div className="fold-body">{seen && children}</div>

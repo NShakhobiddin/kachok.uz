@@ -296,7 +296,9 @@ const BACK_PATTERNS: Pattern[] = ['hPull', 'vPull', 'rearDelt', 'traps'];
 function pick(slot: Slot, p: Profile, used: Map<string, number>, method: ConcreteMethod = 'hypertrophy'): Exercise | undefined {
   const chain = [slot.pattern, ...(FALLBACK[slot.pattern] ?? [])];
   for (const pat of chain) {
-    const list = candidates(pat, p);
+    let list = candidates(pat, p);
+    // boshlovchiga faqat 3-daraja (masalan, jihozsizda nordik bukilish) qolsa — zaxira naqshda oddiyrog'i bo'lsa, o'shani olamiz
+    if (p.level === 'beginner' && list.length && list.every((e) => e.level === 3) && chain.slice(chain.indexOf(pat) + 1).some((q) => candidates(q, p).some((e) => e.level < 3))) list = [];
     if (list.length) return [...list].sort((a, b) => rank(b, slot.role, p, used, method) - rank(a, slot.role, p, used, method))[0];
   }
   if (BACK_PATTERNS.includes(slot.pattern)) {
@@ -360,6 +362,8 @@ export function prescription(goal: Goal, level: Level, role: Role, ex: Exercise)
     repMin = Math.max(repMin, 8);
     repMax = Math.max(repMax, 15);
   }
+  // o'z vazni (og'irlik qo'shilmaydigan) va vaqtli mashqlar yengil — 90 soniya dam yetarli
+  if ((ex.loadType === 'bodyweight' && ex.increment === 0) || ex.timed) restSec = Math.min(restSec, 90);
   if (ex.timed) {
     repMin = level === 'beginner' ? 20 : 30;
     repMax = level === 'beginner' ? 40 : 60;
@@ -387,9 +391,10 @@ export function manualPlanned(ex: Exercise, p?: Pick<Profile, 'goal' | 'level'> 
 export function exerciseMinutes(pe: PlannedExercise, ex?: Exercise): number {
   const reps = (pe.repMin + pe.repMax) / 2;
   const work = ex?.timed ? reps : reps * 3.2;
-  const perSet = work + pe.restSec;
+  // bir tomonlama: ikki tomon ketma-ket bajariladi, dam esa set oxirida bir marta
   const sides = ex?.unilateral ? 1.7 : 1;
-  return (pe.sets * perSet * sides) / 60 + 1.5;
+  const perSet = work * sides + pe.restSec;
+  return (pe.sets * perSet) / 60 + 1.5;
 }
 
 const EX_BY_ID: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
@@ -564,7 +569,7 @@ function balanceVolume(days: WorkoutDay[], built: Built[][], minutes: number, ma
               groupOf(x.exerciseId) === g &&
               x.sets < maxSets &&
               fitsVolume(vol, x.exerciseId, bound) &&
-              estimateMinutes(d.exercises) + exerciseMinutes({ ...x, sets: 1 }, exs[x.exerciseId]) - 1.5 <= minutes + 5,
+              estimateMinutes(d.exercises) + exerciseMinutes({ ...x, sets: 1 }, exs[x.exerciseId]) - 1.5 <= minutes + 3, // fitToTime bilan bir xil chegara: tanlangan vaqtdan 3 daqiqadan oshmasin
           ),
         )
         .sort((a, b) => a.sets - b.sets);

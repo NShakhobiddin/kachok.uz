@@ -11,7 +11,6 @@ import { EQUIPMENT, shownMuscles } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { repdbMotion } from '../data/repdb';
-import { GENERAL_WARMUP_MIN } from '../engine/program';
 import { fmtKg } from '../engine/progression';
 import { planTotals } from '../engine/today';
 import { logVolume } from '../engine/stats';
@@ -122,8 +121,9 @@ export default function DayView() {
   const canMove = !done && wd >= t.today && !(isToday && !!active);
   const canEdit = !done && !(isToday && !!active);
   const totals = planTotals(plan);
-  // umumiy taxmin ichida isinish bor — bu sahifada isinish alohida bo'lim, ikki marta sanalmasin
-  const mainMin = plan.length ? Math.max(1, totals.minutes - GENERAL_WARMUP_MIN) : 0;
+  // umumiy vaqt — Bugun va Reja bilan bir xil taxmin (isinish va cho'zilish ichida);
+  // asosiy qism = umumiy − isinish − cho'zilish, shunda uch bo'lim yig'indisi tepadagi raqamga teng
+  const mainMin = plan.length ? Math.max(1, totals.minutes - b.warmMin - b.coolMin) : 0;
   const minutes = mainMin + b.warmMin + b.coolMin;
   const title = plainTitle(exIds);
   const eyebrow = isToday ? `Bugun, ${DAYS[wd].toLowerCase()}` : `${DAYS[wd]}${done ? ', bajarildi' : wd === t.today + 1 ? ', ertaga' : ''}`;

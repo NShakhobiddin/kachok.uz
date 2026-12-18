@@ -7,8 +7,8 @@ import { EquipmentGrid } from '../components/EquipmentGrid';
 import { Logo } from '../components/Logo';
 import { artImg } from '../data/artImages';
 import { Icon, type IconName } from '../components/ui/Icon';
-import { METHOD_INFO, whyWithoutMethod } from '../engine/methods';
-import { EQUIPMENT_PRESETS, INJURIES } from '../data/catalog';
+import { canAddLoad, METHOD_INFO, whyWithoutMethod } from '../engine/methods';
+import { EQUIPMENT, EQUIPMENT_PRESETS, INJURIES } from '../data/catalog';
 import { nutritionPlan } from '../engine/nutrition';
 import { planLoad } from '../engine/bodyLoad';
 import { DEFAULT_DAYS } from '../engine/program';
@@ -57,7 +57,7 @@ const GYM_PLACES: { id: Exclude<Place, 'home'>; icon: IconName }[] = [
   { id: 'full', icon: 'grid' },
   { id: 'basic', icon: 'dumbbell' },
 ];
-/** «Uyda nima bor?» plitkalari: uyda ko'p uchraydigan jihozlar (qolganlari — Profil → «Zal jihozlari») */
+/** «Uyda nima bor?» plitkalari: uyda ko'p uchraydigan jihozlar (qolganlari — Profil → «Jihozlar») */
 const HOME_EQUIPMENT: EquipmentId[] = ['pullupBar', 'dumbbells', 'bands', 'miniBand', 'bench', 'inclineBench', 'kettlebell', 'dipBars', 'fitball'];
 const presetItems = (id: string) => EQUIPMENT_PRESETS.find((pr) => pr.id === id)?.items ?? [];
 const sameSet = (a: EquipmentId[], b: EquipmentId[]) => a.length === b.length && a.every((x) => b.includes(x));
@@ -171,6 +171,9 @@ export default function Onboarding() {
   // yakuniy qadam: saqlangan profildan (sahifa qayta yuklansa qoralama tozalangan bo'ladi — standart raqamlar chiqmasin)
   const saved = useStore((s) => s.profile);
   const np = useMemo(() => (step === 'done' || step === 'building' ? nutritionPlan(saved ?? { ...p, createdAt: '' }) : null), [step, p, saved]);
+  // tayyor ekran: og'irlik qo'shib bo'lmaydigan jihoz (uyda, jihozsiz, faqat turnik) — jihoz qatori va o'sish yo'li ko'rsatiladi
+  const eqNow = saved?.equipment ?? p.equipment;
+  const noLoad = !canAddLoad(eqNow);
   const program = useStore((s) => s.program);
   const hasProfile = useStore((s) => !!s.profile);
 
@@ -508,17 +511,33 @@ export default function Onboarding() {
               <div className="card stack gap-12">
                 <Row k="Uslub" v={METHOD_INFO[program.method ?? 'hypertrophy'].name} />
                 <Row k="Tizim" v={program.split} />
+                {noLoad && <Row k="Jihoz" v={eqNow.length ? eqNow.map((id) => EQUIPMENT.find((e) => e.id === id)?.name ?? id).join(', ') : 'Kerak emas'} />}
                 <Row k="Haftasiga" v={`${program.days.length} kun · ~${Math.round(program.days.reduce((a, d) => a + d.estMin, 0) / program.days.length)} daqiqa`} />
                 <Row k="Kunlar" v={program.days.map((d) => DAYS_SHORT[d.weekday]).join(' · ')} />
                 <Row k="Kunlik kaloriya" v={`${np.kcal} kkal`} />
                 <Row k="Oqsil" v={`${np.protein} g / kun`} />
               </div>
+              {noLoad && (
+                // og'irlik qo'shilmaydi — o'sish takror va qiyinroq variant orqali (progression: yuqori chegarada eslatma chiqadi)
+                <div className="card stack gap-12">
+                  <span className="eyebrow">Og‘irliksiz qanday o‘sasiz</span>
+                  <GrowStep icon="plus" title="Har safar +1 takror" sub="Masalan, otjimaniya: 8 → 9 → 10 marta" />
+                  <GrowStep icon="stairs" title="Keyin — qiyinroq variant" sub="15 martaga yetganda ilova o‘zi eslatadi" />
+                </div>
+              )}
               <p className="muted small">{whyWithoutMethod(program.splitWhy)}</p>
-              <p className="small muted">Kunlar, mashg‘ulot davomiyligi, kundalik faollik va ustuvor mushaklarni istalgan vaqtda Profil’da aniqlashtirasiz — dastur shunga moslanadi.</p>
+              <p className="small muted">
+                {noLoad
+                  ? 'Kunlar, vaqt va jihozni istalgan vaqtda Profil’da o‘zgartirasiz — dastur shunga moslanadi.'
+                  : 'Kunlar, mashg‘ulot davomiyligi, kundalik faollik va ustuvor mushaklarni istalgan vaqtda Profil’da aniqlashtirasiz — dastur shunga moslanadi.'}
+              </p>
               <div style={{ flex: 1 }} />
-              <button className="btn btn-primary btn-block" onClick={() => nav('/', { replace: true })}>
-                Bosh sahifaga <Icon name="right" size={20} />
-              </button>
+              {/* boshqa qadamlardagidek pastga yopishgan: kichik ekranda ham yagona tugma ko'rinib turadi */}
+              <div className="onb-foot">
+                <button className="btn btn-primary btn-block" onClick={() => nav('/', { replace: true })}>
+                  Bosh sahifaga <Icon name="right" size={20} />
+                </button>
+              </div>
             </div>
           )}
         </motion.div>
@@ -536,7 +555,7 @@ export default function Onboarding() {
                 {step === 'health' ? 'Dasturni tuzish' : 'Davom etish'}
               </button>
               {(step === 'limits' || step === 'health') && <p className="onb-hint">Hech biri bo‘lmasa — shunchaki davom eting</p>}
-              {step === 'home' && <p className="onb-hint">Keyin Profil → «Zal jihozlari»da o‘zgartirasiz</p>}
+              {step === 'home' && <p className="onb-hint">Keyin Profil → «Jihozlar»da o‘zgartirasiz</p>}
             </>
           )}
         </div>
@@ -591,6 +610,20 @@ function Slider({ label, unit, value, min, max, step, onChange }: { label: strin
         </span>
       </div>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} aria-label={label} style={{ ['--pct' as string]: `${pct}%` }} />
+    </div>
+  );
+}
+
+function GrowStep({ icon, title, sub }: { icon: IconName; title: string; sub: string }) {
+  return (
+    <div className="row gap-12" style={{ alignItems: 'center' }}>
+      <span className="grow-ico" aria-hidden="true">
+        <Icon name={icon} size={20} />
+      </span>
+      <span className="stack" style={{ gap: 2, minWidth: 0 }}>
+        <span className="strong">{title}</span>
+        <span className="small muted">{sub}</span>
+      </span>
     </div>
   );
 }

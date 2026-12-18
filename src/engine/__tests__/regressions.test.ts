@@ -1,13 +1,13 @@
 // Audit natijasida tuzatilgan xatolar uchun regressiya testlari (hisob-kitob dvigatellari va ma'lumotlar).
 import { describe, expect, it } from 'vitest';
-import { EQUIPMENT_PRESETS, GROUP_ORDER, VOLUME_LANDMARKS, WEEKLY_TARGET } from '../../data/catalog';
+import { EQUIPMENT, EQUIPMENT_GROUPS, EQUIPMENT_PRESETS, EQUIPMENT_QUICK, GROUP_ORDER, VOLUME_LANDMARKS, WEEKLY_TARGET } from '../../data/catalog';
 import { EXERCISE_MAP } from '../../data/exercises';
 import { LESSONS } from '../../data/lessons';
 import type { Goal, Level, Method, MuscleGroup, PlannedExercise, Profile, Program, SetLog, WorkoutLog } from '../../types';
 import { deloadLogIds, mesoPerWeek, mesoState } from '../meso';
 import { resolveMethod } from '../methods';
 import { clampKcalAdjust, KCAL_ADJUST_MAX, mealPlan, nutritionPlan, weeklyCheck } from '../nutrition';
-import { DEFAULT_DAYS, estimateMinutes, generateProgram, LEVEL_MAX_SETS, rotateLinear, weeklyVolume } from '../program';
+import { DEFAULT_DAYS, estimateMinutes, exerciseMinutes, generateProgram, LEVEL_MAX_SETS, prescription, rotateLinear, weeklyVolume } from '../program';
 import { roundLoad, startingWeight, suggest, warmupSets, workingWeight } from '../progression';
 import { e1rmFromSet, pct1rm } from '../rpe';
 import { allPRs, detectPRs } from '../stats';
@@ -765,5 +765,55 @@ describe('Audit 5: faqat girya — gantel mashqlarida mavjud girya vazni', () =>
         if (s1.kg) expect(KETTLEBELLS, `${ex.id} keyin`).toContain(s1.kg);
       }
     expect(n).toBeGreaterThan(0);
+  });
+});
+
+describe('Jihozsiz: tanlangan vaqtga sig‘ish va boshlovchiga oson mashq', () => {
+  const ids = (prog: Program) => prog.days.flatMap((d) => d.exercises.map((e) => e.exerciseId));
+
+  it('30 daqiqa tanlansa, jihozsiz va faqat turnikli dasturda boshlovchiga har kun 33 daqiqadan oshmaydi (o‘rta — 35)', () => {
+    for (const equipment of [[], ['pullupBar']] as Profile['equipment'][])
+      for (const o of [{ goal: 'muscle' as Goal }, { goal: 'fatLoss' as Goal, sex: 'female' as const }, { level: 'intermediate' as Level }]) {
+        const prog = generateProgram(prof({ level: 'beginner', daysPerWeek: 3, sessionMin: 30, equipment, ...o }));
+        // o'rta darajada 4 ta asosiy/ikkinchi darajali mashq 2 setdan qolsa, mashqni olib tashlamaymiz — 1–2 daqiqa ortiq bo'lishi mumkin
+        for (const d of prog.days) expect(estimateMinutes(d.exercises), `${equipment.join('+') || 'jihozsiz'} ${JSON.stringify(o)} ${d.title}`).toBeLessThanOrEqual(o.level === 'intermediate' ? 35 : 33);
+      }
+  });
+
+  it('jihozsiz boshlovchiga nordik bukilish (3-daraja) berilmaydi, o‘rta darajaga qoladi', () => {
+    const beg = generateProgram(prof({ level: 'beginner', daysPerWeek: 3, sessionMin: 30, equipment: [] }));
+    expect(ids(beg)).not.toContain('nordic-curl');
+    expect(ids(beg).every((id) => EXERCISE_MAP[id].level < 3)).toBe(true);
+    const mid = generateProgram(prof({ level: 'intermediate', daysPerWeek: 3, sessionMin: 45, equipment: [] }));
+    expect(ids(mid)).toContain('nordic-curl');
+  });
+
+  it('o‘z vazni (og‘irlik qo‘shilmaydigan) va vaqtli mashqlarda dam 90 soniyadan oshmaydi; turnikda o‘zgarmaydi', () => {
+    for (const id of ['push-up', 'bw-squat', 'inverted-row', 'plank']) expect(prescription('muscle', 'beginner', 'main', EXERCISE_MAP[id]).restSec, id).toBeLessThanOrEqual(90);
+    expect(prescription('muscle', 'beginner', 'main', EXERCISE_MAP['pull-up']).restSec).toBe(150);
+    expect(prescription('muscle', 'beginner', 'main', EXERCISE_MAP['back-squat']).restSec).toBe(150);
+  });
+
+  it('bir tomonlama mashqda dam bir marta sanaladi (ish ×1,7)', () => {
+    const ex = EXERCISE_MAP['single-leg-bridge'];
+    expect(ex.unilateral).toBe(true);
+    const pe: PlannedExercise = { exerciseId: ex.id, sets: 2, repMin: 10, repMax: 10, rir: 2, restSec: 90 };
+    expect(exerciseMinutes(pe, ex)).toBeCloseTo((2 * (10 * 3.2 * 1.7 + 90)) / 60 + 1.5, 5);
+  });
+});
+
+describe('Profil → «Jihozlar»: guruhlar va tez tanlash', () => {
+  it('har bir jihoz aynan bitta guruhda, hech biri tushib qolmagan', () => {
+    const all = EQUIPMENT_GROUPS.flatMap((g) => g.items);
+    expect(new Set(all).size).toBe(all.length);
+    expect([...all].sort()).toEqual(EQUIPMENT.map((e) => e.id).sort());
+    expect(EQUIPMENT_GROUPS[0].name).toBe('Uy uchun');
+  });
+  it('tez tanlash: to‘liq zal — hammasi, uyda — uy ro‘yxati, jihozsiz — bo‘sh; uy ro‘yxati «Uy uchun» guruhida', () => {
+    const q = Object.fromEntries(EQUIPMENT_QUICK.map((x) => [x.id, x.items]));
+    expect(q.full.length).toBe(EQUIPMENT.length);
+    expect(q.none).toEqual([]);
+    expect(q.home.every((id) => EQUIPMENT_GROUPS[0].items.includes(id))).toBe(true);
+    expect(q.basic).toEqual(EQUIPMENT_PRESETS.find((p) => p.id === 'basic')!.items);
   });
 });

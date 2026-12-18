@@ -5096,6 +5096,38 @@ ol.steps li::before {
 .onb .eq-img {
   aspect-ratio: 4 / 3;
 }
+/* Profil → «Jihozlar»: guruh ichida 3 ta plitka sig'sin, plitkalar pastroq */
+.eq-fold > .fold-body {
+  padding: 0 var(--s-3) var(--s-3);
+}
+.eq-picker .eq-img {
+  aspect-ratio: 4 / 3;
+}
+/* «Og‘irliksiz qanday o‘sasiz» qadami (tayyor ekran) */
+.grow-ico {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+/* Reja → Uslub: uyda, jihozsiz izohi */
+.method-note {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.method-note > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent);
+}
 .onb-opt.on .onb-ar {
   color: var(--sel-ink);
 }

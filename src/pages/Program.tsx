@@ -8,7 +8,7 @@ import { Fold, Note } from '../components/ui/Fold';
 import { Sheet } from '../components/ui/Sheet';
 import { GROUPS, GROUP_ORDER, VOLUME_LANDMARKS, mrvAt } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
-import { blockWeek, METHOD_INFO, resolveMethod, whyWithoutMethod, type ConcreteMethod } from '../engine/methods';
+import { blockWeek, canAddLoad, METHOD_INFO, resolveMethod, whyWithoutMethod, type ConcreteMethod } from '../engine/methods';
 import { exportProgramPdf } from '../engine/pdf';
 import { DEFAULT_DAYS, estimateMinutes, groupFrequency, weeklyVolume } from '../engine/program';
 import { customSplitOf, resizeSplit, type DaySplit } from '../engine/split';
@@ -130,7 +130,10 @@ export default function ProgramPage() {
 
       <div className="fold-list mt-16">
         {meso && (
-          <Fold title={`Uslub: ${METHOD_INFO[program.method ?? 'hypertrophy'].name}`} hint="Har hafta qanday og‘irlashadi, asosiy mashqlardagi vazn">
+          <Fold
+            title={`Uslub: ${METHOD_INFO[program.method ?? 'hypertrophy'].name}`}
+            hint={canAddLoad(profile.equipment) ? 'Har hafta qanday og‘irlashadi, asosiy mashqlardagi vazn' : 'Har hafta qanday og‘irlashadi: takror va qiyinroq variant'}
+          >
             <MethodCard program={program} profile={profile} meso={meso} onChange={() => setMethodOpen(true)} />
           </Fold>
         )}
@@ -325,6 +328,16 @@ function MethodCard({ program, profile, meso, onChange }: { program: Program; pr
         )}
       </p>
 
+      {!canAddLoad(profile.equipment) && (
+        <div className="method-note">
+          <Icon name="home" size={20} />
+          <span className="stack" style={{ gap: 2, minWidth: 0 }}>
+            <span className="strong small">{profile.equipment.length ? 'Og‘irlik qo‘shiladigan jihoz yo‘q' : 'Uyda, jihozsiz'}</span>
+            <span className="small muted">Og‘irlik qo‘shilmaydi: har safar +1 takror, setning yuqori chegarasiga yetganda — qiyinroq variant.</span>
+          </span>
+        </div>
+      )}
+
       {(method === 'strength' || method === 'linear') && <KeyLifts program={program} profile={profile} meso={meso} />}
 
       <Note label="Bu jadval qanday ishlaydi">
@@ -504,7 +517,10 @@ function MethodSheet({ open, onClose, profile, current }: { open: boolean; onClo
         </button>
         {METHOD_ORDER.map((m) => {
           const info = METHOD_INFO[m];
-          const locked = m === 'powerbuilding' && profile.daysPerWeek < 4;
+          // og'irlik qo'shiladigan jihozsiz faqat «Mushak va shakl» ishlaydi: +kg, %1RM va og'ir 4–6 takrorli kunlar mumkin emas
+          const noLoad = m !== 'hypertrophy' && !canAddLoad(profile.equipment);
+          const fewDays = m === 'powerbuilding' && profile.daysPerWeek < 4;
+          const locked = noLoad || fewDays;
           return (
             <button key={m} role="radio" aria-checked={pick === m} disabled={locked} className={`method-opt ${pick === m ? 'on' : ''}`} onClick={() => setPick(m)}>
               <span className="row between gap-8">
@@ -525,7 +541,7 @@ function MethodSheet({ open, onClose, profile, current }: { open: boolean; onClo
               )}
               {locked && (
                 <span className="tiny" style={{ color: 'var(--yellow)' }}>
-                  Haftasiga kamida 4 kun kerak
+                  {noLoad ? 'Shtanga yoki gantel kerak — Profil → «Jihozlar»' : 'Haftasiga kamida 4 kun kerak'}
                 </span>
               )}
             </button>

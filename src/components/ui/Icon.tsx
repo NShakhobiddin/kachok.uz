@@ -80,6 +80,7 @@ const P = {
   sliders: 'M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 6l8 0M16 6l4 0M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 12l2 0M10 12l10 0M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 18l11 0M19 18l1 0',
   level: 'M6 18l0-3M10 18l0-6M14 18l0-9M18 18l0-12',
   stretch: 'M16 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0M5 20l5-.5l1-2M18 20v-5h-5.5l2.5-6.5l-5.5 1l1.5 2',
+  stairs: 'M22 5h-5v5h-5v5h-5v5h-5',
 } satisfies Record<string, string>;
 
 export type IconName = keyof typeof P;
