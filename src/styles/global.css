@@ -5092,6 +5092,10 @@ ol.steps li::before {
   border-color: transparent;
   color: var(--sel-bg);
 }
+/* «Uyda nima bor?»: plitkalar pastroq — 9 tasi va «Davom etish» bir ekranga sig'adi */
+.onb .eq-img {
+  aspect-ratio: 4 / 3;
+}
 .onb-opt.on .onb-ar {
   color: var(--sel-ink);
 }

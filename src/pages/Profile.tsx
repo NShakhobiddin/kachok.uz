@@ -346,7 +346,7 @@ export default function Profile() {
                 on={(draft.method ?? 'auto') === 'auto'}
                 onClick={() => setDraft({ ...draft, method: 'auto' })}
                 title="Avtomatik"
-                desc={`Maqsad va darajaga qarab — hozir: ${METHOD_INFO[resolveMethod({ ...draft, method: 'auto' })].name}`}
+                desc={`Maqsad, daraja va jihozga qarab — hozir: ${METHOD_INFO[resolveMethod({ ...draft, method: 'auto' })].name}`}
               />
               {(['hypertrophy', 'strength', 'linear', 'powerbuilding'] as const).map((m) => (
                 <Choice

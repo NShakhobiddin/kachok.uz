@@ -361,7 +361,7 @@ export interface Profile {
   /** PAR-Q xavf belgilari */
   healthFlags: string[];
   dietPrefs: { noPork: boolean; lactoseFree: boolean; vegetarian: boolean };
-  /** dastur uslubi; berilmasa — maqsad va darajaga qarab avtomatik */
+  /** dastur uslubi; berilmasa — maqsad, daraja va jihozga qarab avtomatik */
   method?: Method;
   /** kunlar taqsimoti: har mashg'ulot kuni uchun mushak guruhlari (o'zi tanlagan); berilmasa — tavsiya etilgan bo'linma */
   split?: MuscleGroup[][];

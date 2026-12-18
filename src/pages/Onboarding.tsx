@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiEnabled } from '../api/client';
 import { BodyHero } from '../components/BodyHero';
+import { EquipmentGrid } from '../components/EquipmentGrid';
 import { Logo } from '../components/Logo';
 import { artImg } from '../data/artImages';
 import { Icon, type IconName } from '../components/ui/Icon';
@@ -14,7 +15,7 @@ import { DEFAULT_DAYS } from '../engine/program';
 import { DAYS, DAYS_SHORT } from '../lib/date';
 import { telegramFirstName } from '../lib/telegram';
 import { useStore } from '../store/useStore';
-import type { Goal, Injury, Level, Profile, Sex } from '../types';
+import type { EquipmentId, Goal, Injury, Level, Profile, Sex } from '../types';
 import { BackButton } from '../components/ui/BackButton';
 
 export const GOALS: { id: Goal; title: string; desc: string; icon: string }[] = [
@@ -39,17 +40,27 @@ const WELCOME_LOAD = planLoad([
 ]);
 
 // Tanishuv: har ekranda bitta savol. Bitta javobli savollarda tanlash bilanoq keyingisiga o'tiladi;
-// oxirida «Dastur tuzilmoqda». Aniq jihozlar, faollik va ustuvor mushaklar — standart, keyin Profil'da.
-const STEPS = ['welcome', 'name', 'sex', 'goal', 'level', 'days', 'duration', 'gym', 'body', 'limits', 'health', 'building', 'done'] as const;
+// oxirida «Dastur tuzilmoqda». Faollik va ustuvor mushaklar — standart, keyin Profil'da.
+// «Uyda» tanlansa — keyingi savol «Uyda nima bor?» (jihozsiz ham); zal tanlansa bu qadam o'tkazib yuboriladi.
+const STEPS = ['welcome', 'name', 'sex', 'goal', 'level', 'days', 'duration', 'gym', 'home', 'body', 'limits', 'health', 'building', 'done'] as const;
 type Step = (typeof STEPS)[number];
-/** nuqtalar bilan ko'rsatiladigan savollar: name … health */
+/** nuqtalar bilan ko'rsatiladigan savollar: name … health («home» — faqat uyda shug'ullanadiganga) */
 const Q_FIRST = STEPS.indexOf('name');
 const Q_COUNT = STEPS.indexOf('health') - Q_FIRST + 1;
 
 // emoji emas — ilovaning o'z ikonkalari (dizayn qoidasi)
 const GOAL_ICON: Record<Goal, IconName> = { muscle: 'dumbbell', fatLoss: 'flame', recomp: 'target', strength: 'bolt', health: 'heart' };
 const LEVEL_ICON: Record<Level, IconName> = { beginner: 'spark', intermediate: 'chart', advanced: 'trophy' };
-const GYM_ICON: IconName[] = ['grid', 'dumbbell', 'home', 'user'];
+/** «Qayerda?»: ikki zal (tayyor ro'yxat) yoki uy — uyda nima borligi alohida belgilanadi */
+type Place = 'full' | 'basic' | 'home';
+const GYM_PLACES: { id: Exclude<Place, 'home'>; icon: IconName }[] = [
+  { id: 'full', icon: 'grid' },
+  { id: 'basic', icon: 'dumbbell' },
+];
+/** «Uyda nima bor?» plitkalari: uyda ko'p uchraydigan jihozlar (qolganlari — Profil → «Zal jihozlari») */
+const HOME_EQUIPMENT: EquipmentId[] = ['pullupBar', 'dumbbells', 'bands', 'miniBand', 'bench', 'inclineBench', 'kettlebell', 'dipBars', 'fitball'];
+const presetItems = (id: string) => EQUIPMENT_PRESETS.find((pr) => pr.id === id)?.items ?? [];
+const sameSet = (a: EquipmentId[], b: EquipmentId[]) => a.length === b.length && a.every((x) => b.includes(x));
 const DURATIONS = [30, 45, 60, 75, 90];
 const DURATION_TEXT: Record<number, string> = { 30: 'Qisqa — 3–4 ta mashq', 45: 'Ixcham — 4–5 ta mashq', 60: 'O‘rtacha — 5–6 ta mashq', 75: 'To‘liq — 6–7 ta mashq', 90: 'Uzun — 7–8 ta mashq' };
 /** PAR-Q+ ning 7 ta savoli — 5 ta qisqa bandda (bo'g'im muammosi ham alohida); javob — savollar raqamlari */
@@ -112,11 +123,16 @@ export default function Onboarding() {
   }, [p]);
   const up = (patch: Partial<Profile>) => setP((x) => ({ ...x, ...patch }));
   const idx = STEPS.indexOf(step);
+  const place: Place = sameSet(p.equipment, presetItems('full')) ? 'full' : sameSet(p.equipment, presetItems('basic')) ? 'basic' : 'home';
   const go = (d: 1 | -1) => {
     setDir(d);
     // orqaga — tarix bo'yicha (ilova ichida kelingan bo'lsa), aks holda oldingi qadamni almashtirib
     if (d === -1 && loc.key !== 'default') nav(-1);
-    else setSp({ s: String(Math.max(0, Math.min(STEPS.length - 1, idx + d))) }, { replace: d === -1 });
+    else {
+      // zalda shug'ullanadiganga «Uyda nima bor?» savoli yo'q
+      const i = STEPS[idx + d] === 'home' && place !== 'home' ? idx + 2 * d : idx + d;
+      setSp({ s: String(Math.max(0, Math.min(STEPS.length - 1, i))) }, { replace: d === -1 });
+    }
   };
   // bitta javobli savol: tanlov ko'rinib turishi uchun qisqa pauza, keyin o'zi keyingi savolga (ikki marta bosilsa — bir marta)
   const advancing = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -124,13 +140,18 @@ export default function Onboarding() {
   // pauza ichida «orqaga» bosilsa (ilova tugmasi, telefon yoki Telegram), eski qadamdan oldinga sakrab savol tushib qolmasin
   const stepNow = useRef(step);
   stepNow.current = step;
-  const choose = (patch: Partial<Profile>, delay = 260) => {
+  // to — keyingi qadam aniq bo'lsa (javobga qarab qadam o'tkazib yuboriladi; go(1) eski javobni ko'radi)
+  const choose = (patch: Partial<Profile>, delay = 260, to?: Step) => {
     up(patch);
     if (advancing.current) return;
     const at = step;
     advancing.current = setTimeout(() => {
       advancing.current = null;
-      if (stepNow.current === at) go(1);
+      if (stepNow.current !== at) return;
+      if (to) {
+        setDir(1);
+        setStep(to);
+      } else go(1);
     }, delay);
   };
   const finish = () => {
@@ -230,15 +251,15 @@ export default function Onboarding() {
   }
 
   const isQ = idx >= Q_FIRST && idx < Q_FIRST + Q_COUNT;
-  const qi = idx - Q_FIRST;
-  const gymIdx = EQUIPMENT_PRESETS.findIndex((pr) => pr.items.length === p.equipment.length && pr.items.every((x) => p.equipment.includes(x)));
+  const qSteps = STEPS.slice(Q_FIRST, Q_FIRST + Q_COUNT).filter((s) => s !== 'home' || place === 'home' || step === 'home');
+  const qi = qSteps.indexOf(step);
   const nDays = p.trainingDays.length;
   const daysOk = nDays >= 2 && nDays <= 6;
   const auto = step === 'sex' || step === 'goal' || step === 'level' || step === 'duration' || step === 'gym';
   const exCount = program ? new Set(program.days.flatMap((d) => d.exercises.map((e) => e.exerciseId))).size : 0;
   const buildItems = [
     `Maqsad: ${GOALS.find((g) => g.id === p.goal)?.title ?? ''}`,
-    `${nDays} kun · ${p.sessionMin} daqiqa · ${EQUIPMENT_PRESETS[gymIdx]?.name.toLowerCase() ?? 'zal'}`,
+    `${nDays} kun · ${p.sessionMin} daqiqa · ${place === 'home' ? (p.equipment.length ? 'uyda' : 'uyda, jihozsiz') : (EQUIPMENT_PRESETS.find((pr) => pr.id === place)?.name.toLowerCase() ?? 'zal')}`,
     `Mashqlar tanlandi: ${exCount} ta`,
     np ? `Kunlik ovqat: ${np.kcal} kkal · oqsil ${np.protein} g` : 'Kaloriya va oqsil hisoblanmoqda',
   ];
@@ -253,8 +274,8 @@ export default function Onboarding() {
             <Logo size={22} />
             <span className="onb-sp" />
           </div>
-          <div className="onb-dots" role="progressbar" aria-label="Savollar" aria-valuemin={1} aria-valuemax={Q_COUNT} aria-valuenow={qi + 1}>
-            {Array.from({ length: Q_COUNT }, (_, k) => (
+          <div className="onb-dots" role="progressbar" aria-label="Savollar" aria-valuemin={1} aria-valuemax={qSteps.length} aria-valuenow={qi + 1}>
+            {Array.from({ length: qSteps.length }, (_, k) => (
               <i key={k} className={k === qi ? 'on' : k < qi ? 'd' : undefined} />
             ))}
           </div>
@@ -374,9 +395,21 @@ export default function Onboarding() {
             <>
               <Q title={<>Qayerda <em>shug‘ullanasiz?</em></>} sub="Mashqlar shu jihozlarga moslab tanlanadi." />
               <div className="onb-col">
-                {EQUIPMENT_PRESETS.map((pr, k) => (
-                  <Opt key={pr.id} icon={GYM_ICON[k] ?? 'dumbbell'} title={pr.name} desc={pr.desc} on={gymIdx === k} onClick={() => choose({ equipment: pr.items })} />
-                ))}
+                {GYM_PLACES.map((g) => {
+                  const pr = EQUIPMENT_PRESETS.find((x) => x.id === g.id);
+                  return pr && <Opt key={g.id} icon={g.icon} title={pr.name} desc={pr.desc} on={place === g.id} onClick={() => choose({ equipment: pr.items }, 260, 'body')} />;
+                })}
+                <Opt icon="home" title="Uyda" desc="Jihozsiz ham bo‘ladi — nima borini keyingi savolda belgilaysiz" on={place === 'home'} onClick={() => choose({ equipment: place === 'home' ? p.equipment : [] }, 260, 'home')} />
+              </div>
+            </>
+          )}
+
+          {step === 'home' && (
+            <>
+              <Q title={<>Uyda nima <em>bor?</em></>} sub="Borini belgilang. Hech narsa bo‘lmasa ham dastur tuziladi." />
+              <div className="onb-col">
+                <Opt icon="user" title="Hech narsa yo‘q" desc="Faqat o‘z vaznim: pol, devor va stul" check on={p.equipment.length === 0} onClick={() => up({ equipment: [] })} />
+                <EquipmentGrid ids={HOME_EQUIPMENT} value={p.equipment} onChange={(equipment) => up({ equipment })} />
               </div>
             </>
           )}
@@ -503,6 +536,7 @@ export default function Onboarding() {
                 {step === 'health' ? 'Dasturni tuzish' : 'Davom etish'}
               </button>
               {(step === 'limits' || step === 'health') && <p className="onb-hint">Hech biri bo‘lmasa — shunchaki davom eting</p>}
+              {step === 'home' && <p className="onb-hint">Keyin Profil → «Zal jihozlari»da o‘zgartirasiz</p>}
             </>
           )}
         </div>

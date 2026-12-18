@@ -468,6 +468,28 @@ describe('Chiziqli progressiya va uslub tanlovi', () => {
     expect(prog.days.every((d) => d.exercises.some((e) => e.scheme === 'linear'))).toBe(true);
     expect(prog.days.flatMap((d) => d.exercises).some((e) => EXERCISE_MAP[e.exerciseId].pattern === 'biceps')).toBe(true);
   });
+  it('og‘irlik qo‘shiladigan jihoz yo‘q (uyda, jihozsiz, faqat turnik) — avtomatik uslub gipertrofiya, tanlangani saqlanadi', () => {
+    const bw = EQUIPMENT_PRESETS.find((p) => p.id === 'bodyweight')!.items;
+    const home = EQUIPMENT_PRESETS.find((p) => p.id === 'home')!.items;
+    for (const equipment of [[], bw, ['pullupBar', 'bands', 'kettlebell', 'dipBars']] as Profile['equipment'][]) {
+      expect(resolveMethod(prof({ level: 'beginner', goal: 'muscle', equipment }))).toBe('hypertrophy');
+      expect(resolveMethod(prof({ level: 'beginner', goal: 'strength', equipment }))).toBe('hypertrophy');
+      expect(resolveMethod(prof({ level: 'advanced', goal: 'strength', equipment }))).toBe('hypertrophy');
+    }
+    // gantel bor — avvalgidek chiziqli; foydalanuvchi o'zi tanlagan uslub o'zgarmaydi; jihozi yo'q eski chaqiruv — avvalgidek
+    expect(resolveMethod(prof({ level: 'beginner', goal: 'muscle', equipment: home }))).toBe('linear');
+    expect(resolveMethod(prof({ level: 'beginner', goal: 'muscle', equipment: [], method: 'linear' }))).toBe('linear');
+    expect(resolveMethod({ level: 'beginner', goal: 'muscle', daysPerWeek: 3 })).toBe('linear');
+    // dastur: 3×5 sxemasi yo'q, jihoz talab qiladigan mashq yo'q, turnik bo'lmasa tortilish ham yo'q
+    const prog = generateProgram(prof({ level: 'beginner', goal: 'muscle', daysPerWeek: 3, sessionMin: 30, equipment: [] }));
+    expect(prog.method).toBe('hypertrophy');
+    const exs = prog.days.flatMap((d) => d.exercises);
+    expect(exs.some((e) => e.scheme === 'linear')).toBe(false);
+    expect(exs.every((e) => EXERCISE_MAP[e.exerciseId].equipment.length === 0)).toBe(true);
+    const bar = generateProgram(prof({ level: 'beginner', goal: 'muscle', daysPerWeek: 3, sessionMin: 30, equipment: ['pullupBar'] }));
+    expect(bar.method).toBe('hypertrophy');
+    expect(bar.days.flatMap((d) => d.exercises).every((e) => EXERCISE_MAP[e.exerciseId].equipment.every((q) => q === 'pullupBar'))).toBe(true);
+  });
   it('A/B navbati haftadan haftaga almashadi: A-B-A, keyin B-A-B', () => {
     const prog = generateProgram(prof({ level: 'beginner', goal: 'strength', daysPerWeek: 3, trainingDays: [0, 2, 4] }));
     const mains = (w: number) =>

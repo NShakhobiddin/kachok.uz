@@ -3,17 +3,29 @@
 // - Kuch bloki: blok periodizatsiya (Issurin) — to'plash → kuchaytirish, %1RM bo'yicha
 // - Chiziqli progressiya: Rippetoe & Baker "Practical Programming" — har mashg'ulot +vazn
 // - Powerbuilding: og'ir (4–6 takror) va hajmli (8–15) kunlar (PHUL uslubi)
-import type { Level, Method, MuscleGroup, Profile } from '../types';
+import type { EquipmentId, Level, Method, MuscleGroup, Profile } from '../types';
 
 export type ConcreteMethod = Exclude<Method, 'auto'>;
 
 /**
+ * Og'irlikni bosqichma-bosqich qo'shsa bo'ladigan jihozlar: chiziqli progressiyaning asosiy mashqlari (3×5, +kg) faqat shular bilan
+ * ishlaydi. Girya (sakrab o'zgaradi), lentalar, turnik, brusya va boshqalar — o'z vazni/lenta mashqlari, ular takror bilan o'sadi.
+ */
+const LOADABLE: EquipmentId[] = ['barbell', 'dumbbells', 'ezBar', 'trapBar', 'landmine', 'smith', 'cable', 'latPulldown', 'seatedRow', 'tbar', 'legPress', 'hackSquat', 'chestPress', 'shoulderPress'];
+/** jihozlar orasida og'irlik qo'shib boriladigani bormi */
+export const canAddLoad = (equipment: EquipmentId[]) => equipment.some((e) => LOADABLE.includes(e));
+
+/**
  * Avtomatik tanlov. Boshlovchi kuch yoki massa maqsadida — chiziqli progressiya: asosiy mashqlarda har mashg'ulot
  * aniq +kg (boshlovchi har 48–72 soatda moslashadi, "85×8 → 85×9" kabi sekin takror progressiyasi shart emas).
+ * Og'irlik qo'shiladigan jihoz bo'lmasa (uyda, jihozsiz yoki faqat turnik) +kg va %1RM mumkin emas — har qanday maqsadda
+ * gipertrofiya: takror bilan o'sish (keyin qiyinroq variant).
  * Ozish, shakl va sog'liq maqsadida boshlovchi ham gipertrofiya (8–12 takror, 2–3 zaxira) uslubida qoladi.
  */
-export function resolveMethod(p: Pick<Profile, 'method' | 'goal' | 'level' | 'daysPerWeek'>): ConcreteMethod {
+export function resolveMethod(p: Pick<Profile, 'method' | 'goal' | 'level' | 'daysPerWeek'> & { equipment?: EquipmentId[] }): ConcreteMethod {
   if (p.method && p.method !== 'auto') return p.method === 'powerbuilding' && p.daysPerWeek < 4 ? 'hypertrophy' : p.method;
+  // %1RM yoki +kg rejasi og'irliksiz ishlamaydi (eski profil — jihoz berilmagan — avvalgidek)
+  if (p.equipment && !canAddLoad(p.equipment)) return 'hypertrophy';
   if (p.level === 'beginner' && (p.goal === 'strength' || p.goal === 'muscle')) return 'linear';
   if (p.goal === 'strength') return 'strength';
   return 'hypertrophy';

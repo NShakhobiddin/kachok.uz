@@ -4,10 +4,12 @@ import { equipmentImg } from '../data/equipmentImages';
 import type { EquipmentId } from '../types';
 import { Icon } from './ui/Icon';
 
-export function EquipmentGrid({ value, onChange }: { value: EquipmentId[]; onChange: (v: EquipmentId[]) => void }) {
+/** ids — faqat shu jihozlar, shu tartibda (masalan, «Uyda nima bor?»); berilmasa — hammasi */
+export function EquipmentGrid({ value, onChange, ids }: { value: EquipmentId[]; onChange: (v: EquipmentId[]) => void; ids?: EquipmentId[] }) {
+  const list = ids ? ids.flatMap((id) => EQUIPMENT.filter((e) => e.id === id)) : EQUIPMENT;
   return (
     <div className="eq-grid">
-      {EQUIPMENT.map((e) => {
+      {list.map((e) => {
         const on = value.includes(e.id);
         const src = equipmentImg(e.id);
         return (

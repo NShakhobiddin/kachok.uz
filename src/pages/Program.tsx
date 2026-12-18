@@ -500,7 +500,7 @@ function MethodSheet({ open, onClose, profile, current }: { open: boolean; onClo
             <b>Avtomatik</b>
             <span className="tiny muted">tavsiya</span>
           </span>
-          <span className="small muted">Maqsad va tajribangizga qarab: hozir — {METHOD_INFO[auto].name}</span>
+          <span className="small muted">Maqsad, tajriba va jihozga qarab: hozir — {METHOD_INFO[auto].name}</span>
         </button>
         {METHOD_ORDER.map((m) => {
           const info = METHOD_INFO[m];
