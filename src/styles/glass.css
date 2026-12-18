@@ -27,7 +27,7 @@
   --glass-bar: rgb(11 11 12 / 0.7);
 }
 
-:is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+:is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass) {
   background: var(--glass-sheen), var(--glass-fill);
   border-color: transparent;
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -39,11 +39,11 @@
     box-shadow 0.15s;
 }
 /* bosilganda oyna biroz yorishadi va «botadi» (Glisse: glass-active) */
-:is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass):active {
+:is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass):active {
   background: var(--glass-sheen), var(--glass-fill-on);
   transform: scale(0.95);
 }
-.wo2-head .icon-btn,
+.wo4-head .icon-btn,
 .dv-cb,
 .sheet-close {
   color: var(--text);
@@ -54,7 +54,7 @@
 }
 
 /* Pastki menyu: kattaroq oyna — ostidan aylanayotgan kontent xira ko'rinadi.
-   Umumiy :is(...) ro'yxatida emas: uning aniqligi (.wo2-head .icon-btn — 0,2,0) bu yerdagi to'q fonni bosib ketardi. */
+   Umumiy :is(...) ro'yxatida emas: uning aniqligi (.wo4-head .icon-btn — 0,2,0) bu yerdagi to'q fonni bosib ketardi. */
 .tabbar {
   --glass-blur: 16px;
   background: var(--glass-sheen), rgb(28 28 31 / 0.68);
@@ -88,7 +88,7 @@
 }
 
 /* Sarlavhalar: kontent ostidan o'tganda xira oyna bo'lib ko'rinadi */
-.wo2-head,
+.wo4-head,
 .dv-top.on {
   background: var(--glass-bar);
   -webkit-backdrop-filter: blur(14px) saturate(1.6);
@@ -112,14 +112,14 @@
 
 /* Oyna effekti ishlamaydigan brauzer yoki «shaffoflikni kamaytirish» yoqilgan — to'q, qattiq yuza */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+  :is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass) {
     background: var(--surface-2);
   }
   .tabbar,
   .sheet {
     background: var(--surface);
   }
-  .wo2-head,
+  .wo4-head,
   .dv-top.on {
     background: var(--bg);
   }
@@ -131,7 +131,7 @@ html.lite *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-html.lite :is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+html.lite :is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass) {
   background: var(--glass-sheen), var(--surface-2);
 }
 html.lite .tabbar {
@@ -140,12 +140,12 @@ html.lite .tabbar {
 html.lite .sheet {
   background: var(--glass-sheen), var(--surface);
 }
-html.lite .wo2-head,
+html.lite .wo4-head,
 html.lite .dv-top.on {
   background: var(--bg);
 }
 @media (prefers-reduced-transparency: reduce) {
-  :is(.wo2-head .icon-btn, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo2-chips > button, .glass) {
+  :is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass) {
     background: var(--surface-2);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -156,7 +156,7 @@ html.lite .dv-top.on {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .wo2-head,
+  .wo4-head,
   .dv-top.on {
     background: var(--bg);
     -webkit-backdrop-filter: none;

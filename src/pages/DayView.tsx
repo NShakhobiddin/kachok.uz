@@ -17,6 +17,7 @@ import { planTotals } from '../engine/today';
 import { logVolume } from '../engine/stats';
 import { DAYS, fmtDate, isoDate, startOfWeek } from '../lib/date';
 import { plainTitle } from '../lib/plainTitle';
+import { bookends } from '../lib/bookends';
 import { useBack } from '../lib/useBack';
 import { useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
@@ -49,20 +50,8 @@ const musText = (ex: Exercise) => {
   return xs.map((x, i) => (i ? x.toLowerCase() : x)).join(', ');
 };
 const LEVEL: Record<string, string> = { beginner: 'Boshlovchi', intermediate: 'O‘rta', advanced: 'Tajribali' };
-const LEGS: MuscleId[] = ['quads', 'glutes', 'hamstrings', 'adductors', 'calves'];
 /** 4 820 — minglar bo'sh joy bilan */
 const thousands = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-
-/** Isinish va cho'zilish: oyoq kuni bo'lsa — tos va son orqasi, aks holda — umurtqa va yelka */
-function bookends(exIds: string[]) {
-  const legs = exIds.some((id) => EXERCISE_MAP[id]?.primary.some((m) => LEGS.includes(m)));
-  const pick = (ids: string[]) => ids.map((id) => EXERCISE_MAP[id]).filter(Boolean) as Exercise[];
-  const warm = pick(['cat-cow', legs ? 'down-dog' : 'thread-needle']);
-  const cool = pick(legs ? ['hip-flexor-stretch', 'childs-pose'] : ['childs-pose', 'supine-twist']);
-  const sec = (ex: Exercise) => (ex.hold ?? 30) * (ex.perSide ? 2 : 1);
-  const min = (xs: Exercise[]) => Math.max(2, Math.round((xs.reduce((a, ex) => a + sec(ex), 0) + xs.length * 30) / 60));
-  return { warm, cool, warmMin: min(warm), coolMin: min(cool) };
-}
 
 /** Qator: rasm, nom, «3 set · 60 kg · Son, dumba»; bosilsa — mashq sahifasi */
 function Row({ ex, sub, children }: { ex: Exercise; sub: string; children?: React.ReactNode }) {
