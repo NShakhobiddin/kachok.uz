@@ -771,13 +771,37 @@ describe('Audit 5: faqat girya — gantel mashqlarida mavjud girya vazni', () =>
 describe('Jihozsiz: tanlangan vaqtga sig‘ish va boshlovchiga oson mashq', () => {
   const ids = (prog: Program) => prog.days.flatMap((d) => d.exercises.map((e) => e.exerciseId));
 
-  it('30 daqiqa tanlansa, jihozsiz va faqat turnikli dasturda boshlovchiga har kun 33 daqiqadan oshmaydi (o‘rta — 35)', () => {
+  it('30 daqiqa tanlansa, jihozsiz va faqat turnikli dasturda har kun 33 daqiqadan oshmaydi', () => {
     for (const equipment of [[], ['pullupBar']] as Profile['equipment'][])
       for (const o of [{ goal: 'muscle' as Goal }, { goal: 'fatLoss' as Goal, sex: 'female' as const }, { level: 'intermediate' as Level }]) {
         const prog = generateProgram(prof({ level: 'beginner', daysPerWeek: 3, sessionMin: 30, equipment, ...o }));
-        // o'rta darajada 4 ta asosiy/ikkinchi darajali mashq 2 setdan qolsa, mashqni olib tashlamaymiz — 1–2 daqiqa ortiq bo'lishi mumkin
-        for (const d of prog.days) expect(estimateMinutes(d.exercises), `${equipment.join('+') || 'jihozsiz'} ${JSON.stringify(o)} ${d.title}`).toBeLessThanOrEqual(o.level === 'intermediate' ? 35 : 33);
+        for (const d of prog.days) expect(estimateMinutes(d.exercises), `${equipment.join('+') || 'jihozsiz'} ${JSON.stringify(o)} ${d.title}`).toBeLessThanOrEqual(33);
       }
+  });
+
+  it('30 daqiqa tanlansa, zal va uy jihozlarida har uslubda har kun 33 daqiqadan oshmaydi', () => {
+    for (const preset of EQUIPMENT_PRESETS.filter((x) => ['full', 'basic', 'home'].includes(x.id)))
+      for (const method of ['auto', 'hypertrophy', 'strength', 'linear', 'powerbuilding'] as Method[])
+        for (const level of ['beginner', 'intermediate', 'advanced'] as Level[])
+          for (const goal of ['muscle', 'strength', 'fatLoss'] as Goal[])
+            for (const daysPerWeek of [3, 4]) {
+              const prog = generateProgram(prof({ level, goal, method, daysPerWeek, trainingDays: DEFAULT_DAYS[daysPerWeek], sessionMin: 30, equipment: preset.items }));
+              for (const d of prog.days) expect(estimateMinutes(d.exercises), `${preset.id} ${method} ${level} ${goal} ${daysPerWeek} ${d.title}`).toBeLessThanOrEqual(33);
+            }
+  });
+
+  it('30 daqiqaga sig‘dirishda dam qisqaradi, lekin og‘ir setlarda (≤6 takror, kuch sxemasi) 2,5 daqiqadan kam bo‘lmaydi', () => {
+    const basic = EQUIPMENT_PRESETS.find((x) => x.id === 'basic')!.items;
+    // ilgari 36 daqiqa chiqqan kun: chiziqli «Kuch B» — 3 ta og'ir mashq qoladi, dam 2,5 daqiqa
+    const lin = generateProgram(prof({ level: 'beginner', goal: 'muscle', method: 'linear', daysPerWeek: 3, sessionMin: 30, equipment: basic }));
+    for (const d of lin.days) {
+      expect(d.exercises.length, d.title).toBeGreaterThanOrEqual(3);
+      for (const e of d.exercises) if (e.scheme || e.repMax <= 6) expect(e.restSec, `${d.title} ${e.exerciseId}`).toBeGreaterThanOrEqual(150);
+    }
+    // mushak va shakl: 4 ta mashq sig'sa — yakkalovchida 90 soniya, qolganlarida kamida 2 daqiqa
+    const hyp = generateProgram(prof({ level: 'beginner', goal: 'muscle', method: 'hypertrophy', daysPerWeek: 3, sessionMin: 30, equipment: basic }));
+    for (const d of hyp.days)
+      for (const e of d.exercises) expect(e.restSec, `${d.title} ${e.exerciseId}`).toBeGreaterThanOrEqual(EXERCISE_MAP[e.exerciseId].mechanics === 'compound' ? 120 : 90);
   });
 
   it('jihozsiz boshlovchiga nordik bukilish (3-daraja) berilmaydi, o‘rta darajaga qoladi', () => {

@@ -671,7 +671,31 @@ function fitToTime(list: Built[], minutes: number) {
     if (sch >= 0) list[sch].pe.sets--;
     else break;
   }
-  // 6) qisqa mashg'ulot (30 daqiqa) hamon sig'masa — ikkinchi darajali/yordamchi mashqlar olib tashlanadi (kamida 2 mashq),
+  // 6) qisqa mashg'ulot (30 daqiqa) hamon sig'masa — avval dam qisqaradi: yordamchi mashqlarda 90 soniyagacha, qolganlarida
+  //    2 daqiqagacha (90 soniyadan uzun dam mushak o'sishiga sezilarli qo'shimcha bermaydi — Singer 2024, doi 10.3389/fspor.2024.1429789).
+  //    Yordamchi — yordamchi roldagi yoki yakkalovchi mashq. Og'ir setlar (kuch sxemasi yoki ≤6 takror) 2,5 daqiqadan qisqarmaydi —
+  //    kuch uchun uzunroq dam kerak (Schoenfeld 2016). Shunda ham sig'masa — ikkinchi darajali/yordamchi mashq olib tashlanadi
+  //    (kamida 3 qoladi). Taxminiy vaqt rejadan 3 daqiqadan oshmasin; oxiridan boshlanadi — asosiy mashqlar damni oxirgi navbatda yo'qotadi
+  const heavy = (b: Built) => !!b.pe.scheme || b.pe.repMax <= 6;
+  const light = (b: Built) => !heavy(b) && (b.role === 'accessory' || EX_BY_ID[b.pe.exerciseId]?.mechanics !== 'compound');
+  const shortenRest = () => {
+    for (let i = list.length - 1; i >= 0 && est() > minutes + 3; i--) if (light(list[i]) && list[i].pe.restSec > 90) list[i].pe.restSec = 90;
+    for (let i = list.length - 1; i >= 0 && est() > minutes + 3; i--) {
+      const cap = heavy(list[i]) ? 150 : 120;
+      if (list[i].pe.restSec > cap) list[i].pe.restSec = cap;
+    }
+  };
+  const restBefore = new Map(list.map((b) => [b, b.pe.restSec] as const));
+  shortenRest();
+  while (est() > minutes + 3 && list.length > 3) {
+    const i = lastIndex((b) => b.role !== 'main' && !b.keep);
+    if (i < 0) break;
+    removeAt(i);
+    // mashq olib tashlandi — dam asl holiga qaytadi va faqat kerakligicha qisqaradi
+    for (const b of list) b.pe.restSec = restBefore.get(b) ?? b.pe.restSec;
+    shortenRest();
+  }
+  // 7) oxirgi chora — ikkinchi darajali/yordamchi mashqlar olib tashlanadi (kamida 2 mashq),
   //    keyin uzun dam 2 daqiqagacha qisqaradi: taxminiy vaqt rejadan 10 daqiqadan oshmasin
   //    (o'z taqsimotida guruhning yagona mashqi — eng oxirida: avval dam qisqaradi)
   while (est() > minutes + 10 && list.length > 2) {
