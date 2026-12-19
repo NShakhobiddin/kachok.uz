@@ -100,7 +100,6 @@ const START_RATIO: Record<string, [number, number]> = {
   'leg-extension': [0.3, 0.22],
   'leg-curl': [0.25, 0.18],
   'hip-thrust': [0.6, 0.5],
-  'calf-raise': [0.1, 0.07],
   'bench-press': [0.45, 0.25],
   'db-bench': [0.15, 0.08],
   'machine-chest-press': [0.4, 0.22],
@@ -368,9 +367,8 @@ function suggestLinear(ex: Exercise, pe: PlannedExercise, hist: History, ctx: Su
 
 export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], ctx: SuggestCtx): Suggestion {
   const bar = ctx.barKg;
-  // jihozsiz og'irlashtiriladigan mashq (boldir ko'tarish) gantelsiz — tana vazni bilan; boshqa gantel mashqlari giryada
-  const freeWeight0 = ex0.equipment.length === 0 && !ex0.equipmentAny?.length && ex0.loadType === 'dumbbell';
-  const ex = freeWeight0 ? ex0 : loadExercise(ex0, ctx.equipment);
+  // gantel mashqi gantelsiz, lekin giryasi bor profilda — giryada (jihozi bo'sh mashq o'z vazni bilan: boldir ko'tarish ham)
+  const ex = loadExercise(ex0, ctx.equipment);
   const hist = baselineHistory(ex.id, logs, ctx);
   let sets = Math.max(1, pe.sets + (ctx.setDelta ?? 0));
   let rir = ctx.rir ?? pe.rir;
@@ -378,15 +376,11 @@ export function suggest(ex0: Exercise, pe: PlannedExercise, logs: WorkoutLog[], 
   const last = hist[0];
   if (last) out.last = { date: last.date, sets: last.sets.map((s) => ({ kg: s.kg, reps: s.reps, rir: s.rir })) };
 
-  // jihozsiz bajariladigan, gantel bilan og'irlashtiriladigan mashq (boldir ko'tarish): gantel bo'lmasa
-  // yoki o'tgan safar yuksiz bajarilgan bo'lsa — tana vazni bilan takror progressiyasi
-  const freeWeight = ex.equipment.length === 0 && !ex.equipmentAny?.length && ex.loadType === 'dumbbell';
-  const unloaded = freeWeight && ((!!ctx.equipment && !ctx.equipment.includes('dumbbells')) || (!!last && last.sets.every((s) => !s.kg)));
   // tortilish, brusya kabi mashqlar: qo'shimcha yuk (kamar bilan) faqat foydalanuvchi o'zi yozgan bo'lsa hisoblanadi —
   // aks holda takror progressiyasi (aks holda "+2.5 kg" tavsiyasi yuksiz setga ham yozilib qolardi)
   const noAdded = !last || last.sets.every((s) => !s.kg);
   // yordamchi trenajyorda vazn — yordam: progressiya takror bilan, keyin yordam kamaytiriladi
-  const bodyweight = (ex.loadType === 'bodyweight' && (ex.increment === 0 || noAdded)) || unloaded || !!ex.assisted;
+  const bodyweight = (ex.loadType === 'bodyweight' && (ex.increment === 0 || noAdded)) || !!ex.assisted;
   // uzoq kardioda soniya emas, daqiqa (600–1800 soniya emas — 10–30 daqiqa); berpi kabi qisqa kardio — soniya
   const mins = inMinutes(ex);
   const q = (n: number) => (mins ? `${Math.round(n / 60)}` : `${n}`);

@@ -150,8 +150,15 @@ describe('Katalog dasturni o‘zgartirmaydi', () => {
     const { candidates, alternatives } = await import('../../engine/program');
     const { EQUIPMENT } = await import('../catalog');
     const kat = await import('../katalog');
+    const { MEDIA_OF } = await import('../repdb');
     expect(kat.CATALOG_ON).toBe(true);
-    expect(ex.EXERCISES.length).toBe(ex.CORE_EXERCISES.length + kat.CATALOG.filter((e) => e.kind !== 'stretch').length);
+    // asosiy mashqqa video bergan katalog mashqi (pol boldir ko‘tarish) ro‘yxatda takrorlanmaydi
+    const twins = new Set(Object.values(MEDIA_OF));
+    expect(ex.EXERCISES.length).toBe(ex.CORE_EXERCISES.length + kat.CATALOG.filter((e) => e.kind !== 'stretch' && !twins.has(e.id)).length);
+    for (const id of twins) {
+      expect(ex.EXERCISES.some((e) => e.id === id), id).toBe(false);
+      expect(ex.EXERCISE_MAP[id], id).toBeDefined();
+    }
     const p = { equipment: EQUIPMENT.map((e) => e.id), injuries: [], healthFlags: [] } as unknown as Parameters<typeof candidates>[1];
     const patterns = [...new Set(ex.EXERCISES.map((e) => e.pattern))];
     for (const pat of patterns) for (const c of candidates(pat, p)) expect(c.lib, `${pat}: ${c.id}`).toBeUndefined();

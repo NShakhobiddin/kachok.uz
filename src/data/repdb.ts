@@ -36,10 +36,14 @@ export interface RepMotion {
 
 const BASE: string = import.meta.env.VITE_MEDIA_URL ?? '';
 
+/** mashq boshqa mashqning videosini ko‘rsatadi: «Boldir ko‘tarish» — pol varianti (avval trenajyor videosi edi, matn esa polda) */
+export const MEDIA_OF: Readonly<Record<string, string>> = { 'calf-raise': 'bodyweight-calf-raise' };
+
 /** mashq videosi: ayol foydalanuvchiga — ayol personaj, qolganlarga — erkak */
 export function repdbMotion(id: string, sex: Sex | null | undefined, base: string = BASE): RepMotion | null {
   // asosiy mashqlardan videosi borlari va RepDB katalogining hammasi (docs/mashqlar-katalogi-tz.md)
   if (!base || !(REPDB_IDS.has(id) || CATALOG_IDS.has(id))) return null;
   const s = sex === 'female' ? 'f' : 'm';
-  return { mp4: `${base}v/${s}/${id}.mp4`, poster: `${base}p/${s}/${id}.webp` };
+  const file = MEDIA_OF[id] ?? id;
+  return { mp4: `${base}v/${s}/${file}.mp4`, poster: `${base}p/${s}/${file}.webp` };
 }

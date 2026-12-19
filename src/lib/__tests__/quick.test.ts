@@ -83,4 +83,13 @@ describe('quickPick', () => {
       expect(p.items.every((x) => x.ex.equipment.length === 0 && !x.ex.equipmentAny), focus).toBe(true);
     }
   });
+  it('«Oyoq» guruhida birinchi — o‘tirish yoki hamla, boldir ko‘tarish emas (ChatGPT A3)', () => {
+    for (const equipment of [[], ['pullupBar'], GYM] as EquipmentId[][])
+      for (const focus of ['full', 'lower'] as const)
+        for (const minutes of [15, 30])
+          for (const sex of ['male', 'female'] as const) {
+            const leg = quickPick({ focus, minutes, equipment, sex }).items.find((x) => x.group === 'Oyoq');
+            expect(leg?.ex.pattern, `${equipment.length} ${focus} ${minutes} ${sex}`).not.toBe('calf');
+          }
+  });
 });

@@ -7,6 +7,7 @@ import { HOME_EXERCISES } from './exercisesHome';
 import { MACHINE_EXERCISES } from './exercisesMachines';
 import { STRETCHES } from './stretches';
 import { CATALOG, CATALOG_ON } from './katalog';
+import { MEDIA_OF } from './repdb';
 
 
 const BASE: Exercise[] = [
@@ -731,9 +732,11 @@ const BASE: Exercise[] = [
     anim: A.gluteBridge(),
   },
   {
+    // pol varianti: jihozsiz profilga ham beriladi, shuning uchun yuk — o'z vazni; gantel ixtiyoriy (+kg qo'shimcha),
+    // video — RepDB «bodyweight calf raise» (repdb.ts MEDIA_OF). Zina va trenajyor variantlari — katalogda alohida
     id: 'calf-raise',
     name: 'Boldir ko‘tarish',
-    en: 'Standing Calf Raise',
+    en: 'Calf Raise',
     pattern: 'calf',
     mechanics: 'isolation',
     primary: ['calves'],
@@ -741,18 +744,18 @@ const BASE: Exercise[] = [
     equipment: [],
     level: 1,
     score: 6,
-    loadType: 'dumbbell',
+    loadType: 'bodyweight',
     increment: 2,
-    setup: ["Platforma yoki disk chetida panjalaringiz bilan turing (tovonlar havoda).", "Ko‘proq yuk uchun gantel ushlang."],
-    steps: ['Tovonlarni pastga tushirib boldirni cho‘zing.', "Panjalarda iloji boricha baland ko‘tariling.", 'Tepada 1–2 soniya ushlang.'],
-    cues: ['Pastda 1 soniya pauza — prujina effektini yo‘qotadi', "Tizzalar to‘g‘ri"],
+    setup: ['Tekis polda tik turing, oyoqlar tos kengligida.', 'Muvozanat uchun barmoq uchlari bilan devor yoki stulga tegib turing.'],
+    steps: ['Panjalarda iloji boricha baland ko‘tariling.', 'Tepada 1–2 soniya ushlang.', 'Tovonlarni polga sekin tushiring.'],
+    cues: ['Pastda 1 soniya pauza — prujina effektini yo‘qotadi', 'Tizzalar to‘g‘ri', 'Osonlashsa — zina chetida (tovon pastga tushadi), bir oyoqda yoki qo‘lda gantel bilan'],
     breathing: BREATH_PRESS,
     mistakes: [{ title: 'Tez «sakrash»', why: "Ishning bir qismini Axill payining elastikligi oladi — boldir mushagi kamroq ishlaydi.", fix: 'Sekin, pauzalar bilan.', demo: { rom: 0.5 } }],
     benefits: [
       { id: 'balance', text: "Boldir kuchi yurish va muvozanat uchun muhim." },
       { id: 'heart', text: "Boldir «ikkinchi yurak» — oyoqdan qonni yuqoriga qaytaradi." },
     ],
-    anim: A.calfRaise(),
+    anim: A.calfRaise('none'),
   },
 
   /* ===================== KO‘KRAK ===================== */
@@ -1845,7 +1848,10 @@ export const CORE_EXERCISES: Exercise[] = [...BASE, ...HOME_EXERCISES, ...MACHIN
 
 /** kuch mashqlari: dastur, mashg'ulot va statistika shu ro'yxatdan. RepDB katalogi (lib) — videolar ulangan bo‘lsa qo‘shiladi;
  *  dastur tuzish va «Tez mashg‘ulot» katalogni avtomatik tanlamaydi (engine/program.ts candidates, lib/quick.ts) */
-export const EXERCISES: Exercise[] = [...CORE_EXERCISES, ...(CATALOG_ON ? CATALOG.filter((e) => e.kind !== 'stretch') : [])];
+// katalog mashqi asosiy mashqqa videosini bergan bo‘lsa (repdb.ts MEDIA_OF: «Polda boldir ko‘tarish» → «Boldir ko‘tarish») — ro‘yxatlarda
+// takror ko‘rinmaydi (bir xil video, bir xil sharoit); tarix va eski havolalar uchun EXERCISE_MAP da qoladi
+const MEDIA_TWINS: ReadonlySet<string> = new Set(Object.values(MEDIA_OF));
+export const EXERCISES: Exercise[] = [...CORE_EXERCISES, ...(CATALOG_ON ? CATALOG.filter((e) => e.kind !== 'stretch' && !MEDIA_TWINS.has(e.id)) : [])];
 
 export { STRETCHES };
 /** kutubxonadagi cho‘zilishlar: asosiylari va katalogdagilari */

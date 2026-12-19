@@ -114,7 +114,8 @@ export function quickPick(o: { focus: Focus; minutes: number; equipment: Equipme
       slot,
       base
         .filter((ex) => slotOf(ex, o.focus) === slot)
-        .sort((a, b) => b.score - a.score || a.level - b.level)
+        // «Oyoq» guruhida boldir mashqlari oxirida: aks holda jihozsiz profilda yagona oyoq mashqi boldir ko‘tarish bo‘lardi (o‘tirish, hamla emas)
+        .sort((a, b) => Number(a.pattern === 'calf') - Number(b.pattern === 'calf') || b.score - a.score || a.level - b.level)
         .slice(0, POOL),
     ]),
   );

@@ -339,7 +339,7 @@ describe('Progressiya: ishchi vazn, yaxlitlash, jihoz', () => {
     );
     expect(s2.kg).toBe(20);
   });
-  it('boldir ko‘tarish: gantel bo‘lmasa — tana vazni bilan takror progressiyasi', () => {
+  it('boldir ko‘tarish (pol varianti): o‘z vazni bilan takror progressiyasi, gantel — ixtiyoriy qo‘shimcha', () => {
     const calf = EXERCISE_MAP['calf-raise'];
     const cpe: PlannedExercise = { exerciseId: 'calf-raise', sets: 3, repMin: 10, repMax: 15, rir: 1, restSec: 75 };
     const first = suggest(calf, cpe, [], { ...ctx, equipment: EQUIPMENT_PRESETS.find((p) => p.id === 'bodyweight')!.items });
@@ -360,8 +360,21 @@ describe('Progressiya: ishchi vazn, yaxlitlash, jihoz', () => {
     );
     expect(next.kg).toBeNull();
     expect(next.reps).toBe(13);
-    // gantel bor bo'lsa — vazn bilan
-    expect(suggest(calf, cpe, [], { ...ctx, equipment: ['dumbbells'] }).kg).toBeGreaterThan(0);
+    // gantel bo'lsa ham birinchi safar — o'z vazni (taxminiy gantel og'irligi berilmaydi)
+    const gym = suggest(calf, cpe, [], { ...ctx, equipment: ['dumbbells'] });
+    expect(gym.kg).toBeNull();
+    expect(gym.kind).toBe('bodyweight');
+    // o'zi gantel qo'shib yozgan bo'lsa — vazn bilan progressiya davom etadi (eski tarix ham shunday)
+    const loaded = suggest(calf, cpe, [wlog('b', '2026-10-20', 'calf-raise', [1, 2, 3].map(() => ({ kg: 10, reps: 15 })))], { ...ctx, equipment: ['dumbbells'] });
+    expect(loaded.kg).toBeGreaterThanOrEqual(10);
+  });
+  it('jihozi bo‘sh mashq — yuki o‘z vazni (ChatGPT A3: boldir ko‘tarish «gantel» deb belgilangan edi)', () => {
+    const bad = Object.values(EXERCISE_MAP).filter((e) => e.kind !== 'stretch' && !e.equipment.length && !e.equipmentAny?.length && e.loadType !== 'bodyweight');
+    expect(bad.map((e) => `${e.id}:${e.loadType}`)).toEqual([]);
+    const calf = EXERCISE_MAP['calf-raise'];
+    // matn va jihoz bir xil sharoitda: polda, platforma yoki gantel majburiy emas
+    expect(calf.setup.join(' ')).toMatch(/polda/i);
+    expect(calf.setup.join(' ')).not.toMatch(/platforma|disk|gantel/i);
   });
   it('vaqtli mashq (planka): matnda takror emas, soniya', () => {
     const plank = EXERCISE_MAP['plank'];
