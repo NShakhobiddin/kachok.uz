@@ -81,6 +81,9 @@ const P = {
   level: 'M6 18l0-3M10 18l0-6M14 18l0-9M18 18l0-12',
   stretch: 'M16 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0M5 20l5-.5l1-2M18 20v-5h-5.5l2.5-6.5l-5.5 1l1.5 2',
   stairs: 'M22 5h-5v5h-5v5h-5v5h-5',
+  // zina pastga — yengilroq variant, tepaga — qiyinrog'iga qaytish
+  stepDown: 'M3 6h4v4h4v4h4v4h5',
+  stepUp: 'M3 18h4v-4h4v-4h4v-4h5',
 } satisfies Record<string, string>;
 
 export type IconName = keyof typeof P;

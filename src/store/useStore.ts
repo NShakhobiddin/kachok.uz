@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { exById } from '../data/exercises';
-import { estimateMinutes, generateProgram, manualPlanned, suggestExtra, swapPlanned, weeklyVolume } from '../engine/program';
+import { easedPlanOf, easeProgram, estimateMinutes, generateProgram, manualPlanned, suggestExtra, swapPlanned, uneaseProgram, weeklyVolume } from '../engine/program';
 import { mesoPerWeek, mesoState, setChange, type MuscleFeedback } from '../engine/meso';
 import { clampKcalAdjust } from '../engine/nutrition';
 import { detectPRs } from '../engine/stats';
@@ -43,6 +43,8 @@ export interface ActiveWorkout {
   /** mashg'ulot paytidagi almashtirishlar va qo'shimchalar */
   swaps?: { from: string; to: string }[];
   added?: string[];
+  /** «Hozir necha marta qila olasiz?» javoblari (mashq id → javob va asl repMin) — savol qayta chiqmaydi, javobni o'zgartirsa reja tiklanadi */
+  asked?: Record<string, { ans: 'some' | 'many'; repMin: number }>;
   /** oxirgi bajarilgan set vaqti (unutilgan mashg'ulot davomiyligi uchun) */
   lastSetAt?: number;
 }
@@ -73,7 +75,9 @@ export function workoutEdits(a: ActiveWorkout, program: Program | null): Workout
   const has = (id: string) => day.exercises.some((p) => p.exerciseId === id);
   // kamida bitta set bajarilgan mashqlar — tasodifan qo'shilgan/almashtirilgan, lekin bajarilmagan mashq dasturga yozilmaydi
   const done = new Set(a.log.exercises.filter((e) => e.sets.some((s) => s.done)).map((e) => e.exerciseId));
-  const swaps = [...map].filter(([from, to]) => from !== to && has(from) && !has(to) && done.has(to)).map(([from, to]) => ({ from, to }));
+  // yengilroq variant: «Keyingi mashg'ulotlarda ham» yoqilgan bo'lsa dastur o'sha paytda o'zgargan, o'chirilgan bo'lsa — faqat bugun
+  const eased = new Set(a.plan.filter((p) => p.easedFrom).map((p) => p.exerciseId));
+  const swaps = [...map].filter(([from, to]) => from !== to && has(from) && !has(to) && done.has(to) && !eased.has(to)).map(([from, to]) => ({ from, to }));
   const added = a.plan.filter((p) => addedIds.has(p.exerciseId) && done.has(p.exerciseId) && !has(p.exerciseId) && !swaps.some((s) => s.to === p.exerciseId));
   const uniqAdded = [...new Map(added.map((p) => [p.exerciseId, p])).values()];
   return swaps.length || uniqAdded.length ? { swaps, added: uniqAdded } : null;
@@ -225,6 +229,12 @@ interface State {
   /** vazn/takror yozilgan, lekin ✓ bosilmagan setlarni bajarilgan deb belgilash; nechtasi belgilandi */
   markFilledDone: () => number;
   swapActive: (exIdx: number, newId: string) => void;
+  /** «Hozircha qila olmayman»: yengilroq variantga almashtirish; everywhere — dasturdagi shu (va shunga o'xshash) mashqlar ham */
+  easeActive: (exIdx: number, toId: string, everywhere: boolean) => void;
+  /** asl mashqqa qaytish (dasturda ham) */
+  uneaseActive: (exIdx: number) => void;
+  /** «Hozir necha marta qila olasiz?»: 'some' (1–5) — bugungi maqsad rejadagining yarmi (6 → 3 marta), 'many' — reja o'zgarmaydi */
+  answerAbility: (exIdx: number, ans: 'some' | 'many') => void;
   /** mashg'ulot paytida bo'g'imda og'riq — tarixga yoziladi, keyingi safar ogohlantirish chiqadi */
   markPain: (exerciseId: string) => void;
   addActiveExercise: (exId: string) => void;
@@ -623,6 +633,54 @@ export const useStore = create<State>()(
         const plan = [...a.plan];
         plan.splice(exIdx + 1, 0, { ...swapPlanned(pe, newEx, get().profile), sets: Math.max(1, left) });
         set({ active: { ...a, plan, swaps, index: exIdx + 1, log: { ...a.log, exercises } } });
+      },
+      easeActive: (exIdx, toId, everywhere) => {
+        const a0 = get().active;
+        const cur = a0?.log.exercises[exIdx];
+        const toEx = exById(toId);
+        if (!a0 || !cur || !toEx || cur.exerciseId === toId) return;
+        const pe0 = a0.plan[exIdx];
+        const origin = pe0?.easedFrom ?? cur.exerciseId;
+        // asl reja: «1–5» javobi bugungi maqsadni pasaytirgan bo'lsa — rejadagisi
+        const asked = a0.asked?.[cur.exerciseId];
+        const easedPlan = pe0 && (pe0.easedPlan ?? { ...easedPlanOf(pe0), ...(asked ? { repMin: asked.repMin } : {}) });
+        const at = cur.sets.some((s) => s.done) ? exIdx + 1 : exIdx;
+        get().swapActive(exIdx, toId);
+        const a = get().active;
+        if (!a) return;
+        set({ active: { ...a, plan: a.plan.map((p, i) => (i === at ? { ...p, easedFrom: origin, easedPlan } : p)) } });
+        const { program, profile } = get();
+        if (everywhere && program && profile) set({ program: easeProgram(program, origin, toId, profile) });
+      },
+      uneaseActive: (exIdx) => {
+        const a = get().active;
+        const pe = a?.plan[exIdx];
+        const cur = a?.log.exercises[exIdx];
+        const back = pe?.easedFrom ? exById(pe.easedFrom) : undefined;
+        if (!a || !pe || !cur || !back) return;
+        const at = cur.sets.some((s) => s.done) ? exIdx + 1 : exIdx;
+        get().swapActive(exIdx, back.id);
+        const a1 = get().active;
+        if (a1 && pe.easedPlan) set({ active: { ...a1, plan: a1.plan.map((p, i) => (i === at ? { ...p, ...pe.easedPlan } : p)) } });
+        const { program, profile } = get();
+        if (program) set({ program: uneaseProgram(program, cur.exerciseId, profile) });
+      },
+      answerAbility: (exIdx, ans) => {
+        const a = get().active;
+        const pe = a?.plan[exIdx];
+        const cur = a?.log.exercises[exIdx];
+        if (!a || !pe || !cur) return;
+        const prev = a.asked?.[cur.exerciseId];
+        const repMin0 = prev?.repMin ?? pe.repMin;
+        // «1–5 marta» (rejada 6–10): birinchi maqsad yarmi — 3 marta, keyin tarix bo'yicha har safar +1 (yuqori chegara o'zgarmaydi)
+        const repMin = ans === 'some' ? Math.max(1, Math.round(repMin0 / 2)) : repMin0;
+        set({
+          active: {
+            ...a,
+            asked: { ...a.asked, [cur.exerciseId]: { ans, repMin: repMin0 } },
+            plan: a.plan.map((p, i) => (i === exIdx ? { ...p, repMin } : p)),
+          },
+        });
       },
       markPain: (exerciseId) => {
         const a = get().active;

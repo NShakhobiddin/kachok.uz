@@ -409,9 +409,20 @@ export function swapPlanned(pe: PlannedExercise, ex: Exercise, p?: Pick<Profile,
     const np = manualPlanned(ex, p);
     return { ...np, sets: ex.pattern === 'cardio' ? np.sets : pe.sets };
   }
-  // «har tomonga alohida» izohi — yangi mashq bir tomonlama bo'lsa
+  // «har tomonga alohida» izohi — yangi mashq bir tomonlama bo'lsa; «yengilroq variant» belgisi almashtirishda o'tmaydi (uni chaqiruvchi qo'yadi)
   const note = ex.unilateral ? 'Har tomonga alohida' : pe.note === 'Har tomonga alohida' ? undefined : pe.note;
-  return { ...pe, exerciseId: ex.id, note };
+  const { easedFrom: _e, easedPlan: _p, ...rest } = pe;
+  return { ...rest, exerciseId: ex.id, note };
+}
+
+/** yengil variantga o'tishda asl rejadan saqlanadigan qism */
+export function easedPlanOf(pe: PlannedExercise): NonNullable<PlannedExercise['easedPlan']> {
+  return { repMin: pe.repMin, repMax: pe.repMax, rir: pe.rir, restSec: pe.restSec, ...(pe.note ? { note: pe.note } : {}) };
+}
+
+/** yengil variantdan asl mashqqa: almashtirish qoidasi bilan, so'ng asl takror oralig'i va dam (8–12 emas, dasturdagi 6–10) */
+export function restorePlanned(pe: PlannedExercise, orig: Exercise, p?: Pick<Profile, 'goal' | 'level'> | null): PlannedExercise {
+  return { ...swapPlanned(pe, orig, p), ...pe.easedPlan };
 }
 
 /** taxminiy vaqtga qo'shiladigan umumiy isinish (daqiqa) */
@@ -793,6 +804,102 @@ export function alternatives(exId: string, p: Profile): Exercise[] {
       samePat(b) - samePat(a) ||
       b.score - a.score,
   );
+}
+
+/** Yengilroq variant uchun jihoz: shulargina yetishmasa — variant «qulflangan» holda ko'rsatiladi (arzon, uyda ham bor narsa) */
+const EASE_LOCK_OK: EquipmentId[] = ['bands', 'miniBand'];
+
+export interface EasierVariants {
+  /** jihozi bor, darhol almashtirish mumkin — eng mosi birinchi */
+  ready: Exercise[];
+  /** faqat lenta yetishmaydi */
+  locked: { ex: Exercise; need: EquipmentId[] }[];
+}
+
+/**
+ * «Hozircha qila olmayman»: o'z vazni bilan bajariladigan murakkab mashqning (tortilish, pike otjimaniya…) osonroq varianti —
+ * shu harakat turi, pastroq daraja, o'sha mushaklar. Tartib: asosiy mushaklar mosligi, o'sha jihoz (turnikda tortilish → turnikda
+ * negativ), daraja yaqinligi, so'ng baho
+ */
+export function easierVariants(exId: string, p: Pick<Profile, 'equipment' | 'injuries' | 'healthFlags'>): EasierVariants {
+  const ex = EXERCISE_MAP[exId];
+  if (!ex || ex.kind === 'stretch') return { ready: [], locked: [] };
+  const ok = (e: Exercise) => isSafe(e, p) && (!cautious(p) || (e.level < 3 && (riskOf(e) ?? 1) < 3));
+  const cand = EXERCISES.filter((e) => e.id !== ex.id && e.kind !== 'stretch' && e.pattern === ex.pattern && e.level < ex.level && !!e.timed === !!ex.timed && ok(e));
+  const prim = new Set(ex.primary);
+  const kit = new Set([...ex.equipment, ...(ex.equipmentAny ?? [])]);
+  const jac = (e: Exercise) => {
+    const both = e.primary.filter((m) => prim.has(m)).length;
+    return both / (prim.size + e.primary.length - both || 1);
+  };
+  const sameKit = (e: Exercise) => Number(e.equipment.some((q) => kit.has(q)) || !!e.assisted);
+  const sorted = cand.sort((a, b) => jac(b) - jac(a) || sameKit(b) - sameKit(a) || b.level - a.level || b.score - a.score);
+  const have = new Set(p.equipment);
+  const ready: Exercise[] = [];
+  const locked: EasierVariants['locked'] = [];
+  for (const e of sorted) {
+    if (!e.primary.some((m) => prim.has(m))) continue;
+    if (hasEquipment(e, p.equipment)) {
+      ready.push(e);
+      continue;
+    }
+    const need = e.equipment.filter((q) => !have.has(q));
+    if (e.equipmentAny && !e.equipmentAny.some((q) => have.has(q))) need.push(...e.equipmentAny.filter((q) => EASE_LOCK_OK.includes(q)).slice(0, 1));
+    // qulflangani faqat o'sha jihozdagi variant (turnik + lenta), boshqa mushak/jihozdagi lentali mashq — yo'q
+    if (need.length && need.every((q) => EASE_LOCK_OK.includes(q)) && sameKit(e)) locked.push({ ex: e, need });
+  }
+  return { ready, locked };
+}
+
+/** Mashg'ulotda «Hozircha qila olmayman» va «Yengilroq variant» ko'rsatiladimi: o'z vazni bilan, 2-daraja va yuqori, kamida bitta tayyor variant */
+export function canEase(exId: string, p: Pick<Profile, 'equipment' | 'injuries' | 'healthFlags'>): boolean {
+  const ex = EXERCISE_MAP[exId];
+  return !!ex && ex.loadType === 'bodyweight' && ex.level >= 2 && easierVariants(exId, p).ready.length > 0;
+}
+
+/**
+ * «Keyingi mashg'ulotlarda ham»: dasturdagi asl mashq (va o'sha harakatdagi boshqa murakkab o'z vazni mashqlari — tortilish bilan teskari
+ * tortilish, agar bu variant ularga ham yengilroq bo'lsa) yengil variantga almashadi. Bir kunda bir xil mashq ikki marta bo'lmaydi: kunda
+ * allaqachon shu variant bo'lsa — tegilmaydi, bo'lmasa — faqat birinchi mos mashq
+ */
+export function easeProgram(program: Program, origin: string, toId: string, p: Profile): Program {
+  const originEx = EXERCISE_MAP[origin];
+  const toEx = EXERCISE_MAP[toId];
+  if (!originEx || !toEx) return program;
+  const fits = (slot: PlannedExercise) => {
+    if (slot.easedFrom) return false;
+    if (slot.exerciseId === origin) return true;
+    const e = EXERCISE_MAP[slot.exerciseId];
+    return !!e && e.pattern === originEx.pattern && e.loadType === 'bodyweight' && e.level >= originEx.level && easierVariants(e.id, p).ready.some((x) => x.id === toId);
+  };
+  let changed = false;
+  const days = program.days.map((d) => {
+    if (d.exercises.some((x) => x.exerciseId === toId)) return d;
+    const i = d.exercises.findIndex(fits);
+    if (i < 0) return d;
+    changed = true;
+    const exercises = d.exercises.map((slot, j) => (j === i ? { ...swapPlanned(slot, toEx, p), easedFrom: slot.exerciseId, easedPlan: easedPlanOf(slot) } : slot));
+    return { ...d, exercises, estMin: estimateMinutes(exercises) };
+  });
+  return changed ? { ...program, days } : program;
+}
+
+/** Aslga qaytish: dasturda shu variantga almashtirilgan barcha mashqlar — har biri o'z asliga */
+export function uneaseProgram(program: Program, curId: string, p: Profile | null): Program {
+  let changed = false;
+  const days = program.days.map((d) => {
+    let dayChanged = false;
+    const exercises = d.exercises.map((slot) => {
+      const o = slot.exerciseId === curId && slot.easedFrom ? EXERCISE_MAP[slot.easedFrom] : undefined;
+      if (!o || d.exercises.some((x) => x.exerciseId === o.id)) return slot;
+      dayChanged = true;
+      return restorePlanned(slot, o, p);
+    });
+    if (!dayChanged) return d;
+    changed = true;
+    return { ...d, exercises, estMin: estimateMinutes(exercises) };
+  });
+  return changed ? { ...program, days } : program;
 }
 
 /** Har mushak guruhi haftasiga necha kun mashq qilinadi (asosiy mushak sifatida) */

@@ -378,6 +378,10 @@ export interface PlannedExercise {
   note?: string;
   /** yuklama sxemasi: 'block' — haftaga qarab %1RM (kuch bloki), 'linear' — har mashg'ulot +vazn */
   scheme?: 'block' | 'linear';
+  /** «Hozircha qila olmayman»: shu mashq o'rniga yengilroq variant qo'yilgan — asl mashq id si (kuch yetganda unga qaytiladi) */
+  easedFrom?: string;
+  /** asl mashq rejasining takror oralig'i, zaxira va dami — aslga qaytganda tiklanadi (yengil variant o'z oralig'ini oladi: negativ 3–6) */
+  easedPlan?: Pick<PlannedExercise, 'repMin' | 'repMax' | 'rir' | 'restSec' | 'note'>;
 }
 
 export interface WorkoutDay {

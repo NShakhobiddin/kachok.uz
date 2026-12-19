@@ -79,6 +79,11 @@ function sanitizePlanned(v: unknown): PlannedExercise | null {
     rir: isNum(v.rir) ? v.rir : 2,
     restSec: isNum(v.restSec) ? v.restSec : 90,
     scheme: v.scheme === 'block' || v.scheme === 'linear' ? v.scheme : undefined,
+    easedFrom: isStr(v.easedFrom) ? v.easedFrom : undefined,
+    easedPlan:
+      isObj(v.easedPlan) && isNum(v.easedPlan.repMin) && isNum(v.easedPlan.repMax) && isNum(v.easedPlan.rir) && isNum(v.easedPlan.restSec)
+        ? { repMin: v.easedPlan.repMin, repMax: v.easedPlan.repMax, rir: v.easedPlan.rir, restSec: v.easedPlan.restSec, ...(isStr(v.easedPlan.note) ? { note: v.easedPlan.note } : {}) }
+        : undefined,
   };
 }
 

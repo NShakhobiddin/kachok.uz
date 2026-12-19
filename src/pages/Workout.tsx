@@ -14,7 +14,7 @@ import { Sheet, sheetStack } from '../components/ui/Sheet';
 import { GROUPS, MUSCLES, shownMuscles } from '../data/catalog';
 import { FB_TEXT, type MuscleFeedback } from '../engine/meso';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
-import { alternatives, hasEquipment } from '../engine/program';
+import { alternatives, easierVariants, hasEquipment } from '../engine/program';
 import { mesoCtx, nextPlanned, useMeso, useToday } from '../lib/useToday';
 import { e1rm, exerciseHistory, fmtDose, fmtKg, inMinutes, loadExercise, platesPerSide, roundLoad, suggest, type Suggestion } from '../engine/progression';
 import { e1rmFromSet, loadFor, RIR_LABEL, rirText } from '../engine/rpe';
@@ -25,6 +25,7 @@ import { useNow } from '../lib/hooks';
 import { setFilled, useStore, workoutEdits, type FinishFeedback } from '../store/useStore';
 import type { Exercise, ExerciseLog, MuscleGroup, PlannedExercise, SetLog } from '../types';
 import { ExercisePicker } from '../components/DayEditor';
+import { EaseSheet } from '../components/EaseSheet';
 import { Choice, parseNum, Toggle } from '../components/ui/controls';
 import { HistorySheet } from '../components/HistorySheet';
 import { FAILURE_TEXT, PreSetCheck } from '../components/Safety';
@@ -95,6 +96,13 @@ function useBookDone(id: string) {
   return [done, toggle] as const;
 }
 
+/** «necha marta» savoli — tanish mashqlarga tabiiy so'z bilan, qolganlariga — mashq nomi bilan */
+const ASK_TEXT: Record<string, string> = {
+  'pull-up': 'Hozir turnikda necha marta tortila olasiz?',
+  'chin-up': 'Hozir teskari ushlab necha marta tortila olasiz?',
+  dips: 'Hozir brusyada necha marta ko‘tarila olasiz?',
+};
+
 export default function Workout() {
   const nav = useNavigate();
   const active = useStore((s) => s.active);
@@ -126,6 +134,8 @@ export default function Workout() {
   const [listOpen, setListOpen] = useState(false);
   const [techOpen, setTechOpen] = useState(false);
   const [painOpen, setPainOpen] = useState(false);
+  /** «Yengilroq variant» oynasi («Hozircha qila olmayman», «Hali yo‘q» javobi, ⋯ menyusi) */
+  const [easeOpen, setEaseOpen] = useState(false);
   /** «Bitta yondashuv» ko'rinishi: tanlangan set (null — birinchi bajarilmagani), maqsad oynasi, o'z vazni mashqiga qo'shimcha vazn */
   const [sel, setSel] = useState<number | null>(null);
   const [targetOpen, setTargetOpen] = useState(false);
@@ -171,6 +181,7 @@ export default function Workout() {
     setTypeFor(null);
     setMenuOpen(false);
     setPainOpen(false);
+    setEaseOpen(false);
     autoNext.current = false;
   }, [activeIndex]);
 
@@ -336,7 +347,10 @@ export default function Workout() {
     return () => cancelAnimationFrame(raf);
   }, [activeIndex]); // eslint-disable-line react-hooks/exhaustive-deps
   // hozirgi mashq videosi (RepDB): rasm o‘rnida aylanib turadi
-  const [rep, repFail, repOff] = useRepMotion(active?.log.exercises[Math.min(active.index, active.log.exercises.length - 1)]?.exerciseId);
+  const curExId = active?.log.exercises[Math.min(active.index, active.log.exercises.length - 1)]?.exerciseId;
+  const [rep, repFail, repOff] = useRepMotion(curExId);
+  // hozirgi mashqning yengilroq variantlari (o'z vazni bilan murakkab mashq: tortilish, pike otjimaniya…)
+  const easeVars = useMemo(() => (curExId && profile ? easierVariants(curExId, profile) : null), [curExId, profile]);
   // katalog mashqlari matnlari (maslahat, texnika, xavfsizlik) mashg‘ulot boshida yuklanadi — internetsiz ham kerak bo‘ladi
   useCatTexts(active?.log.exercises.map((e) => EXERCISE_MAP[e.exerciseId]?.lib) ?? []);
 
@@ -347,6 +361,12 @@ export default function Workout() {
   const ex = ex0 && withText(ex0);
   const pe = active.plan[idx];
   const sug = sugs[idx];
+  const anyDone = !!exLog?.sets.some((s) => s.done);
+  const easeOk = !!ex && ex.loadType === 'bodyweight' && ex.level >= 2 && !!easeVars?.ready.length;
+  const asked = ex ? active.asked?.[ex.id] : undefined;
+  // «Hozir necha marta qila olasiz?» — boshlovchiga, shu mashqni birinchi marta (tarixi yo'q), hali set bajarilmagan; «6 va ko‘p» — savol yopiladi
+  const askNow = easeOk && !ex.timed && profile.level === 'beginner' && !sug?.last && !anyDone && (pe?.repMin ?? 0) >= 2 && asked?.ans !== 'many';
+  const easedFromEx = pe?.easedFrom ? EXERCISE_MAP[pe.easedFrom] : undefined;
   const elapsed = (now - new Date(active.log.startedAt).getTime()) / 1000;
   const doneSets = active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0);
   const totalSets = active.log.exercises.reduce((a, e) => a + e.sets.length, 0);
@@ -543,6 +563,83 @@ export default function Workout() {
       <Icon name="right" size={16} />
     </button>
   );
+  // birinchi marta: «Hozir necha marta qila olasiz?» — javobga qarab maqsad (1–5 → 3 marta) yoki yengilroq variant (Hali yo‘q)
+  const askBox = askNow && !!pe && (() => {
+    const base = asked?.repMin ?? pe.repMin;
+    const opts = [
+      ['none', 'Hali yo‘q'],
+      ['some', base > 2 ? `1–${base - 1}` : '1'],
+      ['many', `${base} va ko‘p`],
+    ] as const;
+    return (
+      <div className="ease-q" role="group" aria-label="Necha marta qila olasiz">
+        <b>{ASK_TEXT[ex.id] ?? `Hozir «${ex.name}»ni necha marta qila olasiz?`}</b>
+        <div className="ease-qa" role="radiogroup">
+          {opts.map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={asked?.ans === v}
+              className={asked?.ans === v ? 'on' : ''}
+              onClick={() => {
+                fx('select');
+                if (v === 'none') setEaseOpen(true);
+                else st.answerAbility(idx, v);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="small muted ease-q-note">
+          {asked?.ans === 'some' ? `Bugun maqsad ${pe.repMin} marta, keyin har safar +1 — rejadagi ${base}–${pe.repMax} martagacha` : 'Javobga qarab maqsad va mashq moslanadi'}
+        </span>
+      </div>
+    );
+  })();
+  // har darajaga: o'z vazni bilan murakkab mashq chiqmasa — yengilroq variant (savol ko'rinib turganda — uning «Hali yo‘q» javobi bor)
+  const easeLink = easeOk && !askNow && !allDoneHere && (
+    <button type="button" className="ease-link" onClick={() => setEaseOpen(true)}>
+      <Icon name="stepDown" size={20} />
+      Hozircha qila olmayman
+    </button>
+  );
+  // yengil variantda o'tgan safar barcha setlar yuqori chegarada — asl mashqni sinash taklifi
+  const upBox = !!easedFromEx && sug?.kind === 'up' && !anyDone && (() => {
+    const ls = sug.last?.sets ?? [];
+    const min = ls.length ? Math.min(...ls.map((x) => x.reps)) : pe!.repMax;
+    const all = ls.every((x) => x.reps === min);
+    return (
+      <div className="ease-up">
+        <b>
+          <Icon name="stepUp" size={20} />
+          <span>
+            O‘tgan safar {ls.length || pe!.sets} set × {min}
+            {all ? '' : '+'} {ex?.timed ? 'soniya' : 'marta'} bajardingiz
+          </span>
+        </b>
+        <span className="small">Bugun «{easedFromEx.name}»ni sinab ko‘ring. Chiqmasa — yana yengilroq variantga o‘tasiz.</span>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => (fx('tap'), st.uneaseActive(idx))}>
+          Sinab ko‘rish
+        </button>
+      </div>
+    );
+  })();
+  // «Turnikda tortilish o‘rniga · Qaytarish» — set bajarilmaguncha bir bosishda aslga qaytadi
+  const fromLine = !!easedFromEx && (
+    <span className="ease-from">
+      {easedFromEx.name} o‘rniga
+      {!anyDone && (
+        <>
+          {' · '}
+          <button type="button" className="hit" onClick={() => (fx('tap'), st.uneaseActive(idx))}>
+            Qaytarish
+          </button>
+        </>
+      )}
+    </span>
+  );
   const painBox = painLast && (
     <div className="notice warn">
       <Icon name="alert" />
@@ -661,6 +758,7 @@ export default function Workout() {
         <div className="wo4-tx">
           <h2 className="wo4-name">{ex.name}</h2>
           <span className="sub num">{curSub}</span>
+          {fromLine}
           <Dots sets={exLog.sets} cur={firstOpen} />
         </div>
         <button className="wo4-more" onClick={() => setMenuOpen(true)} aria-label={`${ex.name}: almashtirish, og‘riq, eslatma, maqsad, tarix va boshqalar`}>
@@ -749,12 +847,17 @@ export default function Workout() {
                 );
               })()}
             {swipeHint.show && firstOpen >= 0 && <SwipeHint />}
-            {!showKg && (
-              <button className="small strong wo-addkg" onClick={() => setAddKg(true)}>
-                <Icon name="plus" size={16} /> Qo‘shimcha vazn bilan
-              </button>
+            {(easeLink || !showKg) && (
+              <div className="wo-links">
+                {easeLink}
+                {!showKg && (
+                  <button className="small strong wo-addkg" onClick={() => setAddKg(true)}>
+                    <Icon name="plus" size={16} /> Qo‘shimcha vazn bilan
+                  </button>
+                )}
+              </div>
             )}
-            {tipBtn}
+            {upBox || askBox || tipBtn}
             {warnBox}
           </div>
         </>
@@ -803,10 +906,15 @@ export default function Workout() {
                   onValue={(reps) => st.updateSet(idx, cur, { reps })}
                 />
               </div>
-              {!showKg && (
-                <button className="small strong wo-addkg" onClick={() => setAddKg(true)}>
-                  <Icon name="plus" size={16} /> Qo‘shimcha vazn bilan
-                </button>
+              {(easeLink || !showKg) && (
+                <div className="wo-links">
+                  {easeLink}
+                  {!showKg && (
+                    <button className="small strong wo-addkg" onClick={() => setAddKg(true)}>
+                      <Icon name="plus" size={16} /> Qo‘shimcha vazn bilan
+                    </button>
+                  )}
+                </div>
               )}
               {curSet.done ? (
                 <div className="row gap-8">
@@ -834,7 +942,7 @@ export default function Workout() {
                   </button>
                 </>
               )}
-              {tipBtn}
+              {upBox || askBox || tipBtn}
             </div>
           ) : (
             exLog.sets.length > 0 && (
@@ -992,6 +1100,7 @@ export default function Workout() {
                 </button>
               </div>
               <h2 className="display wo-title">{ex.name}</h2>
+              {fromLine}
             </div>
             <button className="stage wo-fig thumb-img" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: texnika${allDoneHere ? ' (bajarildi)' : ''}`}>
               {rep ? (
@@ -1246,6 +1355,7 @@ export default function Workout() {
             {(
               [
                 ['swap', 'Boshqa mashqqa almashtirish', 'Jihoz band yoki noqulay bo‘lsa', () => setSwapOpen(true)],
+                ...(easeOk ? ([['stepDown', 'Yengilroq variant', 'Hozircha qila olmasangiz — osonroq usul', () => setEaseOpen(true)]] as const) : []),
                 ['alert', 'Og‘riq bor', 'Vaznni kamaytirish, almashtirish yoki o‘tkazib yuborish', () => setPainOpen(true)],
                 ['edit', exNotes[ex.id] ? 'Eslatmani o‘zgartirish' : 'Eslatma yozish', 'Masalan: o‘rindiq 4-teshik, keng ushlash', () => setNoteEdit(true)],
                 ...(table ? ([['info', 'Texnika', 'Qanday bajariladi, ko‘p uchraydigan xatolar', () => setTechOpen(true)]] as const) : ([['target', 'Bugungi maqsad', 'Nima uchun shu vazn, isinish va grifga disklar', () => setTargetOpen(true)]] as const)),
@@ -1439,6 +1549,28 @@ export default function Workout() {
             onPick={(id) => {
               st.swapActive(idx, id);
               setSwapOpen(false);
+            }}
+          />
+        )}
+      </Sheet>
+
+      <Sheet open={easeOpen} onClose={() => setEaseOpen(false)} label="Yengilroq variant">
+        {easeOpen && ex && pe && easeVars && (
+          <EaseSheet
+            ex={ex}
+            pe={pe}
+            setsLeft={Math.max(1, exLog.sets.filter((x) => !x.done).length)}
+            variants={easeVars}
+            profile={profile}
+            program={program}
+            onPick={(id, all) => {
+              fx('tap');
+              st.easeActive(idx, id, all);
+              setEaseOpen(false);
+            }}
+            onMore={() => {
+              setEaseOpen(false);
+              setSwapOpen(true);
             }}
           />
         )}
