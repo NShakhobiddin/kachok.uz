@@ -3084,6 +3084,73 @@ ol.steps li::before {
   object-fit: contain;
   display: block;
 }
+/* ulashish: yutuq kartochkalari karuseli (surib tanlanadi), nuqtalar, lenta belgisi va saqlash tugmasi */
+.shr-car {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  border-radius: var(--r-lg);
+}
+.shr-car::-webkit-scrollbar {
+  display: none;
+}
+.shr-car:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.shr-sl {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.shr-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.shr-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  cursor: pointer;
+  transition: width 0.2s var(--ease-out, ease);
+}
+.shr-dots i.on {
+  width: 20px;
+  background: var(--text);
+}
+.shr-hint {
+  margin: 0;
+  text-align: center;
+}
+.shr-feed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.shr-feed input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.shr-dl {
+  width: 56px;
+  flex: none;
+  padding: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shr-dots i {
+    transition: none;
+  }
+}
 .report-nudge {
   display: flex;
   align-items: center;
@@ -8426,6 +8493,389 @@ ol.steps li::before {
   }
 }
 
+/* Reja sozlamalari (izoh 10, B1): ikki qatorli guruhlar, chapda 36 px belgi katagi */
+.ps-rows {
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.ps-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--text);
+}
+.ps-rows > :last-child {
+  border-bottom: 0;
+}
+.ps-row:disabled {
+  opacity: 0.6;
+}
+.ps-row.big {
+  min-height: 76px;
+}
+.ps-row.big .ps-t b {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+}
+.ps-ib {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+.ps-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ps-t b {
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ps-t > span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.ps-chev {
+  flex: none;
+  color: var(--text-3);
+}
+.ps-gl {
+  margin: var(--s-5) 4px var(--s-2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.ps-day {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.ps-day > a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0 8px 14px;
+  color: inherit;
+}
+.ps-wd {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-2);
+}
+.ps-rows + .btn {
+  margin-top: var(--s-2);
+}
+/* «Dasturni qayta tuzasizmi?»: qoladi / o'chadi, tugmalar ustma-ust */
+.regen-lines {
+  list-style: none;
+  margin: 12px 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.regen-lines li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.regen-lines svg {
+  flex: none;
+  margin-top: 1px;
+}
+.regen-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: var(--s-4);
+}
+.regen-acts .btn {
+  width: 100%;
+  min-height: 52px;
+}
+
+/* Tayyor dasturlar: «Haftasiga necha kun?» slayderi (2–6) va hafta kataklari bilan dastur kartalari */
+.tp-days {
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tp-dh {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tp-dq {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tp-dv {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.tp-dv b {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin-right: 4px;
+}
+.tp-sl {
+  position: relative;
+  height: 76px;
+  margin: 0 4px;
+}
+.tp-tr,
+.tp-fi {
+  position: absolute;
+  left: 0;
+  top: 18px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--surface-3);
+  pointer-events: none;
+}
+.tp-tr {
+  right: 0;
+}
+.tp-fi {
+  background: var(--accent);
+}
+.tp-st {
+  position: absolute;
+  top: 16px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 2px solid var(--surface-3);
+  pointer-events: none;
+}
+.tp-st.y {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tp-sl input[type='range'] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.tp-sl input[type='range']::-webkit-slider-runnable-track {
+  height: 44px;
+  background: transparent;
+}
+.tp-sl input[type='range']::-moz-range-track {
+  height: 44px;
+  background: transparent;
+}
+.tp-sl input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 3px solid var(--bg);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+.tp-sl input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 3px solid var(--bg);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+.tp-sl input[type='range']:focus-visible {
+  outline: none;
+}
+.tp-sl input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.tp-sl input[type='range']:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.tp-nums span {
+  position: absolute;
+  top: 44px;
+  width: 44px;
+  height: 32px;
+  margin-left: -22px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.tp-nums span.y {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+}
+.tp-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.tp-card {
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tp-card.on {
+  border: 1.5px solid var(--accent-line);
+  background: linear-gradient(180deg, rgba(212, 250, 80, 0.07), rgba(212, 250, 80, 0) 70%), var(--surface);
+}
+.tp-eye {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.tp-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.tp-top b {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.tp-meta {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.tp-wk {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.tp-wk > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.tp-wk i {
+  width: 100%;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+}
+.tp-wk i.t-a {
+  background: rgba(212, 250, 80, 0.16);
+  color: var(--accent);
+}
+.tp-wk i.t-b {
+  background: rgba(255, 181, 71, 0.16);
+  color: var(--yellow);
+}
+.tp-wk i.t-c {
+  background: var(--water-soft);
+  color: var(--water);
+}
+.tp-lg {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.tp-lg em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--text);
+}
+.tp-more {
+  min-height: 48px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
 /* Tez mashg'ulot (GYMbos 09): fokus / vaqt / jihoz, ro'yxat va pastda bitta lime «Boshlash» */
 .page.qk {
   display: flex;
@@ -8445,34 +8895,184 @@ ol.steps li::before {
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
-.qk-row {
+/* «Bugun qaysi qism?» — 2 × 3 plitka, ostida qaysi mushaklar; tanlangani oq chegarali (lime faqat «Boshlash») */
+.qk-q {
+  margin: var(--s-1) 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-xl);
+  line-height: 1.2;
+}
+.qk-areas {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
 }
-.qk-row.c2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.qk-row.c3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.qk-row.c4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-/* tanlangani — oq (lime emas: ekranda lime faqat «Boshlash») */
-.qk-opt {
-  min-height: 48px;
-  padding: 0 var(--s-1);
+.qk-area {
+  min-height: 62px;
+  padding: 8px 14px;
   border-radius: var(--r-md);
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  text-align: left;
   color: var(--text);
-  font-size: var(--fs-base);
-  font-weight: 600;
 }
-.qk-opt.on {
+.qk-area b {
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+.qk-area span {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.qk-area.on {
+  border-color: var(--text);
+  background: var(--surface-3);
+}
+.qk-sec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.qk-sec h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-lg);
+}
+.qk-val {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.qk-val b {
+  margin-right: 4px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+}
+/* vaqt chizg'ichi: yonga suriladi, o'rtadagi lime chiziq — tanlangan daqiqa */
+.rul {
+  position: relative;
+  height: 76px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.rul:has(.rul-track:focus-visible) {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.rul-track {
+  display: flex;
+  height: 100%;
+  padding-inline: calc(50% - 12px);
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  outline: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.rul-track::-webkit-scrollbar {
+  display: none;
+}
+.rul-it {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 100%;
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+.rul-tk {
+  position: absolute;
+  left: 11px;
+  top: 12px;
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--text-3);
+}
+.rul-it.mj .rul-tk {
+  height: 26px;
+  background: var(--text-2);
+}
+.rul-tl {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.rul-it.on .rul-tl {
+  color: var(--text);
+}
+.rul-ptr {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 4px;
+  height: 38px;
+  margin-left: -2px;
+  border-radius: 4px;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgb(212 250 80 / 0.45);
+  pointer-events: none;
+}
+/* «Qayerda?» — Zal | Uy; uyda — nima borligi */
+.qk-place {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.qk-place button {
+  min-height: 56px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--text);
+}
+.qk-place button.on {
   background: var(--sel-bg);
-  border-color: var(--sel-bg);
   color: var(--sel-ink);
+}
+.qk-home {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.qk-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.qk-chip.on {
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1.5px var(--text);
 }
 .qk-sum {
   display: flex;

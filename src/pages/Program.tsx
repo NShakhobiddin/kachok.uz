@@ -4,8 +4,8 @@ import { TargetBars } from '../components/charts';
 import { PageBack } from '../components/PageBack';
 import { SplitBuilder } from '../components/SplitBuilder';
 import { Icon } from '../components/ui/Icon';
-import { Fold, Note } from '../components/ui/Fold';
-import { Sheet } from '../components/ui/Sheet';
+import { Note } from '../components/ui/Fold';
+import { afterSheetClosed, Sheet } from '../components/ui/Sheet';
 import { GROUPS, GROUP_ORDER, VOLUME_LANDMARKS, mrvAt } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
 import { blockWeek, canAddLoad, METHOD_INFO, resolveMethod, whyWithoutMethod, type ConcreteMethod } from '../engine/methods';
@@ -22,6 +22,9 @@ import { useStore } from '../store/useStore';
 import type { Method, Profile, Program } from '../types';
 import { fx } from '../lib/fx';
 
+/** dastur qatori ostida maqsad (qisqa) */
+const GOAL_SHORT: Record<Profile['goal'], string> = { fatLoss: 'ozish', muscle: 'mushak o‘stirish', strength: 'kuch', recomp: 'rekompozitsiya', health: 'sog‘liq va tonus' };
+
 export default function ProgramPage() {
   const program = useStore((s) => s.program);
   const profile = useStore((s) => s.profile)!;
@@ -37,6 +40,8 @@ export default function ProgramPage() {
   const [selId, setSelId] = useState<string | null>(null);
   const [confirmRegen, setConfirmRegen] = useState(false);
   const [methodOpen, setMethodOpen] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
+  const [volOpen, setVolOpen] = useState(false);
   const [splitOpen, setSplitOpen] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const isPro = useIsPro();
@@ -53,6 +58,8 @@ export default function ProgramPage() {
   const nut = useNutrition();
   if (!program) return null;
   const sel = days.find((d) => d.id === selId) ?? null;
+  // kunlarning o'rtacha davomiyligi (dastur qatori uchun)
+  const avgMin = days.length ? Math.round(days.reduce((n, d) => n + estimateMinutes((thisWeek.get(d.id) ?? d).exercises), 0) / days.length / 5) * 5 : 0;
 
   const onPdf = async () => {
     if (!isPro) return nav('/premium?f=pdf');
@@ -73,94 +80,145 @@ export default function ProgramPage() {
         <h1 className="display">Reja sozlamalari</h1>
       </div>
 
-      {/* Kunlar: bosilsa — Reja → Hafta sahifasida o'sha kun ochiladi (mashqlar o'sha yerda tahrirlanadi) */}
-      <section>
-        <div className="section-head">
-          <h2>Kunlar</h2>
-          <span className="small muted">{program.split}</span>
-        </div>
-        <div className="card flush">
-          {days.map((d, i) => {
-            const shown = thisWeek.get(d.id) ?? d;
-            return (
-              <div key={d.id} className="row gap-8" style={{ padding: '8px 8px 8px 12px', borderBottom: i < days.length - 1 ? '1px solid var(--line)' : 0 }}>
-                <Link to={`/plan?tab=hafta&day=${movedTo.get(d.id) ?? d.weekday}`} className="row gap-12 grow" style={{ color: 'inherit', minWidth: 0, padding: '8px 0' }}>
-                  <span className="pill-num">{DAYS_SHORT[d.weekday]}</span>
-                  <span className="grow" style={{ minWidth: 0 }}>
-                    <span className="strong" style={{ display: 'block' }}>
-                      {shown.title}
-                    </span>
-                    <span className="tiny muted num">
-                      {shown.exercises.length} ta mashq · ~{estimateMinutes(shown.exercises)} daq
-                    </span>
-                  </span>
-                </Link>
-                <button className="icon-btn" onClick={() => setSelId(d.id)} aria-label={`${shown.title}: hafta kuni yoki o‘chirish`}>
-                  <Icon name="more" size={22} />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-        {days.length < 7 && (
-          <button className="btn btn-ghost btn-block mt-8" onClick={() => setNewDay(true)}>
-            <Icon name="plus" size={18} /> Kun qo‘shish
+      {/* izoh 10 (B1): ikki qatorli guruhlar — dastur, uslub, kunlar taqsimoti, haftalik hajm; keyin kunlar va boshqa amallar */}
+      <div className="ps-rows">
+        <Link to="/routines?tab=programs" className="ps-row big">
+          <span className="ps-ib" aria-hidden="true">
+            <Icon name="list" size={20} />
+          </span>
+          <span className="ps-t">
+            <b>{program.name}</b>
+            <span>
+              Dastur · {GOAL_SHORT[profile.goal]} · ~{avgMin} daqiqa
+            </span>
+          </span>
+          <Icon name="right" size={16} className="ps-chev" />
+        </Link>
+        <button className="ps-row" onClick={() => (meso ? setStyleOpen(true) : setMethodOpen(true))}>
+          <span className="ps-ib" aria-hidden="true">
+            <Icon name="chart" size={20} />
+          </span>
+          <span className="ps-t">
+            <b>Uslub</b>
+            <span>
+              {METHOD_INFO[program.method ?? 'hypertrophy'].name}
+              {(profile.method ?? 'auto') === 'auto' ? ' · avtomatik' : ''}
+            </span>
+          </span>
+          <Icon name="right" size={16} className="ps-chev" />
+        </button>
+        <button className="ps-row" onClick={() => setSplitOpen(true)}>
+          <span className="ps-ib" aria-hidden="true">
+            <Icon name="calendar" size={20} />
+          </span>
+          <span className="ps-t">
+            <b>Kunlar taqsimoti</b>
+            <span>
+              Haftasiga {days.length} kun · {customSplitOf(profile) ? 'mushaklarni o‘zingiz tanlagansiz' : 'tavsiya etilgan'}
+            </span>
+          </span>
+          <Icon name="right" size={16} className="ps-chev" />
+        </button>
+        {vol && (
+          <button className="ps-row" onClick={() => setVolOpen(true)}>
+            <span className="ps-ib" aria-hidden="true">
+              <Icon name="bolt" size={20} />
+            </span>
+            <span className="ps-t">
+              <b>Haftalik hajm</b>
+              <span>Har mushakka haftasiga necha set</span>
+            </span>
+            <Icon name="right" size={16} className="ps-chev" />
           </button>
         )}
-        <p className="tiny faint mt-8">Kunni bosing — mashqlari «Reja → Hafta»da ochiladi: o‘sha yerda seti, almashtirish va qo‘shish.</p>
-      </section>
+      </div>
 
-      <Link to="/routines?tab=programs" className="card row between gap-12 mt-16" style={{ color: 'inherit' }}>
-        <span className="stack" style={{ gap: 2, minWidth: 0 }}>
-          <span className="eyebrow">Tayyor dasturlar</span>
-          <span className="strong">Mashhur uslublardan tanlash</span>
-          <span className="small muted">3×5 kuch, yuqori/pastki, dumba ustuvor, PPL va boshqalar — sizga mosi belgilangan</span>
-        </span>
-        <Icon name="right" size={18} style={{ color: 'var(--text-3)', flex: 'none' }} />
-      </Link>
+      {/* Kunlar: bosilsa — Reja → Hafta sahifasida o'sha kun ochiladi (mashqlar o'sha yerda tahrirlanadi) */}
+      <h2 className="ps-gl">Kunlar</h2>
+      <div className="ps-rows">
+        {days.map((d) => {
+          const shown = thisWeek.get(d.id) ?? d;
+          return (
+            <div key={d.id} className="ps-day">
+              <Link to={`/plan?tab=hafta&day=${movedTo.get(d.id) ?? d.weekday}`} aria-label={`${DAYS[d.weekday]}: ${shown.title}, mashqlarini ochish`}>
+                <span className="ps-wd" aria-hidden="true">
+                  {DAYS_SHORT[d.weekday]}
+                </span>
+                <span className="ps-t">
+                  <b>{shown.title}</b>
+                  <span className="num">
+                    {shown.exercises.length} ta mashq · ~{estimateMinutes(shown.exercises)} daq
+                  </span>
+                </span>
+              </Link>
+              <button className="icon-btn" onClick={() => setSelId(d.id)} aria-label={`${shown.title}: hafta kuni yoki o‘chirish`}>
+                <Icon name="more" size={22} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      {days.length < 7 && (
+        <button className="btn btn-ghost btn-block" onClick={() => setNewDay(true)}>
+          <Icon name="plus" size={18} /> Kun qo‘shish
+        </button>
+      )}
 
-      <button className="card row between gap-12 mt-12" style={{ width: '100%', textAlign: 'left' }} onClick={() => setSplitOpen(true)}>
-        <span className="stack" style={{ gap: 2, minWidth: 0 }}>
-          <span className="eyebrow">Kunlar taqsimoti</span>
-          <span className="strong">{customSplitOf(profile) ? 'Mushaklarni o‘zingiz tanlagansiz' : 'Tavsiya etilgan'}</span>
-          <span className="small muted">Haftasiga necha kun va qaysi kuni qaysi mushak — mashqlarni dastur tanlaydi</span>
-        </span>
-        <Icon name="right" size={18} style={{ color: 'var(--text-3)', flex: 'none' }} />
-      </button>
+      <h2 className="ps-gl">Boshqa</h2>
+      <div className="ps-rows">
+        <button className="ps-row" onClick={onPdf} disabled={pdfBusy}>
+          <span className="ps-ib" aria-hidden="true">
+            <Icon name={isPro ? 'download' : 'lock'} size={20} />
+          </span>
+          <span className="ps-t">
+            <b>{pdfBusy ? 'PDF tayyorlanmoqda…' : 'PDF qilib yuklash'}</b>
+            <span>Haftalik reja, chop etish uchun</span>
+          </span>
+          <Icon name="right" size={16} className="ps-chev" />
+        </button>
+        <button className="ps-row" onClick={() => setConfirmRegen(true)}>
+          <span className="ps-ib" aria-hidden="true">
+            <Icon name="refresh" size={20} />
+          </span>
+          <span className="ps-t">
+            <b>Dasturni qayta tuzish</b>
+            <span>Profil, jihoz va maqsad bo‘yicha yangidan</span>
+          </span>
+          <Icon name="right" size={16} className="ps-chev" />
+        </button>
+      </div>
 
-      <div className="fold-list mt-16">
-        {meso && (
-          <Fold
-            title={`Uslub: ${METHOD_INFO[program.method ?? 'hypertrophy'].name}`}
-            hint={canAddLoad(profile.equipment) ? 'Har hafta qanday og‘irlashadi, asosiy mashqlardagi vazn' : 'Har hafta qanday og‘irlashadi: takror va qiyinroq variant'}
-          >
-            <MethodCard program={program} profile={profile} meso={meso} onChange={() => setMethodOpen(true)} />
-          </Fold>
-        )}
-        {vol && (
-          <Fold title="Haftalik hajm" hint="Har mushakka haftasiga necha set">
+      {meso && (
+        <Sheet open={styleOpen} onClose={() => setStyleOpen(false)} label="Uslub">
+          <MethodCard
+            program={program}
+            profile={profile}
+            meso={meso}
+            onChange={() => {
+              setStyleOpen(false);
+              afterSheetClosed(() => setMethodOpen(true));
+            }}
+          />
+        </Sheet>
+      )}
+      {vol && (
+        <Sheet open={volOpen} onClose={() => setVolOpen(false)} label="Haftalik hajm">
+          <h3 className="title">Haftalik hajm</h3>
+          <p className="small muted mt-4">Har mushakka haftasiga necha set</p>
+          <div className="mt-12">
             <TargetBars
               label="Mushak guruhlari bo‘yicha haftalik setlar"
               rows={GROUP_ORDER.map((g) => ({ label: GROUPS[g].name, value: vol[g], mev: VOLUME_LANDMARKS[g].mev, mav: VOLUME_LANDMARKS[g].mav, mrv: mrvAt(g, freq[g]) }))}
             />
-            <Note className="mt-8">
-              Asosiy mushak uchun set = 1, yordamchi mushak uchun = 0.5 (Pelland va boshq., 2026).{' '}
-              <Link to="/lesson/muscle-growth" className="strong">
-                Nega 10–20?
-              </Link>
-            </Note>
-          </Fold>
-        )}
-      </div>
-
-      <div className="row gap-8 mt-16">
-        <button className="btn btn-secondary grow" onClick={onPdf} disabled={pdfBusy}>
-          <Icon name={isPro ? 'download' : 'lock'} size={18} /> {pdfBusy ? '...' : 'PDF'}
-        </button>
-        <button className="btn btn-ghost grow" onClick={() => setConfirmRegen(true)}>
-          <Icon name="refresh" size={18} /> Qayta tuzish
-        </button>
-      </div>
+          </div>
+          <Note className="mt-8">
+            Asosiy mushak uchun set = 1, yordamchi mushak uchun = 0.5 (Pelland va boshq., 2026).{' '}
+            <Link to="/lesson/muscle-growth" className="strong">
+              Nega 10–20?
+            </Link>
+          </Note>
+        </Sheet>
+      )}
 
       <MethodSheet open={methodOpen} onClose={() => setMethodOpen(false)} profile={profile} current={program.method ?? resolveMethod(profile)} />
       <SplitSheet open={splitOpen} onClose={() => setSplitOpen(false)} profile={profile} />
@@ -230,21 +288,32 @@ export default function ProgramPage() {
         )}
       </Sheet>
 
+      {/* izoh 10 (p3): nima qoladi va nima o'chadi — ikki qatorda; lime «Qayta tuzish» tepada, ostida «Bekor qilish» */}
       <Sheet open={confirmRegen} onClose={() => setConfirmRegen(false)} label="Qayta tuzish">
         <h3 className="title">Dasturni qayta tuzasizmi?</h3>
-        <p className="muted mt-8">Profil, jihozlar va maqsadingiz asosida yangi dastur tuziladi. Qo‘lda kiritilgan o‘zgarishlar o‘chadi, mashg‘ulot tarixi saqlanadi.</p>
-        <div className="row gap-8 mt-16">
-          <button className="btn btn-secondary grow" onClick={() => setConfirmRegen(false)}>
-            Bekor qilish
-          </button>
+        <ul className="regen-lines">
+          <li>
+            <Icon name="check" size={20} style={{ color: 'var(--accent)' }} />
+            Mashg‘ulot tarixi va rekordlar qoladi
+          </li>
+          <li>
+            <Icon name="x" size={20} style={{ color: 'var(--red)' }} />
+            Qo‘lda almashtirgan mashqlar va setlar o‘chadi
+          </li>
+        </ul>
+        <p className="small muted">Yangi dastur profil, jihoz va maqsadingizdan tuziladi</p>
+        <div className="regen-acts">
           <button
-            className="btn btn-primary grow"
+            className="btn btn-primary"
             onClick={() => {
               regenerate();
               setConfirmRegen(false);
             }}
           >
             Qayta tuzish
+          </button>
+          <button className="btn btn-secondary" onClick={() => setConfirmRegen(false)}>
+            Bekor qilish
           </button>
         </div>
       </Sheet>

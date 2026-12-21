@@ -8,7 +8,8 @@ import { ExerciseThumb } from '../components/ExerciseThumb';
 import { ShareSheet } from '../components/ShareSheet';
 import { autoPostWorkout, serverless } from '../api/social';
 import { GoalsAchieved } from '../components/Goals';
-import type { CardData } from '../lib/shareCard';
+import type { FeedCard } from '../lib/shareCard';
+import { workoutHeroes } from '../lib/shareHeroes';
 import { Fold } from '../components/ui/Fold';
 import { Icon } from '../components/ui/Icon';
 import { MUSCLES } from '../data/catalog';
@@ -113,6 +114,8 @@ export default function Summary() {
     rows: [...bestRows.filter((r) => r.hot), ...bestRows.filter((r) => !r.hot)].slice(0, 6),
     rowsTitle: prs.length ? 'Rekordlar va eng yaxshi setlar' : 'Eng yaxshi setlar',
   };
+  // ulashish oynasidagi yutuqlar: rekord, jami kg, ketma-ket haftalar — eng yaxshisi birinchi
+  const heroes = workoutHeroes(log, logs, prs, streak, profile.daysPerWeek, `${started.getDate()}-${MONTHS[started.getMonth()]}`, isoDate(started) === t.dateKey);
   const shareText = `GYMbos: «${log.title}» — ${fmtDuration(log.durationMin)}, ${sets} set, ${Math.round(vol).toLocaleString('ru-RU')} kg${prs.length ? `, ${prs.length} ta yangi rekord` : ''}. Men bilan mashq qil!`;
 
   // bugungi mashg'ulot bo'lsa — keyingi kun va shu haftaning nuqtalari (tarixdan ochilgan eski mashg'ulotda yo'q)
@@ -287,7 +290,7 @@ export default function Summary() {
           {fresh ? 'Davom etish' : 'Orqaga'}
         </button>
       </div>
-      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} card={card} text={shareText} filename={`gymbos-${log.startedAt.slice(0, 10)}.png`} feedId={log.id} />
+      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} card={card} heroes={heroes} text={shareText} filename={`gymbos-${log.startedAt.slice(0, 10)}.png`} feedId={log.id} />
     </div>
   );
 }
@@ -325,7 +328,7 @@ function CountUp({ value }: { value: number }) {
 }
 
 /** Kirgan (yoki Telegram Serverless) va sozlamada o'chirilmagan bo'lsa — natija do'stlar lentasiga (bir marta) */
-function AutoPost({ logId, card }: { logId: string; card: CardData }) {
+function AutoPost({ logId, card }: { logId: string; card: FeedCard }) {
   const account = useStore((s) => s.account);
   const [done, setDone] = useState(false);
   useEffect(() => {

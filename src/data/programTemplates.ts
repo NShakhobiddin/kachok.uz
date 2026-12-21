@@ -130,6 +130,33 @@ export const PROGRAM_TEMPLATES: ProgramTemplate[] = [
 ];
 
 // prototipsiz obyekt: «constructor», «toString» kabi kalitlar (buzuq havola) topilmagan deb qaytadi, ilovani yiqitmaydi
+/** Dastur kartasidagi hafta kataklari: har mashg'ulot kunining harfi, rangi va izohi (harflar soni = kunlar soni) */
+export interface TemplateWeek {
+  letters: string;
+  /** a — butun tana (yashil), b — mushak bo'yicha bo'lingan (sariq), c — kuch (ko'k) */
+  tone: 'a' | 'b' | 'c';
+  legend: [string, string][];
+}
+const PPL: [string, string][] = [
+  ['I', 'itarish'],
+  ['T', 'tortish'],
+  ['O', 'oyoq'],
+];
+export const TEMPLATE_WEEK: Record<string, TemplateWeek> = {
+  'tpl-linear': { letters: 'ABA', tone: 'c', legend: [['A va B', 'ikki xil kuch kuni, navbat bilan']] },
+  'tpl-fullbody': { letters: 'BBB', tone: 'a', legend: [['B', 'butun tana']] },
+  'tpl-glutes': { letters: 'DYD', tone: 'b', legend: [['D', 'dumba va oyoq'], ['Y', 'yuqori tana']] },
+  'tpl-upper-lower': { letters: 'YPYP', tone: 'b', legend: [['Y', 'yuqori tana'], ['P', 'pastki tana']] },
+  'tpl-ppl3': { letters: 'ITO', tone: 'b', legend: PPL },
+  'tpl-ppl6': { letters: 'ITOITO', tone: 'b', legend: PPL },
+  'tpl-strength': { letters: 'KKKK', tone: 'c', legend: [['K', 'kuch: o‘tirish, jim, o‘lik tortish']] },
+  'tpl-phul': { letters: 'KKHH', tone: 'c', legend: [['K', 'kuch'], ['H', 'hajm, mushak']] },
+  'tpl-minimal': { letters: 'BB', tone: 'a', legend: [['B', 'butun tana']] },
+};
+
+/** Kartadagi qisqa nom: «— 3 kun» olib tashlanadi (kunlar soni yonida yoziladi) */
+export const templateTitle = (t: ProgramTemplate) => t.name.replace(/ — \d kun( × )?/, (_m, x?: string) => (x ? ' — ' : ''));
+
 export const TEMPLATE_MAP: Record<string, ProgramTemplate> = Object.assign(Object.create(null), Object.fromEntries(PROGRAM_TEMPLATES.map((t) => [t.id, t])));
 
 /** Dasturni tanlaganda profilga yoziladigan o'zgarishlar (kunlar soni o'zgarsa — standart hafta kunlari) */

@@ -11,12 +11,12 @@ import { SetMap } from '../components/SetMap';
 import { Icon } from '../components/ui/Icon';
 import { Sheet, afterSheetClosed } from '../components/ui/Sheet';
 import { EXERCISE_MAP } from '../data/exercises';
-import { PROGRAM_TEMPLATES, isCurrentTemplate, recommendTemplates, templatePatch, type ProgramTemplate } from '../data/programTemplates';
+import { PROGRAM_TEMPLATES, TEMPLATE_WEEK, isCurrentTemplate, recommendTemplates, templatePatch, templateTitle, type ProgramTemplate } from '../data/programTemplates';
 import { ROUTINE_MAP, holdSec, routineMinutes, type Routine } from '../data/routines';
-import { manualPlanned, swapPlanned } from '../engine/program';
+import { DEFAULT_DAYS, manualPlanned, swapPlanned } from '../engine/program';
 import { fmtDose, inMinutes } from '../engine/progression';
 import { personalSafety } from '../engine/safety';
-import { isoDate } from '../lib/date';
+import { DAYS_SHORT, isoDate } from '../lib/date';
 import { fx } from '../lib/fx';
 import { GROUP_INFO, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, copyOfRoutine, groupOf, isSetGroup, legacySet, myRoutineExercises, myRoutineMinutes, routineRows, setHref } from '../lib/sets';
 import { useBack } from '../lib/useBack';
@@ -38,13 +38,19 @@ export default function Routines() {
         <span className="eyebrow">Haftalik reja</span>
       </div>
       <h1 className="display">Tayyor dasturlar</h1>
-      <p className="small muted mt-12">Mashhur murabbiy va tadqiqotchilar uslubidagi haftalik rejalar. Tanlasangiz, mashqlar jihozingiz, darajangiz va cheklovlaringizga qarab tuziladi.</p>
+      <p className="small muted mt-12">Tanlasangiz, mashqlar jihozingiz, darajangiz va cheklovlaringizga qarab tuziladi.</p>
       <ProgramList />
     </div>
   );
 }
 
-/** Haftalik dasturlar: profilga mosi birinchi; tanlansa — dastur qayta tuziladi */
+/** Haftalik dasturlar: «Haftasiga necha kun?» slayderi bo'yicha saralanadi, joriy (yoki profilga eng mosi) tepada;
+ *  boshqa kun sonidagilar yig'ma ro'yxatda. Kartani bossa — batafsil va «Shu dasturni boshlash» */
+const DAY_MIN = 2;
+const DAY_MAX = 6;
+/** slayder nuqtasining joyi: tutqich (28px) markazi 14px dan (100% − 14px) gacha yuradi */
+const dayPos = (n: number) => `calc(14px + (100% - 28px) * ${(n - DAY_MIN) / (DAY_MAX - DAY_MIN)})`;
+
 function ProgramList() {
   const profile = useStore((s) => s.profile);
   const program = useStore((s) => s.program);
@@ -52,36 +58,101 @@ function ProgramList() {
   const regenerate = useStore((s) => s.regenerate);
   const nav = useNavigate();
   const [pick, setPick] = useState<ProgramTemplate | null>(null);
+  const [days, setDays] = useState(() => Math.min(DAY_MAX, Math.max(DAY_MIN, profile?.daysPerWeek ?? 3)));
+  const [more, setMore] = useState(false);
   const list = profile ? recommendTemplates(profile) : PROGRAM_TEMPLATES;
+  const isCur = (t: ProgramTemplate) => !!profile && isCurrentTemplate(t, profile, program);
+  const anyCur = list.some(isCur);
+  // aynan shu kun sonidagilar; bunday dastur bo'lmasa (masalan, 5 kun) — eng yaqin kun sonidagilar
+  const gap = Math.min(...list.map((t) => Math.abs(t.days - days)));
+  const shown = list.filter((t) => Math.abs(t.days - days) === gap).sort((a, b) => Number(isCur(b)) - Number(isCur(a)) || a.days - b.days);
+  const rest = list.filter((t) => !shown.includes(t)).sort((a, b) => a.days - b.days);
+  const near = [...new Set(shown.map((t) => t.days))].sort((a, b) => a - b);
+
+  const card = (t: ProgramTemplate) => {
+    const cur = isCur(t);
+    const rec = !!profile && t.id === list[0].id;
+    const eye = cur && rec ? 'Sizga mos · joriy' : cur ? 'Joriy' : rec ? 'Sizga mos' : '';
+    const w = TEMPLATE_WEEK[t.id] ?? { letters: 'B'.repeat(t.days), tone: 'a' as const, legend: [] };
+    // hafta kunlari: dastur tanlansa profildagi kunlar saqlanadi (soni to'g'ri kelsa), aks holda standart kunlar
+    const wd = profile && profile.trainingDays.length === t.days ? [...profile.trainingDays].sort((a, b) => a - b) : DEFAULT_DAYS[t.days] ?? [];
+    return (
+      <button key={t.id} className={`tp-card${cur || (rec && !anyCur) ? ' on' : ''}`} onClick={() => setPick(t)}>
+        {eye && <span className="tp-eye">{eye}</span>}
+        <span className="tp-top">
+          <b>{templateTitle(t)}</b>
+          <span className="tp-meta">
+            {t.days} kun · {t.level}
+          </span>
+        </span>
+        <span className="tp-wk" aria-hidden="true">
+          {DAYS_SHORT.map((dn, d) => {
+            const k = wd.indexOf(d);
+            return (
+              <span key={dn}>
+                <i className={k >= 0 ? `t-${w.tone}` : undefined}>{k >= 0 ? w.letters[k] : ''}</i>
+                {dn}
+              </span>
+            );
+          })}
+        </span>
+        <span className="sr-only">Mashg‘ulot kunlari: {wd.map((d) => DAYS_SHORT[d]).join(', ')}.</span>
+        {w.legend.length > 0 && (
+          <span className="tp-lg">
+            {w.legend.map(([l, txt], i) => (
+              <span key={l}>
+                {i > 0 && ' · '}
+                <em>{l}</em> — {txt}
+              </span>
+            ))}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
     <>
-      <div className="stack gap-12 mt-16">
-        {list.map((t, i) => {
-          const cur = !!profile && isCurrentTemplate(t, profile, program);
-          return (
-            <button key={t.id} className="card stack gap-8" style={{ textAlign: 'left', width: '100%', ...(i === 0 && profile ? { borderColor: 'var(--accent-line)' } : {}) }} onClick={() => setPick(t)}>
-              <div className="row between gap-8" style={{ alignItems: 'flex-start' }}>
-                <b style={{ lineHeight: 1.25 }}>{t.name}</b>
-                {i === 0 && profile && !cur && (
-                  <span className="tag" style={{ flex: 'none', color: 'var(--accent)', borderColor: 'var(--accent-line)' }}>
-                    Sizga mos
-                  </span>
-                )}
-                {cur && (
-                  <span className="tag" style={{ flex: 'none' }}>
-                    <Icon name="check" size={12} /> Joriy
-                  </span>
-                )}
-              </div>
-              <span className="tiny faint">{t.author}</span>
-              <p className="small muted clamp-2">{t.who}</p>
-              <div className="row wrap gap-6">
-                <span className="tag num">{t.days} kun / hafta</span>
-                <span className="tag">{t.level}</span>
-              </div>
-            </button>
-          );
-        })}
+      <div className="tp-days mt-16">
+        <div className="tp-dh">
+          <h2 className="tp-dq" id="tp-dq">
+            Haftasiga necha kun?
+          </h2>
+          <span className="tp-dv">
+            <b className="num">{days}</b> kun
+          </span>
+        </div>
+        <div className="tp-sl">
+          <span className="tp-tr" />
+          <span className="tp-fi" style={{ width: dayPos(days) }} />
+          {[2, 3, 4, 5, 6].map((n) => (
+            <span key={n} className={`tp-st${n <= days ? ' y' : ''}`} style={{ left: dayPos(n) }} />
+          ))}
+          <input type="range" min={DAY_MIN} max={DAY_MAX} step={1} value={days} onChange={(e) => setDays(Number(e.target.value))} aria-labelledby="tp-dq" aria-valuetext={`${days} kun`} />
+          <span className="tp-nums" aria-hidden="true">
+            {[2, 3, 4, 5, 6].map((n) => (
+              <span key={n} className={n === days ? 'y' : undefined} style={{ left: dayPos(n) }} onClick={() => setDays(n)}>
+                {n}
+              </span>
+            ))}
+          </span>
+        </div>
+        <span className="tp-sub">Tutqichni suring — dasturlar shu zahoti saralanadi</span>
+      </div>
+      <div className="stack gap-12 mt-12" aria-live="polite">
+        {gap > 0 && (
+          <p className="tiny muted">
+            {days} kunlik tayyor dastur yo‘q — eng yaqinlari: {near.join(' va ')} kun.
+          </p>
+        )}
+        {shown.map(card)}
+        {rest.length > 0 && (
+          <button className="tp-more" aria-expanded={more} onClick={() => setMore((v) => !v)}>
+            Boshqa kun sonidagi {rest.length} ta dastur
+            <Icon name="down" size={16} style={more ? { transform: 'rotate(180deg)' } : undefined} />
+          </button>
+        )}
+        {more && rest.map(card)}
       </div>
       <Sheet open={!!pick} onClose={() => setPick(null)} label="Dastur">
         {pick && (

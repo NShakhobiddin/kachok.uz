@@ -12,7 +12,10 @@ import type { EquipmentId, Exercise, Injury, MuscleId, Profile } from '../types'
 export type Focus = 'full' | 'upper' | 'lower' | 'glutes' | 'arms' | 'core';
 export const FOCI: Focus[] = ['full', 'upper', 'lower', 'glutes', 'arms', 'core'];
 export const FOCUS_NAME: Record<Focus, string> = { full: 'Butun tana', upper: 'Yuqori', lower: 'Pastki', glutes: 'Dumba', arms: 'Qo‘l', core: 'Qorin' };
-export const QUICK_MINUTES = [15, 30, 45, 60] as const;
+/** qism tugmasi ostidagi izoh: qaysi mushaklar */
+export const FOCUS_HINT: Record<Focus, string> = { full: 'hammasi bir oz', upper: 'ko‘krak, orqa, yelka', lower: 'son, dumba, boldir', glutes: 'dumba va son orqasi', arms: 'biseps, triseps', core: 'press va bel' };
+/** vaqt chizg'ichi: 15–60 daqiqa, 5 daqiqa qadam */
+export const QUICK_MINUTES: readonly number[] = Array.from({ length: 10 }, (_, i) => 15 + i * 5);
 export const MIN_PER_SET = 2.5;
 export const MIN_PER_EXERCISE = 3 * MIN_PER_SET;
 /** qisqa mashg'ulotda (15 daqiqa) — 2 setdan, ko'proq mushak guruhi qamraladi */
@@ -135,5 +138,6 @@ export function quickPick(o: { focus: Focus; minutes: number; equipment: Equipme
       moved = true;
     }
   }
-  return { items, minutes: Math.round(items.length * perEx), sets, short: items.length * perEx < o.minutes };
+  // «short» — mashq yetmadi (vaqt 5 daqiqa qadam bilan tanlanadi: 40 daqiqada 5 ta mashq ≈ 38 daqiqa — bu yetishmovchilik emas)
+  return { items, minutes: Math.round(items.length * perEx), sets, short: items.length < want };
 }

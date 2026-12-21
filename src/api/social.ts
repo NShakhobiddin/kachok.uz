@@ -1,7 +1,7 @@
 // Do'stlar va lenta: taklif kodi, do'st qo'shish, lenta va reaksiyalar («Barakalla», «Zo‘r», «Qoyil»).
 // Ikki xil server: Telegram Serverless (tgcloud/ — ilova app<id>.tgcloud.ai da, Telegram ichida; kirish shart emas)
 // yoki o'z API serverimiz (server/ — VITE_API_URL, akkaunt bilan).
-import type { CardData } from '../lib/shareCard';
+import type { CardData, FeedCard } from '../lib/shareCard';
 import { telegram } from '../lib/telegram';
 import { useStore, type Account } from '../store/useStore';
 import { api, apiEnabled, refreshMe } from './client';
@@ -98,14 +98,14 @@ export const deletePost = (id: string) => (serverless() ? scall('postDelete', { 
 export const deleteSocialData = () => scall('socialDelete');
 
 /** Natijani lentaga joylash (shu mashg'ulot/hafta qayta yuborilsa — yangilanadi) */
-export function postCard(clientId: string, card: CardData) {
+export function postCard(clientId: string, card: FeedCard) {
   const { kind, ...data } = card;
   return serverless() ? scall<{ id: string }>('postSave', { kind, clientId, data }) : api<{ id: string }>('/social/posts', { body: { kind, clientId, data } });
 }
 
 /** Tugagan mashg'ulot avtomatik lentaga (kirgan va sozlamada o'chirilmagan bo'lsa); bir mashg'ulot — bir marta */
 const POSTED_KEY = 'gymbos-posted';
-export async function autoPostWorkout(logId: string, card: CardData): Promise<boolean> {
+export async function autoPostWorkout(logId: string, card: FeedCard): Promise<boolean> {
   const st = useStore.getState();
   if (!socialReady() || st.settings.feedShare === false) return false;
   let posted: string[] = [];

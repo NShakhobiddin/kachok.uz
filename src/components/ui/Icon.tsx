@@ -87,6 +87,8 @@ const P = {
 } satisfies Record<string, string>;
 
 export type IconName = keyof typeof P;
+/** ikonka chizig'i (canvas'da chizish uchun: ulashish kartochkasi) */
+export const iconPath = (n: IconName) => P[n];
 
 const FILLED = new Set<IconName>(['play', 'pause']);
 

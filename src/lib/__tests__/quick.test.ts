@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISES } from '../../data/exercises';
-import { DUMBBELL_ONLY, quickPick } from '../quick';
+import { DUMBBELL_ONLY, QUICK_MINUTES, quickPick } from '../quick';
 import type { EquipmentId } from '../../types';
 
 const GYM: EquipmentId[] = ['barbell', 'rack', 'bench', 'inclineBench', 'dumbbells', 'cable', 'latPulldown', 'seatedRow', 'legPress', 'pullupBar'];
@@ -38,6 +38,14 @@ describe('quickPick', () => {
     expect(p.items).toHaveLength(few.length);
     expect(p.short).toBe(true);
     expect(p.minutes).toBe(Math.round(p.items.length * 7.5));
+  });
+  it('vaqt chizg‘ichi: 15–60, 5 daqiqa qadam; yaxlitlash «mashq yetmadi» demaydi', () => {
+    expect(QUICK_MINUTES).toEqual([15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
+    for (const minutes of QUICK_MINUTES) {
+      const p = quickPick({ focus: 'full', minutes, equipment: GYM });
+      expect(p.short, String(minutes)).toBe(false);
+      expect(Math.abs(p.minutes - minutes), String(minutes)).toBeLessThanOrEqual(4);
+    }
   });
   it('«Boshqasi» (shift) boshqa mashqlarni beradi', () => {
     const a = quickPick({ focus: 'full', minutes: 30, equipment: GYM }).items.map((x) => x.ex.id);

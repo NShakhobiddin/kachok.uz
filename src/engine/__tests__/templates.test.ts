@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EQUIPMENT_PRESETS } from '../../data/catalog';
 import { EXERCISE_MAP } from '../../data/exercises';
-import { PROGRAM_TEMPLATES, isCurrentTemplate, recommendTemplates, templatePatch } from '../../data/programTemplates';
+import { PROGRAM_TEMPLATES, TEMPLATE_WEEK, isCurrentTemplate, recommendTemplates, templatePatch, templateTitle } from '../../data/programTemplates';
 import type { Profile } from '../../types';
 import { DEFAULT_DAYS, generateProgram } from '../program';
 
@@ -38,5 +38,18 @@ describe('Tayyor dasturlar', () => {
       const ids = recommendTemplates(p).map((t) => t.id);
       expect(new Set(ids).size).toBe(PROGRAM_TEMPLATES.length);
     }
+  });
+
+  it('karta: har dasturda hafta harflari kunlar soniga teng, izohda har harf bor; nomda kun soni takrorlanmaydi', () => {
+    for (const t of PROGRAM_TEMPLATES) {
+      const w = TEMPLATE_WEEK[t.id];
+      expect(w, t.id).toBeTruthy();
+      expect(w.letters.length, t.id).toBe(t.days);
+      const legend = w.legend.map(([l]) => l).join(' ');
+      for (const ch of new Set(w.letters)) expect(legend, t.id).toContain(ch);
+      expect(templateTitle(t), t.id).not.toMatch(/\d kun/);
+    }
+    expect(templateTitle(PROGRAM_TEMPLATES.find((t) => t.id === 'tpl-minimal')!)).toBe('Vaqt kam — 45 daqiqa');
+    expect(templateTitle(PROGRAM_TEMPLATES.find((t) => t.id === 'tpl-ppl3')!)).toBe('Itarish / tortish / oyoq');
   });
 });
