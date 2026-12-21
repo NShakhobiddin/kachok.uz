@@ -174,7 +174,7 @@ describe('eski «To‘liq zal» profili', () => {
   });
   it('saqlangan holat 1-versiyadan bir marta yangilanadi', async () => {
     const opts = E.store.useStore.persist.getOptions();
-    expect(opts.version).toBe(3);
+    expect(opts.version).toBe(4);
     const all = E.cat.EQUIPMENT.map((e) => e.id);
     const legacy = all.slice(0, all.indexOf('declineBench'));
     const out = (await opts.migrate!({ profile: profile({ equipment: legacy }) }, 1)) as { profile: Profile };

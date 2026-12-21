@@ -794,42 +794,39 @@ h1.display-root {
   left: 50%;
   bottom: calc(var(--safe-b) + 16px);
   transform: translateX(-50%);
-  width: calc(100% - 24px);
-  max-width: 536px;
-  height: 68px;
+  height: 64px;
+  padding: 0 6px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--r-xl);
+  border-radius: 999px;
   box-shadow: var(--shadow-3);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, auto);
+  gap: 4px;
   align-items: center;
   z-index: 40;
 }
+/* ixcham menyu: faqat ikonka (nomi aria-label da), har tugma 60 × 52 */
 .tabbar a {
   position: relative;
-  height: 54px;
-  margin: 0 var(--s-1);
-  border-radius: var(--r-md);
+  width: 60px;
+  height: 52px;
+  border-radius: 999px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--s-1);
   color: var(--text-2);
-  font-size: var(--fs-xs);
-  font-weight: 600;
   transition: color 0.15s, background-color 0.15s;
 }
-/* tanlangan bo'lim — alohida lime kapsula, yozuvi to'q */
+/* tanlangan bo'lim — ochroq tomchi, ikonkasi lime */
 .tabbar a.active {
-  background-color: var(--accent);
-  color: var(--accent-ink);
+  background-color: var(--surface-3);
+  color: var(--accent);
 }
 .tabbar .tab-live {
   position: absolute;
-  top: 4px;
-  right: calc(50% - 18px);
+  top: 6px;
+  right: 12px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -837,7 +834,7 @@ h1.display-root {
   box-shadow: 0 0 0 3px var(--surface);
 }
 .tabbar a.active .tab-live {
-  box-shadow: 0 0 0 3px var(--accent);
+  box-shadow: 0 0 0 3px var(--surface-3);
 }
 
 /* ---------- Pastdan chiquvchi oyna ---------- */
@@ -4240,6 +4237,10 @@ ol.steps li::before {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* isinish va cho'zilish qatori: trenajyorlar ro'yxati kesilmasin */
+.wo4-tx .sub.wrap {
+  white-space: normal;
 }
 .wo4-rec {
   display: inline-block;
@@ -7860,6 +7861,157 @@ ol.steps li::before {
   bottom: 34px;
   width: 2px;
   background: var(--line-2);
+}
+/* trenajyordagi isinish: uchta trenajyor rasmi ustma-ust */
+/* Mashqni o'zgartirish (izoh 8): Set | Marta (dan – gacha) | Dam — bir kartada, har guruh o'z barabanida */
+.emw {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 92px;
+  gap: 8px;
+  padding: 14px 10px 8px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.emw-g {
+  min-width: 0;
+}
+.emw-hd {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-bottom: 2px;
+  pointer-events: none;
+}
+.emw-hd b {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.emw-hd small {
+  min-height: 15px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text-3);
+}
+.emw-whs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: -14px 0 -20px;
+}
+/* tanlangan qator tasmasi — barabanlar ostida; baraban klaviaturada tanlansa lime chegara */
+.emw-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 66px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  pointer-events: none;
+}
+.emw-whs:has(.whl:focus-visible) .emw-band {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.emw-sep {
+  position: relative;
+  flex: none;
+  width: 12px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-3);
+}
+.whl {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 176px;
+  padding: 66px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  outline: none;
+  -webkit-mask-image: linear-gradient(transparent 12%, rgb(0 0 0 / 0.4) 20%, #000 38%, #000 62%, rgb(0 0 0 / 0.4) 80%, transparent 88%);
+  mask-image: linear-gradient(transparent 12%, rgb(0 0 0 / 0.4) 20%, #000 38%, #000 62%, rgb(0 0 0 / 0.4) 80%, transparent 88%);
+}
+.whl::-webkit-scrollbar {
+  display: none;
+}
+.whl-it {
+  height: 44px;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-3);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.whl-it.sel {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text);
+}
+@media (max-width: 359px) {
+  .emw {
+    grid-template-columns: 52px minmax(0, 1fr) 80px;
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  .whl-it.sel {
+    font-size: 24px;
+  }
+}
+/* menyu ro'yxati: bitta kartada qatorlar, o'ng tomonda strelka */
+.mlist {
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.mlist > :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+}
+.mlist > :last-child {
+  border-bottom: 0;
+}
+.mlist-chev {
+  margin-left: auto;
+  color: var(--text-3);
+}
+.book-stack {
+  position: relative;
+  flex: none;
+}
+.book-stack > span {
+  position: absolute;
+  display: block;
+  border-radius: var(--r-sm);
+  box-shadow: 0 0 0 1.5px var(--bg);
+  overflow: hidden;
 }
 .dv-row {
   position: relative;

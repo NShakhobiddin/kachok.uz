@@ -15,10 +15,10 @@ import { useStore } from '../store/useStore';
 import type { Exercise, MuscleId, PlannedExercise, Program, WorkoutDay } from '../types';
 import { BodyMap2D } from './BodyMap2D';
 import { ExerciseThumb } from './ExerciseThumb';
-import { Fold } from './ui/Fold';
 import { Icon } from './ui/Icon';
 import { afterSheetClosed, Sheet, useBackClose } from './ui/Sheet';
-import { Segmented, Stepper } from './ui/controls';
+import { Segmented } from './ui/controls';
+import { Wheel } from './ui/Wheel';
 import { fx } from '../lib/fx';
 import { BackButton } from './ui/BackButton';
 
@@ -290,6 +290,7 @@ export function ExerciseMenu({ day, srcId, index, onClose }: { day: WorkoutDay; 
       />
     );
   const set = (patch: Partial<PlannedExercise>) => updatePlanned(srcId, index, patch);
+  const unit = ex.timed ? 'soniya' : 'marta';
   return (
     <div className="stack gap-12">
       <div className="row gap-12">
@@ -299,49 +300,78 @@ export function ExerciseMenu({ day, srcId, index, onClose }: { day: WorkoutDay; 
           <span className="tiny muted">{shownMuscles(ex).map((m) => MUSCLES[m].name).join(', ')}</span>
         </div>
       </div>
-      <div className="field">
-        <label>Setlar</label>
-        <Stepper value={pe.sets} min={1} max={8} onChange={(n) => set({ sets: n })} label="Setlar" />
+      {/* izoh 8: set, takror va dam — bir qatorda, har biri o'z barabanida (ochiq turadi, ± va yozish yo'q) */}
+      <div className="emw" role="group" aria-label="Set, takror va dam">
+        <div className="emw-g">
+          <div className="emw-hd" aria-hidden="true">
+            <b>Set</b>
+            <small>&nbsp;</small>
+          </div>
+          <div className="emw-whs">
+            <div className="emw-band" />
+            <Wheel values={SETS} value={pe.sets} onChange={(n) => set({ sets: n })} label="Setlar soni" valueText={(n) => `${n} set`} />
+          </div>
+        </div>
+        <div className="emw-g">
+          <div className="emw-hd" aria-hidden="true">
+            <b>{ex.timed ? 'Soniya' : 'Marta'}</b>
+            <small>dan – gacha</small>
+          </div>
+          <div className="emw-whs">
+            <div className="emw-band" />
+            <Wheel values={REP_MIN} value={pe.repMin} onChange={(n) => set({ repMin: n, repMax: Math.max(n, pe.repMax) })} label={ex.timed ? 'Kamida necha soniya' : 'Kamida necha marta'} valueText={(n) => `${n} ${unit}dan`} />
+            <span className="emw-sep" aria-hidden="true">–</span>
+            <Wheel values={REP_MAX} value={pe.repMax} onChange={(n) => set({ repMax: n, repMin: Math.min(n, pe.repMin) })} label={ex.timed ? 'Ko‘pi bilan necha soniya' : 'Ko‘pi bilan necha marta'} valueText={(n) => `${n} ${unit}gacha`} />
+          </div>
+        </div>
+        <div className="emw-g">
+          <div className="emw-hd" aria-hidden="true">
+            <b>Dam</b>
+            <small>daqiqa</small>
+          </div>
+          <div className="emw-whs">
+            <div className="emw-band" />
+            <Wheel values={REST} value={pe.restSec} onChange={(n) => set({ restSec: n })} label="Setlar orasida dam" format={mmss} valueText={restText} />
+          </div>
+        </div>
       </div>
-      <Fold title="Takror va dam olish" hint={`${pe.repMin}–${pe.repMax}${ex.timed ? ' s' : ' marta'} · dam ${String(Math.round(pe.restSec / 15) / 4).replace('.', ',')} daq`}>
-        <div className="grid-2">
-          <div className="field">
-            <label>{ex.timed ? 'Min soniya' : 'Min takror'}</label>
-            <Stepper value={pe.repMin} min={1} max={90} onChange={(n) => set({ repMin: Math.min(n, pe.repMax) })} label="Min takror" />
-          </div>
-          <div className="field">
-            <label>{ex.timed ? 'Max soniya' : 'Max takror'}</label>
-            <Stepper value={pe.repMax} min={1} max={120} onChange={(n) => set({ repMax: Math.max(n, pe.repMin) })} label="Max takror" />
-          </div>
-        </div>
-        <div className="field mt-8">
-          <label>Dam olish</label>
-          <Stepper value={pe.restSec} min={30} max={300} step={15} onChange={(n) => set({ restSec: n })} unit="s" label="Dam olish" />
-        </div>
-      </Fold>
-      <div className="stack gap-8">
-        <button className="btn btn-secondary btn-block" onClick={() => setSwap(true)}>
-          <Icon name="swap" size={18} /> Boshqa mashqqa almashtirish
+      <div className="mlist">
+        <button onClick={() => setSwap(true)}>
+          <Icon name="swap" size={20} style={{ color: 'var(--text-2)' }} />
+          Boshqa mashqqa almashtirish
+          <Icon name="right" size={16} className="mlist-chev" />
         </button>
-        <Link to={`/exercise/${ex.id}`} className="btn btn-ghost btn-block">
-          <Icon name="eye" size={18} /> Texnikasini ko‘rish
+        <Link to={`/exercise/${ex.id}`}>
+          <Icon name="play" size={18} style={{ color: 'var(--accent)' }} />
+          Texnikasini ko‘rish
+          <Icon name="right" size={16} className="mlist-chev" />
         </Link>
-        <button
-          className="btn btn-ghost btn-block"
-          style={{ color: 'var(--red)' }}
-          disabled={day.exercises.length <= 1}
-          onClick={() => {
-            removePlanned(srcId, index);
-            onClose();
-          }}
-        >
-          <Icon name="trash" size={18} /> Bu kundan olib tashlash
-        </button>
       </div>
+      <button
+        className="btn btn-ghost btn-block"
+        style={{ color: 'var(--red)' }}
+        disabled={day.exercises.length <= 1}
+        onClick={() => {
+          removePlanned(srcId, index);
+          onClose();
+        }}
+      >
+        <Icon name="trash" size={18} /> Bu kundan olib tashlash
+      </button>
       <p className="tiny faint">O‘zgarish har hafta shu kunga saqlanadi.</p>
     </div>
   );
 }
+
+const range = (a: number, b: number, step = 1) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
+const SETS = range(1, 8);
+const REP_MIN = range(1, 90);
+const REP_MAX = range(1, 120);
+const REST = range(30, 300, 15);
+/** dam: 2:30 */
+const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+/** ekran o'quvchi uchun: «2 daqiqa 30 soniya» */
+const restText = (sec: number) => [Math.floor(sec / 60) && `${Math.floor(sec / 60)} daqiqa`, sec % 60 && `${sec % 60} soniya`].filter(Boolean).join(' ');
 
 /** Mashg‘ulotni boshqa kunga ko‘chirish: faqat shu hafta (bo'sh kunlarga) yoki har hafta (jadval o'zgaradi) */
 export function MoveSheet({

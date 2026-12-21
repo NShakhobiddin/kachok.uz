@@ -2,6 +2,8 @@
 // versiyadagi fayl) ilovani buzib qo'ymasin. Faqat exportData yozadigan kalitlar qabul qilinadi.
 import { clampKcalAdjust } from '../engine/nutrition';
 import { GROUP_ORDER } from '../data/catalog';
+import { EXERCISE_MAP } from '../data/exercises';
+import { retiredTo } from '../data/retired';
 import type { WeekMoves } from '../engine/today';
 import type { ActiveWorkout, DayTargets } from './useStore';
 import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
@@ -72,9 +74,38 @@ function sanitizeSplit(v: unknown): Profile['split'] {
   return days.length ? days.slice(0, 7) : undefined;
 }
 
+/** eski rasmli mashq (data/retired.ts) — yangi o'xshashiga; vaqtli ↔ takrorli almashsa, takror oralig'i yangi mashqdan */
+export function retirePlanned<T extends { exerciseId: string; repMin: number; repMax: number }>(pe: T): T {
+  const to = retiredTo(pe.exerciseId);
+  const b = EXERCISE_MAP[to];
+  if (to === pe.exerciseId || !b) return pe;
+  const a = EXERCISE_MAP[pe.exerciseId];
+  const reps = !!a?.timed !== !!b.timed && b.repRange ? { repMin: b.repRange[0], repMax: b.repRange[1] } : {};
+  return { ...pe, exerciseId: to, ...reps };
+}
+
+/** saqlangan holatda (3 → 4): dastur kunlari va o'z to'plamlaridagi eski mashqlar yangisiga; kunda yangisi allaqachon bo'lsa — eski olib tashlanadi */
+export function retireInState(s: { program?: Program | null; myRoutines?: Record<string, MyRoutine> } | null | undefined) {
+  if (!s) return;
+  const fix = <T extends { exerciseId: string; repMin: number; repMax: number }>(xs: T[]): T[] => {
+    const have = new Set(xs.map((x) => x.exerciseId));
+    return xs.flatMap((x) => {
+      const y = retirePlanned(x);
+      if (y === x) return [x];
+      if (have.has(y.exerciseId)) return [];
+      have.add(y.exerciseId);
+      return [y];
+    });
+  };
+  if (s.program && Array.isArray(s.program.days))
+    s.program = { ...s.program, days: s.program.days.map((d) => (Array.isArray(d.exercises) ? { ...d, exercises: fix(d.exercises) } : d)) };
+  if (s.myRoutines && typeof s.myRoutines === 'object')
+    s.myRoutines = Object.fromEntries(Object.entries(s.myRoutines).map(([k, r]) => [k, r && Array.isArray(r.exercises) ? { ...r, exercises: fix(r.exercises) } : r]));
+}
+
 function sanitizePlanned(v: unknown): PlannedExercise | null {
   if (!isObj(v) || !isStr(v.exerciseId) || !isNum(v.sets) || !isNum(v.repMin) || !isNum(v.repMax)) return null;
-  return {
+  return retirePlanned<PlannedExercise>({
     ...(v as unknown as PlannedExercise),
     rir: isNum(v.rir) ? v.rir : 2,
     restSec: isNum(v.restSec) ? v.restSec : 90,
@@ -84,7 +115,7 @@ function sanitizePlanned(v: unknown): PlannedExercise | null {
       isObj(v.easedPlan) && isNum(v.easedPlan.repMin) && isNum(v.easedPlan.repMax) && isNum(v.easedPlan.rir) && isNum(v.easedPlan.restSec)
         ? { repMin: v.easedPlan.repMin, repMax: v.easedPlan.repMax, rir: v.easedPlan.rir, restSec: v.easedPlan.restSec, ...(isStr(v.easedPlan.note) ? { note: v.easedPlan.note } : {}) }
         : undefined,
-  };
+  });
 }
 
 export function sanitizeProgram(v: unknown): Program | undefined {

@@ -5,6 +5,7 @@
 import { EXERCISE_MAP } from './exercises';
 import { CATALOG_ON } from './katalog';
 import { EXTRA_ROUTINES } from './routineSets';
+import { retireRoutine } from './retired';
 import type { EquipmentId, Exercise } from '../types';
 
 export interface RoutineItem {
@@ -739,7 +740,8 @@ const BASE_ROUTINES: Routine[] = [
 
 const KIND_ORDER: RoutineKind[] = ['gym', 'home', 'express', 'cardio', 'stretch', 'health'];
 /** Hamma to'plamlar: tur bo'yicha, har tur ichida — yozilgan tartibda */
-const ALL_ROUTINES: Routine[] = KIND_ORDER.flatMap((k) => [...BASE_ROUTINES, ...EXTRA_ROUTINES].filter((r) => r.kind === k));
+// eski rasmli mashqlar yangi rasmlisiga almashadi (faqat yangi rasmlar ulangan yig'mada)
+const ALL_ROUTINES: Routine[] = KIND_ORDER.flatMap((k) => [...BASE_ROUTINES, ...EXTRA_ROUTINES].filter((r) => r.kind === k)).map(retireRoutine);
 /** Katalog (RepDB) mashqlari bor to'plam video manzili sozlanmagan yig'ilishda ko'rsatilmaydi — mashqlar rasmsiz qolardi */
 export const ROUTINES: Routine[] = ALL_ROUTINES.filter((r) => CATALOG_ON || r.items.every((i) => !EXERCISE_MAP[i.id]?.lib));
 

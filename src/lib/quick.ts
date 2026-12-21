@@ -5,6 +5,7 @@
 // mashq va haqiqiy daqiqa qaytadi (short). Tor fokusda (dumba, qo'l, qorin) guruhlar naqsh bo'yicha takrorlanadi:
 // dumba — ko'prik/itarish, egilish, o'tirish yoki hamla, son orqasi (uch yo'nalish: Contreras 2015 uslubi).
 import { EXERCISES } from '../data/exercises';
+import { isSuccessor } from '../data/retired';
 import { hasEquipment, isSafe } from '../engine/program';
 import type { EquipmentId, Exercise, Injury, MuscleId, Profile } from '../types';
 
@@ -105,8 +106,8 @@ export function quickPick(o: { focus: Focus; minutes: number; equipment: Equipme
   const want = Math.max(1, Math.round(o.minutes / perEx));
   const shift = Math.max(0, o.shift ?? 0);
   const order = o.focus === 'full' && o.sex === 'female' ? FULL_FEMALE : ORDER[o.focus];
-  // o‘zi tanlaganda RepDB katalogi (lib) olinmaydi; foydalanuvchi bergan ro‘yxat (o.list) — o‘zgarishsiz
-  const base = (o.list ?? EXERCISES.filter((e) => !e.lib)).filter(
+  // o‘zi tanlaganda RepDB katalogi (lib) olinmaydi — faqat eski rasmli mashq o‘rnini olganlari; foydalanuvchi bergan ro‘yxat (o.list) — o‘zgarishsiz
+  const base = (o.list ?? EXERCISES.filter((e) => !e.lib || isSuccessor(e.id))).filter(
     (ex) => ex.kind !== 'stretch' && ex.primary.length > 0 && hasEquipment(ex, o.equipment) && isSafe(ex, { injuries: o.injuries ?? [] }),
   );
   const pools = new Map<Slot, Exercise[]>(

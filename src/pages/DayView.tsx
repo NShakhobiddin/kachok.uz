@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { BodyMap2D } from '../components/BodyMap2D';
 import { DayList, MoveSheet, rx, srcIdFor, useStartDay } from '../components/DayPlan';
-import { ExerciseThumb } from '../components/ExerciseThumb';
 import { Icon } from '../components/ui/Icon';
 import { EQUIPMENT, shownMuscles } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
@@ -16,7 +15,8 @@ import { planTotals } from '../engine/today';
 import { logVolume } from '../engine/stats';
 import { DAYS, fmtDate, isoDate, startOfWeek } from '../lib/date';
 import { plainTitle } from '../lib/plainTitle';
-import { bookends } from '../lib/bookends';
+import { bookends, bookSub, CARDIO_WARM } from '../lib/bookends';
+import { BookThumb } from '../components/BookThumb';
 import { useBack } from '../lib/useBack';
 import { useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
@@ -57,7 +57,7 @@ function Row({ ex, sub, children }: { ex: Exercise; sub: string; children?: Reac
   return (
     <li>
       <Link to={`/exercise/${ex.id}`} className="dv-row">
-        <ExerciseThumb ex={ex} size={52} />
+        <BookThumb ex={ex} size={52} />
         <span className="dv-row-t">
           <b>{ex.name}</b>
           <span className="num">{sub}</span>
@@ -86,7 +86,7 @@ export default function DayView() {
   // tayyorlik oynasi foni: videosi bor birinchi mashq kadri, bo‘lmasa eski rasm
   const img = exIds.map((id) => repdbMotion(id, profile.sex)?.poster ?? ILLUSTRATIONS[id]?.src).find(Boolean) ?? null;
   // kayfiyat ekrani: kun nomi, «N mashq · ~M daqiqa» (pastdagi umumiy vaqt bilan bir xil) va bugun ishlaydigan mushaklar
-  const b = useMemo(() => bookends(exIds), [exIds]);
+  const b = useMemo(() => bookends(exIds, profile.equipment), [exIds, profile.equipment]);
   const ready = useMemo(() => {
     if (!plan.length) return null;
     const m = Math.max(1, planTotals(plan).minutes - b.warmMin - b.coolMin) + b.warmMin + b.coolMin;
@@ -157,7 +157,7 @@ export default function DayView() {
   const ups = deltas.filter((d) => d.up).map((d) => d.text);
   const downs = deltas.filter((d) => !d.up);
 
-  const stretchSub = (ex: Exercise) => `1 set · ${ex.hold ?? 30} soniya${ex.perSide ? ', har tomonga' : ''} · ${musText(ex)}`;
+  const stretchSub = (ex: Exercise) => (ex === CARDIO_WARM ? bookSub(ex) : `1 set · ${bookSub({ ...ex, perSide: false })}${ex.perSide ? ', har tomonga' : ''} · ${musText(ex)}`);
 
   const cta = active ? (
     <button className="hx-go" onClick={() => nav('/workout')}>

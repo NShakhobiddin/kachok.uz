@@ -62,10 +62,9 @@ function TabBar() {
       {TABS.map((t) => {
         const on = (t.to === '/' ? pathname === '/' : pathname.startsWith(t.to)) || t.also.some((p) => pathname.startsWith(p));
         return (
-          <Link key={t.to} to={t.to} className={on ? 'active' : ''} aria-current={on ? 'page' : undefined}>
+          <Link key={t.to} to={t.to} className={on ? 'active' : ''} aria-current={on ? 'page' : undefined} aria-label={t.to === '/' && active ? `${t.label}, faol mashg‘ulot bor` : t.label}>
             <TabIcon name={t.icon} on={on} />
-            <span>{t.label}</span>
-            {t.to === '/' && active && <span className="tab-live" aria-label="Faol mashg‘ulot" />}
+            {t.to === '/' && active && <span className="tab-live" />}
           </Link>
         );
       })}

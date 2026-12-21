@@ -8,6 +8,7 @@ import { MACHINE_EXERCISES } from './exercisesMachines';
 import { STRETCHES } from './stretches';
 import { CATALOG, CATALOG_ON } from './katalog';
 import { MEDIA_OF } from './repdb';
+import { isRetired } from './retired';
 
 
 const BASE: Exercise[] = [
@@ -1851,11 +1852,12 @@ export const CORE_EXERCISES: Exercise[] = [...BASE, ...HOME_EXERCISES, ...MACHIN
 // katalog mashqi asosiy mashqqa videosini bergan bo‘lsa (repdb.ts MEDIA_OF: «Polda boldir ko‘tarish» → «Boldir ko‘tarish») — ro‘yxatlarda
 // takror ko‘rinmaydi (bir xil video, bir xil sharoit); tarix va eski havolalar uchun EXERCISE_MAP da qoladi
 const MEDIA_TWINS: ReadonlySet<string> = new Set(Object.values(MEDIA_OF));
-export const EXERCISES: Exercise[] = [...CORE_EXERCISES, ...(CATALOG_ON ? CATALOG.filter((e) => e.kind !== 'stretch' && !MEDIA_TWINS.has(e.id)) : [])];
+// eski rasmli mashqlar (data/retired.ts) ro'yxatlarda yo'q — o'rniga yangi 3D rasmli o'xshashi
+export const EXERCISES: Exercise[] = [...CORE_EXERCISES, ...(CATALOG_ON ? CATALOG.filter((e) => e.kind !== 'stretch' && !MEDIA_TWINS.has(e.id)) : [])].filter((e) => !isRetired(e.id));
 
 export { STRETCHES };
 /** kutubxonadagi cho‘zilishlar: asosiylari va katalogdagilari */
-export const LIB_STRETCHES: Exercise[] = [...STRETCHES, ...(CATALOG_ON ? CATALOG.filter((e) => e.kind === 'stretch') : [])];
+export const LIB_STRETCHES: Exercise[] = [...STRETCHES, ...(CATALOG_ON ? CATALOG.filter((e) => e.kind === 'stretch') : [])].filter((e) => !isRetired(e.id));
 
 /** barcha mashqlar, cho'zilishlar ham (mashq sahifasi uchun). Katalog doim shu yerda — videolar ulanmagan yig‘ilishda ham tarixdagi nomlar ochiladi */
 // prototipsiz obyekt: «constructor», «toString» kabi kalitlar (buzuq havola) topilmagan deb qaytadi, ilovani yiqitmaydi

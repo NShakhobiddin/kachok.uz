@@ -1,5 +1,5 @@
 // Pastki panel ikonkalari — Icon bilan bir oila (Tabler Icons, MIT, © 2020-2024 Paweł Kuna).
-// Oddiy holat: chiziqli, 1,5 px. Tanlangan bo‘lim: Tabler «filled» shakli, lime kapsula ichida to‘q rangda.
+// Oddiy holat: chiziqli, 1,5 px. Tanlangan bo‘lim: Tabler «filled» shakli, ochroq shisha tomchi ichida lime rangda.
 export type TabIconName = 'home' | 'dumbbell' | 'food' | 'chart';
 
 // [chiziqli, to‘la]

@@ -154,7 +154,9 @@ describe('Katalog dasturni o‘zgartirmaydi', () => {
     expect(kat.CATALOG_ON).toBe(true);
     // asosiy mashqqa video bergan katalog mashqi (pol boldir ko‘tarish) ro‘yxatda takrorlanmaydi
     const twins = new Set(Object.values(MEDIA_OF));
-    expect(ex.EXERCISES.length).toBe(ex.CORE_EXERCISES.length + kat.CATALOG.filter((e) => e.kind !== 'stretch' && !twins.has(e.id)).length);
+    // eski rasmli asosiy mashqlar (izoh 6) ro‘yxatdan chiqadi — o‘rniga katalogdagi yangisi
+    const { isRetired } = await import('../retired');
+    expect(ex.EXERCISES.length).toBe(ex.CORE_EXERCISES.filter((e) => !isRetired(e.id)).length + kat.CATALOG.filter((e) => e.kind !== 'stretch' && !twins.has(e.id)).length);
     for (const id of twins) {
       expect(ex.EXERCISES.some((e) => e.id === id), id).toBe(false);
       expect(ex.EXERCISE_MAP[id], id).toBeDefined();

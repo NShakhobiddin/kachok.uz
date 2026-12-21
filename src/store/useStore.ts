@@ -11,7 +11,7 @@ import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, Planned
 import { applyWeekMoves, type WeekMoves } from '../engine/today';
 import { MUSCLES, addPlates, mrvAt, upgradeFullGym } from '../data/catalog';
 import type { PR } from '../engine/stats';
-import { DEFAULT_SETTINGS, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, sanitizeData } from './sanitize';
+import { DEFAULT_SETTINGS, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, retireInState, sanitizeData } from './sanitize';
 import { memoryOnly, memoryStorage, STATE_KEY } from '../lib/tgStorage';
 import { pack, readStored } from '../lib/packStorage';
 import { emit } from '../lib/metricsBus';
@@ -938,7 +938,7 @@ export const useStore = create<State>()(
     },
     {
       name: STATE_KEY,
-      version: 3,
+      version: 4,
       // umumiy telefonda joy yetmasa (tgStorage) — faqat xotirada; aks holda joy tugashi amallarni buzmaydigan localStorage
       storage: createJSONStorage(() => (memoryOnly ? memoryStorage : safeLocal)),
       // ma'lumot yo'qolmaydi; 1 → 2: «To‘liq zal» tanlagan eski profilga katalog bilan qo'shilgan jihozlar ham beriladi (bir marta)
@@ -947,6 +947,8 @@ export const useStore = create<State>()(
         const s = persisted as State;
         if (version < 2 && s?.profile && Array.isArray(s.profile.equipment)) s.profile = { ...s.profile, equipment: upgradeFullGym(s.profile.equipment) };
         if (version < 3 && s?.profile && Array.isArray(s.profile.equipment)) s.profile = { ...s.profile, equipment: addPlates(s.profile.equipment) };
+        // 3 → 4: eski rasmli mashqlar dastur va o'z to'plamlarida yangi o'xshashiga almashadi (data/retired.ts)
+        if (version < 4) retireInState(s);
         return s;
       },
       // eski versiyada saqlangan haddan tashqari tuzatish chegaraga keltiriladi

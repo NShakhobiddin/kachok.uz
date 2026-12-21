@@ -41,7 +41,8 @@ import { confirmDialog } from '../lib/telegram';
 import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
 import { ActiveSetBg } from '../components/ActiveSetBg';
 import { NetNeeded, OfflineBanner } from '../components/States';
-import { holdSec, holdText, workoutBookends } from '../lib/bookends';
+import { bookSub, holdSec, workoutBookends } from '../lib/bookends';
+import { BookThumb } from '../components/BookThumb';
 
 
 /** shundan ko'p vaqt oldin tugagan dam (ilova qayta ochilganda) — signalsiz yopiladi */
@@ -146,7 +147,8 @@ export default function Workout() {
   /** isinish / cho'zilish pozasi oynasi (taymer va texnika) */
   const [bookEx, setBookEx] = useState<{ ex: Exercise; key: string } | null>(null);
   const exIdsKey = active?.log.exercises.map((e) => e.exerciseId).join('|') ?? '';
-  const book = useMemo(() => workoutBookends(exIdsKey ? exIdsKey.split('|') : []), [exIdsKey]);
+  const equipment = profile?.equipment;
+  const book = useMemo(() => workoutBookends(exIdsKey ? exIdsKey.split('|') : [], equipment), [exIdsKey, equipment]);
   const [bookDone, toggleBook] = useBookDone(active?.log.id ?? '');
   const leaving = useRef(false);
   /** set bajarilgach ko'rsatiladigan keyingi qator (dam paneli ostida qolmasin) */
@@ -1855,7 +1857,9 @@ function TargetCard({ ex, sug, repMax, barKg }: { ex: Exercise; sug: Suggestion;
 }
 
 function TechniqueSheet({ ex: ex0, extra }: { ex: Exercise; extra?: React.ReactNode }) {
-  const ex = useFullExercise(ex0)[0] ?? ex0;
+  // to'liq matn katalogdan; nom berilganidek (trenajyordagi isinish — «Kardio trenajyorda»)
+  const full = useFullExercise(ex0)[0];
+  const ex = full ? { ...full, name: ex0.name } : ex0;
   const ill = ILLUSTRATIONS[ex.id];
   const [rep, repFail, repOff] = useRepMotion(ex.id);
   return (
@@ -2281,11 +2285,11 @@ function BookSection({
           const d = done.includes(key);
           return (
             <div key={x.id} className={`wo4-row ${d ? 'done' : ''}`}>
-              <button className="wo4-go" onClick={() => onOpen(x, key)} aria-label={`${x.name}, ${holdText(x)}: taymer va qanday bajariladi`}>
-                <ExerciseThumb ex={x} size={52} />
+              <button className="wo4-go" onClick={() => onOpen(x, key)} aria-label={`${x.name}, ${bookSub(x)}: taymer va qanday bajariladi`}>
+                <BookThumb ex={x} size={52} />
                 <span className="wo4-tx">
                   <b>{x.name}</b>
-                  <span className="sub num">{holdText(x)}</span>
+                  <span className="sub num wrap">{bookSub(x)}</span>
                 </span>
               </button>
               <button className={`wo4-tick ${d ? 'on' : ''}`} onClick={() => onToggle(key)} aria-pressed={d} aria-label={d ? `${x.name}: belgini olib tashlash` : `${x.name} bajarildi`}>
