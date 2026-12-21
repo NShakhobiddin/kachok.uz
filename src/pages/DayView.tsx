@@ -85,7 +85,14 @@ export default function DayView() {
   const exIds = useMemo(() => day?.exercises.map((e) => e.exerciseId) ?? [], [day]);
   // tayyorlik oynasi foni: videosi bor birinchi mashq kadri, bo‘lmasa eski rasm
   const img = exIds.map((id) => repdbMotion(id, profile.sex)?.poster ?? ILLUSTRATIONS[id]?.src).find(Boolean) ?? null;
-  const { start, sheet } = useStartDay(day, plan, { full: true, img });
+  // kayfiyat ekrani: kun nomi, «N mashq · ~M daqiqa» (pastdagi umumiy vaqt bilan bir xil) va bugun ishlaydigan mushaklar
+  const b = useMemo(() => bookends(exIds), [exIds]);
+  const ready = useMemo(() => {
+    if (!plan.length) return null;
+    const m = Math.max(1, planTotals(plan).minutes - b.warmMin - b.coolMin) + b.warmMin + b.coolMin;
+    return { title: plainTitle(exIds), meta: `${exIds.length} mashq · ~${m} daqiqa`, primary: [...new Set(exIds.flatMap((id) => EXERCISE_MAP[id]?.primary ?? []))] };
+  }, [plan, exIds, b]);
+  const { start, sheet } = useStartDay(day, plan, { full: true, img, ready });
   const [editing, setEditing] = useState(false);
   const [showSets, setShowSets] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -104,7 +111,6 @@ export default function DayView() {
     return () => window.removeEventListener('scroll', on);
   }, []);
 
-  const b = useMemo(() => bookends(exIds), [exIds]);
   const prev = useMemo(() => {
     if (!day) return undefined;
     const list = logs.filter((l) => l.finishedAt && l.dayId === day.id && isoDate(new Date(l.startedAt)) < t.dateKey);

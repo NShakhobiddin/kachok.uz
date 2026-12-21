@@ -223,6 +223,8 @@ interface State {
   setActiveIndex: (i: number) => void;
   updateSet: (exIdx: number, setIdx: number, patch: Partial<SetLog>) => void;
   addSet: (exIdx: number, set?: Partial<SetLog>) => void;
+  /** mashq boshiga n ta isinish seti (vazn va takror — tavsiyadan, ekranda kulrang) */
+  addWarmups: (exIdx: number, n: number) => void;
   removeSet: (exIdx: number, setIdx: number) => void;
   /** mashqni joriy mashg'ulotdan olib tashlash (dastur o'zgarmaydi) */
   removeActiveExercise: (exIdx: number) => void;
@@ -578,6 +580,12 @@ export const useStore = create<State>()(
           // vazn va takror maydonlarda kulrang taklif sifatida ko'rinadi, set belgilanganda o'sha qiymat olinadi
           return { ...e, sets: [...e.sets, { kg: 0, reps: 0, done: false, ...s }] };
         });
+        set({ active: { ...a, log: { ...a.log, exercises } } });
+      },
+      addWarmups: (exIdx, n) => {
+        const a = get().active;
+        if (!a || n <= 0) return;
+        const exercises = a.log.exercises.map((e, i) => (i !== exIdx ? e : { ...e, sets: [...Array.from({ length: n }, () => ({ kg: 0, reps: 0, done: false, warmup: true })), ...e.sets] }));
         set({ active: { ...a, log: { ...a.log, exercises } } });
       },
       removeSet: (exIdx, setIdx) => {

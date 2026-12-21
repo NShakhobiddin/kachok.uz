@@ -223,13 +223,13 @@ export function SafetySection({ ex, injuries }: { ex: Exercise; injuries: Injury
 }
 
 /** Mashg'ulotda: birinchi ishchi setdan oldin qisqa xavfsizlik ro'yxati */
-export function PreSetCheck({ ex, injuries, onDone }: { ex: Exercise; injuries: Injury[]; onDone: () => void }) {
+export function PreSetCheck({ ex, injuries, onDone, expanded }: { ex: Exercise; injuries: Injury[]; onDone: () => void; expanded?: boolean }) {
   const s = safetyFor(ex.id);
   const [ticked, setTicked] = useState<number[]>([]);
   const [bail, setBail] = useState(false);
   const ps = personalSafety(ex, injuries);
   // shaxsiy cheklov bo'lsa — ochiq; aks holda bitta qator (setlar jadvali ekranda ko'rinib tursin)
-  const [open, setOpen] = useState(ps.joints.length > 0 || ps.avoid.length > 0);
+  const [open, setOpen] = useState(!!expanded || ps.joints.length > 0 || ps.avoid.length > 0);
   if (!s) return null;
   const toggle = (i: number) => setTicked((t) => (t.includes(i) ? t.filter((x) => x !== i) : [...t, i]));
   if (!open)

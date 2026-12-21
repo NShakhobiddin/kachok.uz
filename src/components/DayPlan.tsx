@@ -12,10 +12,11 @@ import { freeDays } from '../engine/today';
 import { DAYS, DAYS_SHORT } from '../lib/date';
 import { useDateKey } from '../lib/useToday';
 import { useStore } from '../store/useStore';
-import type { Exercise, PlannedExercise, Program, WorkoutDay } from '../types';
+import type { Exercise, MuscleId, PlannedExercise, Program, WorkoutDay } from '../types';
+import { BodyMap2D } from './BodyMap2D';
 import { ExerciseThumb } from './ExerciseThumb';
 import { Fold } from './ui/Fold';
-import { Icon, type IconName } from './ui/Icon';
+import { Icon } from './ui/Icon';
 import { afterSheetClosed, Sheet, useBackClose } from './ui/Sheet';
 import { Segmented, Stepper } from './ui/controls';
 import { fx } from '../lib/fx';
@@ -33,10 +34,10 @@ function ExercisePicker(props: ComponentProps<typeof PickerLazy>) {
 
 export type DayPlanItems = { pe: PlannedExercise; sug: Suggestion }[];
 
-export const READY: { v: number; label: string; hint: string; icon: IconName }[] = [
-  { v: 1.8, label: 'Charchagan', hint: 'setlar va vazn biroz kamayadi', icon: 'battery' },
-  { v: 3.2, label: 'Odatdagidek', hint: 'reja bo‘yicha', icon: 'balance' },
-  { v: 4.6, label: 'Zo‘r', hint: 'to‘liq kuch bilan', icon: 'bolt' },
+export const READY: { v: number; label: string; hint: string; bars: number }[] = [
+  { v: 1.8, label: 'Charchagan', hint: 'setlar va vazn biroz kamayadi', bars: 1 },
+  { v: 3.2, label: 'Odatdagidek', hint: 'reja bo‘yicha', bars: 2 },
+  { v: 4.6, label: 'Zo‘r', hint: 'to‘liq kuch bilan', bars: 3 },
 ];
 
 /** "3 × 5 · 25 kg" — bugungi tavsiya bo'yicha (tayyorlik va yengil hafta hisobga olingan) */
@@ -65,7 +66,7 @@ export function ReadySheet({ open, onClose, onPick }: { open: boolean; onClose: 
         {READY.map((o) => (
           <button key={o.v} className="choice" onClick={() => onPick(o.v)}>
             <span className="pill-num">
-              <Icon name={o.icon} size={17} />
+              <Battery bars={o.bars} size={20} />
             </span>
             <div className="grow">
               <div className="ch-title">{o.label}</div>
@@ -78,21 +79,50 @@ export function ReadySheet({ open, onClose, onPick }: { open: boolean; onClose: 
   );
 }
 
-const FACES: { v: number; icon: IconName; label: string }[] = [
-  { v: 1.8, icon: 'battery', label: 'Charchagan' },
-  { v: 3.2, icon: 'balance', label: 'Odatdagidek' },
-  { v: 4.6, icon: 'bolt', label: 'Zo‘r' },
+const FACES: { v: number; bars: number; label: string }[] = [
+  { v: 1.8, bars: 1, label: 'Charchagan' },
+  { v: 3.2, bars: 2, label: 'Odatdagidek' },
+  { v: 4.6, bars: 3, label: 'Zo‘r' },
 ];
 
-/** Kayfiyat — butun ekran: rasm ustida bitta savol va 3 ta yuz (bosish = javob) */
-export function ReadyStep({ open, img, starting, current, onClose, onPick }: { open: boolean; img?: string | null; starting?: boolean; current?: number; onClose: () => void; onPick: (v: number) => void }) {
+/** batareya: 1–3 ta to'la bo'lak — kuch darajasi (Icon bilan bir xil 24×24 to'r, 1,5 px chiziq) */
+export function Battery({ bars, size = 30 }: { bars: number; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>
+      <rect x="2.5" y="7" width="16.5" height="10" rx="2.5" />
+      <path d="M21.5 10.5v3" />
+      {[0, 1, 2].slice(0, bars).map((i) => (
+        <rect key={i} x={5 + i * 4.3} y="9.5" width="3" height="5" rx=".8" fill="currentColor" stroke="none" />
+      ))}
+    </svg>
+  );
+}
+
+/** kayfiyat ekranidagi kun: sarlavha, «N mashq · ~M daqiqa» va bugun ishlaydigan asosiy mushaklar (neon yonadi) */
+export type ReadyDay = { title: string; meta: string; primary: MuscleId[] };
+
+/** Kayfiyat — butun ekran: tepada bugungi kun va tana xaritasi (ishlaydigan mushaklar neon yonadi), pastda bitta savol va 3 ta batareya */
+export function ReadyStep({ open, img, day, starting, current, onClose, onPick }: { open: boolean; img?: string | null; day?: ReadyDay | null; starting?: boolean; current?: number; onClose: () => void; onPick: (v: number) => void }) {
   // pastki oynalar bilan bir xil: Escape, Telegram/telefon «Orqaga»si avval shu ekranni yopadi (ilovadan chiqib ketmasin)
   useBackClose(open, onClose);
   if (!open) return null;
   const chosen = current === undefined ? null : FACES.reduce((a, o) => (Math.abs(o.v - current) < Math.abs(a.v - current) ? o : a));
   return (
-    <div className="hx-ready" role="dialog" aria-modal="true" aria-label="Bugun o‘zingizni qanday his qilyapsiz?">
-      {img && <img key={img} className="hx-ready-bg" src={img} alt="" crossOrigin="anonymous" decoding="async" onError={(e) => (e.currentTarget.style.display = 'none')} />}
+    <div className={`hx-ready${day ? ' has-day' : ''}`} role="dialog" aria-modal="true" aria-label="Bugun o‘zingizni qanday his qilyapsiz?">
+      {day ? (
+        <>
+          <div className="hx-ready-day">
+            <span className="hx-ready-eyebrow">Bugun ishlaydi</span>
+            <span className="hx-ready-title">{day.title}</span>
+            <span className="hx-ready-meta">{day.meta}</span>
+          </div>
+          <div className="hx-ready-map">
+            <BodyMap2D primary={day.primary} neon className="hx-ready-bm" height={360} />
+          </div>
+        </>
+      ) : (
+        img && <img key={img} className="hx-ready-bg" src={img} alt="" crossOrigin="anonymous" decoding="async" onError={(e) => (e.currentTarget.style.display = 'none')} />
+      )}
       <BackButton close onClick={onClose} className="hx-x" />
       <div className="hx-ready-in">
         <h2>Bugun o‘zingizni qanday his qilyapsiz?</h2>
@@ -101,7 +131,7 @@ export function ReadyStep({ open, img, starting, current, onClose, onPick }: { o
           {FACES.map((o) => (
             <button key={o.v} role="radio" aria-checked={chosen?.v === o.v} className={chosen?.v === o.v ? 'on' : ''} onClick={() => onPick(o.v)} autoFocus={o.v === 3.2}>
               <span aria-hidden="true">
-                <Icon name={o.icon as IconName} size={30} />
+                <Battery bars={o.bars} size={30} />
               </span>
               {o.label}
             </button>
@@ -117,7 +147,7 @@ export function ReadyStep({ open, img, starting, current, onClose, onPick }: { o
  * Kunni boshlash: tayyorlik bugun so'ralmagan bo'lsa — avval bitta savol (set/vazn shunga moslanadi),
  * javobdan keyin reja qayta hisoblangach boshlanadi. sheet — sahifada chiziladigan savol oynasi.
  */
-export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems, o: { full?: boolean; img?: string | null } = {}) {
+export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems, o: { full?: boolean; img?: string | null; ready?: ReadyDay | null } = {}) {
   const nav = useNavigate();
   const startWorkout = useStore((s) => s.startWorkout);
   const setReadiness = useStore((s) => s.setReadiness);
@@ -151,6 +181,7 @@ export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems, o: { ful
         <ReadyStep
           open={ask}
           img={o.img}
+          day={o.ready}
           starting
           onClose={() => setAsk(false)}
           onPick={(v) => {

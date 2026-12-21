@@ -34,7 +34,7 @@ import { ILLUSTRATIONS } from '../data/illustrations';
 import { RepThumb, useRepMotion } from '../components/RepMotion';
 import { useCatTexts, useFullExercise, withText } from '../data/katalog/hooks';
 import { safetyFor } from '../data/safety';
-import { loadJump, needsPreSetCheck, reducedLoad } from '../engine/safety';
+import { loadJump, needsPreSetCheck, personalSafety, reducedLoad } from '../engine/safety';
 import { fx } from '../lib/fx';
 import { restAlertOnce } from '../components/AppNotices';
 import { confirmDialog } from '../lib/telegram';
@@ -396,6 +396,11 @@ export default function Workout() {
   const safety = ex ? safetyFor(ex.id) : undefined;
   const workingDone = !!exLog?.sets.some((s) => s.done && !s.warmup);
   const showPreSet = !!ex && needsPreSetCheck(ex, profile.injuries) && !workingDone && !safetySeen.includes(ex.id);
+  // shaxsiy cheklov (jarohat) bo'lsa — tekshiruv kartada ochiq qoladi; qolgan hollarda «Texnika» ichida
+  const preSetInCard = showPreSet && (() => {
+    const ps = personalSafety(ex!, profile.injuries);
+    return ps.joints.length > 0 || ps.avoid.length > 0;
+  })();
   // birinchi marta (taxminiy vazn) taqqoslash ma'nosiz — faqat tarix asosidagi tavsiyada
   const jump = ex && safety && safety.risk >= 2 && sug?.kind !== 'first' ? Math.max(0, ...exLog.sets.filter((s) => !s.warmup).map((s) => loadJump(s.kg, sug?.kg, ex.increment) ?? 0)) : 0;
   const failureSet = !!safety?.failure && exLog?.sets.some((s) => s.kind === 'failure');
@@ -414,10 +419,12 @@ export default function Workout() {
   };
 
   /** rejadan tashqari (qo'shilgan) set uchun: oldingi bajarilgan ishchi set */
-  const extraBase = (j: number) => (j >= (pe?.sets ?? Infinity) ? [...exLog.sets.slice(0, j)].reverse().find((x) => x.done && !x.warmup) : undefined);
+  const extraBase = (j: number) => (exLog.sets.slice(0, j).filter((x) => !x.warmup).length >= (pe?.sets ?? Infinity) ? [...exLog.sets.slice(0, j)].reverse().find((x) => x.done && !x.warmup) : undefined);
   /** over — «Bitta yondashuv» ko'rinishida ekranda ko'rsatilgan vazn va takror (ko'rgan narsangiz yoziladi) */
   const completeSet = async (j: number, over?: { kg: number; reps: number }) => {
     const s = exLog.sets[j];
+    // «Qatorni o‘ngga suring» — faqat birinchi marta: birinchi set qanday belgilansa ham, keyin chiqmaydi
+    if (!s.done) swipeHint.seen();
     if (s.done) {
       // belgi qaytarilsa — bajarishdan oldingi qiymatlar ham qaytadi: aks holda ekrandagi kulrang tavsiya
       // «yozilgan» bo'lib qolib, yakunda «yozilgan setni ham saqlash» bilan bajarilgan deb saqlanardi
@@ -549,20 +556,29 @@ export default function Workout() {
     const diff = d > 0 ? `bugun +${fmtKg(d)}\u00a0kg` : d < 0 ? `bugun ${fmtKg(-d)}\u00a0kg yengilroq` : effReps > prevSet.reps ? `bugun ${dose(effReps)}` : 'bugun ham shunday';
     return `O‘tgan safar ${was} edi — ${diff}.`;
   })();
+  // sarlavha ostidagi bitta lime qator: qisqa maslahat (bosilsa — «Bugungi maqsad»: sababi, isinish, disklar)
+  const tipShort = (() => {
+    if (!curSet) return '';
+    if (curSet.warmup) return 'Yengil isinish seti';
+    if (!prevSet) return kgUnknown ? 'Birinchi marta — yengil vazn tanlang' : effKg > 0 ? 'Birinchi marta — vazn taxminiy' : 'Birinchi marta — texnikaga e’tibor bering';
+    const pk = prevSet.kg ?? 0;
+    if (!(pk > 0 && effKg > 0)) return `O‘tgan safar ${pk > 0 ? `${fmtKg(pk)}\u00a0kg\u00a0×\u00a0${prevSet.reps}` : dose(prevSet.reps)} edi`;
+    const d = Math.round((effKg - pk) * 100) / 100;
+    return d > 0 ? `Bugun +${fmtKg(d)}\u00a0kg` : d < 0 ? `Bugun ${fmtKg(-d)}\u00a0kg yengilroq` : effReps > prevSet.reps ? `Bugun ${dose(effReps)}` : 'Bugun ham o‘tgan safardek';
+  })();
+  const tipWhy = !!curSet && !curSet.warmup && !!prevSet && (prevSet.kg ?? 0) > 0 && effKg > 0 && Math.round((effKg - (prevSet.kg ?? 0)) * 100) !== 0;
   // isinish — ekranda «Batafsil» tugmasi yo'q: vaznning o'zini shu yerda aytamiz («Avval yengil isinish: 6 kg × 8»)
   const warmText = sug?.warmups.map((w) => (w.kg ? `${fmtKg(w.kg)}\u00a0kg\u00a0×\u00a0${w.reps}` : `${w.reps}\u00a0marta`)).join(' → ');
   const tipSub = curSet && !curSet.warmup && sug?.warmups.length && !exLog.sets.some((x) => x.done) ? `Avval yengil isinish: ${warmText}` : ex?.cues[0];
 
-  const tipBtn = !!curSet && (
-    <button className="wo-tip" onClick={() => setTargetOpen(true)} aria-label={`${tip} Batafsil: tavsiya sababi, isinish va disklar`}>
-      <Icon name="target" size={20} />
-      <span className="grow">
-        <b>{tip}</b>
-        {tipSub && <span>{tipSub}</span>}
-      </span>
-      <Icon name="right" size={16} />
+  const tipLine = !!curSet && !!tipShort && (sug ? (
+    <button type="button" className="wo4-tipline" onClick={() => setTargetOpen(true)} aria-label={`${tip} ${tipSub ?? ''} Batafsil: tavsiya sababi, isinish va disklar`}>
+      {tipShort}
+      <span className="wo4-tipline-q"> · {tipWhy ? 'nega?' : 'batafsil'}</span>
     </button>
-  );
+  ) : (
+    <span className="wo4-tipline">{tipShort}</span>
+  ));
   // birinchi marta: «Hozir necha marta qila olasiz?» — javobga qarab maqsad (1–5 → 3 marta) yoki yengilroq variant (Hali yo‘q)
   const askBox = askNow && !!pe && (() => {
     const base = asked?.repMin ?? pe.repMin;
@@ -741,6 +757,8 @@ export default function Workout() {
           .filter(Boolean)
           .join(' · ')
       : `${workTotal} ta set bajarildi`;
+  // isinish setlari hali qo'shilmagan va hech bir set bajarilmagan — tavsiyadagi isinishni bir bosishda qo'shish
+  const warmAdd = !anyDone && !exLog.sets.some((x) => x.warmup) ? (sug?.warmups.length ?? 0) : 0;
   const curCard = !!ex && !table && (
     <motion.div key={`cur-${idx}`} className="wo4-cur" data-cur="" initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
       <div className="wo4-cur-top">
@@ -757,19 +775,18 @@ export default function Workout() {
         </button>
         <div className="wo4-tx">
           <h2 className="wo4-name">{ex.name}</h2>
-          <span className="sub num">{curSub}</span>
+          {tipLine || <span className="sub num">{curSub}</span>}
           {fromLine}
-          <Dots sets={exLog.sets} cur={firstOpen} />
         </div>
         <button className="wo4-more" onClick={() => setMenuOpen(true)} aria-label={`${ex.name}: almashtirish, og‘riq, eslatma, maqsad, tarix va boshqalar`}>
           <Icon name="more" />
         </button>
       </div>
 
-      {(painBox || presetBox || noteBox) && (
+      {(painBox || (preSetInCard && presetBox) || noteBox) && (
         <div className="wo4-pad">
           {painBox}
-          {presetBox}
+          {preSetInCard && presetBox}
           {noteBox}
         </div>
       )}
@@ -826,9 +843,6 @@ export default function Workout() {
                 </div>
               );
             })}
-            <button className="wo3-add" onClick={() => (fx('tap'), st.addSet(idx))}>
-              <Icon name="plus" size={16} /> Set qo‘shish
-            </button>
           </div>
           <div className="wo4-pad">
             {ex.timed &&
@@ -857,7 +871,7 @@ export default function Workout() {
                 )}
               </div>
             )}
-            {upBox || askBox || tipBtn}
+            {upBox || askBox}
             {warnBox}
           </div>
         </>
@@ -942,7 +956,7 @@ export default function Workout() {
                   </button>
                 </>
               )}
-              {upBox || askBox || tipBtn}
+              {upBox || askBox}
             </div>
           ) : (
             exLog.sets.length > 0 && (
@@ -963,18 +977,25 @@ export default function Workout() {
             )
           )}
           {warnBox}
-          {(allDoneHere || exLog.sets.length === 0) && (
-            <button className="btn btn-ghost btn-block" onClick={() => (fx('tap'), st.addSet(idx))}>
-              <Icon name="plus" size={16} /> Yana bir set
-            </button>
-          )}
         </div>
       )}
 
-      <div className="wo4-acts">
-        <button className="wo4-chip" onClick={() => setTechOpen(true)}>
-          <Icon name="play" size={16} />
-          Qanday bajariladi
+      {/* pastda uchta teng tugma: set qo'shish, isinish setlari (tavsiyadan), texnika («Setdan oldin» tekshiruvi shu ichida) */}
+      <div className="wo4-acts3">
+        <button type="button" onClick={() => (fx('tap'), st.addSet(idx))} aria-label="Set qo‘shish">
+          <Icon name="plus" size={18} />
+          Set
+        </button>
+        {warmAdd > 0 && (
+          <button type="button" onClick={() => (fx('tap'), st.addWarmups(idx, warmAdd))} aria-label={`Isinish setlarini qo‘shish: ${warmText}`}>
+            <Icon name="flame" size={18} style={{ color: 'var(--yellow)' }} />
+            Isinish · {warmAdd}
+          </button>
+        )}
+        <button type="button" onClick={() => setTechOpen(true)} aria-label={showPreSet && !preSetInCard ? `Texnika va setdan oldin tekshiruv` : 'Texnika: qanday bajariladi'}>
+          <Icon name="play" size={16} style={{ color: 'var(--accent)' }} />
+          Texnika
+          {showPreSet && !preSetInCard && <i className="wo4-acts3-dot" aria-hidden="true" />}
         </button>
       </div>
     </motion.div>
@@ -1309,12 +1330,20 @@ export default function Workout() {
         {typeFor !== null && exLog?.sets[typeFor] && (
           <div className="stack gap-8">
             <h3 className="title">Set turi</h3>
+            <p className="st-sub">
+              {(() => {
+                // jadvaldagi raqam (isinish setlari sanalmaydi) va ekrandagi vazn × takror
+                const e = effOf(typeFor);
+                const w = exLog.sets[typeFor].warmup;
+                return `${w ? 'Isinish seti' : `${e.no}-set`}${e.kg > 0 && e.reps > 0 ? ` · ${fmtKg(e.kg)} kg × ${e.reps}` : ''} · punktir — ishchi vazn`;
+              })()}
+            </p>
             {(
               [
-                ['work', 'Ishchi set', 'Asosiy set — hajm va rekordlarga hisoblanadi'],
-                ['warmup', 'Isinish', 'Yengil tayyorlov seti — hajm va rekordga kirmaydi'],
-                ['drop', 'Drop-set', 'Vazn darhol kamaytirib davom ettirilgan set'],
-                ['failure', 'Chegaragacha', 'Boshqa takror qila olmaguncha bajarilgan set'],
+                ['work', 'Ishchi set', 'Rejadagi vazn bilan. Hajm va rekordlarga kiradi'],
+                ['warmup', 'Isinish', 'Yengil set, asosiylardan oldin. Hisobga kirmaydi'],
+                ['drop', 'Drop-set', 'Dam olmasdan vaznni kamaytirib davom etasiz'],
+                ['failure', 'Chegaragacha', 'Yana bitta takror chiqmaguncha'],
               ] as const
             ).map(([k, t, d]) => {
               const cur = exLog.sets[typeFor];
@@ -1323,6 +1352,7 @@ export default function Workout() {
                 <Choice
                   key={k}
                   on={on}
+                  icon={<SetTypeGlyph k={k} />}
                   title={t}
                   desc={d}
                   onClick={() => {
@@ -1497,7 +1527,12 @@ export default function Workout() {
       </Sheet>
 
       <Sheet open={techOpen} onClose={() => setTechOpen(false)} label="Texnika">
-        {ex && <TechniqueSheet ex={ex} />}
+        {ex && (
+          <TechniqueSheet
+            ex={ex}
+            extra={showPreSet && !preSetInCard && <PreSetCheck key={ex.id} ex={ex} injuries={profile.injuries} expanded onDone={() => setSafetySeen((x) => [...x, ex.id])} />}
+          />
+        )}
       </Sheet>
 
       {/* isinish / cho'zilish pozasi: taymer tugasa — belgilanadi */}
@@ -2439,5 +2474,22 @@ function EffortAsk({ at, sugs }: { at: { ex: number; set: number }; sugs: Sugges
         </div>
       )}
     </div>
+  );
+}
+
+/** Set turi belgisi: ustunchalar — setlar vazni, punktir — ishchi vazn. Ishchi — teng, isinish — o'sib boradi,
+ * drop-set — kamayib boradi, chegaragacha — qizil shiftgacha. Rang jadvaldagi belgilar bilan bir xil. */
+function SetTypeGlyph({ k }: { k: 'work' | 'warmup' | 'drop' | 'failure' }) {
+  const bars = k === 'work' ? [21, 21, 21] : k === 'warmup' ? [8, 12.5, 16] : k === 'drop' ? [21, 14.5, 8.5] : [14, 21, 26.5];
+  return (
+    <span className={`st-glyph st-${k}`} aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        {k === 'failure' && <path d="M2 4.5h32" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
+        <path d="M2 11h32" stroke="rgb(243 242 236 / .32)" strokeWidth="1.2" strokeDasharray="2.5 2.5" />
+        {bars.map((h, i) => (
+          <rect key={i} x={4 + i * 10.5} y={32 - h} width="7" height={h} rx="2" fill="currentColor" opacity={k === 'failure' ? [0.45, 0.7, 1][i] : 1} />
+        ))}
+      </svg>
+    </span>
   );
 }

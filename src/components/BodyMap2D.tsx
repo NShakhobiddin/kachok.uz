@@ -3,7 +3,7 @@
 // Tana profildagi jinsga qarab o'zi tanlanadi; body prop bilan majburan berish mumkin.
 // Eski BodyMap bilan bir xil proplar (primary, secondary, selected, recovery, onSelect, views, height, showLabels)
 // qabul qiladi, shuning uchun uni joyida almashtirsa bo'ladi. Qo'shimcha: lit/dim va onSelectMuscle — mushak darajasida.
-import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
+import { useId, useMemo, type KeyboardEvent, type MouseEvent } from 'react';
 import { BODY_GROUPS } from '../data/bodyGroups';
 import { BODYMAP2D, type Body2D, type View2D } from '../data/bodymap2d';
 import { useStore } from '../store/useStore';
@@ -39,6 +39,8 @@ export interface BodyMap2DProps {
   className?: string;
   /** tana: berilmasa — profildagi jins (ayol — ayol tanasi) */
   body?: Body2D;
+  /** to'liq yongan mushaklar neon kabi yonib-o'chadi (atrofida yorug'lik); harakat kamaytirilganda — qimirlamaydi */
+  neon?: boolean;
 }
 
 /** profildagi jinsga qarab tana (ayol — ayol tanasi, qolgan hammasi — erkak) */
@@ -90,7 +92,10 @@ export function BodyMap2D({
   showLabels = false,
   className,
   body,
+  neon = false,
 }: BodyMap2DProps) {
+  // useId belgilari (: « ») url(#…) ichida ishonchsiz — faqat harf va raqam qoldiriladi
+  const glowId = `bm2g${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const { w, h, half, img, paths } = BODYMAP2D[useBody2D(body)];
   const x0 = Math.min(...views.map((v) => half[v][0]));
   const vw = views.reduce((a, v) => a + half[v][1], 0);
@@ -143,7 +148,7 @@ export function BodyMap2D({
   const label = on.length ? `Tana xaritasi: ${on.map((k) => M3_INFO[k].name.split(' — ')[0].toLowerCase()).filter((x, i, a) => a.indexOf(x) === i).join(', ')}` : 'Tana xaritasi';
 
   return (
-    <div className={className} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, width: fluid ? '100%' : undefined }}>
+    <div className={[className, neon && 'bm2-neon'].filter(Boolean).join(' ') || undefined} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, width: fluid ? '100%' : undefined }}>
       <svg
         viewBox={`${x0} 0 ${vw} ${h}`}
         style={fluid ? { width: '100%', height: 'auto', display: 'block' } : { height, width: 'auto', maxWidth: '100%', display: 'block' }}
@@ -153,6 +158,19 @@ export function BodyMap2D({
       >
         {/* kichik xarita (bosh sahifa, kartalar) — 3 baravar kichik rasm (~35 KB), katta xaritada — to'liq o'lcham */}
         <image href={`${import.meta.env.BASE_URL}${!fluid && height <= 160 ? img.replace('.webp', '-s.webp') : img}`} width={w} height={h} />
+        {neon && (
+          <>
+            <defs>
+              <filter id={glowId} x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="14" />
+              </filter>
+            </defs>
+            {/* yorug'lik: yongan mushaklarning xiralashgan nusxasi orqada — CSS da yonib-o'chadi */}
+            <g className="bm2-glow" filter={`url(#${glowId})`} aria-hidden="true">
+              {views.map((v) => (Object.entries(paths[v]) as [M3, string][]).filter(([k]) => (level[k] ?? 0) >= LIT).map(([k, d]) => <path key={`g-${v}-${k}`} d={d} fill="var(--accent)" />))}
+            </g>
+          </>
+        )}
         {views.map((v) =>
           // bosilmaydigan xaritada yonmagan mushak chizilmaydi: ro'yxatdagi o'nlab kichik xarita (to'plam kartalari) yengil bo'lsin
           (Object.entries(paths[v]) as [M3, string][]).filter(([k]) => selectable || level[k]).map(([k, d]) => (
@@ -160,7 +178,7 @@ export function BodyMap2D({
               key={`${v}-${k}`}
               d={d}
               data-m={k}
-              className={selectable ? 'bm2-path' : undefined}
+              className={[selectable && 'bm2-path', neon && (level[k] ?? 0) >= LIT && 'bm2-lit'].filter(Boolean).join(' ') || undefined}
               fill="var(--accent)"
               style={{ opacity: level[k] ?? 0, transition: 'opacity .22s', cursor: selectable ? 'pointer' : undefined, pointerEvents: selectable ? 'all' : 'none' }}
               {...(selectable

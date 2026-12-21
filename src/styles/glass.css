@@ -27,7 +27,7 @@
   --glass-bar: rgb(11 11 12 / 0.7);
 }
 
-:is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass) {
+:is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .glass) {
   background: var(--glass-sheen), var(--glass-fill);
   border-color: transparent;
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -39,7 +39,7 @@
     box-shadow 0.15s;
 }
 /* bosilganda oyna biroz yorishadi va «botadi» (Glisse: glass-active) */
-:is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass):active {
+:is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .glass):active {
   background: var(--glass-sheen), var(--glass-fill-on);
   transform: scale(0.95);
 }
@@ -112,7 +112,7 @@
 
 /* Oyna effekti ishlamaydigan brauzer yoki «shaffoflikni kamaytirish» yoqilgan — to'q, qattiq yuza */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass) {
+  :is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .glass) {
     background: var(--surface-2);
   }
   .tabbar,
@@ -131,7 +131,7 @@ html.lite *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-html.lite :is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass) {
+html.lite :is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .glass) {
   background: var(--glass-sheen), var(--surface-2);
 }
 html.lite .tabbar {
@@ -145,7 +145,7 @@ html.lite .dv-top.on {
   background: var(--bg);
 }
 @media (prefers-reduced-transparency: reduce) {
-  :is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .wo4-chip, .glass) {
+  :is(.wo4-head .icon-btn, .wo4-fin, .dv-cb, .hx-av, .kp-yana, .sheet-close, .glass) {
     background: var(--surface-2);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

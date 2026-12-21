@@ -86,7 +86,9 @@ export default function Home() {
   const title = plainTitle(exIds);
 
   // boshlash: tayyorlik bugun so'ralmagan bo'lsa — avval butun ekranda bitta savol (3 ta yuz)
-  const { start: onStart, sheet: readyStep } = useStartDay(day, plan, { full: true, img: exImg });
+  // kayfiyat ekranida rasm o'rniga: kun nomi, «N mashq · ~M daqiqa» va bugun ishlaydigan mushaklar (neon yonadi)
+  const readyDay = exIds.length ? { title, meta: `${exIds.length} mashq · ~${estText}`, primary: muscles(exIds, 'primary') } : null;
+  const { start: onStart, sheet: readyStep } = useStartDay(day, plan, { full: true, img: exImg, ready: readyDay });
   // bo'sh kunga mashq qo'shish va uni bekor qilish
   const addAutoPlanned = useStore((s) => s.addAutoPlanned);
   const setProgram = useStore((s) => s.setProgram);
@@ -549,6 +551,7 @@ export default function Home() {
       <ReadyStep
         open={moodOpen}
         img={img}
+        day={restLike ? null : readyDay}
         current={t.readinessToday}
         onClose={() => setMoodOpen(false)}
         onPick={(v) => {
