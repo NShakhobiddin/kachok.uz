@@ -56,6 +56,21 @@ describe('«Tez mashg‘ulot» — umumiy qoidalar (engine/rules.ts)', () => {
           expect(['hPull', 'vPull'], `${kit} ${level} ${shift}: ${back?.ex.id}`).toContain(back?.ex.pattern);
         }
   });
+  it('«Qo‘l» jihozsiz va turnikda ham to‘liq: tor otjimaniya va teskari tortilish kiradi; zalda — avvalgidek yakkalovchi mashqlar', () => {
+    if (!CATALOG_ON) return;
+    for (const level of LEVELS) {
+      for (const kit of ['jihozsiz', 'turnik', 'lenta']) expect(ids({ focus: 'arms', minutes: 30, equipment: KITS[kit], level }).length, `${kit} ${level}`).toBeGreaterThanOrEqual(4);
+      expect(quickPick({ focus: 'arms', minutes: 60, equipment: ALL, level }).items.every((x) => x.ex.pattern === 'biceps' || x.ex.pattern === 'triceps'), level).toBe(true);
+    }
+    expect(ids({ focus: 'arms', minutes: 30, equipment: ['pullupBar'], level: 'intermediate' })).toContain('chin-up');
+  });
+  it('gantel bor bo‘lsa yelkaga gantel jimi chiqadi, pike otjimaniya emas', () => {
+    if (!CATALOG_ON) return;
+    for (const level of LEVELS) {
+      const sh = quickPick({ focus: 'upper', minutes: 30, equipment: KITS.gantel, level }).items.find((x) => x.group === 'Yelka');
+      expect(sh?.ex.equipment, `${level}: ${sh?.ex.id}`).toContain('dumbbells');
+    }
+  });
   it('30 daqiqalik butun tana: bir xil harakat ikki marta kelmaydi', () => {
     for (const [kit, equipment] of Object.entries(KITS))
       for (const level of LEVELS)
@@ -68,6 +83,8 @@ describe('«Tez mashg‘ulot» — umumiy qoidalar (engine/rules.ts)', () => {
     const gym = quickPick({ focus: 'full', minutes: 60, equipment: ALL, level: 'beginner' }).items.map((x) => x.ex);
     expect(gym.every((ex) => (riskOf(ex) ?? 1) < 3 && ex.level < 3)).toBe(true);
     expect(ids({ focus: 'full', minutes: 30, equipment: [], level: 'beginner' })[0]).toBe('bw-squat');
+    // turnikda avval sekin tushib tortilish: to'liq tortilish — keyingi bosqich
+    if (CATALOG_ON) expect(ids({ focus: 'full', minutes: 30, equipment: ['pullupBar'], level: 'beginner' })).toContain('negative-pull-ups');
   });
   it('bel og‘risa: umurtqani bukish-burash mashqlari va shtangali egilish yo‘q; yurak yoki bosimda sakrash va bosh pastga yo‘q', () => {
     for (const equipment of Object.values(KITS))

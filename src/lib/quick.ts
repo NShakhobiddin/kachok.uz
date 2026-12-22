@@ -155,7 +155,7 @@ export function quickPick(o: QuickOpts): QuickPick {
   const extra = (ex: Exercise) => !o.list && !!ex.lib && !isSuccessor(ex.id);
   // baho: mashq samaradorligi; boshlovchiga murakkabrog'i orqada (o'z vazni bilan — ko'proq: og'irlikni kamaytirib bo'lmaydi), trenajyor va
   // gantel oldinda; ehtiyotkorlik kerak bo'lsa — orqaga; katalogdagisi teng bo'lsa — asosiysidan keyin
-  const novice = (ex: Exercise) => (ex.level > 1 ? (ex.loadType === 'bodyweight' ? -3 : -1.5) : 0) + (ex.loadType === 'machine' || ex.loadType === 'dumbbell' ? 1 : 0);
+  const novice = (ex: Exercise) => (ex.level > 1 ? (ex.loadType === 'bodyweight' ? -4.5 : -1.5) : 0) + (ex.loadType === 'machine' || ex.loadType === 'dumbbell' ? 1 : 0);
   const fit = (ex: Exercise) => ex.score + (level === 'beginner' ? novice(ex) : 0) - cautionPenalty(ex, who) - (extra(ex) ? 1 : 0);
   const isMain = (ex: Exercise, slot: Slot) => MAIN[slot]?.includes(ex.pattern) ?? true;
   const best = (list: Exercise[]) => [...list].sort((a, b) => fit(b) - fit(a) || a.level - b.level);
@@ -163,8 +163,13 @@ export function quickPick(o: QuickOpts): QuickPick {
     [...new Set(order)].map((slot) => {
       const all = base.filter((ex) => slotOf(ex, o.focus) === slot);
       const own = all.filter((ex) => !extra(ex) && isMain(ex, slot));
-      const more = own.length < FILL_BELOW ? all.filter((ex) => extra(ex) && isMain(ex, slot) && !heavy(ex) && ex.score > 2) : [];
+      // ko'p bo'g'imlisi faqat qiyin o'z vazni mashqi bo'lsa ham (gantel bor, lekin yelkaga — pike otjimaniya) katalogdan qidiriladi
+      const solid = own.some((ex) => ex.mechanics === 'compound' && !(ex.loadType === 'bodyweight' && ex.level > 1));
+      const more = own.length < FILL_BELOW || (!!MAIN[slot] && !solid) ? all.filter((ex) => extra(ex) && isMain(ex, slot) && !heavy(ex) && ex.score > 2) : [];
       const main = [...own, ...more];
+      // «Qo'l» jihozsiz yoki turnikda: yakkalovchi mashq kam — biseps yoki triseps asosiy ishlaydigan otjimaniya va tortilish ham kiradi
+      if (o.focus === 'arms' && main.length < FILL_BELOW)
+        main.push(...base.filter((ex) => !main.includes(ex) && (ex.primary as string[]).includes(slot) && (ex.pattern === 'hPush' || ex.pattern === 'vPull') && !heavy(ex)));
       return [slot, best(main.length ? main : all.filter((ex) => !extra(ex))).slice(0, POOL)];
     }),
   );
