@@ -3,7 +3,7 @@
 // keyin tanlangan kun kartasi (nom, qisqa ma'lumot, tana xaritasi); mashqlar ro'yxati karta tagidagi tugma bilan ochiladi.
 // Pastda bitta katta tugma va yonida «Boshqacha»: vaqt kam, charchoq, ko'chirish, cho'zilish, boshqa mashq, dars.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BodyMap2DLazy as BodyMap2D } from '../components/BodyMap2DLazy';
 import { CoachBanner } from '../components/CoachBanner';
 import { READY, ReadyStep, rx, srcIdFor, useStartDay } from '../components/DayPlan';
@@ -13,6 +13,7 @@ import { NetState } from '../components/States';
 import { speakText, useUzVoice } from '../components/SpeakButton';
 import { Icon, type IconName } from '../components/ui/Icon';
 import { afterSheetClosed, Sheet } from '../components/ui/Sheet';
+import { Unfold } from '../components/ui/Unfold';
 import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { repdbMotion } from '../data/repdb';
@@ -37,6 +38,9 @@ import { fx } from '../lib/fx';
 
 const REST_IMG = `${import.meta.env.BASE_URL}illustrations/hamstring-stretch.webp`;
 type Mode = 'active' | 'start' | 'done' | 'empty' | 'trained' | 'rest';
+
+/** mashqlar ro'yxati qaysi tashrifda ochilgan (manzil kaliti) */
+let listOpenAt = '';
 
 export default function Home() {
   const nav = useNavigate();
@@ -235,7 +239,13 @@ export default function Home() {
   const recSum = useMemo(() => recoverySummary(rec), [rec]);
   const ws = useMemo(() => startOfWeek(new Date(t.dateKey + 'T12:00:00')), [t.dateKey]);
   // mashqlar ro'yxati karta tagidagi tugma bilan ochiladi; boshqa kun tanlansa yopiladi
-  const [listOpen, setListOpen] = useState(false);
+  // ro'yxatdan mashqqa kirib «orqaga» qaytilsa — ochiq holida turadi (sahifa bosilgan qatorga yig'iladi)
+  const here = useLocation().key;
+  const [listOpen, setOpen] = useState(() => listOpenAt === here);
+  const setListOpen = (v: boolean) => {
+    listOpenAt = v ? here : '';
+    setOpen(v);
+  };
   const [listFor, setListFor] = useState(sel);
   if (listFor !== sel) {
     setListFor(sel);
@@ -452,7 +462,7 @@ export default function Home() {
           </div>
           {under.length > 0 && <div className="kp-under">{under}</div>}
           {rows.length > 0 && (
-            <button className="kp-foot" aria-expanded={listOpen} aria-controls="kp-list" onClick={() => setListOpen((v) => !v)}>
+            <button className="kp-foot" aria-expanded={listOpen} aria-controls="kp-list" onClick={() => setListOpen(!listOpen)}>
               {listTitle}
               <span className="num">· {listCount}</span>
               <Icon name={listOpen ? 'up' : 'down'} size={16} />
@@ -460,22 +470,20 @@ export default function Home() {
           )}
         </section>
 
-        {listOpen && rows.length > 0 && (
-          <ul className="kp-list" id="kp-list">
-            {rows.map((r) => (
-              <li key={r.key}>
-                <Link to={r.to} className="kp-row">
-                  <ExerciseThumb ex={r.ex} size={46} />
-                  <span className="kp-row-t">
-                    <b>{r.ex.name}</b>
-                    <span className="num">{r.sub}</span>
-                  </span>
-                  {r.done && <Icon name="check" size={20} />}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <Unfold open={listOpen && rows.length > 0} list id="kp-list" className="kp-list">
+          {rows.map((r) => (
+            <li key={r.key}>
+              <Link to={r.to} className="kp-row">
+                <ExerciseThumb ex={r.ex} size={46} />
+                <span className="kp-row-t">
+                  <b>{r.ex.name}</b>
+                  <span className="num">{r.sub}</span>
+                </span>
+                {r.done && <Icon name="check" size={20} />}
+              </Link>
+            </li>
+          ))}
+        </Unfold>
 
         {mode === 'active' && staleHours >= 6 && (
           <div className="hx-stale">

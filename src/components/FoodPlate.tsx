@@ -12,6 +12,7 @@ import { AddFoodSheet, entryMeta, MacroLine, MEALS, MEALS_TO, sumEntries } from 
 import { MealIdeasCard, RecipeSheet, useMealIdeas } from './Recipes';
 import { Icon, type IconName } from './ui/Icon';
 import { afterSheetClosed, Sheet } from './ui/Sheet';
+import { Unfold } from './ui/Unfold';
 import { fx } from '../lib/fx';
 
 type Meal = FoodEntry['meal'];
@@ -194,36 +195,34 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
                   </button>
                 )}
               </div>
-              {open && (
-                <div className="plate-items">
-                  {items.map((e) => (
-                    <div key={e.id} className="row gap-8 small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
-                      <span className="grow" style={{ minWidth: 0 }}>
-                        <span className="ellipsis" style={{ display: 'block' }}>
-                          {e.name}
-                        </span>
-                        <span className="tiny faint num">{entryMeta(e)}</span>
+              <Unfold open={open} className="plate-items">
+                {items.map((e) => (
+                  <div key={e.id} className="row gap-8 small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
+                    <span className="grow" style={{ minWidth: 0 }}>
+                      <span className="ellipsis" style={{ display: 'block' }}>
+                        {e.name}
                       </span>
-                      <b className="num">{Math.round(e.kcal)}</b>
-                      <button
-                        className="icon-btn"
-                        style={{ width: 34, height: 34 }}
-                        onClick={() => {
-                          fx('remove');
-                          removeFood(e.id);
-                          setUndo(e);
-                        }}
-                        aria-label={`${e.name} — o‘chirish`}
-                      >
-                        <Icon name="x" size={16} />
-                      </button>
-                    </div>
-                  ))}
-                  <button className="small strong row gap-6 ix-more-add" onClick={() => setAdding(m)}>
-                    <Icon name="plus" size={16} /> {MEALS_TO[m]} yana qo‘shish
-                  </button>
-                </div>
-              )}
+                      <span className="tiny faint num">{entryMeta(e)}</span>
+                    </span>
+                    <b className="num">{Math.round(e.kcal)}</b>
+                    <button
+                      className="icon-btn"
+                      style={{ width: 34, height: 34 }}
+                      onClick={() => {
+                        fx('remove');
+                        removeFood(e.id);
+                        setUndo(e);
+                      }}
+                      aria-label={`${e.name} — o‘chirish`}
+                    >
+                      <Icon name="x" size={16} />
+                    </button>
+                  </div>
+                ))}
+                <button className="small strong row gap-6 ix-more-add" onClick={() => setAdding(m)}>
+                  <Icon name="plus" size={16} /> {MEALS_TO[m]} yana qo‘shish
+                </button>
+              </Unfold>
             </div>
           );
         })}

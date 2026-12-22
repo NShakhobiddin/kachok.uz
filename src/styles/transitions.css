@@ -1,0 +1,289 @@
+/* Sahifalar orasidagi o'tishlar (lib/pageMotion.ts), sirg'aluvchi tugmalar, ochiladigan ro'yxat va set belgilash */
+
+/* ---------- View Transitions ---------- */
+/* nomlar faqat o'tish paytida beriladi; animatsiyani pageMotion.ts boshqaradi */
+html.vt .tabbar {
+  view-transition-name: vt-tabbar;
+}
+/* WebKit o'tish paytida shisha xiraligini o'chirib turadi — menyu orqasi ko'rinib qolmasin */
+@supports (-webkit-touch-callout: none) {
+  html.vt .tabbar {
+    background-color: rgb(38 38 42 / 0.9);
+  }
+}
+::view-transition {
+  background: var(--bg);
+  /* o'tish tugashini kutmasdan bosish va aylantirish mumkin */
+  pointer-events: none;
+}
+::view-transition-image-pair(root),
+::view-transition-image-pair(vt-card) {
+  isolation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(vt-card),
+::view-transition-new(vt-card) {
+  animation: none;
+  mix-blend-mode: normal;
+  transform-origin: 0 0;
+}
+::view-transition-group(root),
+::view-transition-group(vt-card) {
+  animation: none;
+}
+::view-transition-group(vt-card) {
+  transform-origin: 0 0;
+}
+/* orqada qoladigan sahifa markazga kichrayadi */
+html[data-vt='start']::view-transition-old(root),
+html[data-vt='start']::view-transition-new(root) {
+  transform-origin: 50% 0;
+}
+/* orqaga: ketayotgan sahifa yangisining ustida */
+html.vt-rev::view-transition-old(root) {
+  z-index: 1;
+}
+/* pastki menyu: joyida turadi, tomchi jonli sirg'aladi; menyusiz sahifaga o'tganda pastga tushadi */
+::view-transition-group(vt-tabbar) {
+  animation: none;
+  border-radius: 999px;
+}
+::view-transition-old(vt-tabbar) {
+  display: none;
+}
+::view-transition-new(vt-tabbar) {
+  animation: none;
+}
+::view-transition-old(vt-tabbar):only-child {
+  display: block;
+  animation: none;
+}
+/* bo'lim almashganda: tugmalar va ustidagi sarlavha joyida (yangi holati jonli ko'rinadi) */
+::view-transition-group(vt-keep-0),
+::view-transition-group(vt-keep-1),
+::view-transition-group(vt-keep-2),
+::view-transition-group(vt-keep-3),
+::view-transition-group(vt-keep-4) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(vt-keep-0) {
+  display: none;
+}
+::view-transition-new(vt-keep-0),
+::view-transition-group(vt-keep-dock),
+::view-transition-new(vt-keep-dock) {
+  animation: none;
+}
+::view-transition-old(vt-keep-dock) {
+  display: none;
+}
+::view-transition-old(vt-keep-1),
+::view-transition-old(vt-keep-2),
+::view-transition-old(vt-keep-3),
+::view-transition-old(vt-keep-4),
+::view-transition-new(vt-keep-1),
+::view-transition-new(vt-keep-2),
+::view-transition-new(vt-keep-3),
+::view-transition-new(vt-keep-4) {
+  animation-duration: 0.2s;
+}
+/* sahifa o'tish bilan kelgan — ustiga eski «paydo bo'lish» qo'shilmaydi */
+main[data-in='vt'] .page {
+  animation: none;
+}
+
+/* ---------- Pastki menyu tomchisi ---------- */
+.tab-drop {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 60px;
+  height: 52px;
+  margin-top: -26px;
+  border-radius: 999px;
+  background: var(--surface-3) linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.08));
+  background-color: transparent;
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.6),
+    inset 0 -1px 0.5px rgb(255 255 255 / 0.15);
+  transform: translateX(calc(var(--i) * 64px));
+  transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.15s;
+}
+.tabbar a.active {
+  background: none;
+  box-shadow: none;
+}
+
+/* ---------- Bo'lim tugmalari: oq belgi sirg'aladi ---------- */
+:is(.segmented, .ix-tabs, .mx-tabs, .pl-seg) {
+  position: relative;
+}
+.seg-pill {
+  position: absolute;
+  left: var(--s-1);
+  top: var(--s-1);
+  width: calc((100% - (var(--n) + 1) * var(--s-1)) / var(--n));
+  height: var(--ctl-h);
+  border-radius: var(--r-pill);
+  background: var(--sel-bg);
+  transform: translateX(calc(var(--i) * (100% + var(--s-1))));
+  transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: none;
+}
+.seg-pill ~ button {
+  position: relative;
+  transition: color 0.22s;
+}
+:is(.segmented, .ix-tabs, .mx-tabs, .pl-seg) .seg-pill ~ button.on {
+  background: none;
+}
+
+/* ---------- Joyida ochiladigan ro'yxat (components/ui/Unfold.tsx) ---------- */
+.unf {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.unf > * {
+  min-width: 0;
+}
+.unf.mv,
+.unf.mv > * {
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    margin 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    padding 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.unf.mv > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.unf.mv > * > * {
+  transition:
+    opacity 0.3s var(--ease-out),
+    transform 0.3s var(--ease-out);
+  transition-delay: calc(0.07s + var(--k, 6) * 0.055s);
+}
+.unf > * > :nth-child(1) {
+  --k: 0;
+}
+.unf > * > :nth-child(2) {
+  --k: 1;
+}
+.unf > * > :nth-child(3) {
+  --k: 2;
+}
+.unf > * > :nth-child(4) {
+  --k: 3;
+}
+.unf > * > :nth-child(5) {
+  --k: 4;
+}
+.unf > * > :nth-child(6) {
+  --k: 5;
+}
+@starting-style {
+  .unf.mv {
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * var(--g, 0px));
+  }
+  .unf.mv > * {
+    margin-block: 0;
+    padding-block: 0;
+  }
+  .unf.mv > * > * {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+.unf.mv.out {
+  grid-template-rows: 0fr;
+  margin-top: calc(-1 * var(--g, 0px));
+  pointer-events: none;
+}
+.unf.mv.out > * {
+  margin-block: 0;
+  padding-block: 0;
+}
+.unf.mv.out,
+.unf.mv.out > * {
+  transition-duration: 0.3s;
+}
+.unf.mv.out > * > * {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition-duration: 0.18s;
+  transition-delay: 0s;
+}
+
+/* ---------- Set belgilash: lime belgidan qator bo'ylab oqib o'tadi, keyingi set undan keyin yonadi ---------- */
+.wo3-row,
+.set-row {
+  isolation: isolate;
+}
+.wo3-row::before,
+.set-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent-soft);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.2s ease-in;
+}
+.wo3-row.done,
+.set-row.done {
+  background: none;
+}
+.wo3-row.done::before,
+.set-row.done::before {
+  transform: none;
+  transition: transform 0.42s cubic-bezier(0.45, 0, 0.2, 1);
+}
+/* surib belgilanganda lime qatlam qatorni allaqachon bosib o'tgan — ikkinchi marta oqmaydi */
+[data-swiped]::before {
+  transition: none !important;
+}
+.wo3-no {
+  transition: background 0.24s, color 0.24s;
+}
+.wo3-row.on :is(.wo3-no, .wo3-ck) {
+  transition-delay: 0.24s;
+}
+.wo3-row.on .wo3-ck {
+  transition:
+    transform 0.12s var(--ease-out),
+    background 0.15s 0.24s,
+    color 0.15s 0.24s,
+    box-shadow 0.15s 0.24s;
+}
+.is-new :is(.wo3-ck, .set-check) {
+  animation: ck-pop 0.32s ease-out;
+}
+@keyframes ck-pop {
+  from {
+    transform: scale(0.6);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-drop,
+  .seg-pill,
+  .seg-pill ~ button,
+  .wo3-row::before,
+  .set-row::before,
+  .wo3-row.done::before,
+  .set-row.done::before,
+  .wo3-no,
+  .wo3-row.on .wo3-ck {
+    transition: none;
+  }
+  .is-new :is(.wo3-ck, .set-check) {
+    animation: none;
+  }
+}

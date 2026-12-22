@@ -10,6 +10,7 @@ import { NeedTags, SET_LEVEL, eqName } from '../components/SetsHub';
 import { SetMap } from '../components/SetMap';
 import { Icon } from '../components/ui/Icon';
 import { Sheet, afterSheetClosed } from '../components/ui/Sheet';
+import { Unfold } from '../components/ui/Unfold';
 import { EXERCISE_MAP } from '../data/exercises';
 import { PROGRAM_TEMPLATES, TEMPLATE_WEEK, isCurrentTemplate, recommendTemplates, templatePatch, templateTitle, type ProgramTemplate } from '../data/programTemplates';
 import { ROUTINE_MAP, holdSec, routineMinutes, type Routine } from '../data/routines';
@@ -19,6 +20,7 @@ import { fmtDose, inMinutes } from '../engine/progression';
 import { personalSafety } from '../engine/safety';
 import { DAYS_SHORT, isoDate } from '../lib/date';
 import { fx } from '../lib/fx';
+import { leaveWith } from '../lib/pageMotion';
 import { quoted } from '../lib/plainTitle';
 import { GROUP_INFO, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, copyOfRoutine, careRoutines, groupOf, isSetGroup, legacySet, myRoutineExercises, myRoutineMinutes, notForHealth, routineRows, setHref, skipped } from '../lib/sets';
 import { useBack } from '../lib/useBack';
@@ -154,7 +156,9 @@ function ProgramList() {
             <Icon name="down" size={16} style={more ? { transform: 'rotate(180deg)' } : undefined} />
           </button>
         )}
-        {more && rest.map(card)}
+        <Unfold open={more} gap={12} className="stack gap-12">
+          {rest.map(card)}
+        </Unfold>
       </div>
       <Sheet open={!!pick} onClose={() => setPick(null)} label="Dastur">
         {pick && (
@@ -261,8 +265,10 @@ function PresetView({ r }: { r: Routine }) {
   const start = () => {
     if (stretch) return nav(`/stretch/${r.id}`);
     fx('start');
-    startWorkout(null, plan, readiness, undefined, r.title, r.id);
-    nav('/workout');
+    leaveWith(
+      () => startWorkout(null, plan, readiness, undefined, r.title, r.id),
+      () => nav('/workout'),
+    );
   };
   const copy = () => {
     const m = copyOfRoutine(r, profile, Object.values(myRoutines));
@@ -467,8 +473,10 @@ function MyView({ m }: { m: MyRoutine }) {
 
   const start = () => {
     fx('start');
-    startWorkout(null, items.map((x) => x.pe), readiness, undefined, m.title);
-    nav('/workout');
+    leaveWith(
+      () => startWorkout(null, items.map((x) => x.pe), readiness, undefined, m.title),
+      () => nav('/workout'),
+    );
   };
 
   return (

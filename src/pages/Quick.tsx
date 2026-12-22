@@ -19,6 +19,7 @@ import { MAX_MY_ROUTINES, hasGym, newMyRoutine, nextMyTitle } from '../lib/sets'
 import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import { fx } from '../lib/fx';
+import { leaveWith } from '../lib/pageMotion';
 import { BackButton } from '../components/ui/BackButton';
 import type { EquipmentId } from '../types';
 
@@ -68,8 +69,10 @@ export default function Quick() {
     if (active) return nav('/workout');
     const items = pick.items.map(({ ex }) => ({ ...manualPlanned(ex, profile), sets }));
     fx('start');
-    startWorkout(null, items, light ? READY[0].v : t.readinessToday, undefined, light ? 'Yengil boshlash' : `Tez mashg‘ulot · ${FOCUS_NAME[focus].toLowerCase()}`);
-    nav('/workout', { replace: true });
+    leaveWith(
+      () => startWorkout(null, items, light ? READY[0].v : t.readinessToday, undefined, light ? 'Yengil boshlash' : `Tez mashg‘ulot · ${FOCUS_NAME[focus].toLowerCase()}`),
+      () => nav('/workout', { replace: true }),
+    );
   };
   const save = () => {
     const m = newMyRoutine(
@@ -81,8 +84,10 @@ export default function Quick() {
   const startFree = (ids: string[]) => {
     setFreeOpen(false);
     fx('start');
-    startWorkout(null, ids.flatMap((id) => (EXERCISE_MAP[id] ? [manualPlanned(EXERCISE_MAP[id], profile)] : [])), t.readinessToday);
-    nav('/workout', { replace: true });
+    leaveWith(
+      () => startWorkout(null, ids.flatMap((id) => (EXERCISE_MAP[id] ? [manualPlanned(EXERCISE_MAP[id], profile)] : [])), t.readinessToday),
+      () => nav('/workout', { replace: true }),
+    );
   };
   const seg = <T extends string | number>(value: T, cur: T, set: (v: T) => void, label: string) => (
     <button key={String(value)} className={`qk-chip ${value === cur ? 'on' : ''}`} aria-pressed={value === cur} onClick={() => set(value)}>

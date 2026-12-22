@@ -262,6 +262,9 @@ h1.display-root {
 .mt-4 {
   margin-top: var(--s-1);
 }
+.pt-8 {
+  padding-top: 8px;
+}
 .mt-8 {
   margin-top: var(--s-2);
 }
@@ -4750,6 +4753,8 @@ ol.steps li::before {
   display: flex;
   align-items: center;
   gap: var(--s-1);
+  /* kun tanlagich faqat «Kundalik»da: boshqa bo'limga o'tganda sarlavha qatori pasayib, sahifa sakramasin */
+  min-height: 46px;
   margin: 0 0 var(--s-1);
 }
 .ix-head .display {
@@ -10806,7 +10811,7 @@ ol.steps li::before {
   padding: 0 2px;
 }
 @media (max-width: 360px) {
-  .segmented:has(> :nth-child(4)) button {
+  .segmented:has(> button:nth-of-type(4)) button {
     font-size: var(--fs-sm);
     letter-spacing: -0.02em;
   }

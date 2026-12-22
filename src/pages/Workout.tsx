@@ -47,6 +47,8 @@ import { BookThumb } from '../components/BookThumb';
 
 /** shundan ko'p vaqt oldin tugagan dam (ilova qayta ochilganda) — signalsiz yopiladi */
 const STALE_REST_MS = 60 * 1000;
+/** dam paneli set qatori lime bo'lib to'lgach ko'tariladi (soniya) */
+const REST_WAIT = 0.26;
 
 /** belgi qo'yishdan oldingi qiymatlar — mashg'ulot bo'yicha, komponentdan tashqarida: mashg'ulot kichraytirilib qayta ochilsa ham
  *  belgi qaytarilganda kulrang tavsiya «yozilgan» bo'lib qolmaydi (aks holda yakunda bajarilgan deb saqlanardi) */
@@ -152,6 +154,8 @@ export default function Workout() {
   const book = useMemo(() => workoutBookends(exIdsKey ? exIdsKey.split('|') : [], equipment, profile, routineId), [exIdsKey, equipment, profile, routineId]);
   const [bookDone, toggleBook] = useBookDone(active?.log.id ?? '');
   const leaving = useRef(false);
+  /** hozirgina belgilangan qator: belgisi bir marta «sakraydi» (mashq qayta ochilganda takrorlanmaydi) */
+  const justDone = useRef({ key: '', t: 0 });
   /** set bajarilgach ko'rsatiladigan keyingi qator (dam paneli ostida qolmasin) */
   const [scrollTarget, setScrollTarget] = useState<{ key: string } | null>(null);
   // "rekord" nishonlari va "qanchalik og'ir edi?" savoli ro'yxatdagi o'ringa bog'langan: mashq almashtirilsa yoki
@@ -423,6 +427,7 @@ export default function Workout() {
 
   /** rejadan tashqari (qo'shilgan) set uchun: oldingi bajarilgan ishchi set */
   const extraBase = (j: number) => (exLog.sets.slice(0, j).filter((x) => !x.warmup).length >= (pe?.sets ?? Infinity) ? [...exLog.sets.slice(0, j)].reverse().find((x) => x.done && !x.warmup) : undefined);
+  const isNew = (j: number) => justDone.current.key === `${idx}-${j}` && !!exLog?.sets[j]?.done && performance.now() - justDone.current.t < 900;
   /** over — «Bitta yondashuv» ko'rinishida ekranda ko'rsatilgan vazn va takror (ko'rgan narsangiz yoziladi) */
   const completeSet = async (j: number, over?: { kg: number; reps: number }) => {
     const s = exLog.sets[j];
@@ -453,6 +458,7 @@ export default function Workout() {
       const limit = bestKg ? bestKg * 1.5 + 20 : sug?.kg ? sug.kg * 2 + 20 : 300;
       if (kg > limit && !(await confirmDialog(`${fmtKg(kg)} kg — avvalgi natijalaringizdan ancha og‘ir. To‘g‘ri yozilganmi?`))) return;
     }
+    justDone.current = { key: `${idx}-${j}`, t: performance.now() };
     preDone.current.set(`${idx}-${j}`, { kg: s.kg, reps: s.reps, kgSet: s.kgSet });
     st.updateSet(idx, j, { kg, reps, done: true });
     const exFinished = exLog.sets.every((x, k) => x.done || k === j);
@@ -815,7 +821,7 @@ export default function Workout() {
                 <div
                   key={j}
                   data-scroll={`${idx}-${j}`}
-                  className={`wo3-grid wo3-row swipe-row ${showKg ? '' : 'nokg'} ${s.done ? 'done' : ''} ${j === firstOpen ? 'on' : ''}`}
+                  className={`wo3-grid wo3-row swipe-row ${showKg ? '' : 'nokg'} ${s.done ? 'done' : ''} ${j === firstOpen ? 'on' : ''} ${isNew(j) ? 'is-new' : ''}`}
                   {...swipe.bind(j, s.done)}
                 >
                   <button className={`wo3-no ${s.warmup ? 'w' : s.kind === 'drop' ? 'd' : s.kind === 'failure' ? 'f' : ''}`} onClick={() => setTypeFor(j)} aria-label={`${name}: turi yoki o‘chirish`}>
@@ -1164,7 +1170,7 @@ export default function Workout() {
             {exLog.sets.map((s, j) => {
               const prev = sug?.last?.sets[j] ?? sug?.last?.sets[sug.last.sets.length - 1];
               return (
-                <div key={j} data-scroll={`${idx}-${j}`} className={`set-grid set-row swipe-row ${s.done ? 'done' : ''} ${s.warmup ? 'warm' : ''}`} {...swipe.bind(j, s.done)}>
+                <div key={j} data-scroll={`${idx}-${j}`} className={`set-grid set-row swipe-row ${s.done ? 'done' : ''} ${s.warmup ? 'warm' : ''} ${isNew(j) ? 'is-new' : ''}`} {...swipe.bind(j, s.done)}>
                   <button
                     style={{ minWidth: 34, height: 40 }}
                     className={`pill-num set-type ${s.warmup ? 'w' : s.kind === 'drop' ? 'd' : s.kind === 'failure' ? 'f' : ''}`}
@@ -1280,8 +1286,8 @@ export default function Workout() {
             aria-label="Dam olish"
             initial={reduceMotion ? { opacity: 0 } : { y: '100%' }}
             animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { y: '100%' }}
-            transition={{ type: 'tween', duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            exit={reduceMotion ? { opacity: 0 } : { y: '100%', transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } }}
+            transition={reduceMotion ? { duration: 0.15 } : { type: 'tween', duration: 0.42, ease: [0.32, 0.72, 0, 1], delay: REST_WAIT }}
           >
             <RestDock key={lastDone ? `${lastDone.ex}-${lastDone.set}` : '-'} remaining={remaining} total={active.restTotal} at={lastDone} sugs={sugs} />
           </motion.div>
@@ -1309,7 +1315,7 @@ export default function Workout() {
       {/* Dam olish taymeri (jadval ko'rinishi) */}
       <AnimatePresence>
         {remaining !== null && table && (
-          <motion.div initial={{ y: 200 }} animate={{ y: 0 }} exit={{ y: 220 }} transition={{ type: 'spring', damping: 26, stiffness: 300 }} className="rest-panel" ref={restRef}>
+          <motion.div initial={{ y: 200 }} animate={{ y: 0, transition: { type: 'spring', damping: 26, stiffness: 300, delay: reduceMotion ? 0 : REST_WAIT } }} exit={{ y: 220 }} transition={{ type: 'spring', damping: 26, stiffness: 300 }} className="rest-panel" ref={restRef}>
             {lastDone && <EffortAsk key={`${lastDone.ex}-${lastDone.set}`} at={lastDone} sugs={sugs} />}
             <PlateRing remaining={remaining} total={active.restTotal} size={112} />
             <div className="stack gap-8 grow">

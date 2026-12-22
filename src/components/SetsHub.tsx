@@ -2,7 +2,7 @@
 // «Yo‘nalishlar» plitkalari — jinsga xos «Ayollar uchun» yoki «Polvon» (faqat o'z jinsida, birinchi), Kuch, Kardio, Cho'zilish, Sog'liq,
 // Dasturlar — va tez tuzish / o'z to'plamlari. Guruh sahifasi URL'da (?set=strength&at=home&f=lower&q=1): to'plamdan «orqaga» qaytilganda joyida qoladi.
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type { AreaId } from '../data/bodyCats';
 import type { Body2D } from '../data/bodymap2d';
 import { EQUIPMENT } from '../data/catalog';
@@ -14,6 +14,7 @@ import type { Place } from '../engine/bodyGroups';
 import { hasEquipment, manualPlanned } from '../engine/program';
 import { isoDate } from '../lib/date';
 import { fx } from '../lib/fx';
+import { leaveWith, useNavType } from '../lib/pageMotion';
 import {
   FOCUS_LABEL,
   GROUP_INFO,
@@ -68,6 +69,7 @@ import { OfflineBanner } from './States';
 import { BackButton } from './ui/BackButton';
 import { Icon, type IconName } from './ui/Icon';
 import { Sheet } from './ui/Sheet';
+import { Unfold } from './ui/Unfold';
 
 const PickerLazy = lazy(() => import('./DayEditor').then((m) => ({ default: m.ExercisePicker })));
 function ExercisePicker(props: ComponentProps<typeof PickerLazy>) {
@@ -227,8 +229,10 @@ function useStartRoutine() {
     // sog'liq to'plami — avval sahifasi: ogohlantirishlarni o'qib tasdiqlash
     if (active || r.health) return nav(`/routine/${r.id}`);
     fx('start');
-    startWorkout(null, routinePlan(r, profile), readiness, undefined, r.title, r.id);
-    nav('/workout');
+    leaveWith(
+      () => startWorkout(null, routinePlan(r, profile), readiness, undefined, r.title, r.id),
+      () => nav('/workout'),
+    );
   };
   return { active, start };
 }
@@ -300,7 +304,7 @@ function useInnerBack(fallback: Record<string, string>) {
 }
 /** bir sahifa ichida yangi qadam ochilganda (guruh, bo'lim) — tepadan; «orqaga»da joy App'da tiklanadi */
 function useTopOnPush(dep: unknown) {
-  const type = useNavigationType();
+  const type = useNavType();
   useEffect(() => {
     if (type === 'PUSH') window.scrollTo(0, 0);
   }, [dep, type]);
@@ -726,10 +730,11 @@ function GoalStepsView({ steps, info, where = true, tag }: { steps: GoalSteps; i
             <span className="num">{open ? `${steps.more.length} ta` : `yana ${steps.more.length} ta`}</span>
             <Icon name={open ? 'up' : 'down'} size={20} />
           </button>
-          {open &&
-            steps.more.map((r) => (
+          <Unfold open={open} gap={12} className="stack gap-12">
+            {steps.more.map((r) => (
               <SetRow key={r.id} r={r} women={tag?.(r)} where={where} />
             ))}
+          </Unfold>
         </>
       )}
     </>

@@ -23,7 +23,7 @@ export function AddToProgram({ ex }: { ex: Exercise }) {
   return (
     <>
       {/* mashq sahifasining yagona lime tugmasi — pastda qotgan */}
-      <div className="qk-go">
+      <div className="qk-go" data-keep="">
         <button className="qk-start" onClick={() => setOpen(true)}>
           Dasturga qo‘shish
         </button>

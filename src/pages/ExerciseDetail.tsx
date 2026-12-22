@@ -39,6 +39,8 @@ import { NotFound } from '../components/NotFound';
 import { useStore } from '../store/useStore';
 import type { Exercise, MuscleId } from '../types';
 import { BackButton } from '../components/ui/BackButton';
+import { SegPill } from '../components/ui/controls';
+import { moveSeg } from '../lib/pageMotion';
 
 const TABS = ['Qanday', 'Xatolar', 'Mushak'] as const;
 type Tab = (typeof TABS)[number];
@@ -185,8 +187,9 @@ export default function ExerciseDetail() {
       <PersonalSafetyNotice ex={ex} injuries={injuries} />
 
       <div className="mx-tabs" role="tablist" aria-label="Bo‘limlar">
+        <SegPill at={TABS.indexOf(tab)} n={TABS.length} />
         {TABS.map((t) => (
-          <button key={t} role="tab" id={`mx-tab-${t}`} aria-selected={tab === t} aria-controls="mx-panel" className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
+          <button key={t} role="tab" id={`mx-tab-${t}`} aria-selected={tab === t} aria-controls="mx-panel" className={tab === t ? 'on' : ''} onClick={() => moveSeg(TABS.indexOf(t) - TABS.indexOf(tab), () => setTab(t))}>
             {t}
           </button>
         ))}

@@ -21,6 +21,7 @@ import { afterSheetClosed, Sheet, useBackClose } from './ui/Sheet';
 import { Segmented } from './ui/controls';
 import { Wheel } from './ui/Wheel';
 import { fx } from '../lib/fx';
+import { leaveWith } from '../lib/pageMotion';
 import { BackButton } from './ui/BackButton';
 
 // mashq tanlash oynasi (qidiruv, filtrlar) faqat «Mashq qo'shish» yoki «Almashtirish» bosilganda yuklanadi
@@ -160,12 +161,15 @@ export function useStartDay(day: WorkoutDay | null, plan: DayPlanItems, o: { ful
     if (!day) return;
     // faqat bugungi set soni saqlanadi; RIR va vazn mashg'ulotda shu kontekst bilan qayta hisoblanadi
     fx('start');
-    startWorkout(
-      day,
-      plan.map(({ pe, sug }) => ({ ...pe, sets: sug.sets })),
-      useStore.getState().readiness[dateKey],
+    leaveWith(
+      () =>
+        startWorkout(
+          day,
+          plan.map(({ pe, sug }) => ({ ...pe, sets: sug.sets })),
+          useStore.getState().readiness[dateKey],
+        ),
+      () => nav('/workout'),
     );
-    nav('/workout');
   };
   // tayyorlik tanlangach reja (set soni) yangilanadi — keyingi chizishda boshlanadi
   useEffect(() => {

@@ -113,6 +113,7 @@ export function useSwipeSets(onComplete: (key: number) => void) {
       f.style.transform = 'translateX(0px)';
       window.setTimeout(
         () => {
+          d.el.dataset.swiped = ''; // lime qator bo'ylab allaqachon o'tdi (transitions.css)
           cb.current(d.key);
           f.style.transition = fast ? 'none' : 'opacity 160ms';
           f.style.opacity = '0';
@@ -120,6 +121,7 @@ export function useSwipeSets(onComplete: (key: number) => void) {
             f.style.transition = 'none';
             f.style.transform = 'translateX(-100%)';
             f.style.opacity = '1';
+            delete d.el.dataset.swiped;
           }, 190);
         },
         fast ? 0 : 125,

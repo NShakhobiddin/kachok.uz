@@ -80,9 +80,15 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
   return <button type="button" className={`toggle ${on ? 'on' : ''}`} role="switch" aria-checked={on} aria-label={label} onClick={() => (fx('toggle'), onChange(!on))} />;
 }
 
+/** Bo'lim tugmalaridagi oq belgi: tanlangan tugmaga sirg'alib boradi. Tugmalar qatorining birinchi elementi; `at` — nechanchisi (-1 — hech qaysi) */
+export function SegPill({ at, n }: { at: number; n: number }) {
+  return at < 0 ? null : <i className="seg-pill" aria-hidden="true" style={{ '--i': at, '--n': n } as React.CSSProperties} />;
+}
+
 export function Segmented<T extends string | number>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label?: string }) {
   return (
     <div className="segmented" role="tablist" aria-label={label}>
+      <SegPill at={options.findIndex((o) => o.value === value)} n={options.length} />
       {options.map((o) => (
         <button key={String(o.value)} type="button" role="tab" aria-selected={o.value === value} className={o.value === value ? 'on' : ''} onClick={() => (o.value !== value && fx('select'), onChange(o.value))}>
           {o.label}

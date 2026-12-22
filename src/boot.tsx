@@ -5,6 +5,8 @@ import '@fontsource-variable/manrope';
 import './styles/global.css';
 // suyuq oyna (Liquid Glass) — global.css'dan keyin, uning ustidan yoziladi
 import './styles/glass.css';
+// sahifa o'tishlari, sirg'aluvchi tugmalar — hammasidan keyin
+import './styles/transitions.css';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { registerPwa } from './lib/pwa';

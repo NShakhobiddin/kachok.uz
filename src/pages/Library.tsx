@@ -26,6 +26,7 @@ import { personalSafety } from '../engine/safety';
 import { useStore } from '../store/useStore';
 import type { MuscleId } from '../types';
 import { BackButton } from '../components/ui/BackButton';
+import { moveSeg } from '../lib/pageMotion';
 
 /** ro'yxat filtri — birinchi oynadagi 6 ta tana qismi bilan bir xil nom va tarkib */
 const AREAS: { k: string; label: string; muscles: MuscleId[] }[] = [{ k: 'all', label: 'Hammasi', muscles: [] }, ...BODY_CATS.map((c) => ({ k: c.id, label: c.title, muscles: catMuscles(c) }))];
@@ -36,6 +37,7 @@ const EX_PARAMS = ['q', 'cat', 'area', 'mine', 'safe', 'n'];
 type Tab = 'muscles' | 'sets' | 'lessons';
 type View = Tab | 'exercises' | 'atlas' | 'map';
 const TAB_TITLE: Record<Tab, string> = { sets: 'To‘plamlar', muscles: 'Mushaklar', lessons: 'Darslar' };
+const TAB_LIST = Object.keys(TAB_TITLE) as Tab[];
 const INNER_TITLE = { exercises: 'Barcha mashqlar', atlas: 'Mushaklar atlasi', map: 'Tana xaritasi' } as const;
 const VIEWS: View[] = ['muscles', 'sets', 'lessons', 'exercises', 'atlas', 'map'];
 
@@ -85,8 +87,8 @@ export default function Library() {
       <Segmented
         label="Bo‘lim"
         value={view}
-        onChange={(v) => setParams(v === 'sets' ? {} : { tab: v })}
-        options={(Object.keys(TAB_TITLE) as Tab[]).map((value) => ({ value, label: TAB_TITLE[value] }))}
+        onChange={(v) => moveSeg(TAB_LIST.indexOf(v as Tab) - TAB_LIST.indexOf(view as Tab), () => setParams(v === 'sets' ? {} : { tab: v }), true)}
+        options={TAB_LIST.map((value) => ({ value, label: TAB_TITLE[value] }))}
       />
       <div className="mt-16">{view === 'lessons' ? <Lessons /> : view === 'sets' ? <SetsHub /> : <Areas />}</div>
     </div>

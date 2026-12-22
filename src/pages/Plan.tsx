@@ -6,6 +6,9 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { DayList, MoveSheet, srcIdFor, useStartDay } from '../components/DayPlan';
 import { PageBack } from '../components/PageBack';
 import { Icon } from '../components/ui/Icon';
+import { Unfold } from '../components/ui/Unfold';
+import { SegPill } from '../components/ui/controls';
+import { moveSeg } from '../lib/pageMotion';
 import { deloadLogIds, programLogs } from '../engine/meso';
 import { lightWeekAhead, liftForecastTo, monthGrid } from '../engine/plan';
 import { EASY_READINESS, fmtKg } from '../engine/progression';
@@ -31,16 +34,22 @@ export default function PlanPage() {
   const [params, setParams] = useSearchParams();
   const raw = params.get('tab');
   const tab: Tab = isTab(raw) ? raw : 'bugun';
+  const order = (x: Tab) => TABS.findIndex((t) => t.id === x);
   const setTab = (x: Tab) => {
     if (x === tab) return;
-    setParams(
-      (p) => {
-        const n = new URLSearchParams(p);
-        n.set('tab', x);
-        n.delete('day');
-        return n;
-      },
-      { replace: true },
+    moveSeg(
+      order(x) - order(tab),
+      () =>
+        setParams(
+          (p) => {
+            const n = new URLSearchParams(p);
+            n.set('tab', x);
+            n.delete('day');
+            return n;
+          },
+          { replace: true },
+        ),
+      true,
     );
   };
   const prevTab = useRef(tab);
@@ -61,6 +70,7 @@ export default function PlanPage() {
         </Link>
       </div>
       <div className="pl-seg" role="tablist" aria-label="Reja">
+        <SegPill at={order(tab)} n={TABS.length} />
         {TABS.map((x) => (
           <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? 'on' : ''} onClick={() => setTab(x.id)}>
             {x.name}
@@ -251,14 +261,16 @@ function WeekTab({ openDay }: { openDay: number | null }) {
                   <span className="pl-ring" aria-hidden="true" />
                 ) : null}
               </div>
-              {expanded && day && (
-                <DayDetail
-                  day={day}
-                  done={done}
-                  logId={log?.id}
-                  canMove={!done && i >= t.today && !(isToday && !!active)}
-                  onMove={() => setMoving(day)}
-                />
+              {day && (
+                <Unfold open={expanded}>
+                  <DayDetail
+                    day={day}
+                    done={done}
+                    logId={log?.id}
+                    canMove={!done && i >= t.today && !(isToday && !!active)}
+                    onMove={() => setMoving(day)}
+                  />
+                </Unfold>
               )}
             </div>
           );

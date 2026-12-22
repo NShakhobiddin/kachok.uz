@@ -27,7 +27,7 @@ import {
 import { PageBack } from '../components/PageBack';
 import { Fold } from '../components/ui/Fold';
 import { Icon } from '../components/ui/Icon';
-import { Segmented, Toggle } from '../components/ui/controls';
+import { SegPill, Segmented, Toggle } from '../components/ui/controls';
 import { Sheet } from '../components/ui/Sheet';
 import { MONTHS, fmtDuration } from '../lib/date';
 import { REACTIONS, activity, avatarTone, chaseHint, momentOf, parseMinutes, postMeta, reactionsOf, supportSummary, toggleReaction, weeklyBoard, type Reaction } from '../lib/friends';
@@ -36,6 +36,7 @@ import { telegramShare } from '../lib/share';
 import { useStore } from '../store/useStore';
 import { SkeletonRows } from '../components/States';
 import { fx } from '../lib/fx';
+import { moveSeg } from '../lib/pageMotion';
 
 const errText = (e: unknown) => (e instanceof ApiError ? e.message : 'Xatolik yuz berdi');
 const DAY = 86_400_000;
@@ -170,11 +171,16 @@ function Feed() {
   const tab: 'lenta' | 'reyting' = params.get('tab') === 'reyting' ? 'reyting' : 'lenta';
   const setTab = (t: 'lenta' | 'reyting') =>
     t !== tab &&
-    setParams((p) => {
-      const n = new URLSearchParams(p);
-      n.set('tab', t);
-      return n;
-    });
+    moveSeg(
+      t === 'reyting' ? 1 : -1,
+      () =>
+        setParams((p) => {
+          const n = new URLSearchParams(p);
+          n.set('tab', t);
+          return n;
+        }),
+      true,
+    );
   const [posts, setPosts] = useState<FeedPost[] | null>(null);
   const [more, setMore] = useState(false);
   const [friends, setFriends] = useState<Friend[]>([]);
@@ -337,6 +343,7 @@ function Feed() {
 
       {friends.length > 0 && (
         <div className="ix-tabs" role="tablist" aria-label="Bo‘lim" style={{ marginBottom: 0 }}>
+          <SegPill at={tab === 'lenta' ? 0 : 1} n={2} />
           <button role="tab" aria-selected={tab === 'lenta'} className={tab === 'lenta' ? 'on' : ''} onClick={() => setTab('lenta')}>
             Lenta
           </button>

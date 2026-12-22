@@ -9,6 +9,9 @@ import { ProductList } from '../components/FoodGuide';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
 import { Sheet } from '../components/ui/Sheet';
+import { Unfold } from '../components/ui/Unfold';
+import { SegPill } from '../components/ui/controls';
+import { moveSeg } from '../lib/pageMotion';
 import { WeightLogSheet } from '../components/BodyBasics';
 import { CATEGORIES, type Category } from '../data/foodCatalog';
 import { foodImg } from '../data/foodImages';
@@ -21,6 +24,8 @@ import { useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 
 // 'recipes', 'foods' — bitta «Taomlar» katalogi (eski ?tab=recipes havolalari ishlayveradi); 'products' — mahsulotlar jadvali
+/** yuqoridagi yorliqlar tartibi */
+const TOPS = ['diary', 'foods', 'plan'] as const;
 type Tab = 'diary' | 'recipes' | 'foods' | 'products' | 'plan';
 const addDays = (iso: string, n: number) => isoDate(new Date(new Date(iso + 'T12:00:00').getTime() + n * 86400000));
 
@@ -124,6 +129,8 @@ export default function Nutrition() {
       /* saqlash imkoni yo'q */
     }
   };
+  /** yuqoridagi yorliq: mazmun shu tomonga suriladi */
+  const goTop = (t: (typeof TOPS)[number]) => moveSeg(TOPS.indexOf(t) - TOPS.indexOf(top), () => setTab(t), true);
   const meals = useMemo(() => mealPlan(np, profile.dietPrefs), [np, profile.dietPrefs]);
   const trend = useMemo(() => weightTrend(body), [body]);
   const check = useMemo(() => weeklyCheck(body, np, profile.weightKg, { kcalAdjust, adjustedAt: kcalAdjustAt }), [body, np, profile.weightKg, kcalAdjust, kcalAdjustAt]);
@@ -206,13 +213,14 @@ export default function Nutrition() {
       </div>
 
       <div className="ix-tabs" role="tablist" aria-label="Bo‘lim">
-        <button role="tab" aria-selected={top === 'diary'} className={top === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>
+        <SegPill at={TOPS.indexOf(top)} n={TOPS.length} />
+        <button role="tab" aria-selected={top === 'diary'} className={top === 'diary' ? 'on' : ''} onClick={() => goTop('diary')}>
           Kundalik
         </button>
-        <button role="tab" aria-selected={top === 'foods'} className={top === 'foods' ? 'on' : ''} onClick={() => (tab !== 'foods' || category) && setTab('foods')}>
+        <button role="tab" aria-selected={top === 'foods'} className={top === 'foods' ? 'on' : ''} onClick={() => (tab !== 'foods' || category) && goTop('foods')}>
           Taomlar
         </button>
-        <button role="tab" aria-selected={top === 'plan'} className={top === 'plan' ? 'on' : ''} onClick={() => setTab('plan')}>
+        <button role="tab" aria-selected={top === 'plan'} className={top === 'plan' ? 'on' : ''} onClick={() => goTop('plan')}>
           Reja
         </button>
       </div>
@@ -328,16 +336,14 @@ export default function Nutrition() {
                         <Icon name={openMeal === i ? 'up' : 'down'} size={16} />
                       </span>
                     </button>
-                    {openMeal === i && (
-                      <div className="stack mt-8">
-                        {m.items.map((it) => (
-                          <div key={it.food.id} className="row between small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
-                            <span>{it.food.name}</span>
-                            <span className="strong num">{it.label}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                    <Unfold open={openMeal === i} className="stack pt-8">
+                      {m.items.map((it) => (
+                        <div key={it.food.id} className="row between small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
+                          <span>{it.food.name}</span>
+                          <span className="strong num">{it.label}</span>
+                        </div>
+                      ))}
+                    </Unfold>
                   </div>
                 ))}
               </div>

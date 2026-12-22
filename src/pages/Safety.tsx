@@ -5,6 +5,7 @@ import { ExerciseThumb } from '../components/ExerciseThumb';
 import { injuryName, RiskMeter, RiskTag } from '../components/Safety';
 import { Fold, Note } from '../components/ui/Fold';
 import { Icon } from '../components/ui/Icon';
+import { Unfold } from '../components/ui/Unfold';
 import { CORE_EXERCISES } from '../data/exercises';
 import { GOLDEN_RULES, PAIN_ZONES, RED_FLAGS, RISK_INFO, SAFETY_SOURCES, safetyFor, type Risk } from '../data/safety';
 import { sourceById } from '../data/sources';
@@ -226,19 +227,17 @@ export default function Safety() {
         <button className="btn btn-ghost btn-block btn-wrap mt-12" onClick={() => setShowMid((v) => !v)} aria-expanded={showMid}>
           <RiskMeter risk={2} size="s" /> Ehtiyot bo‘lish kerak bo‘lgan mashqlar ({mid.length}) <Icon name={showMid ? 'up' : 'down'} size={16} />
         </button>
-        {showMid && (
-          <div className="stack gap-6 mt-8">
-            {mid.map((e) => (
-              <Link key={e.id} to={`/exercise/${e.id}#safety`} className="card tight row gap-12" style={{ color: 'inherit' }}>
-                <ExerciseThumb ex={e} size={48} />
-                <span className="grow small strong" style={{ minWidth: 0 }}>
-                  {e.name}
-                </span>
-                <Icon name="right" size={16} style={{ color: 'var(--text-3)' }} />
-              </Link>
-            ))}
-          </div>
-        )}
+        <Unfold open={showMid} className="stack gap-6 pt-8">
+          {mid.map((e) => (
+            <Link key={e.id} to={`/exercise/${e.id}#safety`} className="card tight row gap-12" style={{ color: 'inherit' }}>
+              <ExerciseThumb ex={e} size={48} />
+              <span className="grow small strong" style={{ minWidth: 0 }}>
+                {e.name}
+              </span>
+              <Icon name="right" size={16} style={{ color: 'var(--text-3)' }} />
+            </Link>
+          ))}
+        </Unfold>
         <Note className="mt-8" label="Xavf darajalari">
           Xavf darajasi: <b style={{ color: RISK_INFO[1].color }}>Past</b> — {RISK_INFO[1].text.toLowerCase()} <b style={{ color: RISK_INFO[2].color }}>Ehtiyot bo‘ling</b> — {RISK_INFO[2].text.toLowerCase()}{' '}
           <b style={{ color: RISK_INFO[3].color }}>Texnika muhim</b> — {RISK_INFO[3].text.toLowerCase()}

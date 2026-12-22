@@ -5,6 +5,9 @@ import { ColumnChart, LineChart } from '../components/charts';
 import { DayEditor } from '../components/DayEditor';
 import { Icon } from '../components/ui/Icon';
 import { Sheet } from '../components/ui/Sheet';
+import { Unfold } from '../components/ui/Unfold';
+import { SegPill } from '../components/ui/controls';
+import { moveSeg } from '../lib/pageMotion';
 import { api, ApiError } from '../api/client';
 import { EXERCISE_MAP } from '../data/exercises';
 import { INJURIES } from '../data/catalog';
@@ -33,6 +36,11 @@ interface Note {
 }
 
 type Tab = 'stats' | 'program' | 'notes';
+const TABS: [Tab, string][] = [
+  ['stats', 'Natijalar'],
+  ['program', 'Dastur'],
+  ['notes', 'Xabarlar'],
+];
 
 export default function CoachClient() {
   const { id = '' } = useParams();
@@ -63,14 +71,9 @@ export default function CoachClient() {
         <>
           <Header data={data} />
           <div className="segmented mt-16" role="tablist" aria-label="Bo‘limlar">
-            {(
-              [
-                ['stats', 'Natijalar'],
-                ['program', 'Dastur'],
-                ['notes', 'Xabarlar'],
-              ] as [Tab, string][]
-            ).map(([k, label]) => (
-              <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+            <SegPill at={TABS.findIndex(([k]) => k === tab)} n={TABS.length} />
+            {TABS.map(([k, label], i) => (
+              <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => moveSeg(i - TABS.findIndex(([x]) => x === tab), () => setTab(k))}>
                 {label}
               </button>
             ))}
@@ -212,16 +215,14 @@ function LogCard({ log }: { log: WorkoutLog }) {
           {fb.joints >= 2 ? 'Bo‘g‘imda noqulaylik qayd etgan' : 'Kuchli og‘riq/charchoq qayd etgan'}
         </div>
       )}
-      {open && (
-        <div className="stack mt-8">
-          {log.exercises.map((e, i) => (
-            <div key={i} className="small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
-              <div className="strong">{EXERCISE_MAP[e.exerciseId]?.name ?? e.exerciseId}</div>
-              <div className="muted num">{e.sets.map((s) => `${fmtKg(s.kg)}×${s.reps}`).join(' · ')}</div>
-            </div>
-          ))}
-        </div>
-      )}
+      <Unfold open={open} className="stack pt-8">
+        {log.exercises.map((e, i) => (
+          <div key={i} className="small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
+            <div className="strong">{EXERCISE_MAP[e.exerciseId]?.name ?? e.exerciseId}</div>
+            <div className="muted num">{e.sets.map((s) => `${fmtKg(s.kg)}×${s.reps}`).join(' · ')}</div>
+          </div>
+        ))}
+      </Unfold>
     </div>
   );
 }
