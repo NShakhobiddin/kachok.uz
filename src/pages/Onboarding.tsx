@@ -64,7 +64,7 @@ const sameSet = (a: EquipmentId[], b: EquipmentId[]) => a.length === b.length &&
 const DURATIONS = [30, 45, 60, 75, 90];
 const DURATION_TEXT: Record<number, string> = { 30: 'Qisqa — 3–4 ta mashq', 45: 'Ixcham — 4–5 ta mashq', 60: 'O‘rtacha — 5–6 ta mashq', 75: 'To‘liq — 6–7 ta mashq', 90: 'Uzun — 7–8 ta mashq' };
 /** PAR-Q+ ning 7 ta savoli — 5 ta qisqa bandda (bo'g'im muammosi ham alohida); javob — savollar raqamlari */
-const HEALTH: { ids: string[]; icon: IconName; title: string }[] = [
+export const HEALTH: { ids: string[]; icon: IconName; title: string }[] = [
   { ids: ['0'], icon: 'heart', title: 'Yurak kasalligi yoki yuqori qon bosimi' },
   { ids: ['1', '2'], icon: 'alert', title: 'Ko‘krak og‘rig‘i, bosh aylanishi yoki hushdan ketish' },
   { ids: ['3', '4'], icon: 'pulse', title: 'Surunkali kasallik (diabet, astma) yoki doimiy dori' },

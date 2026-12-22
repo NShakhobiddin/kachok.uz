@@ -21,10 +21,10 @@ import { APP_VERSION, forceUpdate } from '../lib/pwa';
 import { sanitizeData } from '../store/sanitize';
 import { exportData, useStore } from '../store/useStore';
 import type { ActivityLevel, Profile as P } from '../types';
-import { GOALS, LEVELS } from './Onboarding';
+import { GOALS, HEALTH, LEVELS } from './Onboarding';
 import { BackButton } from '../components/ui/BackButton';
 
-type Panel = 'body' | 'goal' | 'schedule' | 'equipment' | 'limits' | 'activity' | null;
+type Panel = 'body' | 'goal' | 'schedule' | 'equipment' | 'limits' | 'health' | 'activity' | null;
 
 export default function Profile() {
   const nav = useNavigate();
@@ -59,7 +59,11 @@ export default function Profile() {
     setProfile({ ...draft, name: draft.name.trim() || profile.name || 'Sportchi' }, regen);
     setPanel(null);
   };
-  const regenPanels: Panel[] = ['goal', 'schedule', 'equipment', 'limits'];
+  const regenPanels: Panel[] = ['goal', 'schedule', 'equipment', 'limits', 'health'];
+  const healthCount = HEALTH.filter((h) => h.ids.some((i) => profile.healthFlags.includes(i))).length;
+  /** yangi cheklov yoki kasallik: eski dasturda mos kelmaydigan mashqlar qolishi mumkin */
+  const stricter =
+    (panel === 'limits' && draft.injuries.some((i) => !profile.injuries.includes(i))) || (panel === 'health' && draft.healthFlags.some((i) => !profile.healthFlags.includes(i)));
 
   const download = () => {
     const blob = new Blob([exportData()], { type: 'application/json' });
@@ -133,6 +137,7 @@ export default function Profile() {
           <Item icon="sliders" label="Reja sozlamalari" value={program?.split ?? ''} onClick={() => nav('/program')} />
           <Item icon="dumbbell" label="Jihozlar" value={profile.equipment.length ? `${profile.equipment.length} ta` : 'Jihozsiz'} onClick={() => open('equipment')} />
           <Item icon="bandage" label="Cheklovlar va ustuvorlik" value={profile.injuries.length ? `${profile.injuries.length} ta` : 'Yo‘q'} onClick={() => open('limits')} />
+          <Item icon="heart" label="Sog‘lig‘im" value={healthCount ? `${healthCount} ta` : 'Muammo yo‘q'} onClick={() => open('health')} />
           <Item icon="walk" label="Kundalik faollik" value={ACTIVITY[profile.activity].name} onClick={() => open('activity')} />
           <Item icon="shield" label="Xavfsizlik markazi" onClick={() => nav('/safety')} last />
         </div>
@@ -454,6 +459,31 @@ export default function Profile() {
               </div>
             </>
           )}
+          {panel === 'health' && (
+            <>
+              <h3 className="title">Sog‘lig‘im</h3>
+              <p className="small muted">Sizda bo‘lsa belgilang. Dastur, tez mashg‘ulot va tavsiyalar shunga qarab yengilroq tuziladi.</p>
+              {HEALTH.map((h) => {
+                const on = h.ids.some((i) => draft.healthFlags.includes(i));
+                return (
+                  <Choice
+                    key={h.title}
+                    multi
+                    icon={<Icon name={h.icon} size={20} />}
+                    title={h.title}
+                    on={on}
+                    onClick={() => setDraft({ ...draft, healthFlags: on ? draft.healthFlags.filter((x) => !h.ids.includes(x)) : [...new Set([...draft.healthFlags, ...h.ids])] })}
+                  />
+                );
+              })}
+              {draft.healthFlags.length > 0 && (
+                <div className="notice warn">
+                  <Icon name="alert" />
+                  <span>Mashqlarni boshlashdan oldin shifokor bilan maslahatlashing. Ilova tibbiy ko‘rik o‘rnini bosmaydi.</span>
+                </div>
+              )}
+            </>
+          )}
           {panel === 'activity' && (
             <>
               <h3 className="title">Kundalik faollik</h3>
@@ -477,10 +507,9 @@ export default function Profile() {
                   <button className="btn btn-ghost btn-block" disabled={panel === 'schedule' && draft.trainingDays.length !== draft.daysPerWeek} onClick={() => save(false)}>
                     Faqat saqlash
                   </button>
-                  {/* yangi cheklov: eski dasturda unga mos kelmaydigan mashqlar qolishi mumkin — ogohlantiramiz */}
-                  {panel === 'limits' && profile && draft.injuries.some((i) => !profile.injuries.includes(i)) && (
+                  {stricter && (
                     <p className="tiny faint" style={{ textAlign: 'center' }}>
-                      «Faqat saqlash»da hozirgi mashqlar o‘zgarmaydi — yangi cheklovga to‘g‘ri kelmaydiganlari qolishi mumkin. Xavfsizi — dasturni yangilash.
+                      «Faqat saqlash»da hozirgi mashqlar o‘zgarmaydi — {panel === 'health' ? 'sog‘lig‘ingizga' : 'yangi cheklovga'} to‘g‘ri kelmaydiganlari qolishi mumkin. Xavfsizi — dasturni yangilash.
                     </p>
                   )}
                 </>

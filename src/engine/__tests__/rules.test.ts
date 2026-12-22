@@ -151,19 +151,10 @@ describe('isinish va cho‘zilish', () => {
 
 /**
  * Tayyor to'plamlar mazmuni: kuch to'plamida mashq to'plam darajasidan qiyin emas, jihozi — `needs` ichida, bir mashq ikki marta kelmaydi.
- * PENDING — 2026-12-22 tekshiruvida topilgan va foydalanuvchi tasdig'ini kutayotgan nomuvofiqliklar; tuzatilganda shu yerdan olinadi.
+ * KNOWN — ataylab qoldirilganlar (sababi yonida); yangi nomuvofiqlik chiqsa test yiqiladi.
  */
-const PENDING = new Set<string>([
-  'home-core: side-plank-leg-lift daraja',
-  'x-core: side-plank-leg-lift daraja',
-  'w-home-legs: db-reverse-lunge daraja',
-  'home-pullup-zero: pull-up daraja',
-  'home-pullup-zero: chin-up daraja',
-  'health-preg-1: bent-over-db-row daraja',
-  'health-preg-prep: box-squat daraja',
-  'health-pp-strong: step-up jihoz',
-  'health-meno: step-up jihoz',
-  'health-men-40: step-up jihoz',
+const KNOWN = new Set<string>([
+  'health-preg-prep: box-squat daraja', // stulga o'tirib-turish — oddiy o'tirishdan oson, katalogdagi darajasi baland
 ]);
 describe('tayyor to‘plamlar mazmuni', () => {
   it('daraja, jihoz, takror', () => {
@@ -178,7 +169,23 @@ describe('tayyor to‘plamlar mazmuni', () => {
         if (r.kind !== 'gym' && !hasEquipment(ex, r.needs)) bad.push(`${r.id}: ${ex.id} jihoz`);
       }
     }
-    expect(bad.filter((x) => !PENDING.has(x))).toEqual([]);
-    expect([...PENDING].filter((x) => !bad.includes(x)), 'tuzatilgan — ro‘yxatdan oling').toEqual([]);
+    expect(bad.filter((x) => !KNOWN.has(x))).toEqual([]);
+    expect([...KNOWN].filter((x) => !bad.includes(x)), 'tuzatilgan — ro‘yxatdan oling').toEqual([]);
+  });
+  it('2026-12-22 tuzatishlari: maqsadiga mos mashq, soni va jihozi yozilganidek', () => {
+    if (!CATALOG_ON) return;
+    const ids = (id: string) => ROUTINE_MAP[id].items.map((i) => i.id);
+    expect(ids('home-pullup-zero').slice(0, 2)).toEqual(['negative-pull-ups', 'scapular-pull-ups']);
+    expect(ids('home-band-glutes').filter((x) => x.startsWith('banded-')).length).toBe(4);
+    for (const id of ['home-core', 'x-core']) expect(ids(id)).toContain('heel-touches');
+    expect(ids('home-dumbbells')).toContain('bent-over-db-row');
+    expect(ids('home-kettlebell')).toContain('kb-goblet-squat');
+    expect(ids('x-circuit').length).toBe(12);
+    // berpi — soniyada: 8–12 emas; plankada tizza tortish — mashqning o'z oralig'ida (kamida 10 marta)
+    for (const r of ROUTINES)
+      for (const i of r.items) {
+        if (i.id === 'burpees' && i.reps) expect(i.reps[0], r.id).toBeGreaterThanOrEqual(20);
+        if (i.id === 'plank-knee-tuck' && i.reps) expect(i.reps[0], r.id).toBeGreaterThanOrEqual(10);
+      }
   });
 });

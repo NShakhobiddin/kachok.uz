@@ -237,6 +237,8 @@ function PresetView({ r }: { r: Routine }) {
   const rows = useMemo(() => routineRows(r, profile), [r, profile]);
   const stretch = r.kind === 'stretch';
   const missing = profile && r.kind !== 'gym' ? r.needs.filter((n) => !profile.equipment.includes(n)) : [];
+  // sog'liq to'plamida skameyka faqat qo'lga tayanch: stul ham bo'ladi (zaldagi yotib jim uchun emas)
+  const chair = r.kind === 'health' && missing.includes('bench');
   const swapped = rows.filter((x) => x.from).length;
   const noGear = rows.filter((x) => x.blocked === 'equipment').length;
   const injuries = profile?.injuries ?? [];
@@ -291,7 +293,9 @@ function PresetView({ r }: { r: Routine }) {
         <div className="notice warn mt-12">
           <Icon name="info" />
           <span>
-            Jihozlaringiz ro‘yxatida {missing.map(eqName).join(', ')} yo‘q. U bilan bajarilgani ma’qul; bo‘lmasa mashqlarni o‘z vazningiz bilan qiling.
+            Jihozlaringiz ro‘yxatida {missing.map(eqName).join(', ')} yo‘q.{missing.includes('box') && ' Platforma o‘rniga zinapoya pog‘onasi yoki mustahkam quti ham bo‘ladi.'}
+            {chair && ' Skameyka o‘rniga mustahkam stul ham bo‘ladi.'}
+            {missing.some((n) => n !== 'box' && !(chair && n === 'bench')) && ' Jihoz bilan bajarilgani ma’qul; bo‘lmasa mashqlarni o‘z vazningiz bilan qiling.'}
           </span>
         </div>
       )}

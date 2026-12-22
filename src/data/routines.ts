@@ -137,13 +137,13 @@ const BASE_ROUTINES: Routine[] = [
     women: true,
     mom: { phase: 'pre', weeks: '1–13 hafta' },
     title: '1-trimestr: kuchni saqlash',
-    about: 'Homiladorlikning boshida mushak kuchi va chidamlilikni saqlaydi. Yengil gantel bilan, nafasni ushlamasdan — avval shug‘ullanmaganlar ham boshlasa bo‘ladi.',
+    about: 'Homiladorlikning boshida mushak kuchi va chidamlilikni saqlaydi. Yengil gantel bilan, nafasni ushlamasdan — avval shug‘ullanmaganlar ham boshlasa bo‘ladi. Gantel tortishda bo‘sh qo‘lingiz bilan mustahkam stulga tayaning.',
     level: 1,
-    needs: ['dumbbells'],
+    needs: ['dumbbells', 'bench'],
     rest: 60,
     items: [
       { id: 'goblet-squat', sets: 2, reps: [10, 12] },
-      { id: 'bent-over-db-row', sets: 2, reps: [10, 12] },
+      { id: 'db-row', sets: 2, reps: [10, 12] },
       { id: 'glute-bridge', sets: 2, reps: [12, 15] },
       { id: 'incline-push-up', sets: 2, reps: [8, 12] },
       { id: 'bird-dog', sets: 2, reps: [6, 8] },
@@ -304,7 +304,7 @@ const BASE_ROUTINES: Routine[] = [
     title: 'Tug‘ruqdan keyin: kuchga qaytish',
     about: 'Oyoq, dumba, orqa va qorinni gantel bilan kuchaytiradi — chaqaloqni ko‘tarish va yugurishga qaytish uchun asos.',
     level: 2,
-    needs: ['dumbbells'],
+    needs: ['dumbbells', 'box'],
     rest: 60,
     items: [
       { id: 'goblet-squat', sets: 3, reps: [8, 12] },
@@ -450,7 +450,7 @@ const BASE_ROUTINES: Routine[] = [
     title: 'Menopauza: suyak va mushak',
     about: 'Menopauzada suyak va mushak tez kamayadi. Og‘irlik bilan kuch mashqi, muvozanat va umurtqani yozuvchi harakat suyakni mustahkamlab, yiqilish xavfini kamaytiradi.',
     level: 2,
-    needs: ['dumbbells'],
+    needs: ['dumbbells', 'box'],
     rest: 60,
     items: [
       { id: 'goblet-squat', sets: 3, reps: [8, 10] },
@@ -532,7 +532,7 @@ const BASE_ROUTINES: Routine[] = [
     title: '40 yoshdan keyin: mushak va kuch',
     about: 'Yosh bilan mushak va kuch asta kamayadi, og‘irlik bilan mashq buni sekinlashtiradi va qisman qaytaradi. Oyoq, orqa, itarish va yuk ko‘tarib yurish — kundalik hayotdagi harakatlar. Boshida yengil gantel bilan texnikani o‘rganing.',
     level: 2,
-    needs: ['dumbbells'],
+    needs: ['dumbbells', 'box'],
     rest: 75,
     items: [
       { id: 'goblet-squat', sets: 3, reps: [8, 12] },

@@ -48,7 +48,29 @@ export function retiredTo(id: string): string {
 }
 
 /** vaqtli eski mashq takrorli yangisiga almashsa — yangi mashqning takror oralig'i */
-const NEW_REPS: Readonly<Record<string, [number, number]>> = { 'plank-knee-tuck': [8, 12], 'side-plank-leg-lift': [8, 12] };
+const NEW_REPS: Readonly<Record<string, [number, number]>> = { 'plank-knee-tuck': [10, 15], 'side-plank-leg-lift': [8, 12] };
+
+/** to'plam maqsadiga katalogdagi mashq aniqroq mos: boshlovchiga to'liq emas, sekin tushib tortilish; lenta to'plamida — lentalisi (2026-12-22 tekshiruvi) */
+const ROUTINE_SWAP: Readonly<Record<string, Readonly<Record<string, RoutineItem>>>> = {
+  'home-pullup-zero': { 'pull-up': { id: 'negative-pull-ups', sets: 4, reps: [3, 5] }, 'chin-up': { id: 'scapular-pull-ups', sets: 3, reps: [6, 10], rest: 60 } },
+  'home-band-glutes': {
+    'glute-bridge': { id: 'banded-glute-bridge', sets: 3, reps: [15, 20] },
+    clamshell: { id: 'banded-clamshell', sets: 3, reps: [15, 20] },
+    'fire-hydrant': { id: 'banded-fire-hydrant', sets: 2, reps: [12, 15] },
+  },
+  'home-core': { 'side-plank': { id: 'heel-touches', sets: 2, reps: [16, 20] } },
+  // «15 daqiqa» — nomidagi vaqtdan oshmasin
+  'x-full-15': { plank: { id: 'plank-knee-tuck', sets: 2, reps: [10, 12] } },
+  'x-core': { 'side-plank': { id: 'heel-touches', sets: 2, reps: [16, 20] } },
+};
+/** to'plamda yetishmagan harakat: qaysi mashqdan keyin nima qo'shiladi */
+const ROUTINE_ADD: Readonly<Record<string, { after: string; item: RoutineItem }>> = {
+  'home-dumbbells': { after: 'knee-push-up', item: { id: 'bent-over-db-row', sets: 3, reps: [10, 12] } },
+};
+const fitItems = (r: Routine): RoutineItem[] => {
+  const add = ROUTINE_ADD[r.id];
+  return r.items.flatMap((i) => [ROUTINE_SWAP[r.id]?.[i.id] ?? i, ...(add?.after === i.id ? [add.item] : [])]);
+};
 
 /** tarkibi o'zgargan tayyor to'plamlarning yangi nomi va tavsifi */
 const ROUTINE_TEXT: Readonly<Record<string, Partial<Pick<Routine, 'title' | 'about'>>>> = {
@@ -57,6 +79,9 @@ const ROUTINE_TEXT: Readonly<Record<string, Partial<Pick<Routine, 'title' | 'abo
   'stretch-evening': { about: 'Sokin cho‘zilishlar va sekin nafas — kun tarangligini tushirib, uyquga tayyorlaydi.' },
   'stretch-hips-deep': { about: 'Chuqurroq cho‘zilishlar: 90/90 holati va tos oldi. O‘tirish chuqurligi va tos erkinligi uchun.' },
   'stretch-after-upper': { about: 'Ko‘krak, yelka va orqaning keng mushagi — itarish yoki tortish kunidan keyin sekin tinchlanish uchun.' },
+  'home-pullup-zero': { about: 'Hali bir marta ham tortila olmasangiz. Turnikka sakrab chiqing yoki stulga turing, so‘ng 3–5 soniyada sekin tushing. 5 ta sekin tushish oson bo‘lganda bitta to‘liq tortilib ko‘ring. Haftasiga 2–3 marta.' },
+  'home-core': { about: 'Qorin pressi, yon mushaklar va bel barqarorligi uchun oltita mashq. Har harakatni sekin bajaring, nafasni ushlamang.' },
+  'home-dumbbells': { about: 'Bir juft gantel yetarli: son, dumba, ko‘krak, orqa va yelka — zalga bormagan kunlar uchun to‘liq mashg‘ulot.' },
   'gym-core': { about: 'Qorin pressi ham og‘irlik bilan o‘sadi: blokda bukilish, turnikda tizza ko‘tarish, burilishga qarshi Pallof press va plankada tizza tortish. Asosiy mashg‘ulot oxirida yoki alohida.' },
   'home-full-2': { about: '«Yangi boshlovchilar» to‘plami osonlashganda: bir oyoqli mashqlar, to‘liq otjimaniya va yon plankada oyoq ko‘tarish. Jihoz kerak emas — joy va gilamcha yetarli.' },
   'x-morning': { about: 'Uyqudan keyin tanani uyg‘otish: yengil sakrash, o‘tirish, stolga tayanib otjimaniya, ko‘prikcha va plankada tizza tortish. Terlatmaydi, lekin kun bo‘yi tetik qiladi.' },
@@ -81,10 +106,11 @@ export function retireRoutine(r: Routine): Routine {
   if (!CATALOG_ON) return r;
   const health = r.kind === 'health';
   const swap = (id: string) => (health ? id === 'band-row' : isRetired(id));
-  if (!r.items.some((i) => swap(i.id))) return r;
-  const have = new Set(r.items.filter((i) => !swap(i.id)).map((i) => i.id));
+  const src = fitItems(r);
+  if (!ROUTINE_TEXT[r.id] && src.every((i, k) => i === r.items[k] && !swap(i.id))) return r;
+  const have = new Set(src.filter((i) => !swap(i.id)).map((i) => i.id));
   const items: RoutineItem[] = [];
-  for (const item of r.items) {
+  for (const item of src) {
     if (!swap(item.id)) {
       items.push(item);
       continue;
