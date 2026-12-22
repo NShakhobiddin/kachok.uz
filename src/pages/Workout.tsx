@@ -148,7 +148,7 @@ export default function Workout() {
   const [bookEx, setBookEx] = useState<{ ex: Exercise; key: string } | null>(null);
   const exIdsKey = active?.log.exercises.map((e) => e.exerciseId).join('|') ?? '';
   const equipment = profile?.equipment;
-  const book = useMemo(() => workoutBookends(exIdsKey ? exIdsKey.split('|') : [], equipment), [exIdsKey, equipment]);
+  const book = useMemo(() => workoutBookends(exIdsKey ? exIdsKey.split('|') : [], equipment, profile), [exIdsKey, equipment, profile]);
   const [bookDone, toggleBook] = useBookDone(active?.log.id ?? '');
   const leaving = useRef(false);
   /** set bajarilgach ko'rsatiladigan keyingi qator (dam paneli ostida qolmasin) */

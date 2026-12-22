@@ -123,7 +123,7 @@ export const META: CatMeta[] = [
     score: 6,
     loadType: 'barbell',
     increment: 5,
-    caution: ['lowerBack'],
+    avoid: ['lowerBack'],
     risk: 2,
   },
   {

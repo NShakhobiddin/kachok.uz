@@ -7,6 +7,7 @@ import { NetNeeded } from '../components/States';
 import { Icon } from '../components/ui/Icon';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { ROUTINE_MAP, TRANSITION_SEC, stretchSteps } from '../data/routines';
+import { allowed } from '../engine/rules';
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
 import { fx } from '../lib/fx';
@@ -18,7 +19,9 @@ type Phase = 'prep' | 'hold' | 'done';
 export default function StretchPlayer() {
   const { id = '' } = useParams();
   const r = ROUTINE_MAP[id];
-  const steps = useMemo(() => (r ? stretchSteps(r) : []), [r]);
+  const profile = useStore((s) => s.profile);
+  // to'plam sahifasida «o'tkazib yuboriladi» deb belgilangan pozalar taymerda ham chiqmaydi
+  const steps = useMemo(() => (r ? stretchSteps(r, (ex) => !profile || allowed(ex, profile)) : []), [r, profile]);
   const back = useBack(`/routine/${id}`);
   const addStretch = useStore((s) => s.addStretch);
 

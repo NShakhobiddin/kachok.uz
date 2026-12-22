@@ -97,7 +97,8 @@ export const META: CatMeta[] = [
     score: 5,
     loadType: 'machine',
     increment: 2.5,
-    caution: ['neck', 'lowerBack'],
+    avoid: ['lowerBack'],
+    caution: ['neck'],
     risk: 1,
   },
   {
@@ -161,7 +162,7 @@ export const META: CatMeta[] = [
     score: 4,
     loadType: 'bodyweight',
     repRange: [10, 15],
-    caution: ['lowerBack'],
+    avoid: ['lowerBack'],
     risk: 1,
   },
   {
@@ -177,7 +178,8 @@ export const META: CatMeta[] = [
     score: 4,
     loadType: 'bodyweight',
     repRange: [10, 20],
-    caution: ['neck', 'lowerBack'],
+    avoid: ['lowerBack'],
+    caution: ['neck'],
     risk: 1,
   },
   {
@@ -193,7 +195,8 @@ export const META: CatMeta[] = [
     score: 5,
     loadType: 'bodyweight',
     repRange: [8, 15],
-    caution: ['neck', 'lowerBack'],
+    avoid: ['lowerBack'],
+    caution: ['neck'],
     risk: 1,
   },
   {
@@ -209,7 +212,8 @@ export const META: CatMeta[] = [
     score: 4,
     loadType: 'bodyweight',
     repRange: [8, 12],
-    caution: ['wrist', 'shoulder'],
+    avoid: ['wrist'],
+    caution: ['shoulder'],
     risk: 1,
   },
   {
@@ -226,7 +230,8 @@ export const META: CatMeta[] = [
     loadType: 'bodyweight',
     unilateral: true,
     repRange: [6, 10],
-    caution: ['wrist', 'shoulder'],
+    avoid: ['wrist'],
+    caution: ['shoulder'],
     risk: 1,
   },
   {
@@ -242,8 +247,8 @@ export const META: CatMeta[] = [
     score: 5,
     loadType: 'bodyweight',
     repRange: [3, 8],
-    avoid: ['lowerBack'],
-    caution: ['neck', 'shoulder'],
+    avoid: ['lowerBack', 'neck'],
+    caution: ['shoulder'],
     risk: 3,
   },
   {
@@ -292,7 +297,7 @@ export const META: CatMeta[] = [
     score: 5,
     loadType: 'bodyweight',
     repRange: [8, 15],
-    caution: ['lowerBack'],
+    avoid: ['lowerBack'],
     risk: 1,
   },
   {
@@ -324,7 +329,8 @@ export const META: CatMeta[] = [
     score: 4,
     loadType: 'bodyweight',
     repRange: [6, 10],
-    caution: ['wrist', 'shoulder'],
+    avoid: ['wrist'],
+    caution: ['shoulder'],
     risk: 1,
   },
   {
@@ -340,7 +346,8 @@ export const META: CatMeta[] = [
     score: 5,
     loadType: 'bodyweight',
     repRange: [6, 12],
-    caution: ['wrist', 'lowerBack'],
+    avoid: ['wrist'],
+    caution: ['lowerBack'],
     risk: 1,
   },
 ];

@@ -913,6 +913,13 @@ h1.display-root {
   background: var(--red-soft);
   border-color: rgba(255, 90, 76, 0.35);
 }
+/* bildirishnoma ichidagi yo'l ko'rsatish: alohida qator, barmoq uchun 44px */
+.notice-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: calc(var(--s-2) * -1);
+}
 .notice.good {
   background: var(--accent-soft);
   border-color: transparent;

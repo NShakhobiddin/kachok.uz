@@ -895,7 +895,7 @@ export const HOME_EXERCISES: Exercise[] = [
     score: 5,
     loadType: 'bodyweight',
     increment: 0,
-    caution: ['lowerBack'],
+    avoid: ['lowerBack'],
     setup: ['Chalqancha yoting, qo‘llar yonda, kaftlar polda.', 'Son tik, tizzalar 90° bukik — boldirlar polga parallel.'],
     steps: [
       'Qorinning pastki qismini qisib, tosni poldan ko‘taring — tizzalar ko‘krakka yaqinlashsin.',
@@ -924,7 +924,8 @@ export const HOME_EXERCISES: Exercise[] = [
     score: 5,
     loadType: 'bodyweight',
     increment: 0,
-    caution: ['neck', 'lowerBack'],
+    avoid: ['lowerBack'],
+    caution: ['neck'],
     setup: [
       'Chalqancha yoting, barmoq uchlari chakkada (boshni ushlamang), kuraklar poldan biroz ko‘tarilgan.',
       'Bel polga bosilgan, oyoqlar poldan ko‘tarilgan.',

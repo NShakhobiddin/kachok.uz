@@ -56,8 +56,8 @@ export default function Quick() {
   const saveMyRoutine = useStore((s) => s.saveMyRoutine);
   const [savedId, setSavedId] = useState<string | null>(null);
   const pick = useMemo(
-    () => quickPick({ focus, minutes, equipment, injuries: profile.injuries, shift, sex: profile.sex }),
-    [focus, minutes, equipment, profile.injuries, profile.sex, shift],
+    () => quickPick({ focus, minutes, equipment, injuries: profile.injuries, healthFlags: profile.healthFlags, level: profile.level, shift, sex: profile.sex }),
+    [focus, minutes, equipment, profile.injuries, profile.healthFlags, profile.level, profile.sex, shift],
   );
   // ro'yxat o'zgarsa — «saqlandi» belgisi olinadi (yangi ro'yxat hali saqlanmagan)
   useEffect(() => setSavedId(null), [pick]);

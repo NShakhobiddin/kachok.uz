@@ -344,9 +344,15 @@ describe('to‘plamni foydalanuvchiga moslash', () => {
     for (const r of ROUTINES.filter((x) => x.kind === 'home' || x.kind === 'express' || x.kind === 'cardio'))
       for (const x of routineRows(r, p).filter((y) => y.from)) expect(hasEquipment(x.ex, r.needs), `${r.id}: ${x.ex.id}`).toBe(true);
   });
-  it('sog‘liq va cho‘zilish to‘plamlari o‘zgarmaydi (shifokor tavsiyasi bo‘yicha tuzilgan)', () => {
+  it('sog‘liq va cho‘zilish to‘plamlarida mashq almashmaydi (shifokor tavsiyasi); mos kelmaydigani belgilanadi va rejaga kirmaydi', () => {
     const p: Profile = { ...base, injuries: ['knee', 'lowerBack', 'wrist', 'shoulder', 'hip', 'neck', 'elbow'] };
-    for (const r of ROUTINES.filter((x) => x.kind === 'stretch' || x.kind === 'health')) expect(routineRows(r, p).every((x) => !x.from && !x.blocked), r.id).toBe(true);
+    for (const r of ROUTINES.filter((x) => x.kind === 'stretch' || x.kind === 'health')) {
+      const rows = routineRows(r, p);
+      expect(rows.every((x) => !x.from), r.id).toBe(true);
+      expect(rows.map((x) => x.ex.id), r.id).toEqual(r.items.map((i) => i.id));
+      for (const x of rows) expect(x.blocked, `${r.id}: ${x.ex.id}`).toBe(isSafe(x.ex, p) ? undefined : 'injury');
+      expect(routinePlan(r, p).every((pe) => isSafe(EXERCISE_MAP[pe.exerciseId], p)), r.id).toBe(true);
+    }
   });
   it('reja: dam va sxema to‘plamdan; 5×5 — chiziqli', () => {
     const plan = routinePlan(ROUTINE_MAP['gym-5x5-a'], { ...base, equipment: ALL });

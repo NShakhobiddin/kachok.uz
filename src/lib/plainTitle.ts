@@ -36,3 +36,6 @@ export function plainTitle(exerciseIds: string[]): string {
   const text = r.length === 1 ? r[0] : `${r.slice(0, -1).join(', ')} va ${r[r.length - 1]}`;
   return text[0].toUpperCase() + text.slice(1);
 }
+
+/** Nom qo'shtirnoqda: nomning o'zida qo'shtirnoq bo'lsa («Alpinist») — ikki marta yozilmaydi */
+export const quoted = (name: string): string => `«${name.replace(/[«»]/g, '')}»`;

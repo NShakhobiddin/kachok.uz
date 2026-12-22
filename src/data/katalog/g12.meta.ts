@@ -15,7 +15,7 @@ export const META: CatMeta[] = [
     score: 7,
     loadType: 'dumbbell',
     increment: 1,
-    caution: ['elbow'],
+    avoid: ['elbow'],
     risk: 2,
   },
   {
@@ -63,7 +63,8 @@ export const META: CatMeta[] = [
     level: 2,
     score: 6,
     loadType: 'dumbbell',
-    caution: ['elbow', 'shoulder'],
+    avoid: ['elbow'],
+    caution: ['shoulder'],
     risk: 2,
   },
   {

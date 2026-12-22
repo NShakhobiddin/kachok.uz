@@ -4,10 +4,19 @@
 // har guruhda eng samaralisidan boshlab; «Boshqasi» (shift) har guruhda keyingisini oladi. Jihoz yetmasa — kamroq
 // mashq va haqiqiy daqiqa qaytadi (short). Tor fokusda (dumba, qo'l, qorin) guruhlar naqsh bo'yicha takrorlanadi:
 // dumba — ko'prik/itarish, egilish, o'tirish yoki hamla, son orqasi (uch yo'nalish: Contreras 2015 uslubi).
+//
+// Tayyor to'plamlar bilan bir xil qoidalar (engine/rules.ts):
+// · og'riq yoki sog'liq so'rovnomasiga to'g'ri kelmaydigan mashq kirmaydi, ehtiyotkorlik talab qiladigani — mosrog'i bo'lmasagina;
+// · daraja: 3-darajali — faqat tajribaliga, boshlovchiga yuqori xavfli shtanga mashqi yo'q;
+// · guruhda avval o'z harakati (orqa — tortish, yelka ko'tarish emas) va ko'p bo'g'imli mashq; bir xil harakat ketma-ket takrorlanmaydi;
+// · og'ir shtanga (risk 3) — 30 daqiqagacha bitta, uzunroqda ikkitadan oshmaydi;
+// · asosiy mashq yetmasa — katalogdan (RepDB) oddiy va xavfsizi bilan to'ldiriladi.
 import { EXERCISES } from '../data/exercises';
 import { isSuccessor } from '../data/retired';
-import { hasEquipment, isSafe } from '../engine/program';
-import type { EquipmentId, Exercise, Injury, MuscleId, Profile } from '../types';
+import { riskOf } from '../data/safety';
+import { hasEquipment } from '../engine/program';
+import { allowed, cautionPenalty, riskyForPain, tooHard } from '../engine/rules';
+import type { EquipmentId, Exercise, Injury, Level, MuscleId, Pattern, Profile } from '../types';
 
 export type Focus = 'full' | 'upper' | 'lower' | 'glutes' | 'arms' | 'core';
 export const FOCI: Focus[] = ['full', 'upper', 'lower', 'glutes', 'arms', 'core'];
@@ -103,38 +112,96 @@ export interface QuickPick {
   short: boolean;
 }
 
-export function quickPick(o: { focus: Focus; minutes: number; equipment: EquipmentId[]; injuries?: Injury[]; shift?: number; list?: Exercise[]; sex?: Profile['sex'] }): QuickPick {
+/** guruhning o'z harakatlari: avval shular, qolgani (trapetsiya, bel, boldir…) — faqat shular topilmasa */
+const MAIN: Partial<Record<Slot, Pattern[]>> = {
+  legs: ['squat', 'lunge', 'quadIso'],
+  chest: ['hPush', 'iPush', 'fly'],
+  back: ['hPull', 'vPull'],
+  shoulders: ['vPush', 'lateral', 'rearDelt'],
+  glutes: ['glute', 'hinge', 'lunge', 'squat', 'hamIso'],
+  arms: ['biceps', 'triceps'],
+};
+/** guruhda shundan kam asosiy mashq qolsa — katalogdan to'ldiriladi */
+const FILL_BELOW = 3;
+/** bitta mashg'ulotda og'ir shtanga mashqlari (risk 3) chegarasi */
+const heavyMax = (minutes: number) => (minutes <= 30 ? 1 : 2);
+const heavy = (ex: Exercise) => (riskOf(ex) ?? 1) >= 3;
+
+export interface QuickOpts {
+  focus: Focus;
+  minutes: number;
+  equipment: EquipmentId[];
+  injuries?: Injury[];
+  /** sog'liq so'rovnomasi javoblari (PAR-Q) — profildan */
+  healthFlags?: string[];
+  level?: Level;
+  shift?: number;
+  list?: Exercise[];
+  sex?: Profile['sex'];
+}
+
+export function quickPick(o: QuickOpts): QuickPick {
   const sets = setsForMinutes(o.minutes);
   const perEx = sets * MIN_PER_SET;
   const want = Math.max(1, Math.round(o.minutes / perEx));
   const shift = Math.max(0, o.shift ?? 0);
   const order = o.focus === 'full' && o.sex === 'female' ? FULL_FEMALE : ORDER[o.focus];
-  // o‘zi tanlaganda RepDB katalogi (lib) olinmaydi — faqat eski rasmli mashq o‘rnini olganlari; foydalanuvchi bergan ro‘yxat (o.list) — o‘zgarishsiz
-  const base = (o.list ?? EXERCISES.filter((e) => !e.lib || isSuccessor(e.id))).filter(
-    (ex) => ex.kind !== 'stretch' && ex.primary.length > 0 && hasEquipment(ex, o.equipment) && isSafe(ex, { injuries: o.injuries ?? [] }),
+  const who = { injuries: o.injuries ?? [], healthFlags: o.healthFlags ?? [] };
+  const level = o.level ?? 'intermediate';
+  const base = (o.list ?? EXERCISES).filter(
+    (ex) => ex.kind !== 'stretch' && ex.pattern !== 'mobility' && ex.pattern !== 'cardio' && ex.primary.length > 0 && hasEquipment(ex, o.equipment) && allowed(ex, who) && !tooHard(ex, level) && !riskyForPain(ex, who),
   );
+  // foydalanuvchi bergan ro'yxat (o.list) — o'zgarishsiz; aks holda RepDB katalogi faqat to'ldirish uchun (eski rasmli mashq o'rnini olganlari — asosiy)
+  const extra = (ex: Exercise) => !o.list && !!ex.lib && !isSuccessor(ex.id);
+  // baho: mashq samaradorligi; boshlovchiga murakkabrog'i orqada (o'z vazni bilan — ko'proq: og'irlikni kamaytirib bo'lmaydi), trenajyor va
+  // gantel oldinda; ehtiyotkorlik kerak bo'lsa — orqaga; katalogdagisi teng bo'lsa — asosiysidan keyin
+  const novice = (ex: Exercise) => (ex.level > 1 ? (ex.loadType === 'bodyweight' ? -3 : -1.5) : 0) + (ex.loadType === 'machine' || ex.loadType === 'dumbbell' ? 1 : 0);
+  const fit = (ex: Exercise) => ex.score + (level === 'beginner' ? novice(ex) : 0) - cautionPenalty(ex, who) - (extra(ex) ? 1 : 0);
+  const isMain = (ex: Exercise, slot: Slot) => MAIN[slot]?.includes(ex.pattern) ?? true;
+  const best = (list: Exercise[]) => [...list].sort((a, b) => fit(b) - fit(a) || a.level - b.level);
   const pools = new Map<Slot, Exercise[]>(
-    [...new Set(order)].map((slot) => [
-      slot,
-      base
-        .filter((ex) => slotOf(ex, o.focus) === slot)
-        // «Oyoq» guruhida boldir mashqlari oxirida: aks holda jihozsiz profilda yagona oyoq mashqi boldir ko‘tarish bo‘lardi (o‘tirish, hamla emas)
-        .sort((a, b) => Number(a.pattern === 'calf') - Number(b.pattern === 'calf') || b.score - a.score || a.level - b.level)
-        .slice(0, POOL),
-    ]),
+    [...new Set(order)].map((slot) => {
+      const all = base.filter((ex) => slotOf(ex, o.focus) === slot);
+      const own = all.filter((ex) => !extra(ex) && isMain(ex, slot));
+      const more = own.length < FILL_BELOW ? all.filter((ex) => extra(ex) && isMain(ex, slot) && !heavy(ex) && ex.score > 2) : [];
+      const main = [...own, ...more];
+      return [slot, best(main.length ? main : all.filter((ex) => !extra(ex))).slice(0, POOL)];
+    }),
   );
-  const taken = new Map<Slot, number>();
   const items: QuickItem[] = [];
+  const used = new Set<string>();
+  const seen = new Map<Slot, number>();
+  const same = new Map<Pattern, number>();
+  let hard = 0;
+  /** guruhdan navbatdagi mashq: bir xil harakat takrorlanmasin, guruhning birinchisi — ko'p bo'g'imli, og'ir shtanga chegarada */
+  const next = (slot: Slot): Exercise | undefined => {
+    const pool = pools.get(slot)!;
+    const n = pool.length;
+    const k = seen.get(slot) ?? 0;
+    const left = pool
+      .map((_, i) => pool[(i + shift) % n])
+      .filter((ex) => !used.has(ex.id) && !(heavy(ex) && hard >= heavyMax(o.minutes)));
+    const first = k === 0 && !!MAIN[slot];
+    // dumba guruhida ko'prikcha (yakkalovchi) ham teng: hamla va o'tirish — «Oyoq»da, bu yerda faqat boshqasi qolmasa
+    const compound = first && slot !== 'glutes' && left.some((ex) => ex.mechanics === 'compound');
+    const legsMove = (ex: Exercise) => ex.pattern === 'squat' || ex.pattern === 'lunge';
+    // oyoqning birinchisi — imkon qadar o'tirish (hamla emas): asosiy va o'rganish osonroq harakat
+    const place = (ex: Exercise) => (first && slot === 'legs' && ex.pattern !== 'squat' ? 2.5 : slot === 'glutes' && legsMove(ex) ? 15 : 0);
+    const cost = (ex: Exercise, i: number) => (same.get(ex.pattern) ?? 0) * 20 + (compound && ex.mechanics !== 'compound' ? 10 : 0) + place(ex) + i;
+    return left.map((ex, i) => ({ ex, c: cost(ex, i) })).sort((a, b) => a.c - b.c)[0]?.ex;
+  };
   // naqsh bo'ylab aylaniladi: har safar shu guruhning navbatdagi mashqi; guruh tugagan bo'lsa — o'tkazib yuboriladi
   for (let moved = true; moved && items.length < want; ) {
     moved = false;
     for (const slot of order) {
       if (items.length >= want) break;
-      const list = pools.get(slot)!;
-      const k = taken.get(slot) ?? 0;
-      if (k >= list.length) continue;
-      items.push({ ex: list[(k + shift) % list.length], group: SLOT_NAME[slot] });
-      taken.set(slot, k + 1);
+      const ex = next(slot);
+      if (!ex) continue;
+      items.push({ ex, group: SLOT_NAME[slot] });
+      used.add(ex.id);
+      seen.set(slot, (seen.get(slot) ?? 0) + 1);
+      same.set(ex.pattern, (same.get(ex.pattern) ?? 0) + 1);
+      if (heavy(ex)) hard++;
       moved = true;
     }
   }

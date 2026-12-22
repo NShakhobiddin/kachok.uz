@@ -762,8 +762,9 @@ export interface StretchStep {
   sec: number;
   side?: 'o‘ng' | 'chap';
 }
-export function stretchSteps(r: Routine): StretchStep[] {
-  return routineExercises(r).flatMap(({ item, ex }) => {
+/** ok — shu odamga mos pozalar (cheklov va sog'liq bo'yicha mos kelmaydigani o'tkazib yuboriladi) */
+export function stretchSteps(r: Routine, ok: (ex: Exercise) => boolean = () => true): StretchStep[] {
+  return routineExercises(r).filter(({ ex }) => ok(ex)).flatMap(({ item, ex }) => {
     const sec = holdSec(item, ex);
     return ex.perSide ? [{ ex, sec, side: 'o‘ng' as const }, { ex, sec, side: 'chap' as const }] : [{ ex, sec }];
   });

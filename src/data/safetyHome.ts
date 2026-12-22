@@ -244,7 +244,7 @@ export const SAFETY_HOME: Record<string, ExerciseSafety> = {
       {
         at: 'lowerBack',
         how: 'Oyoqlarni silkitib ko‘tarish va tosni keskin tashlash bel umurtqalarini takroriy bukadi.',
-        mod: 'Sekin, kichik amplitudada bajaring; og‘riq bo‘lsa — «o‘lik qo‘ng‘iz» yoki planka.',
+        mod: 'Tavsiya etilmaydi: o‘rniga «o‘lik qo‘ng‘iz» yoki planka. Og‘riq to‘liq o‘tgach — sekin va kichik amplitudada.',
       },
     ],
     check: [MAT],
@@ -262,7 +262,7 @@ export const SAFETY_HOME: Record<string, ExerciseSafety> = {
       {
         at: 'lowerBack',
         how: 'Cho‘zilgan oyoq juda past tushsa, bel poldan uzilib egiladi; bukilish va burilish birga bel disklarini yuklaydi.',
-        mod: 'Oyoqni balandroq ushlang, burilishni sekin va kichik qiling; og‘riq bo‘lsa — planka yoki «o‘lik qo‘ng‘iz».',
+        mod: 'Tavsiya etilmaydi: o‘rniga planka yoki «o‘lik qo‘ng‘iz». Og‘riq to‘liq o‘tgach — oyoqni balandroq ushlab, sekin va kichik burilish bilan.',
       },
     ],
     check: [MAT],

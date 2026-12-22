@@ -1028,7 +1028,7 @@ const BASE: Record<string, ExerciseSafety> = {
       {
         at: 'lowerBack',
         how: 'Og‘irlik bilan umurtqani bukish — disk bilan bog‘liq bel og‘rig‘ida yuklama oshadi.',
-        mod: 'Yengil vazn, harakat faqat qovurg‘alardan (tos qimirlamaydi); og‘riq bo‘lsa — «o‘lik qo‘ng‘iz» yoki planka.',
+        mod: 'Tavsiya etilmaydi: o‘rniga «o‘lik qo‘ng‘iz», planka yoki blokda buralishga qarshilik (Pallof). Og‘riq to‘liq o‘tgach — yengil vazn bilan qayting.',
       },
       {
         at: 'neck',
@@ -1046,7 +1046,7 @@ const BASE: Record<string, ExerciseSafety> = {
       {
         at: 'lowerBack',
         how: 'Ko‘p marta takrorlanadigan umurtqa bukilishi disk bilan bog‘liq bel og‘rig‘ini kuchaytirishi mumkin.',
-        mod: 'Amplitudani qisqartiring (faqat kuraklar ko‘tariladi); og‘riq bo‘lsa — «o‘lik qo‘ng‘iz» yoki planka.',
+        mod: 'Tavsiya etilmaydi: o‘rniga «o‘lik qo‘ng‘iz» yoki planka. Og‘riq to‘liq o‘tgach — faqat kuraklar ko‘tariladigan qisqa amplitudadan boshlang.',
       },
       {
         at: 'neck',

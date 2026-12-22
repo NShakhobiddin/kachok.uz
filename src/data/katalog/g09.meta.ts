@@ -201,7 +201,8 @@ export const META: CatMeta[] = [
     level: 3,
     score: 7,
     loadType: 'kettlebell',
-    caution: ['shoulder', 'lowerBack', 'wrist'],
+    avoid: ['shoulder'],
+    caution: ['lowerBack', 'wrist'],
     risk: 3,
   },
   {
@@ -216,7 +217,8 @@ export const META: CatMeta[] = [
     level: 3,
     score: 6,
     loadType: 'kettlebell',
-    caution: ['shoulder', 'wrist', 'knee'],
+    avoid: ['shoulder'],
+    caution: ['knee', 'wrist'],
     risk: 3,
   },
   {
@@ -232,7 +234,8 @@ export const META: CatMeta[] = [
     score: 5,
     loadType: 'kettlebell',
     timed: true,
-    caution: ['shoulder', 'lowerBack', 'wrist'],
+    avoid: ['shoulder'],
+    caution: ['lowerBack', 'wrist'],
     risk: 3,
   },
   {
@@ -293,6 +296,7 @@ export const META: CatMeta[] = [
     score: 4,
     loadType: 'kettlebell',
     repRange: [6, 10],
+    caution: ['shoulder'],
     risk: 1,
   },
   {
@@ -309,7 +313,8 @@ export const META: CatMeta[] = [
     loadType: 'kettlebell',
     unilateral: true,
     timed: true,
-    caution: ['shoulder', 'lowerBack', 'wrist'],
+    avoid: ['shoulder'],
+    caution: ['lowerBack', 'wrist'],
     risk: 2,
   },
   {
@@ -324,7 +329,8 @@ export const META: CatMeta[] = [
     level: 2,
     score: 5,
     loadType: 'kettlebell',
-    caution: ['shoulder', 'lowerBack'],
+    avoid: ['shoulder', 'hip'],
+    caution: ['lowerBack'],
     risk: 2,
   },
 ];

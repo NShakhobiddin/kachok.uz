@@ -265,7 +265,7 @@ export const META: CatMeta[] = [
     score: 6,
     loadType: 'machine',
     increment: 2.5,
-    caution: ['lowerBack'],
+    avoid: ['lowerBack'],
     risk: 2,
   },
   {
@@ -314,7 +314,7 @@ export const META: CatMeta[] = [
     level: 1,
     score: 6,
     loadType: 'barbell',
-    caution: ['lowerBack'],
+    avoid: ['lowerBack'],
     risk: 2,
   },
   {

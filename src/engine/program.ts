@@ -8,7 +8,7 @@ import { GROUP_ORDER, GROUPS, MUSCLES, primaryGroup, WEEKLY_TARGET } from '../da
 import type { EquipmentId, Exercise, Goal, Level, MuscleGroup, Pattern, PlannedExercise, Profile, Program, WorkoutDay } from '../types';
 import { blockWeek, METHOD_INFO, methodMeso, resolveMethod, type ConcreteMethod } from './methods';
 import { inMinutes } from './progression';
-import { personalSafety } from './safety';
+import { allowed, carefulDose, cautionCount, cautionPenalty, cautious, isSafe } from './rules';
 import { customSplitOf, splitDayTitle, type DaySplit } from './split';
 
 type Role = 'main' | 'secondary' | 'accessory';
@@ -254,9 +254,8 @@ export function hasEquipment(ex: Exercise, eq: EquipmentId[]): boolean {
   return true;
 }
 
-export function isSafe(ex: Exercise, p: Pick<Profile, 'injuries'>): boolean {
-  return !(ex.avoid ?? []).some((i) => p.injuries.includes(i));
-}
+// «Mosmi» qoidasi — engine/rules.ts da (dastur, tez mashg'ulot va to'plamlar uchun bitta)
+export { cautious, isSafe };
 
 function rank(ex: Exercise, role: Role, p: Profile, used: Map<string, number>, method: ConcreteMethod = 'hypertrophy'): number {
   let sc = ex.score;
@@ -273,21 +272,16 @@ function rank(ex: Exercise, role: Role, p: Profile, used: Map<string, number>, m
   if ((p.goal === 'strength' || method !== 'hypertrophy') && role === 'main' && ex.loadType === 'barbell') sc += method === 'hypertrophy' ? 2 : 4;
   if ((p.goal === 'health' || p.goal === 'fatLoss') && ex.level === 3) sc -= 1;
   // ehtiyotkorlik: mashqdagi belgi va bo'g'im xavfsizligi ma'lumotlari (data/safety) — foydalanuvchi cheklovlari bo'yicha
-  sc -= personalSafety(ex, p.injuries).caution.length * 2.5;
+  sc -= cautionPenalty(ex, p);
   // bir haftada xilma-xillik: bir xil mashqni takrorlamaslik
   sc -= (used.get(ex.id) ?? 0) * 5;
   return sc;
 }
 
-/** Sog'liq so'rovnomasida (PAR-Q) "ha" javobi bor — ehtiyotkor rejim */
-export const cautious = (p: Pick<Profile, 'healthFlags'>) => (p.healthFlags?.length ?? 0) > 0;
-
 export function candidates(pattern: Pattern, p: Profile): Exercise[] {
   // ehtiyotkor rejimda murakkab (3-daraja) va yuqori xavfli (og'ir shtanga tana ustida) mashqlar tanlanmaydi
   // RepDB katalogi (lib) avtomatik tanlanmaydi — faqat qo‘lda qo‘shish va almashtirishda
-  return EXERCISES.filter(
-    (e) => !e.lib && e.pattern === pattern && hasEquipment(e, p.equipment) && isSafe(e, p) && (!cautious(p) || (e.level < 3 && (riskOf(e) ?? 1) < 3)),
-  );
+  return EXERCISES.filter((e) => !e.lib && e.pattern === pattern && hasEquipment(e, p.equipment) && allowed(e, p));
 }
 
 /** orqa uchun mashq topilmasa (jihozsiz): o'z vazni bilan bel/orqa mashqi (superman) — tortish kuni bo'sh qolmasin */
@@ -383,8 +377,9 @@ export function prescription(goal: Goal, level: Level, role: Role, ex: Exercise)
 }
 
 /** Qo'lda tanlangan mashq uchun set/takror: profil maqsadiga ko'ra, asosiy harakat — ikkinchi darajali, yakkalovchi — yordamchi rolida */
-export function manualPlanned(ex: Exercise, p?: Pick<Profile, 'goal' | 'level'> | null): PlannedExercise {
-  return { exerciseId: ex.id, ...prescription(p?.goal ?? 'muscle', p?.level ?? 'beginner', ex.mechanics === 'compound' ? 'secondary' : 'accessory', ex) };
+export function manualPlanned(ex: Exercise, p?: (Pick<Profile, 'goal' | 'level'> & { healthFlags?: string[] }) | null): PlannedExercise {
+  const pe: PlannedExercise = { exerciseId: ex.id, ...prescription(p?.goal ?? 'muscle', p?.level ?? 'beginner', ex.mechanics === 'compound' ? 'secondary' : 'accessory', ex) };
+  return p ? carefulDose(pe, ex, p) : pe;
 }
 
 /** Bitta mashq uchun taxminiy vaqt (daqiqa) */
@@ -531,7 +526,7 @@ export function generateProgram(p: Profile): Program {
   // chiziqli progressiya ataylab minimal: hajm qo'shilmaydi (vazn o'sishi muhim), faqat yuqori chegaradan oshgani kamaytiriladi
   balanceVolume(days, built, p.sessionMin, maxSets, bound, p.focus, method !== 'linear');
   // ehtiyotkor rejim: har setda kamida 3 takror zaxira, foizli og'ir sxema yo'q
-  if (cautious(p)) for (const d of days) d.exercises = d.exercises.map((e) => ({ ...e, rir: Math.max(e.rir, 3), scheme: undefined }));
+  if (cautious(p)) for (const d of days) d.exercises = d.exercises.map((e) => carefulDose(e, EX_BY_ID[e.exerciseId], p));
   days.forEach((d) => (d.estMin = estimateMinutes(d.exercises)));
 
   return {
@@ -782,7 +777,7 @@ export function alternatives(exId: string, p: Profile): Exercise[] {
   const ex = EXERCISES.find((e) => e.id === exId);
   if (!ex) return [];
   // ehtiyotkor rejim (sog'liq so'rovnomasi): dastur tuzishdagi bilan bir xil — murakkab va yuqori xavfli mashqlarsiz
-  const ok = (e: Exercise) => isSafe(e, p) && (!cautious(p) || (e.level < 3 && (riskOf(e) ?? 1) < 3));
+  const ok = (e: Exercise) => allowed(e, p);
   const same = EXERCISES.filter((e) => e.id !== exId && e.pattern === ex.pattern && ok(e));
   const prim = new Set(ex.primary);
   // harakatchanlik mashqiga og‘ir yuk mashqi muqobil emas — faqat shu turdagilar
@@ -794,16 +789,15 @@ export function alternatives(exId: string, p: Profile): Exercise[] {
   const ordered = [...same, ...similar];
   // boshlovchiga katalogdagi murakkab yoki xavfli mashqlar (snatch, kuch bilan chiqish…) — ro'yxat oxirida
   const hard = (e: Exercise) => Number(p.level === 'beginner' && !!e.lib && (e.level >= 3 || (riskOf(e) ?? 1) >= 3));
-  // avval jihozi borlari, ular ichida — asosiy mashqlar, keyin katalogdagilar; har birining ichida — avval shu harakat turidagilar
-  const samePat = (e: Exercise) => Number(e.pattern === ex.pattern);
-  return ordered.sort(
-    (a, b) =>
-      Number(hasEquipment(b, p.equipment)) - Number(hasEquipment(a, p.equipment)) ||
-      hard(a) - hard(b) ||
-      Number(!!a.lib) - Number(!!b.lib) ||
-      samePat(b) - samePat(a) ||
-      b.score - a.score,
-  );
+  // avval jihozi borlari, ular ichida — cheklovi bor odamga shu bo'g'imni bezovta qilmaydigani, keyin asosiy mashqlar, so'ng katalogdagilar;
+  // har birining ichida — avval shu harakat turidagilar (kalitlar bir marta hisoblanadi: ro'yxat uzun, tavsiyalar buni ko'p chaqiradi)
+  return ordered
+    .map((e) => ({ e, k: [Number(!hasEquipment(e, p.equipment)), hard(e), cautionCount(e, p), Number(!!e.lib), Number(e.pattern !== ex.pattern), -e.score] }))
+    .sort((a, b) => {
+      for (let i = 0; i < a.k.length; i++) if (a.k[i] !== b.k[i]) return a.k[i] - b.k[i];
+      return 0;
+    })
+    .map((x) => x.e);
 }
 
 /** Yengilroq variant uchun jihoz: shulargina yetishmasa — variant «qulflangan» holda ko'rsatiladi (arzon, uyda ham bor narsa) */
@@ -824,7 +818,7 @@ export interface EasierVariants {
 export function easierVariants(exId: string, p: Pick<Profile, 'equipment' | 'injuries' | 'healthFlags'>): EasierVariants {
   const ex = EXERCISE_MAP[exId];
   if (!ex || ex.kind === 'stretch') return { ready: [], locked: [] };
-  const ok = (e: Exercise) => isSafe(e, p) && (!cautious(p) || (e.level < 3 && (riskOf(e) ?? 1) < 3));
+  const ok = (e: Exercise) => allowed(e, p);
   const cand = EXERCISES.filter((e) => e.id !== ex.id && e.kind !== 'stretch' && e.pattern === ex.pattern && e.level < ex.level && !!e.timed === !!ex.timed && ok(e));
   const prim = new Set(ex.primary);
   const kit = new Set([...ex.equipment, ...(ex.equipmentAny ?? [])]);
@@ -959,7 +953,7 @@ export function suggestExtra(day: Pick<WorkoutDay, 'exercises'>, program: Pick<P
     if (best) {
       const ex = (best as { ex: Exercise }).ex;
       const pe: PlannedExercise = { exerciseId: ex.id, ...methodPrescription(method, p.goal, p.level, ex.mechanics === 'compound' ? 'secondary' : 'accessory', ex, undefined, program.mesoWeeks) };
-      return cautious(p) ? { ...pe, rir: Math.max(pe.rir, 3), scheme: undefined } : pe;
+      return carefulDose(pe, ex, p);
     }
   }
   return null;

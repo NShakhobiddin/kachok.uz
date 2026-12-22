@@ -14,7 +14,8 @@ export const META: CatMeta[] = [
     level: 2,
     score: 6,
     loadType: 'bodyweight',
-    caution: ['wrist', 'elbow'],
+    avoid: ['wrist'],
+    caution: ['elbow'],
     risk: 1,
   },
   {
@@ -29,7 +30,8 @@ export const META: CatMeta[] = [
     level: 3,
     score: 6,
     loadType: 'bodyweight',
-    caution: ['wrist', 'elbow'],
+    avoid: ['wrist'],
+    caution: ['elbow'],
     risk: 2,
   },
   {
@@ -44,7 +46,8 @@ export const META: CatMeta[] = [
     level: 2,
     score: 5,
     loadType: 'bodyweight',
-    caution: ['wrist', 'shoulder'],
+    avoid: ['wrist'],
+    caution: ['shoulder'],
     risk: 1,
   },
   {
@@ -73,7 +76,8 @@ export const META: CatMeta[] = [
     level: 2,
     score: 6,
     loadType: 'bodyweight',
-    caution: ['wrist', 'shoulder'],
+    avoid: ['wrist'],
+    caution: ['shoulder'],
     risk: 1,
   },
   {
@@ -119,7 +123,7 @@ export const META: CatMeta[] = [
     score: 8,
     loadType: 'machine',
     increment: 2.5,
-    caution: ['shoulder', 'wrist'],
+    avoid: ['shoulder', 'wrist'],
     risk: 3,
   },
   {
@@ -134,7 +138,7 @@ export const META: CatMeta[] = [
     level: 2,
     score: 6,
     loadType: 'bodyweight',
-    caution: ['wrist', 'shoulder'],
+    avoid: ['shoulder', 'wrist'],
     risk: 2,
   },
   {
@@ -149,7 +153,8 @@ export const META: CatMeta[] = [
     level: 2,
     score: 6,
     loadType: 'band',
-    caution: ['wrist', 'shoulder'],
+    avoid: ['wrist'],
+    caution: ['shoulder'],
     risk: 1,
   },
   {
@@ -164,7 +169,8 @@ export const META: CatMeta[] = [
     level: 3,
     score: 7,
     loadType: 'bodyweight',
-    caution: ['shoulder', 'wrist'],
+    avoid: ['shoulder'],
+    caution: ['wrist'],
     risk: 3,
   },
   {
@@ -194,7 +200,8 @@ export const META: CatMeta[] = [
     level: 2,
     score: 5,
     loadType: 'bodyweight',
-    caution: ['wrist', 'lowerBack'],
+    avoid: ['wrist'],
+    caution: ['lowerBack'],
     risk: 2,
   },
   {

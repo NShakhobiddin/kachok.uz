@@ -16,7 +16,7 @@ export const META: CatMeta[] = [
     loadType: 'dumbbell',
     unilateral: true,
     repRange: [3, 8],
-    caution: ['knee'],
+    avoid: ['knee'],
     risk: 2,
   },
   {
@@ -144,7 +144,7 @@ export const META: CatMeta[] = [
     loadType: 'kettlebell',
     unilateral: true,
     repRange: [3, 8],
-    caution: ['knee'],
+    avoid: ['knee'],
     risk: 2,
   },
   {
@@ -206,6 +206,7 @@ export const META: CatMeta[] = [
     level: 1,
     score: 6,
     loadType: 'kettlebell',
+    avoid: ['hip'],
     caution: ['lowerBack'],
     risk: 1,
   },

@@ -326,6 +326,7 @@ export const META: CatMeta[] = [
     score: 5,
     loadType: 'bodyweight',
     unilateral: true,
+    avoid: ['hip'],
     caution: ['knee'],
     risk: 2,
   },
@@ -343,7 +344,7 @@ export const META: CatMeta[] = [
     loadType: 'bodyweight',
     unilateral: true,
     repRange: [5, 10],
-    caution: ['knee'],
+    avoid: ['knee'],
     risk: 1,
   },
   {

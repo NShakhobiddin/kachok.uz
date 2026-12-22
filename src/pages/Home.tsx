@@ -22,6 +22,7 @@ import { holdSec, ROUTINE_MAP, routineExercises, routineMinutes } from '../data/
 import { fmtKcal } from '../engine/plate';
 import { estimateMinutes } from '../engine/program';
 import { EASY_READINESS, fmtKg } from '../engine/progression';
+import { allowed } from '../engine/rules';
 import { muscleRecovery, weekStreak } from '../engine/stats';
 import { addDays, DAYS, DAYS_SHORT, daysBetween, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
@@ -273,7 +274,7 @@ export default function Home() {
             return [{ key: e.exerciseId + i, ex, sub: `${work.length} set${top > 0 ? ` · ${fmtKg(top)} kg` : ''}`, done: true, to: `/exercise/${ex.id}` }];
           })
         : restLike && !comeback
-          ? routineExercises(stretch).map(({ item, ex }, i) => ({ key: ex.id + i, ex, sub: `${holdSec(item, ex)} soniya${ex.perSide ? ', har tomonga' : ''}`, to: `/exercise/${ex.id}` }))
+          ? routineExercises(stretch).filter(({ ex }) => allowed(ex, profile)).map(({ item, ex }, i) => ({ key: ex.id + i, ex, sub: `${holdSec(item, ex)} soniya${ex.perSide ? ', har tomonga' : ''}`, to: `/exercise/${ex.id}` }))
           : plan.map(({ pe, sug }, i) => {
               const ex = EXERCISE_MAP[pe.exerciseId];
               return { key: pe.exerciseId + i, ex, sub: rx(pe, sug, ex), to: `/exercise/${ex.id}` };

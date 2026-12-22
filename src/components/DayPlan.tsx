@@ -10,6 +10,7 @@ import { alternatives, hasEquipment, rotationSource } from '../engine/program';
 import { fmtDose, fmtKg, inMinutes, type Suggestion } from '../engine/progression';
 import { freeDays } from '../engine/today';
 import { DAYS, DAYS_SHORT } from '../lib/date';
+import { quoted } from '../lib/plainTitle';
 import { useDateKey } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import type { Exercise, MuscleId, PlannedExercise, Program, WorkoutDay } from '../types';
@@ -280,7 +281,7 @@ export function ExerciseMenu({ day, srcId, index, onClose }: { day: WorkoutDay; 
   if (swap)
     return (
       <ExercisePicker
-        title={`«${ex.name}» o‘rniga`}
+        title={`${quoted(ex.name)} o‘rniga`}
         equipment={profile.equipment}
         list={alternatives(ex.id, profile).filter((a) => !day.exercises.some((x, i) => i !== index && x.exerciseId === a.id))}
         onPick={(id) => {

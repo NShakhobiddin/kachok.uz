@@ -86,7 +86,7 @@ export default function DayView() {
   // tayyorlik oynasi foni: videosi bor birinchi mashq kadri, bo‘lmasa eski rasm
   const img = exIds.map((id) => repdbMotion(id, profile.sex)?.poster ?? ILLUSTRATIONS[id]?.src).find(Boolean) ?? null;
   // kayfiyat ekrani: kun nomi, «N mashq · ~M daqiqa» (pastdagi umumiy vaqt bilan bir xil) va bugun ishlaydigan mushaklar
-  const b = useMemo(() => bookends(exIds, profile.equipment), [exIds, profile.equipment]);
+  const b = useMemo(() => bookends(exIds, profile.equipment, profile), [exIds, profile]);
   const ready = useMemo(() => {
     if (!plan.length) return null;
     const m = Math.max(1, planTotals(plan).minutes - b.warmMin - b.coolMin) + b.warmMin + b.coolMin;

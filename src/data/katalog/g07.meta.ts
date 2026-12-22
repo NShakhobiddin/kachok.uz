@@ -76,7 +76,7 @@ export const META: CatMeta[] = [
     level: 1,
     score: 7,
     loadType: 'band',
-    caution: ['elbow'],
+    caution: ['shoulder', 'elbow'],
     risk: 1,
   },
   {
@@ -135,7 +135,8 @@ export const META: CatMeta[] = [
     score: 6,
     loadType: 'bodyweight',
     repRange: [1, 5],
-    caution: ['shoulder', 'elbow', 'wrist'],
+    avoid: ['shoulder'],
+    caution: ['wrist', 'elbow'],
     risk: 3,
   },
   {

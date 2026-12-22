@@ -14,11 +14,13 @@ import { EXERCISE_MAP } from '../data/exercises';
 import { PROGRAM_TEMPLATES, TEMPLATE_WEEK, isCurrentTemplate, recommendTemplates, templatePatch, templateTitle, type ProgramTemplate } from '../data/programTemplates';
 import { ROUTINE_MAP, holdSec, routineMinutes, type Routine } from '../data/routines';
 import { DEFAULT_DAYS, manualPlanned, swapPlanned } from '../engine/program';
+import { cautious } from '../engine/rules';
 import { fmtDose, inMinutes } from '../engine/progression';
 import { personalSafety } from '../engine/safety';
 import { DAYS_SHORT, isoDate } from '../lib/date';
 import { fx } from '../lib/fx';
-import { GROUP_INFO, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, copyOfRoutine, groupOf, isSetGroup, legacySet, myRoutineExercises, myRoutineMinutes, routineRows, setHref } from '../lib/sets';
+import { quoted } from '../lib/plainTitle';
+import { GROUP_INFO, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, copyOfRoutine, careRoutines, groupOf, isSetGroup, legacySet, myRoutineExercises, myRoutineMinutes, notForHealth, routineRows, setHref, skipped } from '../lib/sets';
 import { useBack } from '../lib/useBack';
 import { useStore } from '../store/useStore';
 import type { Exercise, MyRoutine, PlannedExercise } from '../types';
@@ -238,7 +240,11 @@ function PresetView({ r }: { r: Routine }) {
   const swapped = rows.filter((x) => x.from).length;
   const noGear = rows.filter((x) => x.blocked === 'equipment').length;
   const injuries = profile?.injuries ?? [];
-  const plan = rows.filter((x) => x.blocked !== 'injury').map((x) => x.pe);
+  const limits = profile && cautious(profile) ? (injuries.length ? 'cheklov va sog‘lig‘ingiz' : 'sog‘lig‘ingiz') : 'cheklovlaringiz';
+  const plan = rows.filter((x) => !skipped(x)).map((x) => x.pe);
+  // sog'liq so'rovnomasida «ha» bor va to'plamning kamida yarmi mos kelmaydi (interval, sakrash, og'ir shtanga)
+  const heavy = notForHealth(r, profile);
+  const instead = heavy && profile ? careRoutines(profile)[0] : undefined;
   // dam hamma mashqda bir xil bo'lsa — sarlavhada, aks holda har qatorda
   const rests = new Set(plan.map((pe) => pe.restSec));
   const oneRest = rests.size === 1 ? plan[0].restSec : null;
@@ -289,10 +295,23 @@ function PresetView({ r }: { r: Routine }) {
           </span>
         </div>
       )}
+      {heavy && (
+        <div className="notice warn mt-12">
+          <Icon name="alert" />
+          <span>
+            Bu to‘plam siz uchun og‘ir: sog‘liq so‘rovnomangizga ko‘ra ko‘p mashqi mos emas. Shifokor ruxsatisiz boshlamang.
+            {instead && (
+              <Link className="notice-link" to={`/routine/${instead.id}`}>
+                O‘rniga: {instead.title}
+              </Link>
+            )}
+          </span>
+        </div>
+      )}
       {swapped > 0 && (
         <div className="notice info mt-12">
           <Icon name="swap" />
-          <span>{swapped} ta mashq {r.kind === 'gym' ? 'zalingizdagi jihoz va cheklovlaringizga' : 'cheklovlaringizga'} qarab eng yaqin muqobiliga almashtirildi.</span>
+          <span>{swapped} ta mashq {r.kind === 'gym' ? `zalingizdagi jihoz va ${limits}ga` : `${limits}ga`} qarab eng yaqin muqobiliga almashtirildi.</span>
         </div>
       )}
       {noGear > 0 && (
@@ -312,7 +331,7 @@ function PresetView({ r }: { r: Routine }) {
         </div>
         <div className="stack gap-8">
           {rows.map(({ item, ex, from, blocked, pe }, i) => (
-            <Link key={`${ex.id}-${i}`} to={`/exercise/${ex.id}`} className="card tight row gap-12" style={{ color: 'inherit', opacity: blocked === 'injury' ? 0.6 : 1 }}>
+            <Link key={`${ex.id}-${i}`} to={`/exercise/${ex.id}`} className="card tight row gap-12" style={{ color: 'inherit', opacity: skipped({ blocked }) ? 0.6 : 1 }}>
               <ExerciseThumb ex={ex} size={60} />
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="strong" style={{ lineHeight: 1.25 }}>
@@ -323,15 +342,15 @@ function PresetView({ r }: { r: Routine }) {
                   {!stretch && oneRest === null && ` · dam ${restLabel(pe.restSec)}`}
                   {pe.scheme === 'linear' && ' · har safar vazn qo‘shiladi'}
                 </div>
-                {from && <div className="tiny faint mt-4">«{from.name}» o‘rniga</div>}
+                {from && <div className="tiny faint mt-4">{quoted(from.name)} o‘rniga</div>}
                 {blocked === 'equipment' && (
                   <div className="tiny mt-4" style={{ color: 'var(--yellow)' }}>
                     Jihozlaringiz ro‘yxatida yo‘q
                   </div>
                 )}
-                {blocked === 'injury' && (
+                {skipped({ blocked }) && (
                   <div className="tiny mt-4" style={{ color: 'var(--red)' }}>
-                    Cheklovingizga mos emas — o‘tkazib yuboriladi
+                    {blocked === 'health' ? 'Sog‘lig‘ingizga mos emas' : 'Cheklovingizga mos emas'} — o‘tkazib yuboriladi
                   </div>
                 )}
                 {!blocked && injuries.length > 0 && personalSafety(ex, injuries).level === 'caution' && (
@@ -378,6 +397,8 @@ function PresetView({ r }: { r: Routine }) {
         <p className="tiny faint mt-12">Og‘riq, uvishish yoki karaxtlik sezsangiz — pozadan chiqing. Jarohat yoki homiladorlikda shifokor bilan maslahatlashing.</p>
       ) : r.kind === 'cardio' ? (
         <p className="tiny faint mt-12">Avval 3–5 daqiqa yengil isining. Bosh aylansa, ko‘krakda og‘riq yoki noodatiy hansirash bo‘lsa — darhol to‘xtating.</p>
+      ) : profile && cautious(profile) ? (
+        <p className="tiny faint mt-12">Har setni kamida 3 marta zaxira qoldirib tugating va nafasni ushlab turmang. Bosh aylansa, ko‘krakda og‘riq yoki noodatiy hansirash bo‘lsa — darhol to‘xtating.</p>
       ) : (
         <p className="tiny faint mt-12">Har setni texnika buzilmaguncha bajaring: oxirgi 1–2 takror og‘ir, lekin toza bo‘lsin. Osonlashsa — takrorni yoki og‘irlikni oshiring.</p>
       )}

@@ -224,7 +224,8 @@ function useStartRoutine() {
   const startWorkout = useStore((s) => s.startWorkout);
   const readiness = useStore((s) => s.readiness[isoDate()]);
   const start = (r: Routine) => {
-    if (active) return nav(`/routine/${r.id}`);
+    // sog'liq to'plami — avval sahifasi: ogohlantirishlarni o'qib tasdiqlash
+    if (active || r.health) return nav(`/routine/${r.id}`);
     fx('start');
     startWorkout(null, routinePlan(r, profile), readiness, undefined, r.title);
     nav('/workout');
@@ -235,11 +236,12 @@ function useStartRoutine() {
 function Hero({ list, at, setAt }: { list: Routine[]; at: Place; setAt: (p: Place) => void }) {
   const [params, setParams] = useSearchParams();
   const sex = useStore((s) => s.profile?.sex);
-  const { active, start: run } = useStartRoutine();
+  const { active: busy, start: run } = useStartRoutine();
   // ?h= — qo'lda o'zgartirilgan havolada ham (manfiy, kasr, matn) birinchisiga qaytadi
   const h = Math.trunc(Number(params.get('h')));
   const i = h > 0 ? h % list.length : 0;
   const r = list[i];
+  const active = busy || !!r.health;
   const items = routineExercises(r);
   const ex = items.find((x) => repdbMotion(x.ex.id, sex)?.poster)?.ex ?? items[0]?.ex;
   const start = () => run(r);
@@ -771,7 +773,8 @@ function GoalCard({ to, info, list, img, icon, meta }: { to: string; info: GoalI
 /** maqsad sahifasidagi 1-qadam: kadr, nomi, joy · vaqt · soni, izoh va «Boshlash» (ekrandagi yagona lime tugma) */
 function StepCard({ r, why }: { r: Routine; why?: string }) {
   const sex = useStore((s) => s.profile?.sex);
-  const { active, start } = useStartRoutine();
+  const { active: busy, start } = useStartRoutine();
+  const active = busy || !!r.health;
   const items = routineExercises(r);
   const ex = items.find((x) => repdbMotion(x.ex.id, sex)?.poster)?.ex ?? items[0]?.ex;
   const wh = placeOf(r);
