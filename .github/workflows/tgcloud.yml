@@ -82,7 +82,8 @@ jobs:
         run: |
           mkdir -p .tgcloud
           npx tgcloud migrate --safe --local
-          npx tgcloud push --force
+          # Telegram vaqtincha javob bermasa — kutib, qayta uriniladi (kod va fayllar o'sha-o'sha, takrorlash xavfsiz)
+          bash scripts/tgcloud/retry.sh npx tgcloud push --force
       # webhook: Telegram yangi handlerlarning yangilanishlarini ham yuborsin (masalan, widget_query — «Bugungi karta»)
       - name: Webhook (allowed_updates)
         if: steps.token.outputs.ok == 'true'
@@ -150,7 +151,8 @@ jobs:
         run: |
           set -o pipefail
           cp scripts/tgcloud/setupBot.js tgcloud/endpoints/setupBot.js
-          npx tgcloud run endpoints/setupBot "{ appUrl: '${{ steps.token.outputs.url }}' }" | tee setup.out
+          # beshta Bot API so'rovi 3 soniyaga sig'ishi kerak — Telegram sekin bo'lsa, qayta uriniladi
+          bash scripts/tgcloud/retry.sh npx tgcloud run endpoints/setupBot "{ appUrl: '${{ steps.token.outputs.url }}' }" | tee setup.out
           rm tgcloud/endpoints/setupBot.js
           {
             echo "### Telegram Serverless joylandi"
