@@ -383,6 +383,24 @@ export function careRoutines(p: Profile, list: Routine[] = ROUTINES): Routine[] 
   });
 }
 
+/** cheklov → shu bo'g'imga tegmaydigan yengil cho'zilish */
+const CARE_STRETCH: Partial<Record<Injury, string>> = { knee: 'stretch-knee', neck: 'stretch-neck', shoulder: 'stretch-neck' };
+/** og'riqda taklif qilsa bo'ladigan umumiy to'plamlar: chuqur cho'zilish, shpagat va dinamik isinish kirmaydi */
+const STRETCH_ORDER = ['stretch-full', 'stretch-morning', 'stretch-evening', 'stretch-office', 'stretch-thoracic', 'stretch-after-upper', 'stretch-back-hips'];
+
+/**
+ * Cho'zilish tavsiyasi: odatdagisi (first — ertalabki, kechki yoki butun tana) shu odamga mos bo'lsa — o'zi; og'riq yoki kasallik sabab
+ * ehtiyotkorlik kerak bo'lgan yoki tushib qoladigan pozasi bo'lsa — shunday pozasi eng kam to'plam (avval og'riq uchun tuzilgani).
+ */
+export function stretchFor(p: Profile, first = 'stretch-full', list: Routine[] = ROUTINES): Routine | undefined {
+  const own = list.find((r) => r.id === first) ?? list.find((r) => r.kind === 'stretch');
+  const cost = (r: Routine) => rowsFor(r, p).reduce((a, x) => a + (skipped(x) ? 2 : cautionCount(x.ex, p)), 0);
+  if (!own || cost(own) === 0) return own;
+  const ids = [...p.injuries.map((i) => CARE_STRETCH[i]), own.id, ...STRETCH_ORDER];
+  const pool = [...new Set(ids)].flatMap((id) => list.filter((r) => r.id === id));
+  return pool.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+}
+
 /** uyda ham bo'ladigan jihozlar: uy to'plamlari jihozi, skameyka, brus, arg'amchi */
 const HOME_LIKE: EquipmentId[] = [...HOME_EQUIPMENT, 'bench', 'inclineBench', 'declineBench', 'dipBars', 'jumpRope', 'plates', 'trx', 'rings', 'medBall'];
 /** Foydalanuvchida zal jihozi bormi (shtanga, blok, trenajyor…) — yo'q bo'lsa tavsiyalar uy to'plamlaridan */
@@ -442,7 +460,7 @@ export function recommendRoutines(p: Profile, list: Routine[] = ROUTINES): Routi
   // (kardio to'plamlari katalog mashqlari bilan — katalogsiz yig'ilishda yo'q; u holda tezkor to'plam)
   add((p.goal === 'fatLoss' && short('cardio')) || short('express'));
   // 4) cho'zilish
-  add(list.find((r) => r.id === 'stretch-full') ?? list.find((r) => r.kind === 'stretch'));
+  add(stretchFor(p, 'stretch-full', list));
   return out;
 }
 

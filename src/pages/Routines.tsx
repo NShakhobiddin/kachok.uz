@@ -261,7 +261,7 @@ function PresetView({ r }: { r: Routine }) {
   const start = () => {
     if (stretch) return nav(`/stretch/${r.id}`);
     fx('start');
-    startWorkout(null, plan, readiness, undefined, r.title);
+    startWorkout(null, plan, readiness, undefined, r.title, r.id);
     nav('/workout');
   };
   const copy = () => {

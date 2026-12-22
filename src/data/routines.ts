@@ -37,6 +37,8 @@ export interface HealthInfo {
   freq: string;
   /** mashqdan tashqari: yurish, tos tubi, nafas — matnli ko'rsatma */
   extras?: { title: string; text: string }[];
+  /** mashg'ulot oxiridagi cho'zilish: shu holatga mos pozalar, afzalligi bo'yicha — birinchi ikkitasi chiqadi, qolgani zaxira (lib/bookends.ts) */
+  cool: string[];
   /** keyin bajariladigan cho'zilish mashg'uloti */
   stretch?: string;
 }
@@ -123,6 +125,8 @@ const BASE_ROUTINES: Routine[] = [
       ],
       stop: ['Og‘riq oyoqqa tarqalsa yoki kuchaysa', 'Oyoqda uvishish yoki holsizlik paydo bo‘lsa', 'Siydik yoki axlatni tuta olmaslik, chot sohasi uvishishi — DARHOL tez yordam (103)'],
       freq: 'Har kuni yoki kunora, 6–8 hafta. Uyg‘ongandan keyin kamida 1 soat o‘tib (ertalab disk «shishgan» bo‘ladi). Har ushlash — 8–10 soniya.',
+      // bel bukilmaydigan pozalar
+      cool: ['hip-flexor-stretch', 'hamstring-stretch', 'calf-stretch'],
       extras: [
         { title: 'Boshida: mushuk–sigir', text: 'To‘rt oyoqda belni sekin yuqoriga va pastga 6–8 marta — faqat og‘riqsiz amplitudada. Bu cho‘zish emas, yumshoq harakatlantirish.' },
         { title: 'Har kuni yurish', text: 'Kuniga 20–30 daqiqa (bo‘lib bo‘lsa ham) tez yurish — bel og‘rig‘ida eng foydali harakatlardan biri.' },
@@ -156,6 +160,7 @@ const BASE_ROUTINES: Routine[] = [
       caution: [...PREG_CAUTION, 'Ko‘ngil aynishi va holsizlik kuchli kunlarda — faqat yengil yurish'],
       stop: PREG_STOP,
       freq: 'Haftasiga 2–3 kun kuch mashqi + deyarli har kuni yurish (haftasiga jami kamida 150 daqiqa). Vazn — 10–12 marta bemalol ko‘tariladigan, tezlik — «gaplasha oladigan» darajada.',
+      cool: ['cat-cow', 'hip-flexor-stretch', 'calf-stretch'],
       extras: [
         KEGEL,
         { title: 'Qilmang', text: 'Yiqilish yoki zarba xavfi bor sport (ot, chang‘i, kurash), issiq xonada mashq, nafasni ushlab kuchanish, och qoringa mashq.' },
@@ -188,6 +193,8 @@ const BASE_ROUTINES: Routine[] = [
       caution: PREG_CAUTION,
       stop: PREG_STOP,
       freq: 'Haftasiga 2–3 kun kuch mashqi + deyarli har kuni yurish yoki suzish (haftasiga jami 150 daqiqa). Tezlik — «gaplasha oladigan» darajada.',
+      // chalqancha yotib, chuqur egilib yoki burilib bajariladigani yo'q
+      cool: ['cat-cow', 'calf-stretch', 'hip-flexor-stretch'],
       extras: [
         KEGEL,
         { title: 'Qilmang', text: '2-trimestrdan chalqancha uzoq yotib mashq, qorinni bukuvchi press, yiqilish xavfi bor sport (ot, chang‘i), issiq xonada mashq, nafasni ushlab kuchanish.' },
@@ -219,6 +226,8 @@ const BASE_ROUTINES: Routine[] = [
       caution: PREG_CAUTION,
       stop: PREG_STOP,
       freq: 'Har kuni yoki kunora 15–20 daqiqa + yengil yurish. Har harakat sekin, nafas bilan birga.',
+      // chalqancha yotib, chuqur egilib yoki burilib bajariladigani yo'q
+      cool: ['cat-cow', 'calf-stretch', 'hip-flexor-stretch'],
       extras: [
         { title: 'Oxirida: mushuk–sigir va bola pozasi', text: 'To‘rt oyoqda belni sekin yuqoriga va pastga 8 marta. Keyin tizzalarni keng ochib «bola pozasi» — qorin tizzalar orasida, 30–60 soniya sekin nafas.' },
         { title: 'Diafragma nafasi', text: 'Yonboshlab yoki o‘tirib, burun orqali sekin nafas oling — qovurg‘alar yonga kengaysin, tos tubi bo‘shashsin. Og‘iz orqali uzoq chiqaring. 5 daqiqa, kuniga 1–2 mahal.' },
@@ -254,6 +263,7 @@ const BASE_ROUTINES: Routine[] = [
       ],
       stop: [...POST_STOP, 'Chok qizarsa yoki isitma chiqsa', 'Boldir og‘rig‘i yoki shishi, hansirash'],
       freq: 'Har kuni 15–20 daqiqa, yurishni asta uzaytiring. Tos tubi va nafas — kuniga 3 mahal. Og‘irlik ko‘tarish, yugurish va sakrash — hali yo‘q.',
+      cool: ['cat-cow', 'calf-stretch', 'hip-flexor-stretch'],
       extras: [
         { title: 'Tos tubi mashqi (Kegel)', text: 'Siydikni to‘xtatayotgandek siqing, 5–10 soniya ushlang, to‘liq bo‘shating. 10 marta, kuniga 3 mahal. Tug‘ruqdan keyingi birinchi kunlardan boshlasa bo‘ladi.' },
         { title: 'Qorin nafasi', text: 'Chalqancha, tizzalar bukik. Nafas chiqarganda qorin pastini ichkariga torting va tos tubini ko‘taring, 3–5 soniya. 10 marta.' },
@@ -290,6 +300,7 @@ const BASE_ROUTINES: Routine[] = [
       ],
       stop: POST_STOP,
       freq: 'Haftasiga 3–4 kun, 6–12 hafta. Tos tubi mashqi — har kuni. Yugurish va sakrashga — 12 haftadan oldin emas.',
+      cool: ['hip-flexor-stretch', 'cat-cow', 'calf-stretch'],
       extras: [
         { title: 'Tos tubi mashqi (Kegel)', text: 'Siydikni to‘xtatayotgandek siqing, 5–10 soniya ushlang, to‘liq bo‘shating. 10 marta, kuniga 3 mahal. Keyin tez siqib-bo‘shatish ham 10 marta.' },
         { title: 'Qorin nafasi', text: 'Chalqancha, tizzalar bukik. Nafas chiqarganda qorin pastini ichkariga torting va tos tubini ko‘taring, 3–5 soniya. 10 marta — har mashqdan oldin.' },
@@ -325,6 +336,7 @@ const BASE_ROUTINES: Routine[] = [
       ],
       stop: [...POST_STOP.slice(1), 'Qorin o‘rtasida bo‘rtiq paydo bo‘lsa', 'Bel og‘rig‘i kuchaysa'],
       freq: 'Haftasiga 2–3 kun. Vaznni asta oshiring: 12 marta bemalol bo‘lsa — keyingi safar biroz og‘irroq. Har setda nafas chiqarib turib kuch bering.',
+      cool: ['hip-flexor-stretch', 'hamstring-stretch', 'cat-cow'],
       extras: [
         { title: 'Yugurishdan oldin tekshiring', text: '30 daqiqa yurish, har oyoqda 10 soniya turish, har oyoqda 10 marta o‘tirish va 1 daqiqa joyida yengil yugurish — og‘riqsiz va siydik oqmasdan bo‘lsa, yugurishni asta boshlasa bo‘ladi (Goom, 2019).' },
         KEGEL,
@@ -337,7 +349,7 @@ const BASE_ROUTINES: Routine[] = [
     women: true,
     mom: { phase: 'post', weeks: 'istalgan vaqt' },
     title: 'Ona qomati: yelka va bo‘yin',
-    about: 'Emizish va chaqaloqni ko‘tarishdan oldinga egilgan yelka va charchagan bo‘yin uchun: kuraklarni kuchaytiradi, keyin — ko‘krak va bo‘yinni cho‘zish.',
+    about: 'Emizish va chaqaloqni ko‘tarishdan oldinga egilgan yelka va charchagan bo‘yin uchun: kuraklarni kuchaytiradi, keyin — ko‘krak qismi va umurtqani bo‘shatadigan yengil cho‘zilish.',
     level: 1,
     needs: ['bands'],
     rest: 30,
@@ -354,11 +366,13 @@ const BASE_ROUTINES: Routine[] = [
       caution: ['Og‘riq qo‘lga tarqalsa yoki qo‘l uvishsa — avval nevrolog', 'Kesar kesishdan keyingi ilk haftalarda — faqat yengil lenta bilan'],
       stop: ['Qo‘lda uvishish yoki holsizlik', 'Bosh aylanishi, ko‘z oldi qorong‘ilashishi'],
       freq: 'Haftasiga 3 kun, 10–15 daqiqa. Lentani yengil tanlang: oxirgi 2–3 marta qiyin, lekin yelka ko‘tarilmasin.',
+      // bosh polga tayanmaydi, qo'l boshdan yuqoriga ko'tarilmaydi
+      cool: ['cat-cow', 'pilates-spine-twist', 'calf-stretch'],
       extras: [
         { title: 'Emizganda', text: 'Chaqaloqni yostiq bilan ko‘krak balandligiga ko‘taring — siz unga egilmang. Yelkani tushirib, orqani suyab o‘tiring.' },
         { title: 'Iyakni orqaga tortish', text: 'Boshni to‘g‘ri tutib, iyakni ichkariga torting, 5 soniya ushlang. 10 marta, kuniga 2–3 mahal.' },
       ],
-      stretch: 'stretch-office',
+      stretch: 'stretch-neck',
     },
   },
   {
@@ -384,12 +398,14 @@ const BASE_ROUTINES: Routine[] = [
       caution: ['Tizza qizarib shishgan va issiq bo‘lsa — avval shifokor', 'Yaqinda operatsiya yoki jarohat bo‘lgan bo‘lsa'],
       stop: ['Og‘riq mashqdan keyin 24 soatdan ko‘p kuchayib tursa', 'Tizza «qulflanib» qolsa yoki bo‘shab ketsa'],
       freq: 'Haftasiga 2–3 kun, kamida 6–8 hafta. O‘tirib-turishda stuldan foydalaning; zinaga chiqish — past (15–20 sm) pog‘onada, gantelsiz.',
+      // tiz cho'kilmaydi, tizza chuqur bukilmaydi
+      cool: ['hamstring-stretch', 'calf-stretch'],
       extras: [
         { title: 'Og‘riq qoidasi', text: 'Mashq paytida yengil og‘riq (10 balldan 2–3) — normal. Ertasi kunga o‘tib ketishi kerak; o‘tmasa — keyingi safar takrorni kamaytiring.' },
         { title: 'Isitish', text: '5–10 daqiqa velotrenajyor yoki yurish — bo‘g‘im suyuqligi «isiydi», harakat yengillashadi.' },
         { title: 'Vazn', text: 'Ortiqcha vazn 5–10% kamaysa, tizza og‘rig‘i sezilarli kamayadi (OARSI).' },
       ],
-      stretch: 'stretch-after-legs',
+      stretch: 'stretch-knee',
     },
   },
   {
@@ -408,6 +424,8 @@ const BASE_ROUTINES: Routine[] = [
       caution: ['Qon bosimi 160/100 dan yuqori yoki nazoratsiz — avval shifokor', 'Tinch holatda 180/110 dan yuqori bo‘lsa — mashq qilmang', 'Yurak kasalligi yoki insult o‘tkazgan bo‘lsa — faqat shifokor ruxsati bilan'],
       stop: ['Ko‘krak og‘rig‘i, yurak tez urib ketishi', 'Bosh aylanishi, ko‘z oldi qorong‘ilashishi', 'Kuchli bosh og‘rig‘i'],
       freq: 'Haftasiga 3 kun, 4–8 hafta. Pasayish odatda 4–6 haftada seziladi. Tizza burchagini shunday tanlangki, 2 daqiqa zo‘rg‘a chidash mumkin bo‘lsin.',
+      // bosh yurakdan pastga tushmaydi
+      cool: ['hip-flexor-stretch', 'calf-stretch', 'cat-cow'],
       extras: [
         { title: 'Nafasni ushlamang', text: 'Butun vaqt bir tekis nafas oling. Nafasni ushlab kuchanish qon bosimini keskin oshiradi.' },
         { title: 'Yurish', text: 'Haftasiga 150 daqiqa tez yurish (JSST) va tuzni kamaytirish — izometrik mashqning ta’sirini kuchaytiradi.' },
@@ -418,7 +436,7 @@ const BASE_ROUTINES: Routine[] = [
     id: 'health-neck',
     kind: 'health',
     title: 'Bo‘yin va yelka og‘rig‘i (kompyuter ortida)',
-    about: 'Ofis xodimlari uchun: yelka va kuraklar mushaklarini kuchaytiruvchi mashqlar bo‘yin–yelka og‘rig‘ini sezilarli kamaytirgan. Keyin — ofis cho‘zilishi.',
+    about: 'Ofis xodimlari uchun: yelka va kuraklar mushaklarini kuchaytiruvchi mashqlar bo‘yin–yelka og‘rig‘ini sezilarli kamaytirgan. Keyin — bo‘yin uchun yengil cho‘zilish.',
     level: 1,
     needs: ['bands', 'dumbbells'],
     rest: 45,
@@ -435,11 +453,13 @@ const BASE_ROUTINES: Routine[] = [
       caution: ['Og‘riq qo‘lga tarqalsa yoki qo‘l uvishsa — avval nevrolog', 'Bo‘yin jarohati bo‘lgan bo‘lsa'],
       stop: ['Bosh aylanishi, ko‘z oldi qorong‘ilashishi', 'Qo‘lda uvishish yoki holsizlik'],
       freq: 'Haftasiga 3 kun, 20 daqiqadan, 10 hafta. Vaznni yengil boshlang: oxirgi 2–3 takror og‘ir, lekin texnika toza.',
+      // bosh polga tayanmaydi, qo'l boshdan yuqoriga ko'tarilmaydi
+      cool: ['cat-cow', 'pilates-spine-twist', 'calf-stretch'],
       extras: [
         { title: 'Iyakni orqaga tortish', text: 'Boshni to‘g‘ri tutib, iyakni ichkariga torting («ikki qavat iyak»), 5 soniya ushlang. 10 marta, kuniga 2–3 mahal — ish joyida ham.' },
         { title: 'Har 30–45 daqiqada', text: 'Turib, yelkalarni orqaga 10 marta aylantiring va ekrandan uzoqqa qarang.' },
       ],
-      stretch: 'stretch-office',
+      stretch: 'stretch-neck',
     },
   },
 
@@ -472,6 +492,8 @@ const BASE_ROUTINES: Routine[] = [
       ],
       stop: ['Belda yoki ko‘krak qafasida keskin og‘riq', 'Bosh aylanishi, ko‘krak og‘rig‘i, kuchli hansirash', 'Muvozanatni yo‘qotib yiqilay deyish'],
       freq: 'Haftasiga 2–3 kun. Vaznni asta oshiring — oxirgi 2–3 marta qiyin bo‘lsin, texnika toza. Boshida yengil vazn bilan texnikani o‘rganing.',
+      // umurtqa oxirigacha bukilmaydi (osteoporoz konsensusi, 2022)
+      cool: ['hip-flexor-stretch', 'calf-stretch', 'hamstring-stretch'],
       extras: [
         { title: 'Har kuni: zarba va muvozanat', text: 'Bo‘g‘imlar og‘rimasa — kuniga 50 ga yaqin yengil sakrash yoki zinadan tez chiqish. Tish yuvayotganda bir oyoqda 10–30 soniya turing. Umurtqa singan bo‘lsa — sakramang.' },
         { title: 'Qilmang', text: 'Belni kuchli bukib press (krunch, «sit-up»), oyoqni tik ushlab yerga egilib tegish, burilib og‘ir ko‘tarish — umurtqa uchun xavfli.' },
@@ -512,6 +534,7 @@ const BASE_ROUTINES: Routine[] = [
       ],
       stop: ['Tos, oraliq yoki belda og‘riq', 'Siydikda qon, siyganda achishish', 'Siydik tuta olmaslik kuchaysa'],
       freq: 'Kegel — har kuni, kuniga 3 mahal. Qolgan mashqlar — haftasiga 2–3 marta. Natija odatda 6–12 haftada seziladi.',
+      cool: ['hip-flexor-stretch', 'hamstring-stretch', 'cat-cow'],
       extras: [
         {
           title: 'Kegel: mushakni topish',
@@ -554,6 +577,7 @@ const BASE_ROUTINES: Routine[] = [
       ],
       stop: ['Ko‘krak og‘rig‘i, kuchli hansirash, bosh aylanishi', 'Yurakning notekis urishi', 'Bo‘g‘imda keskin og‘riq'],
       freq: 'Haftasiga 2–3 kun, kun oralatib. Vaznni asta oshiring: oxirgi 2–3 takror qiyin bo‘lsin, texnika toza. Qolgan kunlari — 30 daqiqa tez yurish.',
+      cool: ['hip-flexor-stretch', 'hamstring-stretch', 'calf-stretch'],
       extras: [
         { title: 'Ovqat', text: 'Har ovqatda oqsil: go‘sht, tuxum, baliq, tvorog yoki dukkaklilar. Yosh oshgan sari mushak oqsilga sustroq javob beradi — bir ovqatda 25–30 g atrofida.' },
         { title: 'Yurak uchun', text: 'Kuch mashqiga qo‘shimcha haftasiga 150 daqiqa o‘rtacha kardio, masalan tez yurish (JSST tavsiyasi).' },
@@ -735,6 +759,24 @@ const BASE_ROUTINES: Routine[] = [
     level: 1,
     needs: [],
     items: [{ id: 'childs-pose', sec: 45 }, { id: 'cat-cow' }, { id: 'supine-twist' }, { id: 'butterfly', sec: 45 }, { id: 'figure-four' }],
+  },
+  {
+    id: 'stretch-knee',
+    kind: 'stretch',
+    title: 'Tizza uchun yengil cho‘zilish',
+    about: 'Tizza og‘riganda yoki artrozda: boldir, son orqasi va umurtqani bo‘shatadi. Tiz cho‘kiladigan va tizza chuqur bukiladigan pozalarsiz.',
+    level: 1,
+    needs: [],
+    items: [{ id: 'calf-stretch' }, { id: 'supine-twist', sec: 40 }, { id: 'hamstring-stretch', sec: 45 }],
+  },
+  {
+    id: 'stretch-neck',
+    kind: 'stretch',
+    title: 'Bo‘yin uchun yengil cho‘zilish',
+    about: 'Bo‘yin yoki yelka og‘riganda: ko‘krak qismi va umurtqani sekin bo‘shatadi. Bosh polga tayanmaydi, qo‘llar boshdan yuqoriga ko‘tarilmaydi.',
+    level: 1,
+    needs: [],
+    items: [{ id: 'cat-cow' }, { id: 'supine-twist' }, { id: 'hip-flexor-stretch' }, { id: 'hamstring-stretch' }],
   },
 ];
 

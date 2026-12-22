@@ -4,12 +4,14 @@ import { EXERCISE_MAP, EXERCISES } from '../../data/exercises';
 import { CATALOG_ON } from '../../data/katalog';
 import { ROUTINE_MAP, ROUTINES, routineExercises, stretchSteps } from '../../data/routines';
 import { riskOf } from '../../data/safety';
-import { bookends, EASY_WARM } from '../../lib/bookends';
+import { bookends, EASY_TREADMILL, EASY_WARM, workoutBookends } from '../../lib/bookends';
 import { quoted } from '../../lib/plainTitle';
-import { careRoutines, heroRoutines, notForHealth, recommendRoutines, routinePlan, routineRows, skipped } from '../../lib/sets';
+import { careRoutines, heroRoutines, notForHealth, recommendRoutines, routinePlan, routineRows, skipped, stretchFor } from '../../lib/sets';
+import { sanitizeActive } from '../../store/sanitize';
+import { useStore } from '../../store/useStore';
 import type { Exercise, Injury, Profile } from '../../types';
 import { generateProgram, hasEquipment, manualPlanned } from '../program';
-import { allowed, carefulDose, DEEP_FOLD, HEAD_DOWN, IMPACT, INTENSE, SPINE_BEND, tooHard, whyNot } from '../rules';
+import { allowed, carefulDose, cautionCount, DEEP_FOLD, HEAD_DOWN, IMPACT, INTENSE, SPINE_BEND, tooHard, whyNot } from '../rules';
 
 const ALL = EQUIPMENT.map((e) => e.id);
 const base: Profile = {
@@ -146,6 +148,74 @@ describe('isinish va cho‘zilish', () => {
       expect(cool.some((e) => DEEP_FOLD.has(e.id))).toBe(false);
     }
     expect(bookends(legs, [], { injuries: [], healthFlags: [] })).toEqual(bookends(legs));
+  });
+});
+
+/** Sog'liq to'plami holatni o'zi bildiradi: Profilda hech narsa belgilanmagan bo'lsa ham isinish va cho'zilish shu holatga mos bo'lishi shart. */
+describe('sog‘liq to‘plamlarida isinish, cho‘zilish va «Keyin» (2026-12-22)', () => {
+  const HEALTH_SETS = ROUTINES.filter((r) => r.kind === 'health');
+  const book = (id: string, eq: Profile['equipment'] = [], p: { injuries: Injury[]; healthFlags: string[] } | null = null) => workoutBookends(ROUTINE_MAP[id].items.map((i) => i.id), eq, p, id);
+  /** to'plam qaysi og'riq uchun */
+  const HURT: Record<string, Injury[]> = { 'health-back': ['lowerBack'], 'health-knee': ['knee'], 'health-neck': ['neck', 'shoulder'], 'health-mom-posture': ['neck', 'shoulder'] };
+
+  it.runIf(CATALOG_ON)('hech birida sakrash va zinapoya yo‘q: uyda — joyida yurish, zalda — yo‘lakchada sekin yurish', () => {
+    expect(HEALTH_SETS.length).toBeGreaterThanOrEqual(14);
+    for (const r of HEALTH_SETS) {
+      const own = r.items.some((i) => i.id === 'walking');
+      for (const p of [null, { injuries: [], healthFlags: [] }, { injuries: ['knee' as Injury], healthFlags: ['0'] }]) {
+        expect(book(r.id, [], p).warm, r.id).toEqual(own ? [] : [EASY_WARM]);
+        expect(book(r.id, ['cardio'], p).warm, r.id).toEqual(own ? [] : [EASY_TREADMILL]);
+      }
+    }
+    // oddiy to'plam o'zgarmagan
+    expect(workoutBookends(['bw-squat', 'push-up'], [], null, 'home-beginner')).toEqual(workoutBookends(['bw-squat', 'push-up']));
+  });
+
+  it.runIf(CATALOG_ON)('oxiridagi cho‘zilish: ikkita poza, shu holatga ehtiyotkorlik talab qilmaydi', () => {
+    for (const r of HEALTH_SETS) {
+      const cool = book(r.id).cool;
+      expect(cool.length, r.id).toBe(2);
+      expect(r.health!.cool.every((id) => EXERCISE_MAP[id]?.kind === 'stretch'), r.id).toBe(true);
+      for (const ex of cool) expect(cautionCount(ex, { injuries: HURT[r.id] ?? [] }), `${r.id}: ${ex.id}`).toBe(0);
+      // profilda og'riq ham bo'lsa — unga mosi oldinda, hech bo'lmasa bitta poza qoladi
+      for (const i of INJ) expect(book(r.id, [], { injuries: [i], healthFlags: [] }).cool.length, `${r.id} ${i}`).toBeGreaterThan(0);
+    }
+    const SUPINE = ['hamstring-stretch', 'supine-twist', 'figure-four'];
+    for (const id of ['health-pregnancy', 'health-preg-prep']) for (const x of ROUTINE_MAP[id].health!.cool) expect([...SUPINE, ...DEEP_FOLD, 'pilates-spine-twist', 'torso-twists'], `${id}: ${x}`).not.toContain(x);
+    for (const x of ROUTINE_MAP['health-bp'].health!.cool) expect(HEAD_DOWN.has(x), x).toBe(false);
+    for (const x of ROUTINE_MAP['health-meno'].health!.cool) expect(DEEP_FOLD.has(x), x).toBe(false);
+  });
+
+  it.runIf(CATALOG_ON)('«Keyin» tavsiyasi: tizza, bo‘yin va yelka to‘plamlaridan keyin shu bo‘g‘imga tegmaydigan cho‘zilish', () => {
+    for (const id of ['health-knee', 'health-neck', 'health-mom-posture']) {
+      const next = ROUTINE_MAP[ROUTINE_MAP[id].health!.stretch!];
+      expect(next?.kind, id).toBe('stretch');
+      for (const { ex } of routineExercises(next)) expect(cautionCount(ex, { injuries: HURT[id] }), `${next.id}: ${ex.id}`).toBe(0);
+    }
+  });
+
+  it.runIf(CATALOG_ON)('cho‘zilish tavsiyasi: sog‘lom odamga odatdagisi, og‘riqda — ehtiyotkorlik kerak bo‘lgan pozasi eng kam bo‘lgani', () => {
+    const load = (r: { id: string }, p: Profile) => routineRows(ROUTINE_MAP[r.id], p).reduce((a, x) => a + (skipped(x) ? 2 : cautionCount(x.ex, p)), 0);
+    for (const first of ['stretch-morning', 'stretch-evening', 'stretch-full']) {
+      expect(stretchFor(base, first)!.id).toBe(first);
+      expect(stretchFor({ ...base, injuries: ['knee'] }, first)!.id).toBe('stretch-knee');
+      for (const i of INJ)
+        for (const healthFlags of [[], ['0'], ['5']]) {
+          const p: Profile = { ...base, injuries: [i], healthFlags };
+          const got = stretchFor(p, first)!;
+          expect(load(got, p), `${first} ${i} ${healthFlags}`).toBeLessThanOrEqual(load({ id: first }, p));
+          expect(['stretch-hips-deep', 'stretch-splits', 'stretch-warmup'], `${first} ${i}`).not.toContain(got.id);
+        }
+      for (const i of ['knee', 'neck', 'shoulder', 'hip'] as Injury[]) expect(load(stretchFor({ ...base, injuries: [i] }, first)!, { ...base, injuries: [i] }), `${first} ${i}`).toBe(0);
+    }
+  });
+
+  it('mashg‘ulot qaysi to‘plamdan boshlangani saqlanadi (qayta ochilganda ham)', () => {
+    useStore.getState().startWorkout(null, routinePlan(ROUTINE_MAP['health-knee']), undefined, undefined, 'Tizza', 'health-knee');
+    const a = useStore.getState().active;
+    expect(a?.routineId).toBe('health-knee');
+    expect(sanitizeActive(JSON.parse(JSON.stringify(a)))?.routineId).toBe('health-knee');
+    useStore.setState({ active: null });
   });
 });
 

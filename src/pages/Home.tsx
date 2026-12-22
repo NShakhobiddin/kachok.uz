@@ -24,6 +24,7 @@ import { estimateMinutes } from '../engine/program';
 import { EASY_READINESS, fmtKg } from '../engine/progression';
 import { allowed } from '../engine/rules';
 import { muscleRecovery, weekStreak } from '../engine/stats';
+import { stretchFor } from '../lib/sets';
 import { addDays, DAYS, DAYS_SHORT, daysBetween, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
 import { bodyRegions, plainTitle } from '../lib/plainTitle';
@@ -121,7 +122,8 @@ export default function Home() {
   const untilNext = t.nextDay ? (t.nextDay.weekday - t.today + 7) % 7 || 7 : null;
 
   const canStart = !active && !!day && day.exercises.length > 0 && !doneThisWeek && !(isToday && t.doneToday);
-  const stretchId = t.trainedToday ? 'stretch-evening' : 'stretch-morning';
+  // og'riq yoki kasallik belgilangan bo'lsa — unga mos cho'zilish (lib/sets.ts → stretchFor)
+  const stretchId = stretchFor(profile, t.trainedToday ? 'stretch-evening' : 'stretch-morning')!.id;
   const stretchMin = routineMinutes(ROUTINE_MAP[stretchId]);
   const mode: Mode = active ? 'active' : day && day.exercises.length === 0 ? 'empty' : canStart ? 'start' : day && doneThisWeek ? 'done' : day && isToday && t.doneToday ? 'trained' : 'rest';
   const restLike = mode === 'rest' || mode === 'trained';
@@ -279,7 +281,7 @@ export default function Home() {
               const ex = EXERCISE_MAP[pe.exerciseId];
               return { key: pe.exerciseId + i, ex, sub: rx(pe, sug, ex), to: `/exercise/${ex.id}` };
             });
-  const listTitle = restLike && !comeback ? (stretchId === 'stretch-evening' ? 'Kechki cho‘zilish' : 'Ertalabki cho‘zilish') : mode === 'done' ? 'Bajarilgan mashqlar' : 'Mashqlar';
+  const listTitle = restLike && !comeback ? (stretchId === 'stretch-evening' ? 'Kechki cho‘zilish' : stretchId === 'stretch-morning' ? 'Ertalabki cho‘zilish' : 'Yengil cho‘zilish') : mode === 'done' ? 'Bajarilgan mashqlar' : 'Mashqlar';
   const listCount = restLike && !comeback ? `${rows.length} ta · ${stretchMin} daq` : `${rows.length} ta`;
   // karta bosilsa: mashg'ulot kuni — to'liq mashg'ulot sahifasi, faol — mashg'ulot, bajarilgan — natija
   const cardTo = mode === 'active' ? '/workout' : mode === 'start' ? `/day/${sel}` : mode === 'done' && dayLog ? `/summary/${dayLog.id}` : null;

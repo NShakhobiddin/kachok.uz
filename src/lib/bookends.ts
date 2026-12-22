@@ -1,5 +1,6 @@
 import { EXERCISE_MAP } from '../data/exercises';
 import { CATALOG_ON } from '../data/katalog';
+import { ROUTINE_MAP } from '../data/routines';
 import { inMinutes } from '../engine/progression';
 import { allowed, cautionCount, IMPACT } from '../engine/rules';
 import type { EquipmentId, Exercise, MuscleId, Profile } from '../types';
@@ -29,6 +30,8 @@ const HOME_WARM: Exercise[] = (['jumping-jacks', 'high-knees'] as const).flatMap
 /** sakrash mumkin bo'lmaganda (tizza og'rig'i, yurak yoki suyak-bo'g'im muammosi) — joyida yurish */
 const walk = EXERCISE_MAP['walking'];
 export const EASY_WARM: Exercise | undefined = walk && { ...walk, name: 'Joyida yurish', hold: 120, perSide: false };
+/** sog'liq to'plami zalda: yo'lakchada sekin yurish — zinapoya trenajyori va qiyalik emas */
+export const EASY_TREADMILL: Exercise | undefined = walk && { ...walk, name: 'Yo‘lakchada sekin yurish', hold: 300, perSide: false };
 
 /** cho'zilish: har o'rinda — birinchisi, cheklovga to'g'ri kelmasa keyingisi (engine/rules.ts qoidasi bilan) */
 const COOL_LEGS = [['hip-flexor-stretch', 'hamstring-stretch'], ['pilates-spine-stretch-forward', 'calf-stretch', 'childs-pose']];
@@ -63,16 +66,31 @@ export function bookends(exIds: string[], equipment: readonly EquipmentId[] = []
 }
 
 /**
- * Mashg'ulot ichidagi isinish va cho'zilish: faqat kuch mashqlari bor kunda (cho'zilish yoki uzoq kardio to'plamida — yo'q);
- * mashg'ulotda allaqachon bor mashqlar takrorlanmaydi
+ * Sog'liq to'plamining isinishi va cho'zilishi: to'plamning o'zi holatni bildiradi (homiladorlik, artroz, bosim…), shuning uchun Profilda
+ * hech narsa belgilanmagan bo'lsa ham sakrash yo'q — yurish; cho'zilish — to'plamda yozilgan pozalardan (HealthInfo.cool), profildagi
+ * og'riqqa ehtiyotkorlik kerak bo'lgani oxirgi navbatda.
  */
-export function workoutBookends(exIds: string[], equipment: readonly EquipmentId[] = [], p?: Pick<Profile, 'injuries' | 'healthFlags'> | null) {
+function careBookends(cool: string[], equipment: readonly EquipmentId[], p?: Pick<Profile, 'injuries' | 'healthFlags'> | null) {
+  const walkIn = equipment.includes('cardio') ? EASY_TREADMILL : EASY_WARM;
+  const warm = walkIn ? [walkIn] : [];
+  const list = cool.flatMap((id) => (EXERCISE_MAP[id] && (!p || allowed(EXERCISE_MAP[id], p)) ? [EXERCISE_MAP[id]] : []));
+  const care = (ex: Exercise) => (p ? cautionCount(ex, p) : 0);
+  const best = [...list].sort((a, b) => care(a) - care(b)).slice(0, 2);
+  return { warm, cool: best, warmMin: bookMin(warm), coolMin: bookMin(best) };
+}
+
+/**
+ * Mashg'ulot ichidagi isinish va cho'zilish: faqat kuch mashqlari bor kunda (cho'zilish yoki uzoq kardio to'plamida — yo'q);
+ * mashg'ulotda allaqachon bor mashqlar takrorlanmaydi. routineId — tayyor to'plamdan boshlangan bo'lsa (sog'liq to'plamining o'z qoidasi)
+ */
+export function workoutBookends(exIds: string[], equipment: readonly EquipmentId[] = [], p?: Pick<Profile, 'injuries' | 'healthFlags'> | null, routineId?: string) {
   const strength = exIds.some((id) => {
     const ex = EXERCISE_MAP[id];
     return !!ex && ex.kind !== 'stretch' && !inMinutes(ex);
   });
   if (!strength) return { warm: [] as Exercise[], cool: [] as Exercise[], warmMin: 0, coolMin: 0 };
-  const b = bookends(exIds, equipment, p);
+  const care = CATALOG_ON && routineId ? ROUTINE_MAP[routineId]?.health : undefined;
+  const b = care ? careBookends(care.cool, equipment, p) : bookends(exIds, equipment, p);
   const warm = b.warm.filter((ex) => !exIds.includes(ex.id));
   const cool = b.cool.filter((ex) => !exIds.includes(ex.id));
   return { warm, cool, warmMin: warm.length ? b.warmMin : 0, coolMin: cool.length ? b.coolMin : 0 };

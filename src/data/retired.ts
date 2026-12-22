@@ -96,6 +96,9 @@ const ROUTINE_ITEMS: Readonly<Record<string, RoutineItem[]>> = {
   'stretch-hips-deep': [{ id: 'cat-cow' }, { id: 'downward-dog-pedal' }, { id: 'hip-flexor-stretch', sec: 40 }, { id: '90-90-switch', sec: 40 }, { id: 'worlds-greatest-stretch' }, { id: 'low-lunge-to-half-split' }],
   'stretch-after-upper': [{ id: 'open-book-stretch' }, { id: 'standing-side-bend-flow' }, { id: 'thread-needle' }, { id: 'cat-cow' }, { id: 'pilates-spine-stretch-forward', sec: 45 }],
   'stretch-thoracic': [{ id: 'cat-cow' }, { id: 'thread-needle' }, { id: 'open-book-stretch' }, { id: 'pilates-saw' }, { id: 'pilates-spine-stretch-forward' }],
+  // og'riq uchun: calf-stretch va hamstring-stretch eski rasmli, lekin yangi o'xshashi (kaftga tayanib yoki bosh pastda) tizzasi og'rigan odamga og'ir
+  'stretch-knee': [{ id: 'calf-stretch' }, { id: 'pilates-spine-stretch-forward' }, { id: 'pilates-spine-twist' }, { id: 'hamstring-stretch' }],
+  'stretch-neck': [{ id: 'torso-twists', sec: 60 }, { id: 'cat-cow' }, { id: 'pilates-spine-twist', sec: 60 }, { id: 'pilates-spine-stretch-forward' }],
 };
 
 /**

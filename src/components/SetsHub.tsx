@@ -227,7 +227,7 @@ function useStartRoutine() {
     // sog'liq to'plami — avval sahifasi: ogohlantirishlarni o'qib tasdiqlash
     if (active || r.health) return nav(`/routine/${r.id}`);
     fx('start');
-    startWorkout(null, routinePlan(r, profile), readiness, undefined, r.title);
+    startWorkout(null, routinePlan(r, profile), readiness, undefined, r.title, r.id);
     nav('/workout');
   };
   return { active, start };

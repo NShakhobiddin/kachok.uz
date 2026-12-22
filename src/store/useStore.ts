@@ -40,6 +40,8 @@ export interface ActiveWorkout {
   startIds?: string[];
   /** qaysi dastur bo'yicha boshlangan (qayta tuzilgan dasturga eski reja yozilmasin) */
   programId?: string;
+  /** tayyor to'plamdan boshlangan bo'lsa — uning id si (sog'liq to'plamida isinish va cho'zilish shunga qarab) */
+  routineId?: string;
   /** mashg'ulot paytidagi almashtirishlar va qo'shimchalar */
   swaps?: { from: string; to: string }[];
   added?: string[];
@@ -219,7 +221,7 @@ interface State {
   removeDay: (dayId: string) => void;
 
   /** title — dasturdan tashqari mashg'ulot nomi (masalan, uydagi tayyor mashg'ulot) */
-  startWorkout: (day: WorkoutDay | null, plan: PlannedExercise[], readiness?: number, initial?: ExerciseLog[], title?: string) => void;
+  startWorkout: (day: WorkoutDay | null, plan: PlannedExercise[], readiness?: number, initial?: ExerciseLog[], title?: string, routineId?: string) => void;
   setActiveIndex: (i: number) => void;
   updateSet: (exIdx: number, setIdx: number, patch: Partial<SetLog>) => void;
   addSet: (exIdx: number, set?: Partial<SetLog>) => void;
@@ -541,7 +543,7 @@ export const useStore = create<State>()(
         syncSchedule(days, program);
       },
 
-      startWorkout: (day, plan0, readiness, initialEx0, title) => {
+      startWorkout: (day, plan0, readiness, initialEx0, title, routineId) => {
         // katalogda yo'q mashqlar (yangilanishda olib tashlangan) mashg'ulotga kirmaydi — sahifa yiqilmasin
         const plan = plan0.filter((pe) => !!exById(pe.exerciseId));
         const initialEx = initialEx0?.filter((e) => !!exById(e.exerciseId));
@@ -557,6 +559,7 @@ export const useStore = create<State>()(
             // A/B navbati bilan almashgan kun (chiziqli dastur) — shablondan farq qiladi, dasturga yozilmaydi
             startIds: rotated(get().program, day) ? undefined : plan.map((p) => p.exerciseId),
             programId: day ? get().program?.id : undefined,
+            routineId,
           },
         });
         emit('workout_started', { in_program: !!day, exercises: exercises.length });
