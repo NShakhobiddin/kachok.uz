@@ -285,6 +285,14 @@ function pickAlt(ex: Exercise, p: Profile, eq: Profile['equipment'], used: Set<s
   const ok = (c: Exercise) => !used.has(c.id) && !c.kind && hasEquipment(c, eq) && allowed(c, p) && c.level <= Math.max(ex.level, 2) && (steady(ex) || !steady(c)); // 30 soniyalik interval o'rniga yarim soatlik yurish chiqmasin
   const cands = alternatives(ex.id, p).filter(ok);
   const same = cands.filter((c) => c.pattern === ex.pattern);
+  // tajribalilar mashqi yuk bilan bajarilsa (yuk bilan brusya, Pendley tortish) — muqobili ham yuk bilan: o'z vazni juda yengil bo'lardi.
+  // Og'riqda ehtiyot talab qiladigani olinmaydi, agar ehtiyotsizi bo'lsa
+  if (ex.level >= 3 && ex.loadType !== 'bodyweight' && same.length) {
+    const calm = Math.min(...same.map((c) => cautionCount(c, p)));
+    const loaded = same.filter((c) => c.loadType !== 'bodyweight' && !c.timed && cautionCount(c, p) === calm);
+    const pick = loaded.find((c) => !c.lib) ?? loaded[0];
+    if (pick) return pick;
+  }
   return (
     same.find((c) => !c.lib && !!c.timed === !!ex.timed) ??
     same.find((c) => !!c.timed === !!ex.timed) ??
@@ -410,6 +418,9 @@ export const hasGym = (p: Pick<Profile, 'equipment'>) => p.equipment.some((e) =>
  *  va sog'lig'iga umuman mos emasligi */
 const strain = (r: Routine, p: Profile) => rowsFor(r, p).reduce((a, x) => a + (skipped(x) ? 0 : cautionCount(x.ex, p) * 0.75), 0) + ((p.injuries.length > 0 || cautious(p)) && r.items.some((i) => i.scheme) ? 4 : 0) + (notForHealth(r, p) ? 12 : 0);
 
+/** 3-darajali to'plam o'zi faqat tajribaliga, og'riq va sog'liq belgisi bo'lmasa taklif qilinadi (ro'yxatda hammaga ochiq); press uchligi — qo'shimcha, asosiy mashg'ulot emas */
+const offerable = (r: Routine, p: Profile) => r.level < 3 || (p.level === 'advanced' && !p.injuries.length && !cautious(p) && r.focus !== 'core');
+
 /** ikkinchi tavsiya — birinchisini to'ldiradigan qism: yuqori ↔ pastki, itarish ↔ tortish, butun tanaga — yana bir butun tana */
 const PAIR: Partial<Record<RoutineFocus, RoutineFocus[]>> = { full: ['full'], upper: ['lower', 'glutes'], lower: ['upper'], glutes: ['upper'], push: ['pull'], pull: ['push'], arms: ['lower'], core: ['full'] };
 
@@ -444,7 +455,7 @@ export function recommendRoutines(p: Profile, list: Routine[] = ROUTINES): Routi
       .map((r, i) => ({ r, s: score(r), i }))
       .sort((a, b) => b.s - a.s || a.i - b.i)[0]?.r;
   // zal yo'q: uy to'plamlari va o'zgarishsiz bajarsa bo'ladigan zal to'plamlari (masalan, gantel va skameyka bilan)
-  const strength = list.filter((r) => (gym ? r.kind === 'gym' : r.kind === 'home' || (r.kind === 'gym' && rowsOf(r).every((x) => !x.from && !x.blocked))));
+  const strength = list.filter((r) => offerable(r, p) && (gym ? r.kind === 'gym' : r.kind === 'home' || (r.kind === 'gym' && rowsOf(r).every((x) => !x.from && !x.blocked))));
   const out: Routine[] = [];
   const add = (r?: Routine) => {
     if (r && !out.includes(r)) out.push(r);
@@ -472,7 +483,7 @@ export function heroRoutines(p: Profile, at: Place, list: Routine[] = ROUTINES, 
   // uyda tanlansa — zal jihozlari hisobga olinmaydi (tavsiya uy to'plamlaridan)
   const prof = at === 'home' && hasGym(p) ? { ...p, equipment: p.equipment.filter((e) => HOME_LIKE.includes(e)) } : p;
   // to'liq mashg'ulot: zalda — zal, uyda — uy to'plami (tezkor emas); erkak profilida ayollar to'plami taklif qilinmaydi
-  const fits = (r: Routine) => r.kind === at && !(r.women && p.sex === 'male') && !notForHealth(r, p) && rowsFor(r, prof).some((x) => !skipped(x));
+  const fits = (r: Routine) => r.kind === at && offerable(r, p) && !(r.women && p.sex === 'male') && !notForHealth(r, p) && rowsFor(r, prof).some((x) => !skipped(x));
   const own = recommendRoutines(prof, list).filter(fits);
   // sog'liq holatiga mos to'plam: so'rovnomada «ha» bo'lsa — birinchi, faqat og'riq bo'lsa — asosiy tavsiyadan keyin
   const care = careRoutines(p, list).slice(0, 2);

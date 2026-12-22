@@ -435,6 +435,39 @@ describe('«Sizga mos» tavsiyalar', () => {
   });
 });
 
+describe.runIf(CATALOG_ON)('tajribalilar to‘plamlari (3-daraja)', () => {
+  const PRO = ['gym-push-pro', 'gym-pull-pro', 'gym-legs-pro', 'gym-core-pro', 'home-turnik-pro'];
+  it('beshtasi ham bor, faqat «Tajribalilar uchun» ro‘yxatida; takrorlar mashqning o‘z chegarasida', () => {
+    expect(ROUTINES.filter((r) => r.level === 3 && (r.kind === 'gym' || r.kind === 'home')).map((r) => r.id)).toEqual(PRO);
+    for (const id of PRO) {
+      const r = ROUTINE_MAP[id];
+      const st = strengthSteps(groupRoutines('strength', r.kind === 'home' ? 'home' : 'gym'), focusOf(r)!, r.kind === 'home' ? 'home' : 'gym')!;
+      expect(st.more.includes(r), id).toBe(true);
+      for (const i of r.items) {
+        const range = EXERCISE_MAP[i.id].repRange;
+        if (range) expect(i.reps![0] >= range[0] && i.reps![1] <= range[1], `${id}: ${i.id}`).toBe(true);
+      }
+    }
+  });
+  it('faqat tajribaliga, og‘riq va sog‘liq belgisi bo‘lmasa taklif qilinadi; press uchligi — hech kimga asosiy mashg‘ulot emas', () => {
+    for (const level of ['beginner', 'intermediate', 'advanced'] as const)
+      for (const equipment of [ALL, HOME, ['pullupBar'] as Profile['equipment']])
+        for (const injuries of [[], ['shoulder'], ['hip'], ['lowerBack', 'knee']] as Profile['injuries'][])
+          for (const healthFlags of [[], ['0'], ['5']]) {
+            const p: Profile = { ...base, level, equipment, injuries, healthFlags };
+            const got = [...recommendRoutines(p), ...heroRoutines(p, 'gym'), ...heroRoutines(p, 'home')].map((r) => r.id).filter((id) => PRO.includes(id));
+            if (level !== 'advanced' || healthFlags.length || injuries.length) expect(got, `${level} ${injuries} ${healthFlags}`).toEqual([]);
+            else expect(got, `${level} ${injuries}`).not.toContain('gym-core-pro');
+          }
+  });
+  it('og‘riqda yuk bilan mashq o‘z vaznidagi yengil mashqqa emas, yuk bilan muqobilga almashadi', () => {
+    const swap = (id: string, from: string, injuries: Profile['injuries']) => routineRows(ROUTINE_MAP[id], { ...base, level: 'advanced', equipment: ALL, injuries }).find((x) => x.from?.id === from)?.ex;
+    expect(swap('gym-push-pro', 'weighted-dips', ['shoulder'])?.id).toBe('floor-press');
+    expect(swap('gym-pull-pro', 'pendlay-row', ['lowerBack'])?.id).toBe('bench-pull');
+    for (const [id, from, inj] of [['gym-push-pro', 'weighted-dips', 'wrist'], ['gym-legs-pro', 'front-squat', 'lowerBack'], ['gym-legs-pro', 'front-squat', 'wrist']] as const) expect(swap(id, from, [inj])?.loadType, `${from} ${inj}`).not.toBe('bodyweight');
+  });
+});
+
 describe('o‘z to‘plamlari', () => {
   it('nom: band bo‘lmagan birinchisi', () => {
     expect(nextMyTitle([])).toBe('Mening to‘plamim');
