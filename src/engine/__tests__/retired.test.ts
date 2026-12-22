@@ -27,8 +27,8 @@ describe('eski rasmli mashqlar (izoh 6)', () => {
     for (const id of Object.keys(RETIRED)) expect(all).not.toContain(id);
   });
 
-  it.runIf(CATALOG_ON)('tayyor to‘plamlarda eski mashq yo‘q (tibbiy to‘plamlar va tizza uchun cho‘zilish — tibbiy sababga ko‘ra tanlangan mashq bilan)', () => {
-    for (const r of ROUTINES.filter((x) => x.kind !== 'health' && x.id !== 'stretch-knee')) for (const it of r.items) expect(Object.keys(RETIRED)).not.toContain(it.id);
+  it.runIf(CATALOG_ON)('tayyor to‘plamlarda eski mashq yo‘q (tibbiy to‘plamlar, tizza va tiklanish uchun cho‘zilish — tibbiy sababga ko‘ra tanlangan mashq bilan)', () => {
+    for (const r of ROUTINES.filter((x) => x.kind !== 'health' && !['stretch-knee', 'stretch-recovery'].includes(x.id))) for (const it of r.items) expect(Object.keys(RETIRED)).not.toContain(it.id);
     for (const r of ROUTINES) {
       expect(r.items.map((i) => i.id)).not.toContain('band-row');
       expect(new Set(r.items.map((i) => i.id)).size, r.id).toBe(r.items.length);

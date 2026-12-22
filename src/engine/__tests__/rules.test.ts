@@ -4,7 +4,9 @@ import { EXERCISE_MAP, EXERCISES } from '../../data/exercises';
 import { CATALOG_ON } from '../../data/katalog';
 import { ROUTINE_MAP, ROUTINES, routineExercises, stretchSteps } from '../../data/routines';
 import { riskOf } from '../../data/safety';
-import { bookends, EASY_TREADMILL, EASY_WARM, workoutBookends } from '../../lib/bookends';
+import { withText } from '../../data/katalog/hooks';
+import { loadLib } from '../../data/katalog/store';
+import { bookends, CARDIO_WARM, EASY_TREADMILL, EASY_WARM, workoutBookends } from '../../lib/bookends';
 import { quoted } from '../../lib/plainTitle';
 import { careRoutines, heroRoutines, notForHealth, recommendRoutines, routinePlan, routineRows, skipped, stretchFor } from '../../lib/sets';
 import { sanitizeActive } from '../../store/sanitize';
@@ -136,11 +138,22 @@ describe('tayyor to‘plamlar shu odamga moslab', () => {
 });
 
 describe('isinish va cho‘zilish', () => {
-  it('uyda: tizza og‘rig‘i, yurak yoki suyak-bo‘g‘im muammosida sakrash o‘rniga joyida yurish; cho‘zilish ham mos', () => {
+  it('tizza og‘rig‘i, yurak yoki suyak-bo‘g‘im muammosida sekin yurish: uyda joyida, zalda yo‘lakchada; cho‘zilish ham mos', async () => {
     if (!CATALOG_ON) return;
     const legs = ['bw-squat', 'push-up'];
     expect(bookends(legs).warm.map((e) => e.id)).toEqual(['jumping-jacks', 'high-knees']);
-    for (const who of [{ injuries: ['knee' as Injury], healthFlags: [] }, { injuries: [], healthFlags: ['0'] }, { injuries: [], healthFlags: ['5'] }]) expect(bookends(legs, [], who).warm).toEqual([EASY_WARM]);
+    for (const who of [{ injuries: ['knee' as Injury], healthFlags: [] }, { injuries: [], healthFlags: ['0'] }, { injuries: [], healthFlags: ['5'] }]) {
+      expect(bookends(legs, [], who).warm).toEqual([EASY_WARM]);
+      // zinapoya trenajyori va ellips taklif qilinmaydi — kun sahifasida ham, mashg'ulot ichida ham
+      expect(bookends(legs, ['cardio'], who).warm).toEqual([EASY_TREADMILL]);
+      expect(workoutBookends(['leg-press'], ['cardio'], who).warm).toEqual([EASY_TREADMILL]);
+    }
+    for (const who of [null, { injuries: [], healthFlags: [] }, { injuries: ['wrist' as Injury], healthFlags: [] }]) expect(bookends(legs, ['cardio'], who).warm).toEqual([CARDIO_WARM]);
+    // sekin isinish matnida «tez sur'at» yo'q
+    await loadLib(EXERCISE_MAP['walking'].lib!);
+    expect(withText(EXERCISE_MAP['walking']).steps.join(' ')).toMatch(/tez sur/);
+    for (const ex of [EASY_WARM!, EASY_TREADMILL!]) expect(withText(ex).steps.join(' '), ex.name).toMatch(/Bemalol gaplasha oladigan/);
+    for (const ex of [EASY_WARM!, EASY_TREADMILL!]) expect(withText(ex).steps.join(' '), ex.name).not.toMatch(/tez sur/);
     expect(bookends(legs, [], { injuries: ['knee', 'lowerBack'], healthFlags: [] }).cool.map((e) => e.id)).toEqual(['hamstring-stretch', 'calf-stretch']);
     for (const ids of [legs, ['push-up']]) {
       const cool = bookends(ids, [], { injuries: [], healthFlags: ['5'] }).cool;
@@ -191,6 +204,16 @@ describe('sog‘liq to‘plamlarida isinish, cho‘zilish va «Keyin» (2026-12-
       const next = ROUTINE_MAP[ROUTINE_MAP[id].health!.stretch!];
       expect(next?.kind, id).toBe('stretch');
       for (const { ex } of routineExercises(next)) expect(cautionCount(ex, { injuries: HURT[id] }), `${next.id}: ${ex.id}`).toBe(0);
+    }
+  });
+
+  it.runIf(CATALOG_ON)('tug‘ruqdan keyingi ilk haftalar: «Keyin» — burilish, chuqur egilish, chalqancha yotish va 90/90 holatisiz', () => {
+    const next = ROUTINE_MAP[ROUTINE_MAP['health-pp-early'].health!.stretch!];
+    const ids = next.items.map((i) => i.id);
+    expect(ids).toEqual(['neck-stretch', 'cross-body-shoulder', 'doorway-chest', 'cat-cow', 'calf-stretch']);
+    for (const x of ids) {
+      expect([...DEEP_FOLD, 'pilates-spine-twist', 'torso-twists', 'supine-twist', 'open-book-stretch', 'thread-needle', '90-90-switch', 'hamstring-stretch', 'figure-four'], x).not.toContain(x);
+      expect(EXERCISE_MAP[x].level, x).toBe(1);
     }
   });
 

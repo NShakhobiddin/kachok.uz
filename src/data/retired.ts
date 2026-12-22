@@ -99,6 +99,8 @@ const ROUTINE_ITEMS: Readonly<Record<string, RoutineItem[]>> = {
   // og'riq uchun: calf-stretch va hamstring-stretch eski rasmli, lekin yangi o'xshashi (kaftga tayanib yoki bosh pastda) tizzasi og'rigan odamga og'ir
   'stretch-knee': [{ id: 'calf-stretch' }, { id: 'pilates-spine-stretch-forward' }, { id: 'pilates-spine-twist' }, { id: 'hamstring-stretch' }],
   'stretch-neck': [{ id: 'torso-twists', sec: 60 }, { id: 'cat-cow' }, { id: 'pilates-spine-twist', sec: 60 }, { id: 'pilates-spine-stretch-forward' }],
+  // tug'ruqdan keyin: ko'krak va boldirning yangi rasmli o'xshashlarida burilish yoki kaftga tayanish bor
+  'stretch-recovery': [{ id: 'neck-stretch' }, { id: 'cross-body-shoulder' }, { id: 'doorway-chest' }, { id: 'cat-cow' }, { id: 'calf-stretch' }],
 };
 
 /**

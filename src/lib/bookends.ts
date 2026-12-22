@@ -27,11 +27,24 @@ export const CARDIO_WARM_IMGS = ['stair-climber', 'elliptical-trainer', 'incline
 /** trenajyor yo'q (uyda): joyida yulduzcha sakrash va tizzani baland ko'tarib yugurish — har biri 1 daqiqa */
 const HOME_WARM: Exercise[] = (['jumping-jacks', 'high-knees'] as const).flatMap((id) => (EXERCISE_MAP[id] ? [{ ...EXERCISE_MAP[id], hold: 60, perSide: false }] : []));
 
-/** sakrash mumkin bo'lmaganda (tizza og'rig'i, yurak yoki suyak-bo'g'im muammosi) — joyida yurish */
+/** sakrash mumkin bo'lmaganda (tizza og'rig'i, yurak yoki suyak-bo'g'im muammosi) va sog'liq to'plamlarida — sekin yurish.
+ *  Qadamlar o'ziniki: «walking» mashqining matnida tez sur'at aytilgan, isinishda esa sekin */
 const walk = EXERCISE_MAP['walking'];
-export const EASY_WARM: Exercise | undefined = walk && { ...walk, name: 'Joyida yurish', hold: 120, perSide: false };
-/** sog'liq to'plami zalda: yo'lakchada sekin yurish — zinapoya trenajyori va qiyalik emas */
-export const EASY_TREADMILL: Exercise | undefined = walk && { ...walk, name: 'Yo‘lakchada sekin yurish', hold: 300, perSide: false };
+export const EASY_WARM: Exercise | undefined = walk && {
+  ...walk,
+  name: 'Joyida yurish',
+  hold: 120,
+  perSide: false,
+  steps: ['Tik turing, joyingizda sekin qadam tashlang.', 'Tizzani past ko‘taring, oyoqni yerga yumshoq qo‘ying.', 'Qo‘llar tirsakda biroz bukik, qadamga mos silkinadi.', 'Bemalol gaplasha oladigan sur’atda yuring.'],
+};
+/** zalda — yo'lakchada: zinapoya trenajyori va qiyalik emas */
+export const EASY_TREADMILL: Exercise | undefined = walk && {
+  ...walk,
+  name: 'Yo‘lakchada sekin yurish',
+  hold: 300,
+  perSide: false,
+  steps: ['Yo‘lakchani tekis qo‘ying: qiyalik 0.', 'Eng past tezlikdan boshlang, 1–2 daqiqada biroz oshiring.', 'Gavda tik, nigoh oldinga, tutqichga osilmang.', 'Bemalol gaplasha oladigan sur’atda yuring.'],
+};
 
 /** cho'zilish: har o'rinda — birinchisi, cheklovga to'g'ri kelmasa keyingisi (engine/rules.ts qoidasi bilan) */
 const COOL_LEGS = [['hip-flexor-stretch', 'hamstring-stretch'], ['pilates-spine-stretch-forward', 'calf-stretch', 'childs-pose']];
@@ -53,9 +66,10 @@ export function bookends(exIds: string[], equipment: readonly EquipmentId[] = []
     const cool = pick(legs ? ['hip-flexor-stretch', 'childs-pose'] : ['childs-pose', 'supine-twist']);
     return { warm, cool, warmMin: bookMin(warm), coolMin: bookMin(cool) };
   }
-  // sakrab isinish mumkin emas yoki ehtiyotkorlik kerak (tizza) — joyida yurish
+  // sakrab isinish mumkin emas yoki ehtiyotkorlik kerak (tizza) — sekin yurish: zalda yo'lakchada (zinapoya va ellips taklif qilinmaydi), uyda joyida
   const jumpy = !!p && HOME_WARM.some((ex) => !allowed(ex, p) || (IMPACT.has(ex.id) && cautionCount(ex, p) > 0));
-  const warm = equipment.includes('cardio') && CARDIO_WARM ? [CARDIO_WARM] : jumpy && EASY_WARM ? [EASY_WARM] : HOME_WARM;
+  const easy = equipment.includes('cardio') ? EASY_TREADMILL : EASY_WARM;
+  const warm = jumpy && easy ? [easy] : equipment.includes('cardio') && CARDIO_WARM ? [CARDIO_WARM] : HOME_WARM;
   const cool: Exercise[] = [];
   for (const ids of legs ? COOL_LEGS : COOL_UPPER) {
     const list = pick(ids).filter((ex) => !cool.includes(ex) && (!p || allowed(ex, p)));

@@ -269,7 +269,7 @@ const BASE_ROUTINES: Routine[] = [
         { title: 'Qorin nafasi', text: 'Chalqancha, tizzalar bukik. Nafas chiqarganda qorin pastini ichkariga torting va tos tubini ko‘taring, 3–5 soniya. 10 marta.' },
         { title: 'Chaqaloqni ko‘tarishda', text: 'Ko‘tarishdan oldin nafas chiqarib, qorin pastini va tos tubini yengil torting. Belni emas, tizzani bukib ko‘taring.' },
       ],
-      stretch: 'stretch-gentle',
+      stretch: 'stretch-recovery',
     },
   },
   {
@@ -777,6 +777,15 @@ const BASE_ROUTINES: Routine[] = [
     level: 1,
     needs: [],
     items: [{ id: 'cat-cow' }, { id: 'supine-twist' }, { id: 'hip-flexor-stretch' }, { id: 'hamstring-stretch' }],
+  },
+  {
+    id: 'stretch-recovery',
+    kind: 'stretch',
+    title: 'Tiklanish uchun yengil cho‘zilish',
+    about: 'Tug‘ruqdan, kasallikdan yoki uzoq tanaffusdan keyin: bo‘yin, yelka, ko‘krak, bel va boldirni bo‘shatadi. Burilish va chuqur egilish yo‘q. Kesar kesishdan keyin — shifokor ruxsati bilan.',
+    level: 1,
+    needs: [],
+    items: [{ id: 'neck-stretch' }, { id: 'cross-body-shoulder' }, { id: 'doorway-chest' }, { id: 'cat-cow' }, { id: 'calf-stretch' }],
   },
 ];
 
