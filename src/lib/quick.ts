@@ -22,7 +22,7 @@ export type Focus = 'full' | 'upper' | 'lower' | 'glutes' | 'arms' | 'core';
 export const FOCI: Focus[] = ['full', 'upper', 'lower', 'glutes', 'arms', 'core'];
 export const FOCUS_NAME: Record<Focus, string> = { full: 'Butun tana', upper: 'Yuqori', lower: 'Pastki', glutes: 'Dumba', arms: 'Qo‘l', core: 'Qorin' };
 /** qism tugmasi ostidagi izoh: qaysi mushaklar */
-export const FOCUS_HINT: Record<Focus, string> = { full: 'hammasi bir oz', upper: 'ko‘krak, orqa, yelka', lower: 'son, dumba, boldir', glutes: 'dumba va son orqasi', arms: 'biseps, triseps', core: 'press va bel' };
+export const FOCUS_HINT: Record<Focus, string> = { full: 'hammasi bir oz', upper: 'ko‘krak, orqa, yelka', lower: 'son, dumba, boldir', glutes: 'dumba va son orqasi', arms: 'bitseps, triseps', core: 'press va bel' };
 /** vaqt chizg'ichi: 15–60 daqiqa, 5 daqiqa qadam */
 export const QUICK_MINUTES: readonly number[] = Array.from({ length: 10 }, (_, i) => 15 + i * 5);
 export const MIN_PER_SET = 2.5;
@@ -46,7 +46,7 @@ export const SLOT_NAME: Record<Slot, string> = {
   thrust: 'Dumba',
   hinge: 'Son orqasi',
   hamIso: 'Son orqasi',
-  biceps: 'Biseps',
+  biceps: 'Bitseps',
   triceps: 'Triseps',
   abs: 'Qorin',
   obliques: 'Yon qorin',
@@ -167,7 +167,7 @@ export function quickPick(o: QuickOpts): QuickPick {
       const solid = own.some((ex) => ex.mechanics === 'compound' && !(ex.loadType === 'bodyweight' && ex.level > 1));
       const more = own.length < FILL_BELOW || (!!MAIN[slot] && !solid) ? all.filter((ex) => extra(ex) && isMain(ex, slot) && !heavy(ex) && ex.score > 2) : [];
       const main = [...own, ...more];
-      // «Qo'l» jihozsiz yoki turnikda: yakkalovchi mashq kam — biseps yoki triseps asosiy ishlaydigan otjimaniya va tortilish ham kiradi
+      // «Qo'l» jihozsiz yoki turnikda: yakkalovchi mashq kam — bitseps yoki triseps asosiy ishlaydigan otjimaniya va tortilish ham kiradi
       if (o.focus === 'arms' && main.length < FILL_BELOW)
         main.push(...base.filter((ex) => !main.includes(ex) && (ex.primary as string[]).includes(slot) && (ex.pattern === 'hPush' || ex.pattern === 'vPull') && !heavy(ex)));
       return [slot, best(main.length ? main : all.filter((ex) => !extra(ex))).slice(0, POOL)];

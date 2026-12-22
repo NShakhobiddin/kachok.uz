@@ -151,11 +151,7 @@ describe('isinish va cho‘zilish', () => {
 
 /**
  * Tayyor to'plamlar mazmuni: kuch to'plamida mashq to'plam darajasidan qiyin emas, jihozi — `needs` ichida, bir mashq ikki marta kelmaydi.
- * KNOWN — ataylab qoldirilganlar (sababi yonida); yangi nomuvofiqlik chiqsa test yiqiladi.
  */
-const KNOWN = new Set<string>([
-  'health-preg-prep: box-squat daraja', // stulga o'tirib-turish — oddiy o'tirishdan oson, katalogdagi darajasi baland
-]);
 describe('tayyor to‘plamlar mazmuni', () => {
   it('daraja, jihoz, takror', () => {
     if (!CATALOG_ON) return;
@@ -169,8 +165,7 @@ describe('tayyor to‘plamlar mazmuni', () => {
         if (r.kind !== 'gym' && !hasEquipment(ex, r.needs)) bad.push(`${r.id}: ${ex.id} jihoz`);
       }
     }
-    expect(bad.filter((x) => !KNOWN.has(x))).toEqual([]);
-    expect([...KNOWN].filter((x) => !bad.includes(x)), 'tuzatilgan — ro‘yxatdan oling').toEqual([]);
+    expect(bad).toEqual([]);
   });
   it('2026-12-22 tuzatishlari: maqsadiga mos mashq, soni va jihozi yozilganidek', () => {
     if (!CATALOG_ON) return;

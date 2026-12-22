@@ -67,9 +67,9 @@ describe('quickPick', () => {
     // jihozsiz ham chiqadi (ko'prikcha, hamla…)
     expect(quickPick({ focus: 'glutes', minutes: 30, equipment: [] }).items.length).toBeGreaterThanOrEqual(3);
   });
-  it('qo‘l: biseps va triseps navbat bilan; qorin: qorin, yon qorin, bel', () => {
+  it('qo‘l: bitseps va triseps navbat bilan; qorin: qorin, yon qorin, bel', () => {
     const arms = quickPick({ focus: 'arms', minutes: 30, equipment: GYM });
-    expect(arms.items.map((x) => x.group)).toEqual(['Biseps', 'Triseps', 'Biseps', 'Triseps']);
+    expect(arms.items.map((x) => x.group)).toEqual(['Bitseps', 'Triseps', 'Bitseps', 'Triseps']);
     expect(arms.items.every((x) => x.ex.primary[0] === 'biceps' || x.ex.primary[0] === 'triceps')).toBe(true);
     const core = quickPick({ focus: 'core', minutes: 30, equipment: [] });
     expect(core.items.map((x) => x.group)).toEqual(['Qorin', 'Yon qorin', 'Qorin', 'Bel']);

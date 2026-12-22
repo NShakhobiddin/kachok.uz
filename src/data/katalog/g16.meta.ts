@@ -361,7 +361,7 @@ export const META: CatMeta[] = [
     primary: ['quads', 'glutes'],
     secondary: ['lowerBack', 'hamstrings'],
     equipment: [],
-    level: 2,
+    level: 1,
     score: 5,
     loadType: 'bodyweight',
     caution: ['knee'],
