@@ -68,8 +68,11 @@ export function bookends(exIds: string[], equipment: readonly EquipmentId[] = []
   }
   // sakrab isinish mumkin emas yoki ehtiyotkorlik kerak (tizza) — sekin yurish: zalda yo'lakchada (zinapoya va ellips taklif qilinmaydi), uyda joyida
   const jumpy = !!p && HOME_WARM.some((ex) => !allowed(ex, p) || (IMPACT.has(ex.id) && cautionCount(ex, p) > 0));
-  const easy = equipment.includes('cardio') ? EASY_TREADMILL : EASY_WARM;
-  const warm = jumpy && easy ? [easy] : equipment.includes('cardio') && CARDIO_WARM ? [CARDIO_WARM] : HOME_WARM;
+  // bel va tos og'rig'ida trenajyor mumkin, lekin uyda sakrash va yugurish zarbasi — yo'q
+  const sore = !!p && p.injuries.some((i) => i === 'lowerBack' || i === 'hip');
+  const gym = equipment.includes('cardio');
+  const easy = gym ? EASY_TREADMILL : EASY_WARM;
+  const warm = (jumpy || (sore && !gym)) && easy ? [easy] : gym && CARDIO_WARM ? [CARDIO_WARM] : HOME_WARM;
   const cool: Exercise[] = [];
   for (const ids of legs ? COOL_LEGS : COOL_UPPER) {
     const list = pick(ids).filter((ex) => !cool.includes(ex) && (!p || allowed(ex, p)));

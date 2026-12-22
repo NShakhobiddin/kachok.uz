@@ -149,6 +149,13 @@ describe('isinish va cho‘zilish', () => {
       expect(workoutBookends(['leg-press'], ['cardio'], who).warm).toEqual([EASY_TREADMILL]);
     }
     for (const who of [null, { injuries: [], healthFlags: [] }, { injuries: ['wrist' as Injury], healthFlags: [] }]) expect(bookends(legs, ['cardio'], who).warm).toEqual([CARDIO_WARM]);
+    // bel va tos og'rig'i: uyda sakrash va yugurish o'rniga joyida yurish, zalda — avvalgidek trenajyor
+    for (const i of ['lowerBack', 'hip'] as Injury[]) {
+      expect(bookends(legs, [], { injuries: [i], healthFlags: [] }).warm, i).toEqual([EASY_WARM]);
+      expect(workoutBookends(['push-up'], [], { injuries: [i], healthFlags: [] }).warm, i).toEqual([EASY_WARM]);
+      expect(bookends(legs, ['cardio'], { injuries: [i], healthFlags: [] }).warm, i).toEqual([CARDIO_WARM]);
+    }
+    for (const i of ['shoulder', 'wrist', 'elbow', 'neck'] as Injury[]) expect(bookends(legs, [], { injuries: [i], healthFlags: [] }).warm.map((e) => e.id), i).toEqual(['jumping-jacks', 'high-knees']);
     // sekin isinish matnida «tez sur'at» yo'q
     await loadLib(EXERCISE_MAP['walking'].lib!);
     expect(withText(EXERCISE_MAP['walking']).steps.join(' ')).toMatch(/tez sur/);
