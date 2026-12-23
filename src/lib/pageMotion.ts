@@ -205,7 +205,8 @@ function pageFrames(card: Card, live: boolean, rev: boolean) {
   an(under, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.95)', opacity: DIM }], ms, IOS, rev);
   if (live) {
     an(`group(${CARD})`, [{ transform: `translate(${x}px, ${y}px) scale(1)` }, { transform: `translate(0px, 0px) scale(${1 / k})` }], ms, IOS, rev);
-    an(`group(${CARD})`, [{ opacity: 1 }, { opacity: 0, offset: 0.38 }, { opacity: 0 }], ms, 'linear', rev);
+    // ochilayotganda surat darhol erisin: ustida qolib ketsa, mashq rasmi va nomi ikki marta ko'rinadi. Qaytganda esa karta oldinroq paydo bo'ladi
+    an(`group(${CARD})`, [{ opacity: 1 }, { opacity: 0, offset: rev ? 0.38 : 0.14 }, { opacity: 0 }], ms, 'linear', rev);
   }
 }
 

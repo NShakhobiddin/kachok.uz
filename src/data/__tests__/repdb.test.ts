@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISE_MAP, EXERCISES } from '../exercises';
 import { STRETCHES } from '../stretches';
-import { MEDIA_OF, REPDB_IDS, repdbMotion } from '../repdb';
+import { MEDIA_OF, REPDB_IDS, repdbMotion, STILL_OF } from '../repdb';
 
 describe('RepDB mashq videolari', () => {
   it('har bir id ilovadagi mashq yoki cho‘zilishga tegishli', () => {
@@ -31,6 +31,17 @@ describe('RepDB mashq videolari', () => {
       expect(EXERCISE_MAP[to], to).toBeDefined();
       expect(EXERCISE_MAP[to].pattern).toBe(EXERCISE_MAP[id].pattern);
       expect(EXERCISE_MAP[to].equipment).toEqual(EXERCISE_MAP[id].equipment);
+    }
+  });
+
+  it('qotib turiladigan mashq — video emas, o‘sha holatdan boshlanadigan mashqning birinchi kadri', () => {
+    expect(repdbMotion('side-plank', 'male', '/m/')).toEqual({ poster: '/m/p/m/side-plank-leg-lift.webp' });
+    expect(repdbMotion('side-plank', 'female', '/m/')).toEqual({ poster: '/m/p/f/side-plank-leg-lift.webp' });
+    expect(repdbMotion('side-plank', 'male', '')).toBeNull();
+    for (const [id, to] of Object.entries(STILL_OF)) {
+      expect(EXERCISE_MAP[id]?.timed, id).toBe(true);
+      expect(EXERCISE_MAP[to]?.pattern, to).toBe(EXERCISE_MAP[id].pattern);
+      expect(repdbMotion(to, 'male', '/m/')?.mp4, to).toBeDefined();
     }
   });
 });

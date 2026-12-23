@@ -167,7 +167,7 @@ export default function ExerciseDetail() {
         {/* fokus tartibi: avval «Orqaga», keyin video boshqaruvi (tugma absolute — ko'rinishi o'zgarmaydi) */}
         <BackButton onClick={back} className="mx-back" />
         {rep ? (
-          <RepHero key={rep.mp4} motion={rep} label={`${ex.name}: harakat`} onFail={repFail} />
+          <RepHero key={rep.poster} motion={rep} name={ex.name} onFail={repFail} />
         ) : repOff ? (
           <div className="mx-media mx-fig">
             <NetNeeded />

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISE_MAP } from '../../data/exercises';
 import { CATALOG_ON } from '../../data/katalog';
+import { repdbMotion } from '../../data/repdb';
+import type { Injury } from '../../types';
 import { inMinutes } from '../progression';
+import { allowed, cautionCount } from '../rules';
 import { bookends, bookSub, CARDIO_WARM, holdSec, holdText, workoutBookends } from '../../lib/bookends';
 
 const ALL = Object.values(EXERCISE_MAP);
@@ -11,6 +14,27 @@ describe("mashg'ulot ichidagi isinish va cho'zilish", () => {
   it.runIf(CATALOG_ON)('cho‘zilish: oyoq kuni — tos va son orqasi, aks holda — umurtqa (yangi 3D rasmli pozalar)', () => {
     expect(ids(bookends(['leg-press']).cool)).toEqual(['hip-flexor-stretch', 'pilates-spine-stretch-forward']);
     expect(ids(bookends(['bench-press']).cool)).toEqual(['pilates-spine-stretch-forward', 'pilates-spine-twist']);
+  });
+
+  it.runIf(CATALOG_ON)('cho‘zilish: og‘riq yoki so‘rovnomada «ha» bo‘lsa ham — yangi 3D videosi bor, ehtiyotkorlik talab qilmaydigan ikki poza', () => {
+    const cool = (id: string, injuries: Injury[], healthFlags: string[] = []) => ids(bookends([id], [], { injuries, healthFlags }).cool);
+    expect(cool('leg-press', ['knee'])).toEqual(['standing-forward-fold-to-half-lift', 'pilates-spine-stretch-forward']);
+    expect(cool('leg-press', ['lowerBack'])).toEqual(['hip-flexor-stretch', 'cat-cow']);
+    expect(cool('bench-press', ['lowerBack'])).toEqual(['cat-cow', 'open-book-stretch']);
+    const INJ: Injury[] = ['knee', 'lowerBack', 'shoulder', 'neck', 'elbow', 'wrist', 'hip'];
+    for (const id of ['leg-press', 'bench-press'])
+      for (const injuries of [[], ...INJ.map((i) => [i]), ['knee', 'lowerBack'] as Injury[]])
+        for (const healthFlags of [[], ['0'], ['5'], ['0', '5']]) {
+          const p = { injuries, healthFlags };
+          const got = bookends([id], [], p).cool;
+          const at = `${id} [${injuries}] [${healthFlags}]`;
+          expect(got.length, at).toBe(2);
+          for (const ex of got) {
+            expect(allowed(ex, p), `${at}: ${ex.id}`).toBe(true);
+            expect(cautionCount(ex, p), `${at}: ${ex.id}`).toBe(0);
+            expect(repdbMotion(ex.id, 'male', '/m/')?.mp4, `${at}: ${ex.id}`).toBeDefined();
+          }
+        }
   });
 
   it.runIf(CATALOG_ON)('isinish: zalda — 5 daqiqa kardio trenajyorda, trenajyor yo‘q bo‘lsa — joyida sakrash va yugurish', () => {

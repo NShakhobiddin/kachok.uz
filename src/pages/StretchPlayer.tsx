@@ -173,7 +173,7 @@ export default function StretchPlayer() {
       <div className="sp-stage">
         {rep ? (
           <div className="stage">
-            <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+            <RepThumb key={rep.poster} motion={rep} onFail={repFail} />
           </div>
         ) : repOff ? (
           <div className="stage">

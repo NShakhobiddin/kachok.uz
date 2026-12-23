@@ -28,9 +28,9 @@ export const REPDB_IDS: ReadonlySet<string> = new Set([
 ]);
 
 export interface RepMotion {
-  /** 720×720, 20 kadr/s, fon — sahna gradienti (shaffoflik yo‘q: iOS’da ham ishlaydi) */
-  mp4: string;
-  /** videoning birinchi kadri */
+  /** 720×720, 20 kadr/s, fon — sahna gradienti (shaffoflik yo‘q: iOS’da ham ishlaydi). Qotib turiladigan pozada yo‘q — faqat rasm */
+  mp4?: string;
+  /** videoning birinchi kadri; qotib turiladigan pozada — shu poza rasmi */
   poster: string;
 }
 
@@ -39,11 +39,16 @@ const BASE: string = import.meta.env.VITE_MEDIA_URL ?? '';
 /** mashq boshqa mashqning videosini ko‘rsatadi: «Boldir ko‘tarish» — pol varianti (avval trenajyor videosi edi, matn esa polda) */
 export const MEDIA_OF: Readonly<Record<string, string>> = { 'calf-raise': 'bodyweight-calf-raise' };
 
+/** qotib turiladigan mashq (harakati yo‘q): rasmi — shu holatdan boshlanadigan mashq videosining birinchi kadri */
+export const STILL_OF: Readonly<Record<string, string>> = { 'side-plank': 'side-plank-leg-lift' };
+
 /** mashq videosi: ayol foydalanuvchiga — ayol personaj, qolganlarga — erkak */
 export function repdbMotion(id: string, sex: Sex | null | undefined, base: string = BASE): RepMotion | null {
   // asosiy mashqlardan videosi borlari va RepDB katalogining hammasi (docs/mashqlar-katalogi-tz.md)
-  if (!base || !(REPDB_IDS.has(id) || CATALOG_IDS.has(id))) return null;
+  if (!base) return null;
   const s = sex === 'female' ? 'f' : 'm';
+  if (STILL_OF[id]) return { poster: `${base}p/${s}/${STILL_OF[id]}.webp` };
+  if (!(REPDB_IDS.has(id) || CATALOG_IDS.has(id))) return null;
   const file = MEDIA_OF[id] ?? id;
   return { mp4: `${base}v/${s}/${file}.mp4`, poster: `${base}p/${s}/${file}.webp` };
 }

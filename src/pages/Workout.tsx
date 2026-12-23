@@ -773,7 +773,7 @@ export default function Workout() {
       <div className="wo4-cur-top">
         <button className="wo4-img" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: qanday bajariladi`}>
           {rep ? (
-            <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+            <RepThumb key={rep.poster} motion={rep} onFail={repFail} />
           ) : repOff ? (
             <NetNeeded small />
           ) : ILLUSTRATIONS[ex.id] ? (
@@ -1134,7 +1134,7 @@ export default function Workout() {
             </div>
             <button className="stage wo-fig thumb-img" onClick={() => setTechOpen(true)} aria-label={`${ex.name}: texnika${allDoneHere ? ' (bajarildi)' : ''}`}>
               {rep ? (
-                <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+                <RepThumb key={rep.poster} motion={rep} onFail={repFail} />
               ) : repOff ? (
                 <NetNeeded />
               ) : ILLUSTRATIONS[ex.id] ? (
@@ -1874,7 +1874,7 @@ function TechniqueSheet({ ex: ex0, extra }: { ex: Exercise; extra?: React.ReactN
       <h3 className="title">{ex.name}</h3>
       {rep ? (
         <div className="stage" style={{ aspectRatio: '1 / 1' }}>
-          <RepThumb key={rep.mp4} motion={rep} onFail={repFail} />
+          <RepThumb key={rep.poster} motion={rep} onFail={repFail} />
         </div>
       ) : repOff ? (
         <div className="stage" style={{ aspectRatio: '1 / 1' }}>

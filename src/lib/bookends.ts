@@ -46,9 +46,12 @@ export const EASY_TREADMILL: Exercise | undefined = walk && {
   steps: ['Yo‘lakchani tekis qo‘ying: qiyalik 0.', 'Eng past tezlikdan boshlang, 1–2 daqiqada biroz oshiring.', 'Gavda tik, nigoh oldinga, tutqichga osilmang.', 'Bemalol gaplasha oladigan sur’atda yuring.'],
 };
 
-/** cho'zilish: har o'rinda — birinchisi, cheklovga to'g'ri kelmasa keyingisi (engine/rules.ts qoidasi bilan) */
-const COOL_LEGS = [['hip-flexor-stretch', 'hamstring-stretch'], ['pilates-spine-stretch-forward', 'calf-stretch', 'childs-pose']];
-const COOL_UPPER = [['pilates-spine-stretch-forward', 'childs-pose', 'cat-cow'], ['pilates-spine-twist', 'cat-cow', 'doorway-chest', 'calf-stretch']];
+/**
+ * cho'zilish: har o'rinda — birinchisi, cheklovga to'g'ri kelmasa keyingisi (engine/rules.ts qoidasi bilan). Avval 3D videosi bor pozalar:
+ * tizzada — tik turib engashish, belda — «Mushuk–sigir» va «Ochiq kitob». Eski rasmli pozalar faqat oxirgi chora (bir necha bo'g'im birga og'risa)
+ */
+const COOL_LEGS = [['hip-flexor-stretch', 'standing-forward-fold-to-half-lift', 'open-book-stretch', 'cat-cow', 'hamstring-stretch'], ['pilates-spine-stretch-forward', 'cat-cow', 'open-book-stretch', 'torso-twists', 'calf-stretch']];
+const COOL_UPPER = [['pilates-spine-stretch-forward', 'cat-cow', 'open-book-stretch', 'childs-pose'], ['pilates-spine-twist', 'cat-cow', 'open-book-stretch', 'hip-flexor-stretch', 'doorway-chest', 'calf-stretch']];
 
 /** isinish yoki cho'zilish qatori ostidagi matn: trenajyorda — qaysi biri, qolganida — vaqt */
 export const bookSub = (ex: Exercise) => (ex === CARDIO_WARM ? `${holdText(ex)} · yo‘lakcha, zinapoya yoki ellips — qaysi bo‘sh bo‘lsa` : holdText(ex));

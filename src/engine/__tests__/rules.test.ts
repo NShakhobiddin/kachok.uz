@@ -161,7 +161,7 @@ describe('isinish va cho‘zilish', () => {
     expect(withText(EXERCISE_MAP['walking']).steps.join(' ')).toMatch(/tez sur/);
     for (const ex of [EASY_WARM!, EASY_TREADMILL!]) expect(withText(ex).steps.join(' '), ex.name).toMatch(/Bemalol gaplasha oladigan/);
     for (const ex of [EASY_WARM!, EASY_TREADMILL!]) expect(withText(ex).steps.join(' '), ex.name).not.toMatch(/tez sur/);
-    expect(bookends(legs, [], { injuries: ['knee', 'lowerBack'], healthFlags: [] }).cool.map((e) => e.id)).toEqual(['hamstring-stretch', 'calf-stretch']);
+    expect(bookends(legs, [], { injuries: ['knee', 'lowerBack'], healthFlags: [] }).cool.map((e) => e.id)).toEqual(['open-book-stretch', 'cat-cow']);
     for (const ids of [legs, ['push-up']]) {
       const cool = bookends(ids, [], { injuries: [], healthFlags: ['5'] }).cool;
       expect(cool.length).toBe(2);

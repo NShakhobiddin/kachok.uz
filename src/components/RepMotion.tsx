@@ -25,10 +25,9 @@ export function useRepMotion(id: string | undefined): [RepMotion | null, () => v
     if (online) setBad(null);
   }, [online]);
   const m = id ? repdbMotion(id, sex) : null;
-  const off = !!m && bad === m.mp4;
-  const fail = () => {
-    if (m) setBad(m.mp4);
-  };
+  const src = m && (m.mp4 ?? m.poster);
+  const off = !!src && bad === src;
+  const fail = () => setBad(src);
   return [off ? null : m, fail, off];
 }
 
@@ -51,14 +50,25 @@ function useLoadFail(ref: RefObject<HTMLVideoElement | HTMLImageElement | null>,
   }, [ref, src]);
 }
 
-/** mashq sahifasining tepasi: video, ustida «Sekin» va «To‘xtatish» (GYMbos 08 dagi kabi) */
-export function RepHero({ motion, label, onFail }: { motion: RepMotion; label: string; onFail: () => void }) {
+/** mashq sahifasining tepasi: video, ustida «Sekin» va «To‘xtatish» (GYMbos 08 dagi kabi); qotib turiladigan pozada — rasm, tugmasiz */
+export function RepHero({ motion, name, onFail }: { motion: RepMotion; name: string; onFail: () => void }) {
+  if (motion.mp4) return <HeroVideo motion={motion} label={`${name}: harakat`} onFail={onFail} />;
+  return <HeroStill motion={motion} name={name} onFail={onFail} />;
+}
+
+function HeroStill({ motion, name, onFail }: { motion: RepMotion; name: string; onFail: () => void }) {
+  const ref = useRef<HTMLImageElement>(null);
+  useLoadFail(ref, motion.poster, onFail);
+  return <img ref={ref} className="mx-media mx-rep" src={motion.poster} alt={name} crossOrigin="anonymous" decoding="async" />;
+}
+
+function HeroVideo({ motion, label, onFail }: { motion: RepMotion; label: string; onFail: () => void }) {
   const reduced = usePrefersReducedMotion();
   const auto = !reduced && !saveData();
   const [playing, setPlaying] = useState(auto);
   const [slow, setSlow] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
-  useLoadFail(ref, motion.mp4, onFail);
+  useLoadFail(ref, motion.mp4 ?? '', onFail);
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
@@ -68,6 +78,8 @@ export function RepHero({ motion, label, onFail }: { motion: RepMotion; label: s
   }, [playing, slow, motion.mp4]);
   return (
     <>
+      {/* video ostida — ro‘yxatdagi kichik rasmning o‘zi (keshda tayyor): sahifa ochilayotganda video yuklanguncha joyi bo‘sh turmaydi */}
+      <img className="mx-media mx-rep" src={motion.poster} alt="" crossOrigin="anonymous" decoding="sync" />
       <video
         ref={ref}
         className="mx-media mx-rep"
@@ -91,18 +103,18 @@ export function RepHero({ motion, label, onFail }: { motion: RepMotion; label: s
   );
 }
 
-/** kichik ko‘rinish (mashg‘ulot ekrani): video aylanadi; harakat kamaytirilgan bo‘lsa — birinchi kadr rasmi */
+/** kichik ko‘rinish (mashg‘ulot ekrani): video aylanadi; harakat kamaytirilgan yoki poza qotib turiladigan bo‘lsa — rasm */
 export function RepThumb({ motion, onFail }: { motion: RepMotion; onFail: () => void }) {
   const reduced = usePrefersReducedMotion();
-  const still = reduced || saveData();
+  const video = reduced || saveData() ? undefined : motion.mp4;
   const ref = useRef<HTMLVideoElement & HTMLImageElement>(null);
-  useLoadFail(ref, still ? motion.poster : motion.mp4, onFail);
-  if (still) return <img ref={ref} className="rep-thumb" src={motion.poster} alt="" crossOrigin="anonymous" decoding="async" />;
+  useLoadFail(ref, video ?? motion.poster, onFail);
+  if (!video) return <img ref={ref} className="rep-thumb" src={motion.poster} alt="" crossOrigin="anonymous" decoding="async" />;
   return (
     <video
       ref={ref}
       className="rep-thumb"
-      src={motion.mp4}
+      src={video}
       poster={motion.poster}
       muted
       loop
