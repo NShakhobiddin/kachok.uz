@@ -6060,6 +6060,13 @@ ol.steps li::before {
   font-family: var(--font-display);
   font-size: var(--fs-md);
 }
+.eat-btn i {
+  font-style: normal;
+}
+.eat-kcal small {
+  font-size: 0.75em;
+  opacity: 0.75;
+}
 .eat-meal {
   align-self: center;
   display: inline-flex;
@@ -6076,6 +6083,42 @@ ol.steps li::before {
   }
   .eat-qty span {
     min-width: 64px;
+    font-size: var(--fs-xs);
+  }
+}
+/* tor ekranda «Yedim» va kaloriya ikki qatorda — yozuv tugmadan chiqib ketmaydi, tugma balandligi o'zgarmaydi */
+@media (max-width: 389px) {
+  .eat-btn {
+    padding: 0 var(--s-2);
+    line-height: 1.15;
+    text-align: left;
+  }
+  .eat-btn i {
+    display: none;
+  }
+  .eat-btn .eat-kcal {
+    display: block;
+    font-size: var(--fs-sm);
+  }
+  .eat-kcal small {
+    font-size: var(--fs-xs);
+  }
+}
+/* 1000 kkal va undan ko'p: 390–400 px da ham */
+@media (max-width: 400px) {
+  .eat-btn.long {
+    padding: 0 var(--s-2);
+    line-height: 1.15;
+    text-align: left;
+  }
+  .eat-btn.long i {
+    display: none;
+  }
+  .eat-btn.long .eat-kcal {
+    display: block;
+    font-size: var(--fs-sm);
+  }
+  .eat-btn.long small {
     font-size: var(--fs-xs);
   }
 }

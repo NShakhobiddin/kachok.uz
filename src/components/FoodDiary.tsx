@@ -139,7 +139,7 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
               <Icon name="left" size={16} /> Orqaga
             </button>
           ) : null}
-          <h3 className="title">{all ? 'Barcha taomlar' : `${MEALS_TO[m]} nima yedingiz?`}</h3>
+          <h3 className="title" style={{ paddingRight: 40 }}>{all ? 'Barcha taomlar' : `${MEALS_TO[m]} nima yedingiz?`}</h3>
           <MealChips meal={m} setMeal={setM} />
           <div style={{ position: 'relative' }}>
             <Icon name="search" size={18} style={{ position: 'absolute', left: 14, top: 16, color: 'var(--text-3)' }} />

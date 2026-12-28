@@ -51,13 +51,16 @@ export function EatBar({
             <Icon name="plus" size={18} />
           </button>
         </div>
-        <button className={`btn grow eat-btn ${added ? 'btn-secondary' : 'btn-primary'}`} disabled={added} onClick={onAdd}>
+        <button className={`btn grow eat-btn ${added ? 'btn-secondary' : 'btn-primary'}${kcal >= 1000 ? ' long' : ''}`} disabled={added} onClick={onAdd}>
           <Icon name={added ? 'check' : 'plus'} size={20} />
           {added ? (
             'Qo‘shildi'
           ) : (
             <span>
-              Yedim · {kcal} <small style={{ fontSize: '0.75em', opacity: 0.75 }}>kkal</small>
+              Yedim<i> · </i>
+              <span className="eat-kcal">
+                {kcal} <small>kkal</small>
+              </span>
             </span>
           )}
         </button>
