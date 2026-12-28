@@ -1,11 +1,12 @@
 // Bir kunlik mashqlar ro'yxatini tahrirlash: almashtirish, set/takror, o'chirish, qo'shish.
 // Foydalanuvchining o'z dasturida ham, murabbiy mijoz dasturida ham ishlatiladi.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EXERCISES, EXERCISE_MAP } from '../data/exercises';
-import { normalize } from '../data/foods';
+import { CATALOG_ON, loadCatalogAka } from '../data/katalog';
 import { GROUPS, GROUP_ORDER, MUSCLES, primaryGroup, shownMuscles } from '../data/catalog';
 import { alternatives, hasEquipment } from '../engine/program';
+import { searchExercises } from '../lib/exSearch';
 import type { Exercise, MuscleGroup, PlannedExercise, Profile, WorkoutDay } from '../types';
 import { ExerciseThumb } from './ExerciseThumb';
 import { Icon } from './ui/Icon';
@@ -220,11 +221,15 @@ export function ExercisePicker({
   const [onlyMine, setOnlyMine] = useState(true);
   const [picked, setPicked] = useState<string[]>([]);
   const multi = !!onPickMany;
-  const items = list.filter(
-    (e) =>
-      (!q || normalize(e.name + ' ' + e.en).includes(normalize(q))) &&
-      (!group || primaryGroup(e) === group) &&
-      (!search || !equipment || !onlyMine || hasEquipment(e, equipment)),
+  // katalog mashqlarining qo‘shimcha nomlari — kutubxonadagi kabi, birinchi qidiruvda yuklanadi
+  const [aka, setAka] = useState<Record<string, string[]> | null>(null);
+  useEffect(() => {
+    if (q && !aka && CATALOG_ON) void loadCatalogAka().then(setAka);
+  }, [q, aka]);
+  const items = searchExercises(
+    list.filter((e) => (!group || primaryGroup(e) === group) && (!search || !equipment || !onlyMine || hasEquipment(e, equipment))),
+    q,
+    aka,
   );
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (

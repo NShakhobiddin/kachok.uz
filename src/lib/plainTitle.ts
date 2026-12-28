@@ -2,7 +2,7 @@
 // Har mashqning asosiy mushagi bo‘yicha, mashqlar tartibida; 3 tadan ko‘p qism bo‘lsa — «Butun tana».
 import { MUSCLES } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
-import type { MuscleGroup } from '../types';
+import type { MuscleGroup, WorkoutDay } from '../types';
 
 const REGION: Record<MuscleGroup, string> = {
   chest: 'ko‘krak',
@@ -36,6 +36,15 @@ export function plainTitle(exerciseIds: string[]): string {
   const text = r.length === 1 ? r[0] : `${r.slice(0, -1).join(', ')} va ${r[r.length - 1]}`;
   return text[0].toUpperCase() + text.slice(1);
 }
+
+/** «Kun qo‘shish» bilan yaratilgan kun belgisi va nom yozilmagandagi nomi */
+export const OWN_DAY = { focus: 'O‘zim tanlagan mashqlar', title: 'Mening kunim' };
+
+/** Foydalanuvchi o'zi nom bergan kunmi */
+export const isNamedDay = (day?: Pick<WorkoutDay, 'title' | 'focus'> | null): boolean => !!day && day.focus === OWN_DAY.focus && !!day.title.trim() && day.title !== OWN_DAY.title;
+
+/** Kun nomi: foydalanuvchi bergani («Yelka kunim»), bo'lmasa — mashqlardan oddiy nom */
+export const dayTitle = (day: Pick<WorkoutDay, 'title' | 'focus'> | null | undefined, exerciseIds: string[]): string => (isNamedDay(day) ? day!.title.trim() : plainTitle(exerciseIds));
 
 /** Nom qo'shtirnoqda: nomning o'zida qo'shtirnoq bo'lsa («Alpinist») — ikki marta yozilmaydi */
 export const quoted = (name: string): string => `«${name.replace(/[«»]/g, '')}»`;

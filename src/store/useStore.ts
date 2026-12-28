@@ -3,10 +3,12 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { exById } from '../data/exercises';
 import { easedPlanOf, easeProgram, estimateMinutes, generateProgram, manualPlanned, suggestExtra, swapPlanned, uneaseProgram, weeklyVolume } from '../engine/program';
-import { mesoPerWeek, mesoState, setChange, type MuscleFeedback } from '../engine/meso';
+import { trackDays } from '../engine/daysHist';
+import { mesoPace, mesoState, setChange, type MuscleFeedback } from '../engine/meso';
 import { clampKcalAdjust } from '../engine/nutrition';
 import { detectPRs } from '../engine/stats';
 import { isoDate, startOfWeek, weekdayIdx } from '../lib/date';
+import { OWN_DAY } from '../lib/plainTitle';
 import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
 import { applyWeekMoves, type WeekMoves } from '../engine/today';
 import { MUSCLES, addPlates, mrvAt, upgradeFullGym } from '../data/catalog';
@@ -417,7 +419,7 @@ export const useStore = create<State>()(
         const trainingDays = [...new Set(days.map((d) => d.weekday))].sort((a, b) => a - b);
         // kunlar soni dasturdagi haqiqiy kunlar bilan bir xil (1–7): 2–6 ga qisilsa «Rejada 2 ta» deyilardi, dasturda esa 1 kun
         // bo'lardi; jadval oynasida kunlar soni va tanlangan kunlar mos kelmay, saqlash bloklanardi. Dastur tuzuvchi o'zi 2–6 ga qisadi
-        set({ profile: { ...p, daysPerWeek: Math.min(7, Math.max(1, days.length)), trainingDays } });
+        set({ profile: trackDays(p, { ...p, daysPerWeek: Math.min(7, Math.max(1, days.length)), trainingDays }) });
       };
       /**
        * Qayta tuzilgan dasturda foydalanuvchining doimiy almashtirishlari saqlansin: kunlar (d1…) va hafta kunlari to'plami
@@ -437,7 +439,7 @@ export const useStore = create<State>()(
 
       setProfile: (p, regenerate = true) => {
         const prev = get().profile;
-        set({ profile: p });
+        set({ profile: trackDays(prev, p) });
         if (regenerate) {
           const program = keepWeekdays(generateProgram(p));
           // yangi dastur kun id larini (d1…) qayta ishlatadi — eski hafta ko'chirishlari unga tegmasin
@@ -461,7 +463,7 @@ export const useStore = create<State>()(
       },
       updateProfile: (patch) => {
         const p = get().profile;
-        if (p) set({ profile: { ...p, ...patch } });
+        if (p) set({ profile: trackDays(p, { ...p, ...patch }) });
       },
       regenerate: () => {
         const p = get().profile;
@@ -529,7 +531,7 @@ export const useStore = create<State>()(
       addDay: (weekday, title) => {
         const program = get().program;
         if (!program) return null;
-        const day: WorkoutDay = { id: uid(), title, focus: 'O‘zim tanlagan mashqlar', weekday, exercises: [], estMin: estimateMinutes([]) };
+        const day: WorkoutDay = { id: uid(), title, focus: OWN_DAY.focus, weekday, exercises: [], estMin: estimateMinutes([]) };
         const days = [...program.days, day];
         set({ program: { ...program, days } });
         syncSchedule(days, program);
@@ -740,9 +742,9 @@ export const useStore = create<State>()(
         const durationMin = Math.max(1, Math.round((end - new Date(a.log.startedAt).getTime()) / 60000));
         const program = get().program;
         const profile = get().profile;
-        const perWeek = program ? mesoPerWeek(program, profile) : 1;
+        const pace = program ? mesoPace(program, profile) : 1;
         // yengillashtirish haftasida bajarilgan dastur mashg'uloti (shu mashg'ulotdan oldingi blok holati) — keyingi blok uchun tayanch bo'lmaydi
-        const msNow = program && profile ? mesoState(program, get().logs, profile.level, perWeek) : null;
+        const msNow = program && profile ? mesoState(program, get().logs, profile.level, pace) : null;
         const inProgram = !!(a.log.dayId && program?.days.some((d) => d.id === a.log.dayId));
         const log: WorkoutLog = {
           ...a.log,
@@ -760,7 +762,7 @@ export const useStore = create<State>()(
         const logs = [...others, log];
         // RP uslubidagi moslashuv: har mushak uchun alohida — kam pump/oson/tez tiklanish → set qo'shiladi,
         // hali og'riyotgan yoki juda og'ir → kamayadi. Haftalik hajm MRV dan oshmaydi.
-        const meso = program && profile ? mesoState(program, logs, profile.level, perWeek).meso : 0;
+        const meso = program && profile ? mesoState(program, logs, profile.level, pace).meso : 0;
         const setDelta = get().setDeltaMeso === meso ? { ...get().setDelta } : {};
         if (fb?.muscles && program) {
           const vol = weeklyVolume(program);

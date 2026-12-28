@@ -2,7 +2,8 @@
 // yangi rekord, jami ko'tarilgan kg, ketma-ket haftalar. Har birida 5 ustunli o'sish grafigi (oxirgisi — bugun).
 import { EXERCISE_MAP } from '../data/exercises';
 import { e1rm, fmtKg } from '../engine/progression';
-import { logSets, logVolume, streakNeed, volumeComparison, weekSummary, type PR } from '../engine/stats';
+import type { DaysPlan } from '../engine/daysHist';
+import { logSets, logVolume, volumeComparison, weekNeed, weekSummary, type PR } from '../engine/stats';
 import type { WorkoutLog } from '../types';
 import { addDays, fmtDuration, startOfWeek } from './date';
 import type { HeroCard } from './shareCard';
@@ -71,19 +72,21 @@ export function volumeHero(log: WorkoutLog, logs: WorkoutLog[], date: string, to
 }
 
 /** Ketma-ket haftalar (kamida 2): ustunlar — oxirgi 5 haftaning mashg'ulotlari soni */
-export function streakHero(logs: WorkoutLog[], streak: number, daysPerWeek: number, date: string, now = new Date()): HeroCard | null {
+export function streakHero(logs: WorkoutLog[], streak: number, plan: DaysPlan, date: string, now = new Date()): HeroCard | null {
   if (streak < 2) return null;
   // shu hafta hali bajarilmagan bo'lsa, ketma-ketlik o'tgan haftada tugaydi — grafik ham o'sha haftagacha
   const cur = startOfWeek(now);
-  const thisDone = weekSummary(logs, cur).workouts >= streakNeed(daysPerWeek);
+  const thisDone = weekSummary(logs, cur).workouts >= weekNeed(plan, cur);
   const ws = thisDone ? cur : addDays(cur, -7);
+  // reja o'zgargan bo'lsa — shu haftalarning hammasiga to'g'ri keladigan (eng kichik) son
+  const need = Math.min(...Array.from({ length: streak }, (_, k) => weekNeed(plan, addDays(ws, -7 * k))));
   const bars = [4, 3, 2, 1, 0].map((k) => weekSummary(logs, addDays(ws, -7 * k)).workouts);
   return {
     kind: 'hero',
     tag: 'streak',
     date,
     label: 'Ketma-ket haftalar',
-    title: `Haftasiga kamida ${streakNeed(daysPerWeek)} mashg‘ulot`,
+    title: `Haftasiga kamida ${need} mashg‘ulot`,
     big: `${streak} hafta`,
     note: 'birorta hafta qoldirilmadi',
     bars,
@@ -93,10 +96,10 @@ export function streakHero(logs: WorkoutLog[], streak: number, daysPerWeek: numb
 }
 
 /** Kartochkalar tartibi: rekord bo'lsa — u birinchi; uzoq (4+ hafta) ketma-ketlik jami kg dan oldin */
-export function workoutHeroes(log: WorkoutLog, logs: WorkoutLog[], prs: PR[], streak: number, daysPerWeek: number, date: string, today: boolean): HeroCard[] {
+export function workoutHeroes(log: WorkoutLog, logs: WorkoutLog[], prs: PR[], streak: number, plan: DaysPlan, date: string, today: boolean): HeroCard[] {
   const rec = recordHero(log, logs, prs, date, today);
   const vol = volumeHero(log, logs, date, today);
-  const str = streakHero(logs, streak, daysPerWeek, date);
+  const str = streakHero(logs, streak, plan, date);
   const order = streak >= 4 ? [rec, str, vol] : [rec, vol, str];
   return order.filter((c): c is HeroCard => !!c);
 }

@@ -21,7 +21,7 @@ import { allPRs, detectPRs, logSets, logVolume, totals, volumeComparison, weekSt
 import { DAYS, DAYS_SHORT, MONTHS, fmtDuration, isoDate } from '../lib/date';
 import { usePrefersReducedMotion } from '../lib/hooks';
 import { levelUp } from '../lib/levelUp';
-import { plainTitle } from '../lib/plainTitle';
+import { dayTitle, isNamedDay, quoted } from '../lib/plainTitle';
 import { dotState, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import type { MuscleId } from '../types';
@@ -53,7 +53,7 @@ export default function Summary() {
         : [],
     [log, logs],
   );
-  const streak = useMemo(() => weekStreak(logs, profile.daysPerWeek), [logs, profile.daysPerWeek]);
+  const streak = useMemo(() => weekStreak(logs, profile), [logs, profile]);
   // yangi yutuqlar sahifa ochilganda bir marta aniqlanadi va "ko'rilgan" deb belgilanadi — ekranda qoladi
   const [newAch] = useState(() => {
     const t = totals(logs);
@@ -115,13 +115,14 @@ export default function Summary() {
     rowsTitle: prs.length ? 'Rekordlar va eng yaxshi setlar' : 'Eng yaxshi setlar',
   };
   // ulashish oynasidagi yutuqlar: rekord, jami kg, ketma-ket haftalar — eng yaxshisi birinchi
-  const heroes = workoutHeroes(log, logs, prs, streak, profile.daysPerWeek, `${started.getDate()}-${MONTHS[started.getMonth()]}`, isoDate(started) === t.dateKey);
+  const heroes = workoutHeroes(log, logs, prs, streak, profile, `${started.getDate()}-${MONTHS[started.getMonth()]}`, isoDate(started) === t.dateKey);
   const shareText = `GYMbos: «${log.title}» — ${fmtDuration(log.durationMin)}, ${sets} set, ${Math.round(vol).toLocaleString('ru-RU')} kg${prs.length ? `, ${prs.length} ta yangi rekord` : ''}. Men bilan mashq qil!`;
 
   // bugungi mashg'ulot bo'lsa — keyingi kun va shu haftaning nuqtalari (tarixdan ochilgan eski mashg'ulotda yo'q)
   const isToday = isoDate(started) === t.dateKey;
   const next = isToday && t.nextDay ? ` Keyingisi ${DAYS[t.nextDay.weekday].toLowerCase()} kuni.` : '';
   const exIds = log.exercises.map((e) => e.exerciseId);
+  const ownDay = t.days.find((d) => d.id === log.dayId);
 
   if (step === 2 && up)
     return (
@@ -169,7 +170,7 @@ export default function Summary() {
       <div className="yk-head">
         <h1>Barakalla{profile.name ? `, ${profile.name}` : ''}!</h1>
         <p>
-          {plainTitle(exIds)} bajarildi.{next}
+          {isNamedDay(ownDay) ? quoted(ownDay!.title) : dayTitle(null, exIds)} bajarildi.{next}
         </p>
       </div>
 

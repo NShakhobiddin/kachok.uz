@@ -63,8 +63,16 @@ export function sanitizeProfile(v: unknown): Profile | undefined {
     dietPrefs: { noPork: diet.noPork !== false, lactoseFree: diet.lactoseFree === true, vegetarian: diet.vegetarian === true },
     bodyFat: optNum(v.bodyFat),
     split: sanitizeSplit(v.split),
+    daysHist: sanitizeDaysHist(v.daysHist),
     createdAt: isDate(v.createdAt) ? v.createdAt : new Date().toISOString(),
   };
+}
+
+/** Kunlar soni tarixi: buzuq yozuvlar tashlanadi, vaqt bo'yicha tartiblanadi */
+function sanitizeDaysHist(v: unknown): Profile['daysHist'] {
+  if (!Array.isArray(v)) return undefined;
+  const list = v.flatMap((x) => (isObj(x) && isDate(x.at) && isNum(x.n) && x.n >= 1 && x.n <= 7 ? [{ at: x.at, n: Math.round(x.n) }] : [])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return list.length ? list.slice(-40) : undefined;
 }
 
 /** Kunlar taqsimoti: faqat ma'lum mushak guruhlari, buzuq kunlar tashlanadi */

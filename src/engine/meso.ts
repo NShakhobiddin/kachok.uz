@@ -3,6 +3,7 @@
 // Hafta kalendar bo'yicha emas, bajarilgan mashg'ulotlar soni bo'yicha o'tadi — o'tkazib yuborilgan hafta blokni buzmaydi.
 import { isoDate } from '../lib/date';
 import type { Level, MuscleGroup, Profile, Program, WorkoutLog } from '../types';
+import { daysAt, type DaysPlan } from './daysHist';
 
 export interface MesoState {
   /** nechanchi blok (0 dan) */
@@ -15,6 +16,8 @@ export interface MesoState {
   /** shu haftada bajarilgan mashg'ulotlar */
   sessionsInWeek: number;
   perWeek: number;
+  /** haftadagi mashg'ulotlar soni tarixi bilan (mesoPace) — o'tgan mashg'ulotlarning blok haftasini aniqlash uchun */
+  pace?: DaysPlan;
   /** shu hafta uchun maqsadli zaxira (RIR) */
   rir: number;
 }
@@ -58,25 +61,55 @@ export function mesoPerWeek(program: Pick<Program, 'days' | 'coach'>, profile?: 
   return Math.max(1, program.days.length);
 }
 
-/** perWeek berilmasa — dasturdagi kunlar soni (eski xatti-harakat); barqaror qiymat uchun mesoPerWeek() */
-export function mesoState(program: Program, logs: WorkoutLog[], level: Level, perWeek?: number): MesoState {
-  const pw = Math.max(1, Math.round(perWeek ?? program.days.length) || 1);
-  const done = programSessions(program, logs);
-  const absWeek = Math.floor(done / pw);
+/**
+ * mesoPerWeek ning tarixli ko'rinishi: kunlar soni o'zgarsa ham, o'tgan mashg'ulotlar o'sha paytdagi son bilan haftalarga
+ * bo'linadi — blok haftasi orqaga yoki oldinga sakramaydi (3 kundan 4 kunga o'tilganda 3-hafta 1-haftaga qaytib qolardi).
+ */
+export function mesoPace(program: Pick<Program, 'days' | 'coach'>, profile?: Pick<Profile, 'daysPerWeek' | 'daysHist'> | null): DaysPlan {
+  if (!program.coach && profile?.daysPerWeek && profile.daysHist?.length) return { daysPerWeek: profile.daysPerWeek, daysHist: profile.daysHist };
+  return mesoPerWeek(program, profile);
+}
+
+/** Dastur mashg'ulotlarini blok haftalariga bo'lish: har birining haftasi (0 dan) va hozirgi holat */
+function blockWeeks(program: MesoProgram, logs: WorkoutLog[], pace: DaysPlan) {
+  const weekOf = new Map<string, number>();
+  let week = 0;
+  let n = 0;
+  // haftaning rejadagi mashg'ulotlari bajarilgan bo'lsa — keyingisi boshlanadi (reja qisqarganda hafta mashg'ulotsiz ham yopiladi)
+  const close = (pw: number) => {
+    if (n >= pw) {
+      week++;
+      n = 0;
+    }
+  };
+  for (const l of programLogs(program, logs)) {
+    const pw = daysAt(pace, l.finishedAt ?? l.startedAt);
+    close(pw);
+    weekOf.set(l.id, week);
+    n++;
+    close(pw);
+  }
+  const perWeek = daysAt(pace, new Date());
+  close(perWeek);
+  return { weekOf, week, n, perWeek };
+}
+
+/** pace berilmasa — dasturdagi kunlar soni (eski xatti-harakat); barqaror qiymat uchun mesoPace() */
+export function mesoState(program: Program, logs: WorkoutLog[], level: Level, pace: DaysPlan = program.days.length): MesoState {
+  const { week: absWeek, n, perWeek } = blockWeeks(program, logs, pace);
   const meso = Math.floor(absWeek / program.mesoWeeks);
   const week = absWeek % program.mesoWeeks;
-  return { meso, week, absWeek, deload: week === program.mesoWeeks - 1, sessionsInWeek: done % pw, perWeek: pw, rir: weekRir(week, program.mesoWeeks, level) };
+  return { meso, week, absWeek, deload: week === program.mesoWeeks - 1, sessionsInWeek: n, perWeek, pace, rir: weekRir(week, program.mesoWeeks, level) };
 }
 
 /**
  * Yengillashtirish (deload) haftasida bajarilgan mashg'ulotlar: logdagi `deload` belgisi bo'yicha, belgi bo'lmasa —
  * mesoState bilan bir xil hisob (mashg'ulot tartib raqami → blok haftasi). Bu mashg'ulotlar keyingi blok uchun tayanch bo'lmaydi.
  */
-export function deloadLogIds(program: MesoProgram, logs: WorkoutLog[], perWeek?: number): Set<string> {
-  const pw = Math.max(1, Math.round(perWeek ?? program.days.length) || 1);
+export function deloadLogIds(program: MesoProgram, logs: WorkoutLog[], pace: DaysPlan = program.days.length): Set<string> {
   const out = new Set<string>();
-  programLogs(program, logs).forEach((l, i) => {
-    if (Math.floor(i / pw) % program.mesoWeeks === program.mesoWeeks - 1) out.add(l.id);
+  blockWeeks(program, logs, pace).weekOf.forEach((w, id) => {
+    if (w % program.mesoWeeks === program.mesoWeeks - 1) out.add(id);
   });
   // saqlangan belgi hisobdan ustun
   for (const l of logs) {

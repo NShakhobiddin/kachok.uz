@@ -185,7 +185,7 @@ function WeekTab({ openDay }: { openDay: number | null }) {
   const profile = useStore((s) => s.profile)!;
   const active = useStore((s) => s.active);
   const weekMoves = useStore((s) => s.weekMoves);
-  const streak = useMemo(() => weekStreak(logs, profile.daysPerWeek), [logs, profile.daysPerWeek]);
+  const streak = useMemo(() => weekStreak(logs, profile), [logs, profile]);
   const ws = startOfWeek(new Date(t.dateKey + 'T12:00:00'));
   const week = isoDate(ws);
   const [open, setOpen] = useState<number | null>(openDay);
@@ -332,10 +332,11 @@ function MonthTab() {
 
   const data = useMemo(() => {
     const done = new Set(logs.filter((l) => l.finishedAt).map((l) => isoDate(new Date(l.startedAt))));
-    const deload = deloadLogIds(program, logs, t.meso?.perWeek);
-    const lightPast = new Set(logs.filter((l) => l.finishedAt && deload.has(l.id)).map((l) => isoDate(startOfWeek(new Date(l.startedAt)))));
-    return { done, lightPast };
-  }, [logs, program, t.meso?.perWeek]);
+    const deload = deloadLogIds(program, logs, t.meso?.pace);
+    // faqat yengil o'tgan mashg'ulotlarning o'zi: blok haftasi kalendar haftasining o'rtasida almashsa, qo'shni kunlar bo'yalmaydi
+    const lightDone = new Set(logs.filter((l) => l.finishedAt && deload.has(l.id)).map((l) => isoDate(new Date(l.startedAt))));
+    return { done, lightDone };
+  }, [logs, program, t.meso?.pace]);
   const baseDays = new Set(program.days.map((d) => d.weekday));
   const thisDays = new Set(t.days.map((d) => d.weekday));
   // blok haftasi faqat dastur mashg'ulotlari bilan sanaladi — tez/erkin mashg'ulot yengil haftani surib yubormasin
@@ -348,7 +349,7 @@ function MonthTab() {
     const isDone = data.done.has(iso);
     const future = iso >= t.dateKey && iso >= program.startDate;
     const planned = future && !isDone && (offW === 0 ? thisDays : baseDays).has(weekdayIdx(date));
-    const light = (isDone || planned) && (offW < 0 ? data.lightPast.has(isoDate(wk)) : !!t.meso && lightWeekAhead(offW, t.meso, program.mesoWeeks, progThisWeek));
+    const light = isDone ? data.lightDone.has(iso) : planned && !!t.meso && lightWeekAhead(offW, t.meso, program.mesoWeeks, progThisWeek);
     return { iso, isDone, planned, light, today: iso === t.dateKey };
   };
   const cells = grid.flat().filter((c): c is Date => !!c).map(cell);

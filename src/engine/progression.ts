@@ -2,6 +2,7 @@
 // haftasi va kunlik tayyorgarlikka moslash. Har bir tavsiya sababi bilan ko‘rsatiladi.
 import { primaryGroup } from '../data/catalog';
 import type { EquipmentId, Exercise, Level, PlannedExercise, Program, Sex, SetLog, WorkoutLog } from '../types';
+import type { DaysPlan } from './daysHist';
 import { deloadLogIds } from './meso';
 import { blockWeek, LOWER_GROUPS } from './methods';
 import { e1rmFromSet, loadFor, pct1rm, refE1rm, sessionE1rm } from './rpe';
@@ -176,10 +177,10 @@ export interface SuggestCtx {
   /** blok ichidagi hafta (0 dan) va blok uzunligi — kuch blokidagi %1RM uchun */
   week?: number;
   mesoWeeks?: number;
-  /** joriy dastur va blokdagi haftalik mashg'ulotlar soni (MesoState.perWeek) — yengillashtirish haftasidagi
+  /** joriy dastur va blokdagi haftalik mashg'ulotlar soni, tarixi bilan (MesoState.pace) — yengillashtirish haftasidagi
    *  mashg'ulotlarni tayanchdan chiqarish uchun (logdagi `deload` belgisi har doim hisobga olinadi) */
   program?: Pick<Program, 'days' | 'startDate' | 'mesoWeeks'>;
-  perWeek?: number;
+  perWeek?: DaysPlan;
   /** sozlamadagi grif og'irligi (kg) */
   barKg?: number;
   /** foydalanuvchi jihozlari: gantelsiz bo'lsa, jihozsiz mashqlar (boldir ko'tarish) tana vazni bilan */

@@ -7337,6 +7337,40 @@ ol.steps li::before {
   color: var(--text);
   border-color: var(--red);
 }
+/* qaysi mashqda og'ridi: nomlar chegarali tugma — oddiy yozuv bo'lib ko'rinmaydi */
+.pain-ex {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+}
+.pain-ex button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--text-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+}
+.pain-ex button.on {
+  background: var(--red-soft);
+  border-color: var(--red);
+}
+.pain-miss {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--red-soft);
+  border: 1px solid var(--red);
+  font-size: var(--fs-sm);
+  text-align: center;
+  color: var(--text);
+}
 
 /* ---------- Bugun («Hafta halqalari»): tez tugmalar, mashq kunlarida halqa, ovqat/suv, kun kartasi, bitta lime tugma ---------- */
 .hb-top {

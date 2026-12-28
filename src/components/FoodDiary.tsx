@@ -13,6 +13,7 @@ import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
 import { MACRO_COLORS } from './charts';
 import { FoodIcon } from './ui/FoodIcon';
+import { FoodImg } from './FoodImg';
 import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
 import { Sheet } from './ui/Sheet';
@@ -188,9 +189,14 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
                         setPi(1);
                       }}
                     >
-                      {img ? <img src={img} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" /> : <span className="qf-emo">
-                          <FoodIcon name={foodIcon(f)} size={34} />
-                        </span>}
+                      <FoodImg
+                        src={img}
+                        fallback={
+                          <span className="qf-emo">
+                            <FoodIcon name={foodIcon(f)} size={34} />
+                          </span>
+                        }
+                      />
                       <b>{shortName(f.name)}</b>
                       <span className="num">
                         {u ? qtyLabel(1, u.name) : '100 g'}
@@ -237,10 +243,17 @@ export function AddFoodSheet({ open, meal, date, onClose }: { open: boolean; mea
 
 /** ro'yxatdagi kichik rasm (bo'lsa) yoki belgi */
 export function FoodThumb({ f }: { f: Pick<FoodItem, 'id' | 'cat'> }) {
-  const src = foodImg(f.id);
-  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" /> : <span className="recipe-ico" aria-hidden="true">
-      <FoodIcon name={foodIcon(f)} size={22} />
-    </span>;
+  return (
+    <FoodImg
+      className="recipe-ico food-img"
+      src={foodImg(f.id)}
+      fallback={
+        <span className="recipe-ico" aria-hidden="true">
+          <FoodIcon name={foodIcon(f)} size={22} />
+        </span>
+      }
+    />
+  );
 }
 
 function FoodList({ items, onPick }: { items: FoodItem[]; onPick: (f: FoodItem) => void }) {
@@ -369,10 +382,9 @@ function QuickStep({ meal, setMeal, onBack, onAdd }: { meal: Meal; setMeal: (m: 
       <input className="input" placeholder="Nomi (ixtiyoriy)" value={name} onChange={(e) => setName(e.target.value)} aria-label="Ovqat nomi" />
       <Stepper value={kcal} onChange={setKcal} step={10} min={0} max={5000} unit="kkal" label="Kaloriya" />
       <Stepper value={p} onChange={setP} step={1} min={0} max={300} unit="g oqsil" label="Oqsil" />
-      <div className="grid-2">
-        <Stepper value={c} onChange={setC} step={5} min={0} max={600} unit="g uglevod" label="Uglevod" />
-        <Stepper value={f} onChange={setF} step={1} min={0} max={300} unit="g yog‘" label="Yog‘" />
-      </div>
+      {/* ustma-ust: yonma-yon turganda ikkinchisi («Yog‘») ekrandan chiqib ketardi */}
+      <Stepper value={c} onChange={setC} step={5} min={0} max={600} unit="g uglevod" label="Uglevod" />
+      <Stepper value={f} onChange={setF} step={1} min={0} max={300} unit="g yog‘" label="Yog‘" />
       <MealChips meal={meal} setMeal={setMeal} />
       <button className="btn btn-primary btn-block" disabled={kcal <= 0} onClick={() => onAdd({ name: name.trim() || 'Qo‘lda kiritilgan', kcal, p, f, c })}>
         <Icon name="plus" size={18} /> Qo‘shish

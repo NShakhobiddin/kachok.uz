@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { EXERCISE_MAP } from '../data/exercises';
 import { primaryGroup } from '../data/catalog';
-import { mesoPerWeek, mesoState, type MesoState } from '../engine/meso';
+import { mesoPace, mesoState, type MesoState } from '../engine/meso';
 import { rotateLinear } from '../engine/program';
 import { suggest, type Suggestion } from '../engine/progression';
 import { applyWeekMoves } from '../engine/today';
@@ -15,7 +15,8 @@ export function useMeso(): MesoState | null {
   const logs = useStore((s) => s.logs);
   const level = useStore((s) => s.profile?.level ?? 'beginner');
   const daysPerWeek = useStore((s) => s.profile?.daysPerWeek);
-  return useMemo(() => (program ? mesoState(program, logs, level, mesoPerWeek(program, daysPerWeek ? { daysPerWeek } : null)) : null), [program, logs, level, daysPerWeek]);
+  const daysHist = useStore((s) => s.profile?.daysHist);
+  return useMemo(() => (program ? mesoState(program, logs, level, mesoPace(program, daysPerWeek ? { daysPerWeek, daysHist } : null)) : null), [program, logs, level, daysPerWeek, daysHist]);
 }
 
 /**
@@ -169,7 +170,7 @@ export function mesoCtx(meso: MesoState | null, program: Program | null) {
     week: meso?.week,
     mesoWeeks: program?.mesoWeeks,
     program: program ?? undefined,
-    perWeek: meso?.perWeek,
+    perWeek: meso?.pace,
   };
 }
 

@@ -7,6 +7,7 @@ import { foodImg } from '../data/foodImages';
 import { RECIPE_PREFIX, type RecipeInfo } from '../data/recipes';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
+import { FoodImg } from './FoodImg';
 import { MACRO_COLORS } from './charts';
 import { AddFoodSheet, entryMeta, MacroLine, MEALS, MEALS_TO, sumEntries } from './FoodDiary';
 import { MealIdeasCard, RecipeSheet, useMealIdeas } from './Recipes';
@@ -21,15 +22,16 @@ const MEAL_ICON: IconName[] = ['sun', 'plate', 'moon', 'food'];
 /** mahal qatorining surati: yeyilgan (yoki taklif qilingan) taom rasmi, bo'lmasa — shu mahalga xos taom (xira) */
 const MEAL_PHOTO = ['rcp-omelet-tomato', 'osh', 'rcp-baked-fish', 'rcp-greek-bowl'];
 function MealPhoto({ meal, foodId }: { meal: Meal; foodId?: string }) {
-  const src = (foodId && foodImg(foodId)) || foodImg(MEAL_PHOTO[meal]);
-  return src ? (
-    <span className="ix-emo food-photo" aria-hidden="true">
-      <img src={src} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" />
-    </span>
-  ) : (
-    <span className="ix-emo" aria-hidden="true">
-      <Icon name={MEAL_ICON[meal]} size={20} />
-    </span>
+  return (
+    <FoodImg
+      wrap="ix-emo food-photo"
+      src={(foodId && foodImg(foodId)) || foodImg(MEAL_PHOTO[meal])}
+      fallback={
+        <span className="ix-emo" aria-hidden="true">
+          <Icon name={MEAL_ICON[meal]} size={20} />
+        </span>
+      }
+    />
   );
 }
 /** halqa: r=42 (viewBox 100) → aylana uzunligi */

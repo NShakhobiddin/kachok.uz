@@ -14,7 +14,7 @@ import { fmtKg } from '../engine/progression';
 import { planTotals } from '../engine/today';
 import { logVolume } from '../engine/stats';
 import { DAYS, fmtDate, isoDate, startOfWeek } from '../lib/date';
-import { plainTitle } from '../lib/plainTitle';
+import { dayTitle } from '../lib/plainTitle';
 import { bookends, bookSub, CARDIO_WARM } from '../lib/bookends';
 import { BookThumb } from '../components/BookThumb';
 import { useBack } from '../lib/useBack';
@@ -90,8 +90,8 @@ export default function DayView() {
   const ready = useMemo(() => {
     if (!plan.length) return null;
     const m = Math.max(1, planTotals(plan).minutes - b.warmMin - b.coolMin) + b.warmMin + b.coolMin;
-    return { title: plainTitle(exIds), meta: `${exIds.length} mashq · ~${m} daqiqa`, primary: [...new Set(exIds.flatMap((id) => EXERCISE_MAP[id]?.primary ?? []))] };
-  }, [plan, exIds, b]);
+    return { title: dayTitle(day, exIds), meta: `${exIds.length} mashq · ~${m} daqiqa`, primary: [...new Set(exIds.flatMap((id) => EXERCISE_MAP[id]?.primary ?? []))] };
+  }, [plan, day, exIds, b]);
   const { start, sheet } = useStartDay(day, plan, { full: true, img, ready });
   const [editing, setEditing] = useState(false);
   const [showSets, setShowSets] = useState(false);
@@ -131,7 +131,7 @@ export default function DayView() {
   // asosiy qism = umumiy − isinish − cho'zilish, shunda uch bo'lim yig'indisi tepadagi raqamga teng
   const mainMin = plan.length ? Math.max(1, totals.minutes - b.warmMin - b.coolMin) : 0;
   const minutes = mainMin + b.warmMin + b.coolMin;
-  const title = plainTitle(exIds);
+  const title = dayTitle(day, exIds);
   const eyebrow = isToday ? `Bugun, ${DAYS[wd].toLowerCase()}` : `${DAYS[wd]}${done ? ', bajarildi' : wd === t.today + 1 ? ', ertaga' : ''}`;
   const srcId = srcIdFor(program, t.meso, t.rotKeys, day);
 

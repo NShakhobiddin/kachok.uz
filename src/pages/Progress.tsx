@@ -30,7 +30,7 @@ import { fmtDay, weightCurrent } from '../engine/goals';
 import { groupFrequency } from '../engine/program';
 import { weightTrend } from '../engine/nutrition';
 import { fmtKg } from '../engine/progression';
-import { allPRs, finished, lastWeeks, logSets, logVolume, totals, volumeComparison, weekStreak, weekSummary, weeklyInsights } from '../engine/stats';
+import { allPRs, bestStreak, finished, lastWeeks, logSets, logVolume, totals, volumeComparison, weekNeed, weekStreak, weekSummary, weeklyInsights } from '../engine/stats';
 import { addDays, fmtDate, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
 import { useStore } from '../store/useStore';
@@ -74,6 +74,7 @@ export default function Progress() {
   const body = useStore((s) => s.body);
   const barKg = useStore((s) => s.settings.barKg);
   const lessonsDone = useStore((s) => s.lessonsDone);
+  const seenAch = useStore((s) => s.seenAchievements);
   const [params] = useSearchParams();
   const { hash } = useLocation();
   // eski havolalar: ?tab=kuch|tana|tarix, ?open=…, ?goal=new, #goals — mos oyna darhol ochiladi
@@ -99,7 +100,7 @@ export default function Progress() {
   const t = useMemo(() => totals(logs), [logs]);
   const prs = useMemo(() => allPRs(logs), [logs]);
   const prsWeek = prs.filter((p) => p.date >= startOfWeek().toISOString()).length;
-  const streak = useMemo(() => weekStreak(logs, profile.daysPerWeek), [logs, profile.daysPerWeek]);
+  const streak = useMemo(() => weekStreak(logs, profile), [logs, profile]);
   const exIds = useMemo(() => {
     const count = new Map<string, number>();
     finished(logs).forEach((l) => l.exercises.forEach((e) => count.set(e.exerciseId, (count.get(e.exerciseId) ?? 0) + 1)));
@@ -108,7 +109,9 @@ export default function Progress() {
       .sort((a, b) => b[1] - a[1])
       .map(([id]) => id);
   }, [logs]);
-  const ctx = { logs, totalWorkouts: t.workouts, totalVolume: t.volume, totalMinutes: t.minutes, prCount: prs.length, streak, lessonsDone: lessonsDone.length, lessonsTotal: LESSONS.length };
+  // yutuqlar qaytarib olinmaydi: eng uzun seriya bo'yicha (hozirgisi uzilgan bo'lsa ham), bir marta olingani esa saqlangan ro'yxatdan
+  const best = useMemo(() => bestStreak(logs, profile), [logs, profile]);
+  const ctx = { logs, totalWorkouts: t.workouts, totalVolume: t.volume, totalMinutes: t.minutes, prCount: prs.length, streak: best, lessonsDone: lessonsDone.length, lessonsTotal: LESSONS.length };
   const h = useMemo(() => progressHeadline(logs, body), [logs, body]);
   const insights = useMemo(() => weeklyInsights(logs, profile), [logs, profile]);
   const thisWeek = useMemo(() => lastWeeks(logs, 1)[0], [logs]);
@@ -117,8 +120,9 @@ export default function Progress() {
   const goals = useGoals();
   const goal = goals.find((g) => !g.goal.doneAt);
   const activeGoals = goals.filter((g) => !g.goal.doneAt).length;
-  const got = ACHIEVEMENTS.filter((a) => a.test(ctx)).length;
-  const nextAch = ACHIEVEMENTS.find((a) => !a.test(ctx));
+  const earned = new Set(ACHIEVEMENTS.filter((a) => seenAch.includes(a.id) || a.test(ctx)).map((a) => a.id));
+  const got = earned.size;
+  const nextAch = ACHIEVEMENTS.find((a) => !earned.has(a.id));
   const w = weightCurrent(body, profile) ?? profile.weightKg;
   const b = bmi(w, profile.heightCm);
   const bf = useMemo(() => latestBodyFat(body, profile.sex, profile.heightCm), [body, profile.sex, profile.heightCm]);
@@ -222,7 +226,7 @@ export default function Progress() {
             <span className="nb-s num">
               {streak
                 ? `bu hafta ${thisWeek.workouts} / ${profile.daysPerWeek}`
-                : `yana ${Math.max(1, Math.max(1, profile.daysPerWeek - 1) - thisWeek.workouts)} ta — ketma-ketlik boshlanadi`}
+                : `yana ${Math.max(1, weekNeed(profile, startOfWeek()) - thisWeek.workouts)} ta — ketma-ketlik boshlanadi`}
             </span>
           </button>
         ) : (
@@ -346,7 +350,7 @@ export default function Progress() {
             {panel === 'muntazam' && <RegularityBody />}
             {panel === 'mushak' && <MusclesBody />}
             {panel === 'rekord' && <RecordsBody prs={prs} />}
-            {panel === 'yutuq' && <Achievements ctx={ctx} />}
+            {panel === 'yutuq' && <Achievements earned={earned} />}
             {panel === 'maqsad' && <GoalsSection detail={goalDetail} autoNew={autoNew.current} />}
             {panel === 'tarix' && <HistoryBody />}
             {panel === 'maslahat' &&
@@ -394,7 +398,7 @@ function RegularityBody() {
   const cur = weeks[weeks.length - 1];
   return (
     <>
-      <TrainingHeatmap logs={logs} perWeek={profile.daysPerWeek} since={profile.createdAt} />
+      <TrainingHeatmap logs={logs} plan={profile} since={profile.createdAt} />
       <section className="section">
         <div className="section-head">
           <h2>Haftalik vaqt</h2>
@@ -657,19 +661,18 @@ function WeekBody() {
   );
 }
 
-function Achievements({ ctx }: { ctx: Parameters<(typeof ACHIEVEMENTS)[number]['test']>[0] }) {
-  const got = ACHIEVEMENTS.filter((a) => a.test(ctx)).length;
+function Achievements({ earned }: { earned: Set<string> }) {
   return (
     <section className="section">
       <div className="section-head">
         <h2>Yutuqlar</h2>
         <span className="small muted num">
-          {got}/{ACHIEVEMENTS.length}
+          {earned.size}/{ACHIEVEMENTS.length}
         </span>
       </div>
       <div className="grid-3">
         {ACHIEVEMENTS.map((a) => {
-          const ok = a.test(ctx);
+          const ok = earned.has(a.id);
           return (
             <div key={a.id} className="card tight stack" style={{ alignItems: 'center', textAlign: 'center', gap: 8, padding: '12px 8px' }} title={a.desc}>
               <AchBadge a={a} size={52} dim={!ok} />

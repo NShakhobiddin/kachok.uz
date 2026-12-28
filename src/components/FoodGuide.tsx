@@ -19,6 +19,7 @@ import { EatBar } from './EatBar';
 import { FoodThumb } from './FoodDiary';
 import { RecipeSheet } from './Recipes';
 import { FoodIcon } from './ui/FoodIcon';
+import { FoodImg, useFoodSrc } from './FoodImg';
 import { Icon } from './ui/Icon';
 import { Note } from './ui/Fold';
 import { Sheet } from './ui/Sheet';
@@ -70,10 +71,17 @@ function GiBadge({ food }: { food: FoodItem }) {
 }
 
 function Thumb({ id, icon }: { id: string; icon: FoodIconName }) {
-  const src = foodImg(id);
-  return src ? <img className="recipe-ico food-img" src={src} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" /> : <span className="recipe-ico" aria-hidden="true">
-      <FoodIcon name={icon} size={22} />
-    </span>;
+  return (
+    <FoodImg
+      className="recipe-ico food-img"
+      src={foodImg(id)}
+      fallback={
+        <span className="recipe-ico" aria-hidden="true">
+          <FoodIcon name={icon} size={22} />
+        </span>
+      }
+    />
+  );
 }
 
 /** meal — qaysi mahalga yozilishi (berilmasa — soatga qarab) */
@@ -98,15 +106,17 @@ function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: Me
   const v = portion(d.food, g);
   const light = d.light ? RECIPE_MAP[d.light] : null;
   const share = v.kcal / np.kcal;
+  const [hero, heroBad] = useFoodSrc(foodImg(d.id, 'big'));
   const weight = dishWeight(d);
   const tips = lighterTips(d);
   // «½ kosa»; sonli o'lchovda («5 dona») son ko'paytiriladi — «7,5 dona»
   const qty = (p: number) => (/^\d/.test(d.unit.name) ? qtyLabel(p, d.unit.name) : `${fmtQty(p)} ${d.unit.name}`);
   return (
     <div className="stack gap-16">
-      {foodImg(d.id, 'big') && <img className="food-hero" src={foodImg(d.id, 'big')!} alt={d.food.name} decoding="async" crossOrigin="anonymous" />}
-      <div className="row gap-12">
-        {!foodImg(d.id) && <Thumb id={d.id} icon={d.icon} />}
+      {hero && <img className="food-hero" src={hero} alt={d.food.name} decoding="async" crossOrigin="anonymous" onError={heroBad} />}
+      {/* rasm yo'q bo'lsa nom tepaga chiqadi — yopish tugmasi ostiga kirmasin */}
+      <div className="row gap-12" style={hero ? undefined : { paddingRight: 40 }}>
+        {!hero && <Thumb id={d.id} icon={d.icon} />}
         <div className="stack" style={{ gap: 4 }}>
           <span className={`weight-tag ${weight}`}>
             <i />

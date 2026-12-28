@@ -1,6 +1,7 @@
 // Mashg'ulot kalendari: so'nggi 20 hafta, har kun — bajarilgan ishchi setlar soniga qarab rang.
 // Ostida: rejaga rioya (boshlangandan beri, ko'pi bilan so'nggi 12 to'liq hafta), eng uzun haftalik seriya va faol kunlar.
 import { useMemo, useRef, useState } from 'react';
+import { daysInWeek, type DaysPlan } from '../engine/daysHist';
 import { bestWeekRun, logSets } from '../engine/stats';
 import { DAYS_SHORT, fmtDate, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import type { WorkoutLog } from '../types';
@@ -9,7 +10,7 @@ const WEEKS = 20;
 const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
 
 /** since — foydalanuvchi qachon boshlagan (profil yaratilgan yoki birinchi mashg'ulot): rioya shu vaqtdan hisoblanadi */
-export function TrainingHeatmap({ logs, perWeek, since }: { logs: WorkoutLog[]; perWeek: number; since?: string }) {
+export function TrainingHeatmap({ logs, plan, since }: { logs: WorkoutLog[]; plan: DaysPlan; since?: string }) {
   const [sel, setSel] = useState<string | null>(null);
   // kataklar 12 px — barmoq bilan aniq tegish qiyin: bosilgan joyga eng yaqin kun tanlanadi, barmoqni surib boshqa kunga o'tiladi
   const grid = useRef<HTMLDivElement>(null);
@@ -38,6 +39,8 @@ export function TrainingHeatmap({ logs, perWeek, since }: { logs: WorkoutLog[]; 
     const today = isoDate();
     const cols: { date: string; sets: number; future: boolean }[][] = [];
     const weekCounts: number[] = [];
+    // har haftaning o'sha paytdagi rejasi: kunlar soni o'zgarsa, o'tgan haftalarning rioyasi o'zgarmaydi
+    const plans: number[] = [];
     for (let w = 0; w < WEEKS; w++) {
       const col = [];
       let n = 0;
@@ -50,19 +53,22 @@ export function TrainingHeatmap({ logs, perWeek, since }: { logs: WorkoutLog[]; 
       }
       cols.push(col);
       weekCounts.push(n);
+      plans.push(daysInWeek(plan, new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7)));
     }
     // rioya: boshlangandan beri o'tgan to'liq haftalar (joriy haftasiz, 1..12); hali to'liq hafta bo'lmasa — joriy hafta
     const firstLog = logs.reduce<string | undefined>((a, l) => (l.finishedAt && (!a || l.startedAt < a) ? l.startedAt : a), undefined);
     const startAt = [since, firstLog].filter((x): x is string => !!x && !Number.isNaN(Date.parse(x))).sort()[0];
     const weeksSince = startAt ? Math.round((startOfWeek().getTime() - startOfWeek(new Date(startAt)).getTime()) / (7 * 86400000)) : 12;
     const span = Math.min(12, Math.max(0, weeksSince));
-    const full = span > 0 ? weekCounts.slice(-1 - span, -1) : weekCounts.slice(-1);
-    const done = full.reduce((a, n) => a + Math.min(n, perWeek), 0);
+    const lastFull = (list: number[]) => (span > 0 ? list.slice(-1 - span, -1) : list.slice(-1));
+    const full = lastFull(weekCounts);
+    const want = lastFull(plans);
+    const done = full.reduce((a, n, i) => a + Math.min(n, want[i]), 0);
     // «Ketma-ket N hafta» (weekStreak) bilan bir xil qoida — eng uzun seriya joriydan kichik chiqmaydi
-    const best = bestWeekRun(weekCounts, perWeek);
+    const best = bestWeekRun(weekCounts, plans);
     const active = weekCounts.reduce((a, n) => a + n, 0);
-    return { cols, byDay, adherence: full.length ? done / (full.length * perWeek) : 0, adherenceLabel: span === 0 ? 'shu hafta' : span === 1 ? 'o‘tgan hafta' : `so‘nggi ${span} hafta`, best, active };
-  }, [logs, perWeek, since]);
+    return { cols, byDay, adherence: full.length ? done / want.reduce((a, n) => a + n, 0) : 0, adherenceLabel: span === 0 ? 'shu hafta' : span === 1 ? 'o‘tgan hafta' : `so‘nggi ${span} hafta`, best, active };
+  }, [logs, plan, since]);
 
   const level = (sets: number) => (sets === 0 ? 0 : sets < 12 ? 1 : sets < 20 ? 2 : sets < 28 ? 3 : 4);
   const picked = sel ? (data.byDay.get(sel) ?? []) : [];

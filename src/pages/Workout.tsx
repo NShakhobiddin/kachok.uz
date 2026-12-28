@@ -1955,6 +1955,15 @@ function FinishSheet({
   const [fb, setFb] = useState<Partial<Record<MuscleGroup, Partial<MuscleFeedback>>>>({});
   const [pain, setPain] = useState<string[]>(initialPain ?? []);
   const [painAsk, setPainAsk] = useState<boolean | null>(initialPain?.length ? true : null);
+  // «Ha» bosildi, lekin mashq tanlanmadi — saqlashda so'raymiz (aks holda og'riq jim yo'qolib ketardi)
+  const [painMiss, setPainMiss] = useState(false);
+  const painBox = useRef<HTMLDivElement>(null);
+  const answerPain = (yes: boolean) => {
+    setPainAsk(yes);
+    setPainMiss(false);
+    // bitta mashq bo'lsa tanlash shart emas — o'zi belgilanadi
+    if (yes && exercises.length === 1) setPain([exercises[0].id]);
+  };
   const [saveDay, setSaveDay] = useState(true);
   // saqlamasdan chiqish — ikki bosqichda (bitta tasodifiy bosish butun mashg'ulotni o'chirmasin)
   const [discardAsk, setDiscardAsk] = useState(false);
@@ -2012,7 +2021,17 @@ function FinishSheet({
   ];
   const saved = doneSets + (withFilled ? filledSets : 0);
   const save = (
-    <button className="btn btn-primary btn-xl btn-block" onClick={() => onFinish({ muscles: complete, pain: painAsk ? pain : [] }, canSaveDay && saveDay, filledSets > 0 && withFilled)}>
+    <button
+      className="btn btn-primary btn-xl btn-block"
+      onClick={() => {
+        if (painAsk && !pain.length && exercises.length) {
+          setPainMiss(true);
+          painBox.current?.scrollIntoView({ block: 'center' });
+          return;
+        }
+        onFinish({ muscles: complete, pain: painAsk ? pain : [] }, canSaveDay && saveDay, filledSets > 0 && withFilled);
+      }}
+    >
       <Icon name="check" size={20} /> Saqlash
     </button>
   );
@@ -2072,32 +2091,32 @@ function FinishSheet({
           <Toggle on={saveDay} onChange={setSaveDay} label="Dasturga saqlash" />
         </label>
       )}
-      <div className="stack gap-8">
+      <div className="stack gap-8" ref={painBox}>
         <span className="wo2-q">Biror joy og‘ridimi?</span>
         <div className="wo2-yn" role="radiogroup" aria-label="Biror joy og‘ridimi?">
-          <button role="radio" aria-checked={painAsk === false} className={painAsk === false ? 'on' : ''} onClick={() => setPainAsk(false)}>
+          <button role="radio" aria-checked={painAsk === false} className={painAsk === false ? 'on' : ''} onClick={() => answerPain(false)}>
             Yo‘q
           </button>
-          <button role="radio" aria-checked={painAsk === true} className={painAsk === true ? 'on warn' : ''} onClick={() => setPainAsk(true)}>
+          <button role="radio" aria-checked={painAsk === true} className={painAsk === true ? 'on warn' : ''} onClick={() => answerPain(true)}>
             Ha
           </button>
         </div>
         {painAsk && (
           <>
-            <span className="tiny muted" style={{ textAlign: 'center' }}>
+            <span className="small muted" style={{ textAlign: 'center' }}>
               Qaysi mashqda? Keyingi safar ogohlantirish va muqobil taklif chiqadi.
             </span>
-            <div className="row wrap gap-6" style={{ justifyContent: 'center' }}>
+            {painMiss && !pain.length && (
+              <p className="pain-miss" role="alert">
+                Og‘rigan mashqni belgilang. Og‘rimagan bo‘lsa, «Yo‘q»ni bosing.
+              </p>
+            )}
+            <div className="pain-ex">
               {exercises.map((e) => {
                 const on = pain.includes(e.id);
                 return (
-                  <button
-                    key={e.id}
-                    className={`chip sm ${on ? 'on' : ''}`}
-                    style={on ? { borderColor: 'var(--red)', background: 'var(--red-soft)' } : undefined}
-                    onClick={() => setPain((p) => (on ? p.filter((x) => x !== e.id) : [...p, e.id]))}
-                    aria-pressed={on}
-                  >
+                  <button key={e.id} className={on ? 'on' : ''} onClick={() => setPain((p) => (on ? p.filter((x) => x !== e.id) : [...p, e.id]))} aria-pressed={on}>
+                    {on && <Icon name="check" size={16} />}
                     {e.name}
                   </button>
                 );

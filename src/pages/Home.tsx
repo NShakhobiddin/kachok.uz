@@ -28,7 +28,7 @@ import { muscleRecovery, weekStreak } from '../engine/stats';
 import { stretchFor } from '../lib/sets';
 import { addDays, DAYS, DAYS_SHORT, daysBetween, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
-import { bodyRegions, plainTitle } from '../lib/plainTitle';
+import { bodyRegions, dayTitle, isNamedDay } from '../lib/plainTitle';
 import { recoverySummary } from '../lib/recovery';
 import { useNutrition } from '../lib/useNutrition';
 import { dotState, useDayPlan, useToday } from '../lib/useToday';
@@ -81,7 +81,7 @@ export default function Home() {
   const dayLog = day ? t.weekLogs.find((l) => l.dayId === day.id) : undefined;
   const past = sel < t.today;
   const isToday = sel === t.today;
-  const streak = useMemo(() => weekStreak(logs, profile.daysPerWeek), [logs, profile.daysPerWeek]);
+  const streak = useMemo(() => weekStreak(logs, profile), [logs, profile]);
   const estMin = useMemo(() => (plan.length ? estimateMinutes(plan.map(({ pe, sug }) => ({ ...pe, sets: sug.sets }))) : 0), [plan]);
   // Reja va kun sahifasidagi bilan bir xil son (5 ga yaxlitlanmaydi): «32 daqiqa»
   const estText = `${Math.max(1, Math.round(estMin))} daqiqa`;
@@ -89,7 +89,9 @@ export default function Home() {
   // rasm: faol / tanlangan kun mashqlaridan birinchisi — videosi bo‘lsa uning kadri (mashq sahifasidagi personaj), bo‘lmasa eski rasm
   const exIds = active ? active.log.exercises.map((e) => e.exerciseId) : (day?.exercises.map((pe) => pe.exerciseId) ?? []);
   const exImg = exIds.map((id) => repdbMotion(id, profile.sex)?.poster ?? ILLUSTRATIONS[id]?.src).find(Boolean) ?? null;
-  const title = plainTitle(exIds);
+  // foydalanuvchi nom bergan kun (davom etayotgan mashg'ulot ham) — o'sha nom bilan
+  const titleDay = active ? program?.days.find((d) => d.id === active.log.dayId) : day;
+  const title = dayTitle(titleDay, exIds);
 
   // boshlash: tayyorlik bugun so'ralmagan bo'lsa — avval butun ekranda bitta savol (3 ta yuz)
   // kayfiyat ekranida rasm o'rniga: kun nomi, «N mashq · ~M daqiqa» va bugun ishlaydigan mushaklar (neon yonadi)
@@ -145,7 +147,7 @@ export default function Home() {
     : mode === 'active'
       ? `Mashg‘ulot davom etyapti. ${activeDone} ta set bajarildi, ${Math.max(0, activeTotal - activeDone)} ta qoldi. Davom ettirish uchun yashil tugmani bosing.`
       : mode === 'start'
-        ? `Salom${profile.name ? ', ' + profile.name : ''}! ${isToday ? 'Bugun' : DAYS[sel]} ${title.toLowerCase()} mashqi: ${day!.exercises.length} ta mashq, taxminan ${estText}.${first ? ` Birinchisi — ${first.name}.` : ''} Boshlash uchun katta yashil tugmani bosing.`
+        ? `Salom${profile.name ? ', ' + profile.name : ''}! ${isToday ? 'Bugun' : DAYS[sel]} ${isNamedDay(titleDay) ? title : `${title.toLowerCase()} mashqi`}: ${day!.exercises.length} ta mashq, taxminan ${estText}.${first ? ` Birinchisi — ${first.name}.` : ''} Boshlash uchun katta yashil tugmani bosing.`
         : mode === 'done' || mode === 'trained'
           ? 'Barakalla! Bugungi mashq bajarildi. Endi suv iching, oqsilli ovqat yeng va kechqurun cho‘ziling.'
           : !isToday

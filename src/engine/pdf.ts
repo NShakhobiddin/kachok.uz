@@ -6,7 +6,7 @@ import { saveFile } from '../lib/download';
 import type { Profile, Program, WorkoutLog } from '../types';
 import { mealPlan, nutritionPlan } from './nutrition';
 import { rotateLinear, weeklyVolume } from './program';
-import { mesoPerWeek, mesoState } from './meso';
+import { mesoPace, mesoState } from './meso';
 import { blockWeek, METHOD_INFO } from './methods';
 
 /**
@@ -47,7 +47,7 @@ export async function exportProgramPdf(program: Program, profile: Profile, kcalA
   const H = doc.internal.pageSize.getHeight();
   const M = 14;
   const T = (s: string) => pdfText(s);
-  const ms = mesoState(program, logs, profile.level, mesoPerWeek(program, profile));
+  const ms = mesoState(program, logs, profile.level, mesoPace(program, profile));
   const week = ms.absWeek + 1;
   const meso = ms.week + 1;
   const bw = blockWeek(ms.week, program.mesoWeeks);

@@ -351,6 +351,8 @@ export interface Profile {
   goal: Goal;
   level: Level;
   daysPerWeek: number;
+  /** kunlar soni o'zgargan vaqtlar, eskidan yangiga: `at` gacha haftasiga `n` kun edi (engine/daysHist.ts) */
+  daysHist?: { at: string; n: number }[];
   sessionMin: number;
   /** haftaning qaysi kunlari (0 = Dushanba) */
   trainingDays: number[];

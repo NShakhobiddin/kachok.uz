@@ -15,7 +15,7 @@ import { AREA_TYPES, BODY_CATS, catMuscles } from '../data/bodyCats';
 import { groupOfMuscle } from '../data/bodyGroups';
 import { MUSCLES, shownMuscles } from '../data/catalog';
 import { EXERCISES, LIB_STRETCHES } from '../data/exercises';
-import { normalize } from '../data/foods';
+import { searchExercises } from '../lib/exSearch';
 import { CATALOG_ON, loadCatalogAka } from '../data/katalog';
 import { LESSONS } from '../data/lessons';
 import { isM3 } from '../data/muscles3d';
@@ -203,15 +203,14 @@ function Exercises() {
       cat === 'stretch'
         ? LIB_STRETCHES
         : EXERCISES.filter((e) => (cat === 'cardio' ? e.pattern === 'cardio' : cat === 'home' ? isHomeExercise(e) : cat === 'gym' ? !isHomeExercise(e) : true));
-    const nq = normalize(q);
-    return base.filter((e) => {
-      // telefon klaviaturasidagi har xil apostrof (o', oʻ, o`) ham topilsin; inglizcha va boshqa nomlari bo‘yicha ham
-      if (q && !normalize(e.name + ' ' + e.en + ' ' + (e.aka ?? aka?.[e.id] ?? []).join(' ')).includes(nq)) return false;
+    const fit = base.filter((e) => {
       if (filterM.length && !e.primary.some((m) => filterM.includes(m))) return false;
       if (mine && profile && cat !== 'stretch' && !hasEquipment(e, profile.equipment)) return false;
       if (safeOnly && personalSafety(e, injuries).avoid.length) return false;
       return true;
     }).sort((a, b) => b.score - a.score);
+    // nomi, mushagi, ruscha va so‘zlashuv nomlari bo‘yicha; eng aniq mos kelgani birinchi
+    return searchExercises(fit, q, aka);
   }, [q, area, mine, profile, safeOnly, injuries, cat, aka]);
   // nechtasi ko‘rsatilgan — URL’da: mashqdan «orqaga» qaytilganda ro‘yxat va joy saqlanadi
   const shown = Math.max(PAGE, Number(params.get('n')) || PAGE);

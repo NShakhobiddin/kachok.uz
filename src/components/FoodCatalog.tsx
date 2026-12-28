@@ -17,6 +17,7 @@ import { MEALS_TO } from './FoodDiary';
 import { DishSheet } from './FoodGuide';
 import { RecipeSheet, useMealIdeas } from './Recipes';
 import { FoodIcon } from './ui/FoodIcon';
+import { FoodImg } from './FoodImg';
 import { Icon, type IconName } from './ui/Icon';
 import { Note } from './ui/Fold';
 import { fx } from '../lib/fx';
@@ -56,9 +57,14 @@ function FoodCard({ it, meal, onOpen, onAdd }: { it: CatalogItem; meal: Meal; on
     <div className="fc-card">
       <button className="fc-open" onClick={onOpen} aria-label={`${it.name}: ${sub}`}>
         <span className="fc-ph">
-          {img ? <img src={img} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" /> : <span className="fc-emo">
-              <FoodIcon name={it.icon} size={52} />
-            </span>}
+          <FoodImg
+            src={img}
+            fallback={
+              <span className="fc-emo">
+                <FoodIcon name={it.icon} size={52} />
+              </span>
+            }
+          />
           <Badge it={it} />
         </span>
         <span className="fc-tx">
@@ -183,13 +189,7 @@ export function FoodCatalog({
           <div className="fc-cats" role="radiogroup" aria-label="Bo‘limlar">
             {CATEGORIES.map((c) => (
               <button key={c.id} role="radio" aria-checked={category === c.id} className={`fc-cat ${category === c.id ? 'on' : ''}`} onClick={() => pickCategory(category === c.id ? null : c.id)}>
-                {foodImg(CAT_PHOTO[c.id], 'thumb') ? (
-                  <span className="fc-cat-img" aria-hidden="true">
-                    <img src={foodImg(CAT_PHOTO[c.id], 'thumb')!} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" />
-                  </span>
-                ) : (
-                  <Icon name={CAT_ICON[c.id]} size={26} />
-                )}
+                <FoodImg wrap="fc-cat-img" src={foodImg(CAT_PHOTO[c.id], 'thumb')} fallback={<Icon name={CAT_ICON[c.id]} size={26} />} />
                 {c.name}
               </button>
             ))}
@@ -220,13 +220,14 @@ export function FoodCatalog({
               {pick && (
                 <div className="cook-card">
                   <button className="cook-ph" onClick={() => setRecipe({ r: pick.recipe, servings: pick.servings })} aria-label={`${pick.recipe.name}: retsept`}>
-                    {foodImg(BY_ID[`recipe:${pick.recipe.id}`]?.foodId ?? '', 'big') ? (
-                      <img src={foodImg(BY_ID[`recipe:${pick.recipe.id}`]!.foodId, 'big')!} alt="" decoding="async" crossOrigin="anonymous" />
-                    ) : (
-                      <span className="fc-emo">
-                        <FoodIcon name={pick.recipe.icon} size={56} />
-                      </span>
-                    )}
+                    <FoodImg
+                      src={foodImg(BY_ID[`recipe:${pick.recipe.id}`]?.foodId ?? '', 'big')}
+                      fallback={
+                        <span className="fc-emo">
+                          <FoodIcon name={pick.recipe.icon} size={56} />
+                        </span>
+                      }
+                    />
                   </button>
                   <div className="cook-tx">
                     <span className="eyebrow accent">{ideas.mode === 'over' ? 'Kaloriya tugadi — yengil variant' : `${MEALS_TO[ideas.slot]} nima pishiramiz?`}</span>

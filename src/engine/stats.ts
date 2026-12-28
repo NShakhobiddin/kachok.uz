@@ -3,6 +3,7 @@ import { EXERCISE_MAP } from '../data/exercises';
 import { GROUPS, GROUP_ORDER, MUSCLES, VOLUME_LANDMARKS, WEEKLY_TARGET } from '../data/catalog';
 import { addDays, fmtDuration, startOfWeek } from '../lib/date';
 import type { MuscleGroup, MuscleId, Profile, WorkoutLog } from '../types';
+import { daysInWeek, type DaysPlan } from './daysHist';
 import { addVolume } from './program';
 import { e1rm } from './progression';
 import { e1rmFromSet } from './rpe';
@@ -61,35 +62,55 @@ export function lastWeeks(logs: WorkoutLog[], n: number, now = new Date()): Week
 /** seriya hisoblanadigan hafta: kamida (rejadagi kunlar − 1) mashg‘ulot */
 export const streakNeed = (daysPerWeek: number) => Math.max(1, daysPerWeek - 1);
 
+/** Shu hafta seriyaga kirishi uchun kerakli mashg‘ulotlar — o'sha paytdagi reja bo'yicha (ws — dushanba) */
+export const weekNeed = (plan: DaysPlan, ws: Date) => streakNeed(daysInWeek(plan, ws));
+
 /**
  * Eng uzun haftalik seriya (haftalar eskidan yangiga; oxirgisi — joriy hafta). weekStreak bilan bir xil qoida:
  * joriy hafta hali to'lmagan bo'lsa seriyani uzmaydi, to'lgan bo'lsa qo'shiladi.
+ * daysPerWeek — bitta son yoki har haftaning o'z rejasi.
  */
-export function bestWeekRun(weekCounts: number[], daysPerWeek: number): number {
-  const need = streakNeed(daysPerWeek);
+export function bestWeekRun(weekCounts: number[], daysPerWeek: number | number[]): number {
   let best = 0;
   let run = 0;
   weekCounts.forEach((n, i) => {
-    if (n >= need) run += 1;
+    if (n >= streakNeed(typeof daysPerWeek === 'number' ? daysPerWeek : daysPerWeek[i])) run += 1;
     else if (i < weekCounts.length - 1) run = 0;
     best = Math.max(best, run);
   });
   return best;
 }
 
-/** Haftalik seriya: kamida (rejadagi kunlar − 1) mashg‘ulot bo‘lgan ketma-ket haftalar */
-export function weekStreak(logs: WorkoutLog[], daysPerWeek: number, now = new Date()): number {
-  const need = streakNeed(daysPerWeek);
+/** Haftalik seriya: kamida (o'sha haftadagi rejaning kunlari − 1) mashg‘ulot bo‘lgan ketma-ket haftalar */
+export function weekStreak(logs: WorkoutLog[], plan: DaysPlan, now = new Date()): number {
   let streak = 0;
   let w = startOfWeek(now);
   const cur = weekSummary(logs, w);
-  if (cur.workouts >= need) streak++;
+  if (cur.workouts >= weekNeed(plan, w)) streak++;
   for (let i = 0; i < 520; i++) {
     w = addDays(w, -7);
-    if (weekSummary(logs, w).workouts >= need) streak++;
+    if (weekSummary(logs, w).workouts >= weekNeed(plan, w)) streak++;
     else break;
   }
   return streak;
+}
+
+/** Butun tarixdagi eng uzun seriya: hozirgisi uzilgan bo'lsa ham, olingan «ketma-ket» yutuqlar shu bo'yicha qoladi */
+export function bestStreak(logs: WorkoutLog[], plan: DaysPlan, now = new Date()): number {
+  const count = new Map<number, number>();
+  for (const l of finished(logs)) {
+    const k = startOfWeek(new Date(l.startedAt)).getTime();
+    count.set(k, (count.get(k) ?? 0) + 1);
+  }
+  if (!count.size) return 0;
+  const counts: number[] = [];
+  const plans: number[] = [];
+  const end = startOfWeek(now).getTime();
+  for (let w = new Date(Math.min(...count.keys())); w.getTime() <= end; w = addDays(w, 7)) {
+    counts.push(count.get(w.getTime()) ?? 0);
+    plans.push(daysInWeek(plan, w));
+  }
+  return bestWeekRun(counts, plans);
 }
 
 export interface PR {

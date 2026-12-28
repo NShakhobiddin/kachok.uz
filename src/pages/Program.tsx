@@ -17,6 +17,7 @@ import { mesoPlan, type MesoState } from '../engine/meso';
 import { useNutrition } from '../lib/useNutrition';
 import { mesoCtx, useMeso, useToday, weekDays } from '../lib/useToday';
 import { DAYS, DAYS_SHORT } from '../lib/date';
+import { OWN_DAY } from '../lib/plainTitle';
 import { useIsPro } from '../lib/features';
 import { useStore } from '../store/useStore';
 import type { Method, Profile, Program } from '../types';
@@ -651,7 +652,7 @@ function NewDaySheet({ open, onClose, taken, onCreate }: { open: boolean; onClos
       <button
         className="btn btn-primary btn-block mt-16"
         onClick={() => {
-          onCreate(w, title.trim() || 'Mening kunim');
+          onCreate(w, title.trim() || OWN_DAY.title);
           setTitle('');
           setWeekday(null);
         }}

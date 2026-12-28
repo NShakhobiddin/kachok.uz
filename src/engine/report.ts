@@ -3,6 +3,7 @@ import { EXERCISE_MAP } from '../data/exercises';
 import { GROUPS, GROUP_ORDER, VOLUME_LANDMARKS } from '../data/catalog';
 import { addDays, isoDate, MONTHS, startOfWeek } from '../lib/date';
 import type { BodyEntry, FoodEntry, Goal, MuscleGroup, Profile, WorkoutLog } from '../types';
+import { daysInWeek } from './daysHist';
 import { e1rm } from './progression';
 import { detectPRs, finished, logSets, logVolume, weekStreak, weekSummary, type PR } from './stats';
 
@@ -114,8 +115,9 @@ export function weekReport(
   const foodSum = fDays.size ? { days: fDays.size, kcal: Math.round(fw.reduce((a, f) => a + f.kcal, 0) / fDays.size), protein: Math.round(fw.reduce((a, f) => a + f.p, 0) / fDays.size) } : null;
 
   const pain = [...new Set(inWeek.flatMap((l) => l.painEx ?? []))];
-  const streak = weekStreak(logs, profile.daysPerWeek, addDays(start, 6));
-  const planned = profile.daysPerWeek;
+  const streak = weekStreak(logs, profile, addDays(start, 6));
+  // o'sha haftadagi reja (keyin o'zgargan bo'lsa ham)
+  const planned = daysInWeek(profile, start);
 
   const report: WeekReport = {
     start,

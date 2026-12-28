@@ -11,6 +11,7 @@ import { useStore } from '../store/useStore';
 import { MACRO_COLORS } from './charts';
 import { EatBar } from './EatBar';
 import { FoodIcon } from './ui/FoodIcon';
+import { FoodImg, useFoodSrc } from './FoodImg';
 import { Icon } from './ui/Icon';
 import { Sheet } from './ui/Sheet';
 import { fx } from '../lib/fx';
@@ -23,10 +24,17 @@ const addDays = (iso: string, n: number) => isoDate(new Date(new Date(iso + 'T12
 
 /** Retsept rasmi (Flow’da yaratilgan bo‘lsa) yoki belgisi */
 function RecipeIco({ r, lg }: { r: RecipeInfo; lg?: boolean }) {
-  const src = foodImg(RECIPE_PREFIX + r.id);
-  return src ? <img className={`recipe-ico food-img${lg ? ' lg' : ''}`} src={src} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" /> : <span className={`recipe-ico${lg ? ' lg' : ''}`} aria-hidden="true">
-      <FoodIcon name={r.icon} size={lg ? 30 : 22} />
-    </span>;
+  return (
+    <FoodImg
+      className={`recipe-ico food-img${lg ? ' lg' : ''}`}
+      src={foodImg(RECIPE_PREFIX + r.id)}
+      fallback={
+        <span className={`recipe-ico${lg ? ' lg' : ''}`} aria-hidden="true">
+          <FoodIcon name={r.icon} size={lg ? 30 : 22} />
+        </span>
+      }
+    />
+  );
 }
 
 export function RecipeRow({ r, servings = 1, meta, onClick }: { r: RecipeInfo; servings?: number; meta?: string; onClick: () => void }) {
@@ -131,11 +139,12 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
   const steps = PORTIONS.includes(portion) ? PORTIONS : [...PORTIONS, portion].sort((a, b) => a - b);
   const pi = steps.indexOf(portion);
   const tags = [r.protein && 'oqsilga boy', r.meatFree && 'go‘shtsiz', r.dairyFree && 'sutsiz'].filter(Boolean).join(' · ');
-  const hero = foodImg(RECIPE_PREFIX + r.id, 'big');
+  const [hero, heroBad] = useFoodSrc(foodImg(RECIPE_PREFIX + r.id, 'big'));
   return (
     <div className="stack gap-16">
-      {hero && <img className="food-hero" src={hero} alt={r.name} decoding="async" crossOrigin="anonymous" />}
-      <div className="row gap-12">
+      {hero && <img className="food-hero" src={hero} alt={r.name} decoding="async" crossOrigin="anonymous" onError={heroBad} />}
+      {/* rasm yo'q bo'lsa nom tepaga chiqadi — yopish tugmasi ostiga kirmasin */}
+      <div className="row gap-12" style={hero ? undefined : { paddingRight: 40 }}>
         {!hero && <RecipeIco r={r} lg />}
         <div className="stack" style={{ gap: 2 }}>
           <h3 className="title">{r.name}</h3>

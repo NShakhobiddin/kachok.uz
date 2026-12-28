@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { FoodImg } from '../components/FoodImg';
 import { LineChart, MacroBar } from '../components/charts';
 import { TdeeCard } from '../components/FoodDiary';
 import { FoodPlate } from '../components/FoodPlate';
@@ -363,15 +364,15 @@ export default function Nutrition() {
           </section>
 
           <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => setCategory('dish')}>
-            {foodImg('osh') ? (
-              <span className="lesson-ico food-photo" aria-hidden="true">
-                <img src={foodImg('osh')!} alt="" loading="lazy" decoding="async" crossOrigin="anonymous" />
-              </span>
-            ) : (
-              <span className="lesson-ico" aria-hidden="true">
-                <Icon name="plate" size={22} />
-              </span>
-            )}
+            <FoodImg
+              wrap="lesson-ico food-photo"
+              src={foodImg('osh')}
+              fallback={
+                <span className="lesson-ico" aria-hidden="true">
+                  <Icon name="plate" size={22} />
+                </span>
+              }
+            />
             <span className="grow stack" style={{ gap: 2 }}>
               <span className="strong">Milliy taomlar va mahsulotlar</span>
               <span className="tiny muted">50 dan ortiq taom kaloriyasi, mahsulotlar tarkibi va glikemik indeks</span>
