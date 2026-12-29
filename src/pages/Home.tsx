@@ -39,6 +39,9 @@ import { fx } from '../lib/fx';
 const REST_IMG = `${import.meta.env.BASE_URL}illustrations/hamstring-stretch.webp`;
 type Mode = 'active' | 'start' | 'done' | 'empty' | 'trained' | 'rest';
 
+/** shuncha soatdan ko'p ochiq turgan mashg'ulot — unutilgan hisoblanadi */
+const STALE_H = 6;
+
 /** mashqlar ro'yxati qaysi tashrifda ochilgan (manzil kaliti) */
 let listOpenAt = '';
 
@@ -113,9 +116,19 @@ export default function Home() {
     setUndo({ text: id ? `«${EXERCISE_MAP[id].name}» qo‘shildi` : 'Mos mashq topilmadi — ro‘yxatdan tanlang', revert: () => setProgram(prev) });
   };
 
-  // unutilgan mashg'ulot: 6 soatdan ko'p ochiq turgan bo'lsa yakunlash taklif qilinadi
+  // unutilgan mashg'ulot: STALE_H soatdan ko'p ochiq turgan bo'lsa yakunlash taklif qilinadi
   const discard = useArmed();
-  const staleHours = active ? Math.floor((now.getTime() - new Date(active.log.startedAt).getTime()) / 3600000) : 0;
+  const openMin = active ? Math.max(1, Math.floor((now.getTime() - new Date(active.log.startedAt).getTime()) / 60000)) : 0;
+  const staleHours = Math.floor(openMin / 60);
+  const stale = staleHours >= STALE_H;
+  // ochiq mashg'ulot vaqti kartada ko'rinadi — sahifa ochiq turganda ham yangilanib boradi
+  const isLive = !!active;
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!isLive) return;
+    const id = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(id);
+  }, [isLive]);
   const activeDone = active ? active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0) : 0;
   const activeTotal = active ? active.log.exercises.reduce((a, e) => a + e.sets.length, 0) : 0;
   const finished = logs.filter((l) => l.finishedAt);
@@ -173,7 +186,9 @@ export default function Home() {
   // eyebrow, nom, qisqa ma'lumot va asosiy tugma — holatga qarab
   const eyebrow =
     mode === 'active'
-      ? 'Faol mashg‘ulot'
+      ? stale
+        ? 'Mashg‘ulot tugatilmagan'
+        : 'Mashg‘ulot davom etyapti'
       : mode === 'done'
         ? `${DAYS[sel]}, bajarildi`
         : mode === 'trained'
@@ -421,9 +436,23 @@ export default function Home() {
           setSel(to);
         }}
       >
-        <section className={`kp-sum ${isToday && (mode === 'start' || mode === 'active') ? 'hot' : ''} ${cardTo ? 'link' : ''}`}>
+        {/* yakunlanmagan mashg'ulot: karta pastki menyudagi nuqta bilan bir xil qizil — nuqta nima uchun yonayotgani ko'rinib turadi */}
+        <section className={`kp-sum ${mode === 'active' ? 'live' : ''} ${isToday && (mode === 'start' || mode === 'active') ? 'hot' : ''} ${cardTo ? 'link' : ''}`}>
           <div className="kp-ey">
-            {eyebrow}
+            {mode === 'active' ? (
+              <>
+                <i className="kp-live" aria-hidden="true" />
+                <span>
+                  {eyebrow}{' '}
+                  {/* daqiqa o'zgarganda ekran o'qigich qayta-qayta gapirmasin */}
+                  <span className="num" aria-live="off">
+                    {stale ? `${staleHours} soat` : fmtDuration(openMin)}
+                  </span>
+                </span>
+              </>
+            ) : (
+              eyebrow
+            )}
             {cardTo && <Icon name="right" size={16} />}
           </div>
           <div className="kp-top">
@@ -487,15 +516,15 @@ export default function Home() {
           ))}
         </Unfold>
 
-        {mode === 'active' && staleHours >= 6 && (
+        {mode === 'active' && stale && (
           <div className="hx-stale">
             <span className="small">
               <b>{staleHours} soatdan beri ochiq.</b> {activeDone ? 'Yakunlashni unutdingizmi? Bajarilgan setlar saqlanadi.' : 'Hech bir set belgilanmagan.'}
             </span>
-            <div className="row gap-8">
+            <div className="hx-stale-b">
               {activeDone > 0 && (
                 <button
-                  className="btn btn-success btn-sm grow"
+                  className="btn btn-secondary btn-sm"
                   onClick={() => {
                     const log = finishWorkout();
                     if (log) fx('finish');
@@ -506,11 +535,11 @@ export default function Home() {
                 </button>
               )}
               {discard.armed ? (
-                <button className="btn btn-danger btn-sm grow" onClick={() => discard.ready() && (fx('warn'), discardWorkout())}>
+                <button className="btn btn-danger btn-sm" onClick={() => discard.ready() && (fx('warn'), discardWorkout())}>
                   Ha, o‘chirilsin
                 </button>
               ) : (
-                <button className="btn btn-ghost btn-sm grow" onClick={discard.arm}>
+                <button className="btn btn-ghost btn-sm" onClick={discard.arm}>
                   Saqlamasdan o‘chirish
                 </button>
               )}

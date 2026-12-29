@@ -62,6 +62,7 @@
   --tint-accent: #1b1e12; /* lime ohangli to'q fon (karta, rasm o'rni) */
   --red: #ff5a4c;
   --red-soft: rgba(255, 90, 76, 0.14);
+  --red-line: rgba(255, 90, 76, 0.55);
   --yellow: #ffb547;
   --yellow-soft: rgba(255, 181, 71, 0.14);
   --danger: #ff5a4c;

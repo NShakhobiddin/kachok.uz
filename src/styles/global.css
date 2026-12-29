@@ -7658,6 +7658,10 @@ ol.steps li::before {
 .kp-sum.hot {
   border-color: transparent;
 }
+/* yakunlanmagan mashg'ulot — pastki menyudagi qizil nuqta bilan bir xil rang */
+.kp-sum.live {
+  border-color: var(--red-line);
+}
 /* butun karta bosiladi (ichidagi tugmalar ustida qoladi) */
 .kp-sum.link {
   position: relative;
@@ -7685,6 +7689,24 @@ ol.steps li::before {
   font-size: var(--fs-base);
   font-weight: 600;
   color: var(--accent);
+}
+.kp-sum.live .kp-ey {
+  color: var(--text);
+}
+.kp-sum.live .kp-ey .num {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.kp-live {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  /* vaqt ikkinchi qatorga tushsa ham nuqta birinchi qator bilan bir chiziqda turadi */
+  align-self: flex-start;
+  margin: 7px var(--s-2) 0 var(--s-1);
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 4px var(--red-soft);
 }
 .kp-ttl {
   margin-top: var(--s-2);
@@ -8345,6 +8367,15 @@ ol.steps li::before {
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
+}
+/* tor ekranda ikkinchi tugma pastki qatorga tushadi (kartadan chiqib ketmaydi) */
+.hx-stale-b {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.hx-stale-b .btn {
+  flex: 1 1 auto;
 }
 .hx-go {
   margin-top: var(--s-4);
