@@ -166,7 +166,7 @@ describe('ovqatlanish', () => {
     const gain = nutritionPlan({ ...base, goal: 'muscle' });
     expect(lose.kcal).toBeLessThan(lose.tdee);
     expect(gain.kcal).toBeGreaterThan(gain.tdee);
-    expect(lose.protein / 80).toBeGreaterThanOrEqual(2);
+    expect(lose.protein / 80).toBeGreaterThanOrEqual(1.6);
     expect(gain.protein / 80).toBeGreaterThanOrEqual(1.6);
     for (const np of [lose, gain]) {
       const kcalFromMacros = np.protein * 4 + np.fat * 9 + np.carbs * 4;

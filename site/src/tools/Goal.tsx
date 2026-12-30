@@ -1,22 +1,25 @@
-// Maqsadgacha qancha: xavfsiz sur’atda (ozish — haftasiga vaznning 0,5–0,7%, massa — 0,25–0,5%) maqsad vaznga qachon yetiladi.
-// Sur’atlar ilovadagi bilan bir xil (src/engine/nutrition.ts): ozish 0,6%, massa — boshlovchi 0,4%, tajribali 0,25%.
+// Maqsadgacha qancha: xavfsiz sur’atda (ozish — kuniga ko‘pi bilan 500 kkal taqchillik, massa — haftasiga vaznning 0,25–0,5%) maqsad vaznga qachon yetiladi.
+// Sur’atlar ilovadagi bilan bir xil (src/engine/nutrition.ts): ozish 0,6%, lekin MAX_DEFICIT dan oshmaydi; massa — boshlovchi 0,4%, tajribali 0,25%.
 import { Info } from '@phosphor-icons/react/ssr';
 import { useEffect, useMemo, useState } from 'react';
-import { fmt, fmt1 } from '../data';
+import { MAX_DEFICIT } from '../../../src/engine/nutrition';
+import { fmt, fmt1, fmt2 } from '../data';
 import { BotButton, Chips, NumberField, parseNum } from '../ui';
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 /** 1 kg tana vazni ≈ 7 700 kkal (Hall 2008) */
 const KCAL_PER_KG = 7700;
 const MAX_WEEKS = 260;
+/** ozishda haftasiga eng ko‘p kg: 500 kkal × 7 / 7 700 ≈ 0,45 */
+const MAX_LOSS_KG = (MAX_DEFICIT * 7) / KCAL_PER_KG;
 
-/** har hafta vaznning r ulushi o‘zgaradi: maqsadga yetguncha haftalar va yo‘l */
-function path(from: number, to: number, r: number): number[] {
+/** har hafta vaznning r ulushi (ko‘pi bilan max kg) o‘zgaradi: maqsadga yetguncha haftalar va yo‘l */
+function path(from: number, to: number, r: number, max = Infinity): number[] {
   const dir = Math.sign(to - from);
   const out = [from];
   let w = from;
   while ((to - w) * dir > 0.05 && out.length <= MAX_WEEKS) {
-    w = w * (1 + dir * r);
+    w += dir * Math.min(w * r, max);
     if ((to - w) * dir < 0) w = to;
     out.push(w);
   }
@@ -39,20 +42,22 @@ export function Goal() {
   const lose = ok && t.n < c.n;
   const same = ok && Math.abs(t.n - c.n) < 0.5;
   const rate = lose ? 0.006 : level === 'beginner' ? 0.004 : 0.0025;
-  const [fast, slow] = lose ? [0.007, 0.005] : [0.005, 0.0025];
 
   const res = useMemo(() => {
     if (!ok || same) return null;
-    const main = path(c.n, t.n, rate);
+    const max = lose ? MAX_LOSS_KG : Infinity;
+    const main = path(c.n, t.n, rate, max);
     return {
       main,
       weeks: main.length - 1,
-      range: [path(c.n, t.n, fast).length - 1, path(c.n, t.n, slow).length - 1] as const,
+      // ozishda asosiy sur’at — eng tezi, shuning uchun faqat sekinrog‘i ko‘rsatiladi (to‘rtdan uch qismi)
+      slow: path(c.n, t.n, lose ? rate * 0.75 : 0.0025, max * 0.75).length - 1,
+      fast: lose ? null : path(c.n, t.n, 0.005).length - 1,
       perWeek: Math.abs(main[1] - main[0]),
       kcalDay: Math.round((Math.abs(main[1] - main[0]) * KCAL_PER_KG) / 7 / 10) * 10,
       capped: main.length - 1 >= MAX_WEEKS,
     };
-  }, [ok, same, c.n, t.n, rate, fast, slow]);
+  }, [ok, same, lose, c.n, t.n, rate]);
 
   const date = now && res ? new Date(now.getTime() + res.weeks * 7 * 86400000) : null;
   const big = ok && Math.abs(t.n - c.n) / c.n > 0.2;
@@ -66,7 +71,7 @@ export function Goal() {
             Maqsadingizga qachon yetasiz?
           </h3>
           <p className="body-3 muted">
-            Shoshilgan ozish mushakni yeydi, shoshilgan massa esa yog‘ bo‘lib qoladi. Kalkulyator mushakni saqlaydigan xavfsiz sur’atda hisoblaydi: ozishda haftasiga vaznning 0,5–0,7% i, massada 0,25–0,5% i.
+            Shoshilgan ozish mushakni yeydi, shoshilgan massa esa yog‘ bo‘lib qoladi. Kalkulyator mushakni saqlaydigan xavfsiz sur’atda hisoblaydi: ozishda kuniga ko‘pi bilan 500 kkal taqchillik (haftasiga ~0,45 kg), massada haftasiga vaznning 0,25–0,5% i.
           </p>
         </div>
         <div className="panel">
@@ -112,7 +117,7 @@ export function Goal() {
                 <span className="caption-4 faint">Birinchi hafta</span>
                 <span className="body-1 num">
                   {lose ? '−' : '+'}
-                  {fmt1(res.perWeek)} kg
+                  {fmt2(res.perWeek)} kg
                 </span>
               </div>
               <div>
@@ -121,14 +126,14 @@ export function Goal() {
                 <span className="body-1 num">{lose ? `~${fmt(res.kcalDay)} kkal` : `me’yordan +${level === 'beginner' ? 12 : 8}%`}</span>
               </div>
               <div>
-                <span className="caption-4 faint">Sekinroq / tezroq</span>
+                <span className="caption-4 faint">{res.fast === null ? 'Sekinroq sur’atda' : 'Sekinroq / tezroq'}</span>
                 <span className="body-1 num">
-                  {res.range[1]} / {res.range[0]} hafta
+                  {res.fast === null ? res.slow : `${res.slow} / ${res.fast}`} hafta
                 </span>
               </div>
               <div>
                 <span className="caption-4 faint">Haftalik sur’at</span>
-                <span className="body-1 num">{fmt1(rate * 100)}% vazn</span>
+                <span className="body-1 num">{fmt1((res.perWeek / c.n) * 100)}% vazn</span>
               </div>
             </div>
             {big && (

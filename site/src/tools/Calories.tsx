@@ -3,7 +3,7 @@ import { CaretDown, Info } from '@phosphor-icons/react/ssr';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ACTIVITY, nutritionPlan } from '../../../src/engine/nutrition';
 import type { ActivityLevel, Goal, Level, Profile, Sex } from '../../../src/types';
-import { fmt, fmt1, useShared } from '../data';
+import { fmt, fmt1, fmt2, useShared } from '../data';
 import { BotButton, Chips, NumberField, parseNum, Seg } from '../ui';
 
 const GOALS: { v: Goal; t: string }[] = [
@@ -142,7 +142,7 @@ export function Calories() {
               </div>
               <div>
                 <span className="caption-4 faint">Kutilgan o‘zgarish</span>
-                <span className="body-1 num">{change === 0 ? 'vazn o‘zgarmaydi' : `${change > 0 ? '+' : '−'}${fmt1(Math.abs(change))} kg / hafta`}</span>
+                <span className="body-1 num">{change === 0 ? 'vazn o‘zgarmaydi' : `${change > 0 ? '+' : '−'}${fmt2(Math.abs(change))} kg / hafta`}</span>
               </div>
             </div>
             {plan.notes.map((n) => (
