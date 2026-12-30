@@ -143,65 +143,46 @@
   color: var(--text-2);
 }
 
-/* mashq kartasidagi isinish: bitta alohida qator (✕ — olib tashlash, ✓ — bajarildi), yozuvi bosilsa — har bir isinish seti */
+/* isinish setlari: ish setlari ustida alohida bo'lim, har biri o'z qatorida */
 .wo5-warm {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-  min-height: 60px;
-  padding: 0 var(--s-3);
   border-top: 1px solid var(--line);
   background: rgba(255, 181, 71, 0.07);
 }
-.wo5-warm.done {
-  background: var(--accent-soft);
+.wo5-warm-h {
+  height: 44px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text-3);
 }
-.wo5-warm-tx {
-  flex: 1;
-  min-width: 0;
+.wo5-warm-h b {
+  grid-column: 1 / 3;
   display: flex;
   align-items: center;
-  gap: var(--s-3);
-  min-height: 60px;
-  padding: var(--s-1) 0;
-  color: inherit;
-  text-align: left;
+  gap: var(--s-2);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--text);
 }
-.wo5-warm-tx > svg {
+.wo5-warm-h b svg {
   flex: none;
   color: var(--yellow);
 }
-.wo5-warm-tx > span {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.wo5-warm-tx b {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-  font-size: var(--fs-base);
-  font-weight: 600;
-  line-height: 1.3;
-}
-.wo5-warm-tx b svg {
-  color: var(--text-3);
-}
-.wo5-warm-tx .num {
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--text-2);
-}
 .wo5-warm-x {
-  flex: none;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 50%;
   color: var(--text-2);
+}
+.wo5-warm .wo3-row:last-child {
+  border-bottom: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .wo5-bar i {
