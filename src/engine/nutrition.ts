@@ -1,5 +1,5 @@
 // Ovqatlanish: Mifflin–St Jeor (1990) + faollik, maqsadga ko‘ra kaloriya,
-// oqsil (Morton 2018, ISSN 2017), yog' (Helms 2014), suv (EFSA 2010), tolalar.
+// oqsil (Morton 2018; ozishda mushakni saqlash — 47 tajriba tahlili, 2024), yog' (Helms 2014), suv (EFSA 2010), tolalar.
 import type { ActivityLevel, BodyEntry, Goal, Level, Profile, Sex } from '../types';
 
 export const ACTIVITY: Record<ActivityLevel, { k: number; name: string; desc: string }> = {
@@ -65,6 +65,30 @@ export function referenceWeight(kg: number, cm: number): number {
   return 30 * h2 + 0.25 * (kg - 30 * h2);
 }
 
+/** Ozishda kunlik kamomad chegarasi (kkal). GYMbos kursi (Telegram bot) ham shu qoida bilan hisoblaydi — ikkalasi bir xil son ko'rsatsin */
+export const MAX_DEFICIT = 500;
+/** Kunlik oqsil, g/kg: hamma maqsad uchun bitta asos. Undan ko'pi mushakka qo'shimcha foyda bermaydi (Morton 2018) */
+export const PROTEIN_PER_KG = 1.6;
+/** «Tajribali» darajadagi (2 yildan ortiq), haftasiga 4+ marta mashq qiladigan va yog'i kam odam uchun */
+export const PROTEIN_PER_KG_LEAN = 2.0;
+/** Yog'ning kaloriyadagi eng katta ulushi */
+export const MAX_FAT_SHARE = 0.3;
+
+/**
+ * Tananing "yog'i kam"ligi: 1 — kam, 0 — kam emas. Yog' foizi kiritilgan bo'lsa u bo'yicha (body.ts dagi «Fitnes» chegarasi: 18% / 25%),
+ * bo'lmasa BMI 25 bo'yicha. Chegarada oqsil birdan sakramasligi uchun asta kamayadi (yog' +5% yoki BMI +2 ichida).
+ */
+function leanShare(p: Profile): number {
+  const over = p.bodyFat ? (p.bodyFat - (p.sex === 'male' ? 18 : 25)) / 5 : (p.weightKg / (p.heightCm / 100) ** 2 - 25) / 2;
+  return Math.min(1, Math.max(0, 1 - over));
+}
+
+/** Kunlik oqsil me'yori, mo'ljal vaznning har kg iga (g) */
+export function proteinPerKg(p: Profile): number {
+  const trained = p.level === 'advanced' && p.daysPerWeek >= 4 && p.age >= 18 && p.goal !== 'health';
+  return PROTEIN_PER_KG + (trained ? (PROTEIN_PER_KG_LEAN - PROTEIN_PER_KG) * leanShare(p) : 0);
+}
+
 function surplusPct(goal: Goal, level: Level): number {
   switch (goal) {
     case 'muscle':
@@ -104,14 +128,21 @@ export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number)
   const notes: string[] = [];
   let kcal: number;
   let ratePct: number;
+  /** ozishda yaxlitlanmagan sur'at: 80 kg da −0,45 kg o'rniga −0,46 chiqmasin */
+  let rateRaw: number | null = null;
   let floored = false;
+  let capped = false;
   if (p.goal === 'fatLoss') {
-    // haftasiga tana vaznining 0.5–0.7% (Garthe 2011, Helms 2014)
-    const deficit = Math.min((0.006 * p.weightKg * 7700) / 7, tdee * (teen ? 0.1 : 0.25));
+    // haftasiga tana vaznining 0.5–0.7% (Garthe 2011, Helms 2014), lekin kuniga 500 kkal dan ko'p emas:
+    // og'ir odamda kattaroq kamomad och qoldiradi va reja tashlab ketiladi
+    const byRate = (0.006 * p.weightKg * 7700) / 7;
+    const deficit = Math.min(byRate, tdee * (teen ? 0.1 : 0.25), MAX_DEFICIT);
+    capped = deficit === MAX_DEFICIT && tdee - deficit >= floor;
     floored = !teen && tdee - deficit < floor;
     kcal = Math.max(floor, tdee - deficit);
-    // minimum yoki 25% chegarasi tufayli kamomad kichraygan bo'lsa — kutilayotgan sur'at ham sekinroq
-    ratePct = Math.round(Math.min(0, Math.max(-0.6, (((kcal - tdee) * 7) / 7700 / p.weightKg) * 100)) * 100) / 100;
+    // minimum, 25% yoki 500 kkal chegarasi tufayli kamomad kichraygan bo'lsa — kutilayotgan sur'at ham sekinroq
+    rateRaw = Math.min(0, Math.max(-0.6, (((kcal - tdee) * 7) / 7700 / p.weightKg) * 100));
+    ratePct = Math.round(rateRaw * 100) / 100;
   } else {
     const sp = surplusPct(p.goal, p.level);
     kcal = tdee * (1 + sp);
@@ -131,20 +162,12 @@ export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number)
   kcal = Math.max(floor, Math.round(kcal / 10) * 10);
 
   const refW = referenceWeight(p.weightKg, p.heightCm);
-  let protPerKg: number;
-  if (p.goal === 'fatLoss') protPerKg = 2.2;
-  else if (p.goal === 'recomp') protPerKg = 2.0;
-  else if (p.goal === 'health') protPerKg = 1.6;
-  else protPerKg = 1.8;
-  if (p.age >= 60) protPerKg = Math.max(protPerKg, 1.6);
-  let protein = protPerKg * refW;
-  if (p.bodyFat && p.goal === 'fatLoss') protein = Math.max(protein, 2.6 * p.weightKg * (1 - p.bodyFat / 100));
-  protein = Math.round(protein / 5) * 5;
+  let protein = Math.round((proteinPerKg(p) * refW) / 5) * 5;
 
   let fat = Math.round(0.8 * refW);
   const fatPct = (fat * 9) / kcal;
   if (fatPct < 0.2) fat = Math.round((kcal * 0.2) / 9);
-  if (fatPct > 0.35) fat = Math.round((kcal * 0.3) / 9);
+  if (fatPct > MAX_FAT_SHARE) fat = Math.floor((kcal * MAX_FAT_SHARE) / 9);
   let carbs = Math.round((kcal - protein * 4 - fat * 9) / 4);
   if (carbs < 80) {
     carbs = 80;
@@ -160,12 +183,14 @@ export function nutritionPlan(p: Profile, kcalAdjust = 0, tdeeOverride?: number)
   const waterL = p.sex === 'male' ? 2.0 : 1.6;
   const waterTrainingL = Math.round((p.sessionMin / 60) * 0.6 * 10) / 10;
   const meals = 4;
-  const weeklyChangeKg = Math.round((ratePct / 100) * p.weightKg * 100) / 100;
+  const weeklyChangeKg = Math.round(((rateRaw ?? ratePct) / 100) * p.weightKg * 100) / 100;
 
   if (p.goal === 'muscle') notes.push('Haftasiga vaznning ~0,25–0,5% qo‘shilishi — asosan mushak, kam yog‘.');
   if (p.goal === 'fatLoss')
     notes.push(
-      ratePct <= -0.4
+      capped && ratePct > -0.5
+        ? `Kaloriya farqi kuniga ${MAX_DEFICIT} kkal dan oshirilmaydi: haftasiga ~0,45 kg. Shoshilmasdan, och qolmasdan va mushakni saqlab ozasiz.`
+        : ratePct <= -0.4
         ? 'Haftasiga vaznning ~0,5–0,7% kamayishi — mushakni saqlagan holda yog‘ yo‘qotish uchun optimal.'
         : ratePct < 0
           ? 'Ozish sekinroq bo‘ladi: kaloriya xavfsiz minimumdan pastga tushirilmadi.'

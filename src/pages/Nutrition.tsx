@@ -429,7 +429,7 @@ export default function Nutrition() {
           <Line k={`3. Maqsad: ${GOAL_TEXT[profile.goal]}`} v={`${np.kcal} kkal`} />
           <div className="divider" />
           <Line k={`Oqsil: ${(np.protein / np.refWeight).toFixed(1).replace('.', ',')} g/kg${np.refWeight < profile.weightKg ? ` (sog‘lom vazn ${fmtKg(np.refWeight)} kg)` : ''}`} v={`${np.protein} g`} />
-          <Line k="Yog‘: ~0,8 g/kg (kaloriyaning 20–35%)" v={`${np.fat} g`} />
+          <Line k="Yog‘: ~0,8 g/kg (kaloriyaning 20–30%)" v={`${np.fat} g`} />
           <Line k="Uglevod: qolgan kaloriya" v={`${np.carbs} g`} />
           <div className="divider" />
           {np.notes.map((n) => (
@@ -437,7 +437,7 @@ export default function Nutrition() {
               • {n}
             </p>
           ))}
-          <p className="faint tiny">Manbalar: Mifflin 1990; ISSN (Jäger 2017, Aragon 2017); Morton 2018; Helms 2014; Garthe 2011; Iraki 2019; EFSA 2010.</p>
+          <p className="faint tiny">Manbalar: Mifflin 1990; ISSN (Jäger 2017, Aragon 2017); Morton 2018; Kokura 2024; Helms 2014; Garthe 2011; Iraki 2019; EFSA 2010.</p>
           <Link to="/sources" className="btn btn-secondary btn-sm">
             Barcha manbalar
           </Link>

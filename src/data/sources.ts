@@ -81,6 +81,13 @@ export const SOURCES: Source[] = [
     finding: "49 RCT, 1863 kishi: kuniga ~1,6 g/kg oqsildan keyin qo‘shimcha foyda deyarli yo‘q.",
   },
   {
+    id: 'kokura2024',
+    short: 'Kokura va boshq., 2024',
+    cite: 'Kokura Y, Ueshima J, Saino Y, Maeda K. Enhanced protein intake on maintaining muscle mass, strength, and physical function in adults with overweight/obesity: a systematic review and meta-analysis. Clin Nutr ESPEN 63:417-426, 2024.',
+    doi: '10.1016/j.clnesp.2024.06.030',
+    finding: "47 tajriba, 3218 kishi: ozishda kuniga 1,3 g/kg dan ko‘p oqsil mushakni saqlaydi, 1 g/kg dan kamida mushak yo‘qotish xavfi yuqori.",
+  },
+  {
     id: 'jager2017',
     short: 'ISSN (Jäger), 2017',
     cite: 'Jäger R, et al. International Society of Sports Nutrition Position Stand: protein and exercise. J Int Soc Sports Nutr 14:20, 2017.',
