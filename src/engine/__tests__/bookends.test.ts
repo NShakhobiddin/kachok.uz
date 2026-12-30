@@ -5,7 +5,8 @@ import { repdbMotion } from '../../data/repdb';
 import type { Injury } from '../../types';
 import { inMinutes } from '../progression';
 import { allowed, cautionCount } from '../rules';
-import { bookends, bookSub, CARDIO_WARM, holdSec, holdText, workoutBookends } from '../../lib/bookends';
+import { bookends, bookSub, cardioWarm, CARDIO_WARM, EASY_TREADMILL, holdSec, holdText, HOME_WARM, warmGear, workoutBookends } from '../../lib/bookends';
+import { ROUTINES } from '../../data/routines';
 
 const ALL = Object.values(EXERCISE_MAP);
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
@@ -88,5 +89,25 @@ describe("mashg'ulot ichidagi isinish va cho'zilish", () => {
     const two = ALL.find((x) => x.kind === 'stretch' && !x.perSide)!;
     expect(holdSec(two)).toBe(two.hold ?? 30);
     expect(holdText(two)).toBe(`${two.hold ?? 30} soniya`);
+  });
+  it('uyda trenajyor chiqmaydi: uy va tezkor to‘plamda, zal profilida ham; «Tez mashg‘ulot»da — tanlangan joyga qarab', () => {
+    const gym = ['barbell', 'dumbbells', 'cardio'] as const;
+    for (const r of ROUTINES.filter((x) => x.kind === 'home' || x.kind === 'express')) expect(warmGear(gym, r.id), r.id).not.toContain('cardio');
+    expect(warmGear(gym)).toContain('cardio');
+    expect(warmGear(gym, undefined, false)).not.toContain('cardio');
+    expect(warmGear([], undefined, true)).toContain('cardio');
+    expect(warmGear([])).not.toContain('cardio');
+    if (!CATALOG_ON) return;
+    const p = { injuries: [], healthFlags: [] };
+    expect(workoutBookends(['push-up', 'bw-squat'], [...gym], p).warm).toEqual([CARDIO_WARM]);
+    expect(workoutBookends(['push-up', 'bw-squat'], [...gym], p, undefined, false).warm).toEqual(HOME_WARM);
+    expect(workoutBookends(['push-up', 'bw-squat'], [...gym], p, 'home-beginner').warm).toEqual(HOME_WARM);
+  });
+  it('alohida kardio qadami — faqat trenajyordagi isinishda', () => {
+    if (!CATALOG_ON) return;
+    expect(cardioWarm([CARDIO_WARM!])).toBe(CARDIO_WARM);
+    expect(cardioWarm([EASY_TREADMILL!])).toBe(EASY_TREADMILL);
+    expect(cardioWarm(HOME_WARM)).toBeUndefined();
+    expect(cardioWarm([])).toBeUndefined();
   });
 });

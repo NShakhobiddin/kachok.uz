@@ -246,6 +246,11 @@ main[data-in='vt'] .page {
 [data-swiped]::before {
   transition: none !important;
 }
+/* set o'chirildi yoki qaytarildi: qatorlar o'rni surildi — bajarilganlarning foni qaytadan oqmasin (Workout.tsx, movePlaces) */
+[data-still] .swipe-row::before,
+[data-still] :is(.swipe-row, .wo3-no, .wo3-ck, .set-check) {
+  transition: none !important;
+}
 .wo3-no {
   transition: background 0.24s, color 0.24s;
 }

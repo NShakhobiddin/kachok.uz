@@ -28,6 +28,8 @@ import {
   WOMEN_SEC,
   WOMEN_SECS,
   focusOf,
+  gearList,
+  gearText,
   groupRoutines,
   groupVisible,
   heroRoutines,
@@ -48,6 +50,7 @@ import {
   placeCount,
   placeOf,
   routinePlan,
+  splitGear,
   strengthInfo,
   strengthSteps,
   womenSecList,
@@ -382,6 +385,8 @@ function GroupPage({ g }: { g: SetGroup }) {
   const all = groupRoutines(g, place ? at : undefined);
   const pass = (r: Routine, o: { f: StrengthFocus | null; q: boolean; w: boolean }) => (!o.f || focusOf(r) === o.f) && (!o.q || isShort(r)) && (!o.w || (!!own && inGroup(r, own)));
   const shown = all.filter((r) => pass(r, { f, q, w }));
+  // «Uyda»: avval jihozsizlar, jihoz kerak bo'lganlari — oxirida bitta «Jihozim bor» qatorida
+  const { free, gear } = splitGear(shown, place ? at : undefined);
   const n = (o: Partial<{ f: StrengthFocus | null; q: boolean; w: boolean }>) => all.filter((r) => pass(r, { f, q, w, ...o })).length;
   // boshqa filtrlar bilan 0 chiqadigan qism chipi ko'rsatilmaydi (tanlangani qoladi)
   const focuses = (Object.keys(FOCUS_LABEL) as StrengthFocus[]).filter((x) => x === f || n({ f: x }) > 0);
@@ -430,7 +435,7 @@ function GroupPage({ g }: { g: SetGroup }) {
               )}
               <Tile to={href({ sec: 'all' })} title="Hammasi" n={`${all.length} ta`} label={`Hamma to‘plamlar: ${all.length} ta`} icon="list" />
             </nav>
-            <Easy list={all} max={2} />
+            <Easy list={free} max={2} />
           </>
         )}
 
@@ -465,8 +470,8 @@ function GroupPage({ g }: { g: SetGroup }) {
             {/* filtrsiz — qismlar bo'yicha bo'limlar (har birida 3 ta + «Hammasi»), filtr bilan — tekis ro'yxat */}
             {!f && !q && !w
               ? focuses.map((x) => {
-                  const list = shown.filter((r) => focusOf(r) === x);
-                  return (
+                  const list = free.filter((r) => focusOf(r) === x);
+                  return list.length === 0 ? null : (
                     <Section key={x} title={FOCUS_LABEL[x]} n={list.length} more={href({ f: x })}>
                       {list.slice(0, SEC_SHOWN).map((r) => (
                         <SetRow key={r.id} r={r} women={tag(r)} />
@@ -474,7 +479,8 @@ function GroupPage({ g }: { g: SetGroup }) {
                     </Section>
                   );
                 })
-              : shown.map((r) => <SetRow key={r.id} r={r} women={tag(r)} />)}
+              : free.map((r) => <SetRow key={r.id} r={r} women={tag(r)} />)}
+            <GearSets list={gear} tag={tag} />
             {shown.length === 0 && (
               <div className="set-none">
                 <span className="small muted">Bu filtrlar bo‘yicha to‘plam yo‘q.</span>
@@ -493,9 +499,10 @@ function GroupPage({ g }: { g: SetGroup }) {
           <>
             <p className="small muted">{info.text}</p>
             {g === 'stretch' && <StretchWeek />}
-            {all.map((r) => (
+            {free.map((r) => (
               <SetRow key={r.id} r={r} />
             ))}
+            <GearSets list={gear} />
             {/* jinsga xos sog'liq to'plamlari — o'z bo'limida (faqat shu jinsda) */}
             {g === 'health' && own && groupRoutines(own).some((r) => r.kind === 'health') && (
               <Link to={own === 'women' ? '?set=women&sec=mom' : '?set=men&sec=health'} className="card tight row gap-12" style={{ color: 'inherit' }}>
@@ -681,6 +688,8 @@ function AllRow({ to, n }: { to: string; n: number }) {
  *  1-qadam to'plami yo'q (katalogsiz yig'ilish) — oddiy ro'yxat */
 function FocusGoal({ all, f, at, where, tag }: { all: Routine[]; f: StrengthFocus; at: Place; where: boolean; tag: (r: Routine) => boolean }) {
   const steps = strengthSteps(all, f, at);
+  const { gear } = splitGear(all.filter((r) => focusOf(r) === f), at);
+  const free = (list: Routine[]) => splitGear(list, at).free;
   const info = strengthInfo(f, at);
   if (!all.some((r) => focusOf(r) === f))
     return (
@@ -692,10 +701,11 @@ function FocusGoal({ all, f, at, where, tag }: { all: Routine[]; f: StrengthFocu
     <>
       {info.note && <p className="small muted">{info.note}</p>}
       {steps ? (
-        <GoalStepsView steps={steps} info={info} where={where} tag={tag} />
+        <GoalStepsView steps={{ ...steps, next: free(steps.next), easy: free(steps.easy), more: free(steps.more) }} info={info} where={where} tag={tag} />
       ) : (
-        all.filter((r) => focusOf(r) === f).map((r) => <SetRow key={r.id} r={r} women={tag(r)} where={where} />)
+        free(all.filter((r) => focusOf(r) === f)).map((r) => <SetRow key={r.id} r={r} women={tag(r)} where={where} />)
       )}
+      <GearSets list={gear} tag={tag} />
     </>
   );
 }
@@ -737,6 +747,35 @@ function GoalStepsView({ steps, info, where = true, tag }: { steps: GoalSteps; i
           </Unfold>
         </>
       )}
+    </>
+  );
+}
+
+/** «Uyda» ro'yxati oxirida: jihoz kerak bo'ladigan to'plamlar — yopiq qator (ochiq-yopiqligi URL'da: to'plamdan qaytilganda ochiq qoladi) */
+function GearSets({ list, tag }: { list: Routine[]; tag?: (r: Routine) => boolean }) {
+  const [params] = useSearchParams();
+  const patch = usePatch();
+  const open = params.get('gear') === '1';
+  if (list.length === 0) return null;
+  return (
+    <>
+      <button type="button" className="set-gear" aria-expanded={open} onClick={() => patch({ gear: open ? null : '1' })}>
+        <span className="set-gear-ic">
+          <Icon name="dumbbell" size={24} />
+        </span>
+        <span className="set-gear-tx">
+          <b>Jihozim bor</b>
+          <span className="num">
+            {list.length} ta to‘plam: {gearList(list)}
+          </span>
+        </span>
+        <Icon name={open ? 'up' : 'down'} size={20} />
+      </button>
+      <Unfold open={open} gap={12} className="stack gap-12">
+        {list.map((r) => (
+          <SetRow key={r.id} r={r} women={tag?.(r)} gear />
+        ))}
+      </Unfold>
     </>
   );
 }
@@ -872,8 +911,9 @@ function MomTimeline() {
   );
 }
 
-/** To'plam qatori: birinchi mashq kadri, nomi, vaqt · soni · daraja; where — joy tanlanmagan sahifada faqat zal yoki faqat uy uchun belgisi */
-function SetRow({ r, women, where }: { r: Routine; women?: boolean; where?: boolean }) {
+/** To'plam qatori: birinchi mashq kadri, nomi, vaqt · soni · daraja; where — joy tanlanmagan sahifada faqat zal yoki faqat uy uchun belgisi;
+ *  gear — kerakli jihoz nomi birinchi */
+function SetRow({ r, women, where, gear }: { r: Routine; women?: boolean; where?: boolean; gear?: boolean }) {
   const sex = useStore((s) => s.profile?.sex);
   const items = routineExercises(r);
   // kadr: videosi bor birinchi mashq (cho'zilish pozalarining ayrimida ayol kadri yo'q)
@@ -891,7 +931,8 @@ function SetRow({ r, women, where }: { r: Routine; women?: boolean; where?: bool
               {wh === 'gym' ? 'Zal' : 'Uy'}
             </span>
           )}
-          {wh && ' · '}
+          {gear && <strong>{gearText(r)}</strong>}
+          {(wh || gear) && ' · '}
           {wh ? `${routineMinutes(r)} daq · ${SET_LEVEL[r.level]}` : setMeta(r, items.length)}
         </span>
         {women && <span className="set-tag">Ayollar uchun</span>}

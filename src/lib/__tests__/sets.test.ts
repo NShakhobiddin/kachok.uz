@@ -9,6 +9,7 @@ import {
   MEN_SEC,
   MEN_SECS,
   MEN_STEPS,
+  GEAR_NAME,
   STRENGTH_SEC,
   STRENGTH_STEPS,
   WOMEN_PICKS,
@@ -19,6 +20,8 @@ import {
   SET_GROUPS,
   copyOfRoutine,
   focusOf,
+  gearList,
+  gearText,
   groupOf,
   groupRoutines,
   groupVisible,
@@ -44,6 +47,7 @@ import {
   routinePlan,
   routineRows,
   setHref,
+  splitGear,
   strengthInfo,
   strengthSteps,
   womenSec,
@@ -148,8 +152,10 @@ describe('guruhlar', () => {
         const st = strengthSteps(all, f, at);
         if (CATALOG_ON) expect(st, `${f}/${at}`).toBeTruthy();
         if (!st) continue;
-        expect(st.start.level, `${f}/${at}`).toBe(1);
+        // uyda yuqori tana: oson to'plamlarning hammasiga turnik yoki lenta kerak — 1-qadam jihozsiz bo'lsin (o'rta daraja)
+        expect(st.start.level, `${f}/${at}`).toBe(f === 'upper' && at === 'home' ? 2 : 1);
         expect(st.start.id, `${f}/${at}`).toBe(plan.first[0]);
+        if (at === 'home') expect(st.start.needs, f).toEqual([]);
         expect(st.easy.every((r) => r.level === 1) && st.more.every((r) => r.level > 1)).toBe(true);
         const ids = [st.start, ...st.next, ...st.easy, ...st.more].map((r) => r.id);
         expect(new Set(ids).size, `${f}/${at}`).toBe(ids.length);
@@ -465,6 +471,39 @@ describe.runIf(CATALOG_ON)('tajribalilar to‘plamlari (3-daraja)', () => {
     expect(swap('gym-push-pro', 'weighted-dips', ['shoulder'])?.id).toBe('floor-press');
     expect(swap('gym-pull-pro', 'pendlay-row', ['lowerBack'])?.id).toBe('bench-pull');
     for (const [id, from, inj] of [['gym-push-pro', 'weighted-dips', 'wrist'], ['gym-legs-pro', 'front-squat', 'lowerBack'], ['gym-legs-pro', 'front-squat', 'wrist']] as const) expect(swap(id, from, [inj])?.loadType, `${from} ${inj}`).not.toBe('bodyweight');
+  });
+});
+
+describe('«Uyda»: avval jihozsiz', () => {
+  it('jihozli to‘plamlar alohida, hech biri yo‘qolmaydi; zalda ajratilmaydi', () => {
+    for (const g of ['strength', 'cardio'] as const) {
+      const all = groupRoutines(g, 'home');
+      const { free, gear } = splitGear(all, 'home');
+      expect(free.every((r) => r.needs.length === 0)).toBe(true);
+      expect(gear.every((r) => r.needs.length > 0)).toBe(true);
+      expect([...free, ...gear].map((r) => r.id).sort()).toEqual(all.map((r) => r.id).sort());
+      // jihoz nomi hamma to'plamda bor (id ko'rinib qolmasin)
+      for (const r of gear) expect(r.needs.every((n) => !!GEAR_NAME[n]), r.id).toBe(true);
+      const gym = groupRoutines(g, 'gym');
+      expect(splitGear(gym, 'gym')).toEqual({ free: gym, gear: [] });
+    }
+    if (!CATALOG_ON) return;
+    const full = splitGear(groupRoutines('strength', 'home').filter((r) => focusOf(r) === 'full'), 'home').gear;
+    expect(gearList(full)).toBe('gantel, girya, lenta, turnik');
+    expect(gearText(ROUTINE_MAP['home-turnik'])).toBe('Turnik va brusya');
+  });
+  it('«Sizga mos» uyda: zal profiliga faqat jihozsiz; uy profiliga — jihozsiz yoki o‘zida bor jihoz bilan', () => {
+    for (const sex of ['male', 'female'] as const)
+      for (const level of ['beginner', 'intermediate', 'advanced'] as const) {
+        const gym = heroRoutines({ ...base, sex, level, equipment: ALL }, 'home');
+        expect(gym.length, `${sex} ${level}`).toBeGreaterThan(0);
+        expect(gym.flatMap((r) => r.needs), `${sex} ${level}`).toEqual([]);
+        for (const equipment of [[], ['dumbbells'], ['bands', 'pullupBar']] as Profile['equipment'][]) {
+          const list = heroRoutines({ ...base, sex, level, equipment }, 'home');
+          expect(list.length, `${sex} ${level} ${equipment}`).toBeGreaterThan(0);
+          expect(list.every((r) => r.needs.every((n) => equipment.includes(n))), `${sex} ${level} ${equipment}`).toBe(true);
+        }
+      }
   });
 });
 

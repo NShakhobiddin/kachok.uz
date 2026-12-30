@@ -38,10 +38,12 @@ import { loadJump, needsPreSetCheck, personalSafety, reducedLoad } from '../engi
 import { fx } from '../lib/fx';
 import { restAlertOnce } from '../components/AppNotices';
 import { confirmDialog } from '../lib/telegram';
-import { SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
+import { SwipeDel, SwipeFill, SwipeHint, useSwipeHint, useSwipeSets } from '../components/SwipeSet';
+import { CardioStep, StepHead, useCardio } from '../components/CardioStep';
 import { ActiveSetBg } from '../components/ActiveSetBg';
 import { NetNeeded, OfflineBanner } from '../components/States';
-import { bookSub, holdSec, workoutBookends } from '../lib/bookends';
+import { bookSub, cardioWarm, holdSec, workoutBookends } from '../lib/bookends';
+import { canDropSet, donePct, exFinished, exOpen, placeAfterDrop, placeAfterPut, setTotals, shownSets } from '../lib/woSets';
 import { BookThumb } from '../components/BookThumb';
 
 
@@ -49,6 +51,18 @@ import { BookThumb } from '../components/BookThumb';
 const STALE_REST_MS = 60 * 1000;
 /** dam paneli set qatori lime bo'lib to'lgach ko'tariladi (soniya) */
 const REST_WAIT = 0.26;
+/** «Qaytarish» yozuvi turadigan vaqt */
+const SNACK_MS = 8000;
+/** isinish qatorining surish kaliti (oddiy setlarda — o'rni) */
+const WARM_KEY = -1;
+
+/** o'chirilgan setlar: yozuv va qaytarish uchun hammasi (o'rni, qiymati, belgilashdan oldingi qiymati, rekord nishoni) */
+interface Snack {
+  text: string;
+  ex: number;
+  exId: string;
+  items: { j: number; set: SetLog; pre?: { kg: number; reps: number; kgSet?: boolean }; rec: boolean }[];
+}
 
 /** belgi qo'yishdan oldingi qiymatlar — mashg'ulot bo'yicha, komponentdan tashqarida: mashg'ulot kichraytirilib qayta ochilsa ham
  *  belgi qaytarilganda kulrang tavsiya «yozilgan» bo'lib qolmaydi (aks holda yakunda bajarilgan deb saqlanardi) */
@@ -151,8 +165,15 @@ export default function Workout() {
   const exIdsKey = active?.log.exercises.map((e) => e.exerciseId).join('|') ?? '';
   const equipment = profile?.equipment;
   const routineId = active?.routineId;
-  const book = useMemo(() => workoutBookends(exIdsKey ? exIdsKey.split('|') : [], equipment, profile, routineId), [exIdsKey, equipment, profile, routineId]);
+  const cardioAt = active?.cardio;
+  const book = useMemo(() => workoutBookends(exIdsKey ? exIdsKey.split('|') : [], equipment, profile, routineId, cardioAt), [exIdsKey, equipment, profile, routineId, cardioAt]);
   const [bookDone, toggleBook] = useBookDone(active?.log.id ?? '');
+  /** 1-qadam: kardio trenajyorda isinish (taymer, tanlangan trenajyor, o'tkazib yuborilgani) */
+  const [cardio, setCardio] = useCardio(active?.log.id ?? '');
+  const [cardioTech, setCardioTech] = useState<Exercise | null>(null);
+  /** set o'chirildi — pastda «Qaytarish»; isinish qatori yoyilganmi */
+  const [snack, setSnack] = useState<Snack | null>(null);
+  const [warmOpen, setWarmOpen] = useState(false);
   const leaving = useRef(false);
   /** hozirgina belgilangan qator: belgisi bir marta «sakraydi» (mashq qayta ochilganda takrorlanmaydi) */
   const justDone = useRef({ key: '', t: 0 });
@@ -162,10 +183,18 @@ export default function Workout() {
   // set o'chirilsa o'rinlar suriladi — eskilari boshqa setga yopishib qolmasin
   const shape = st.active?.log.exercises.map((e) => `${e.exerciseId}:${e.sets.length}`).join('|') ?? '';
   const prevShape = useRef(shape);
+  /** set o'chirish/qaytarish: o'rinlar shu yerning o'zida surilgan — quyidagi tozalash kerak emas */
+  const moved = useRef(false);
   useEffect(() => {
     const before = prevShape.current.split('|');
     const after = shape.split('|');
     prevShape.current = shape;
+    if (moved.current) {
+      moved.current = false;
+      return;
+    }
+    // ro'yxat boshqa yo'l bilan o'zgardi — eski «Qaytarish» noto'g'ri joyga qo'yib yubormasin
+    setSnack(null);
     // faqat oxiriga set/mashq qo'shilgan bo'lsa — o'rinlar o'zgarmaydi
     const appended = before.every((b, i) => {
       const [id, n] = b.split(':');
@@ -189,6 +218,7 @@ export default function Workout() {
     setMenuOpen(false);
     setPainOpen(false);
     setEaseOpen(false);
+    setWarmOpen(false);
     autoNext.current = false;
   }, [activeIndex]);
 
@@ -303,9 +333,14 @@ export default function Workout() {
     };
   }, [scrollTarget, restH]);
 
-  // set qatorini o'ngga surib bajarish: hook yuqorida (shartli return'dan oldin), amal pastda completeSet'ga ulanadi
+  // set qatorini o'ngga surib bajarish, chapga surib o'chirish: hook yuqorida (shartli return'dan oldin), amal pastda completeSet'ga ulanadi
   const swipeAct = useRef<(j: number) => void>(() => {});
-  const swipe = useSwipeSets((j) => swipeAct.current(j));
+  const swipeDel = useRef<(j: number) => void>(() => {});
+  const swipe = useSwipeSets(
+    (j) => swipeAct.current(j),
+    (j) => swipeDel.current(j),
+    () => (fx('warn'), setSnack({ text: 'Bitta set qolishi kerak', ex: -1, exId: '', items: [] })),
+  );
   const swipeHint = useSwipeHint();
 
   // jadval ko'rinishi: set bajarilgach 5 soniya «Bekor qilish»; mashq tugasa — rasm ustida ✓ va shu 5 soniyadan keyin keyingi mashq
@@ -315,6 +350,11 @@ export default function Workout() {
     const t = setTimeout(() => setUndo(null), 5000);
     return () => clearTimeout(t);
   }, [undo]);
+  useEffect(() => {
+    if (!snack) return;
+    const t = setTimeout(() => setSnack(null), snack.items.length ? SNACK_MS : 3000);
+    return () => clearTimeout(t);
+  }, [snack]);
   const woTable = !!settings.woTable;
   const exCount = active?.log.exercises.length ?? 0;
   useEffect(() => {
@@ -334,8 +374,8 @@ export default function Workout() {
       const a = useStore.getState().active;
       if (!a || a.index !== exDone || sheetStack.size() > 0) return;
       const exs = a.log.exercises;
-      if (!exs[exDone] || exs[exDone].sets.some((x) => !x.done)) return;
-      const open = (i: number) => exs[i].sets.some((x) => !x.done);
+      if (!exs[exDone] || !exFinished(exs[exDone].sets)) return;
+      const open = (i: number) => exOpen(exs[i].sets);
       const order = [...exs.keys()];
       const next = order.find((i) => i > exDone && open(i)) ?? order.find((i) => i < exDone && open(i));
       setExDone(null);
@@ -353,6 +393,36 @@ export default function Workout() {
     const raf = requestAnimationFrame(() => document.querySelector('[data-cur]')?.scrollIntoView({ block: 'start', behavior: first || reduceMotion ? 'auto' : 'smooth' }));
     return () => cancelAnimationFrame(raf);
   }, [activeIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 1-qadam taymeri: 3, 2, 1 — «tik», tugaganda signal va qadam yig'iladi (ilova ancha keyin ochilsa — signalsiz)
+  const cardioEx = woTable ? undefined : cardioWarm(book.warm);
+  const cardioKey = cardioEx ? `w:${cardioEx.id}` : '';
+  const cardioLeft = cardioEx && cardio.end !== null ? Math.ceil((cardio.end - now) / 1000) : null;
+  useEffect(() => {
+    if (cardioLeft === null || !cardioEx || cardio.end === null) return;
+    if (cardioLeft > 0) {
+      if (cardioLeft <= 3) fx('countdown');
+      return;
+    }
+    if (Date.now() - cardio.end < STALE_REST_MS) fx('rest');
+    toggleBook(cardioKey, true);
+    setCardio({ end: null, skip: undefined, sec: holdSec(cardioEx) });
+  }, [cardioLeft]); // eslint-disable-line react-hooks/exhaustive-deps
+  // hali tugatilmagan va o'tkazib yuborilmagan 1-qadam: mashqlar yig'ilib turadi. Setlar boshlangan bo'lsa — faqat o'zi qayta ochgan bo'lsa
+  const anySet = !!active?.log.exercises.some((e) => e.sets.some((s) => s.done));
+  const cardioOn = !!cardioEx && !bookDone.includes(cardioKey) && (cardio.end !== null || (cardio.skip === undefined ? !anySet : !cardio.skip));
+  const wasCardio = useRef(cardioOn);
+  useEffect(() => {
+    if (wasCardio.current === cardioOn) return;
+    wasCardio.current = cardioOn;
+    if (woTable) return;
+    // qadam tugadi yoki qayta ochildi: birinchi mashq — sahifa boshida, boshqasi — sarlavha ostida
+    const raf = requestAnimationFrame(() => {
+      const behavior = reduceMotion ? 'auto' : 'smooth';
+      if (cardioOn || !activeIndex) window.scrollTo({ top: 0, behavior });
+      else document.querySelector('[data-cur]')?.scrollIntoView({ block: 'start', behavior });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [cardioOn]); // eslint-disable-line react-hooks/exhaustive-deps
   // hozirgi mashq videosi (RepDB): rasm o‘rnida aylanib turadi
   const curExId = active?.log.exercises[Math.min(active.index, active.log.exercises.length - 1)]?.exerciseId;
   const [rep, repFail, repOff] = useRepMotion(curExId);
@@ -375,10 +445,10 @@ export default function Workout() {
   const askNow = easeOk && !ex.timed && profile.level === 'beginner' && !sug?.last && !anyDone && (pe?.repMin ?? 0) >= 2 && asked?.ans !== 'many';
   const easedFromEx = pe?.easedFrom ? EXERCISE_MAP[pe.easedFrom] : undefined;
   const elapsed = (now - new Date(active.log.startedAt).getTime()) / 1000;
-  const doneSets = active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0);
-  const totalSets = active.log.exercises.reduce((a, e) => a + e.sets.length, 0);
-  const filledSets = active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => !s.done && setFilled(s, EXERCISE_MAP[e.exerciseId])).length, 0);
-  const allDoneHere = exLog?.sets.length > 0 && exLog.sets.every((s) => s.done);
+  // sanoqda faqat ishchi setlar: isinish qo'shilsa ham «0 / 12 set» o'zgarmaydi
+  const { done: doneSets, total: totalSets } = setTotals(active.log.exercises);
+  const filledSets = active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => !s.done && !s.warmup && setFilled(s, EXERCISE_MAP[e.exerciseId])).length, 0);
+  const allDoneHere = !!exLog && exFinished(exLog.sets);
   // og'riq tufayli to'xtatilgan (seti bajarilmagan) mashq ham hisobga olinadi
   const lastWithEx = ex
     ? [...logs].filter((l) => l.finishedAt && (l.exercises.some((e) => e.exerciseId === ex.id) || l.painEx?.includes(ex.id))).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0]
@@ -461,9 +531,10 @@ export default function Workout() {
     justDone.current = { key: `${idx}-${j}`, t: performance.now() };
     preDone.current.set(`${idx}-${j}`, { kg: s.kg, reps: s.reps, kgSet: s.kgSet });
     st.updateSet(idx, j, { kg, reps, done: true });
-    const exFinished = exLog.sets.every((x, k) => x.done || k === j);
+    const finished = exFinished(exLog.sets.map((x, k) => (k === j ? { ...x, done: true } : x)));
     if (settings.woTable) setUndo({ ex: idx, set: j });
-    setExDone(exFinished ? idx : null);
+    setSnack(null);
+    setExDone(finished ? idx : null);
     setLastDone({ ex: idx, set: j });
     setSel(null);
     let record = false;
@@ -485,11 +556,12 @@ export default function Workout() {
       }
     }
     // his: set — yengil «tuk-tuk» va ikki nota; mashq tugadi — arpedjio; rekord — to'rt nota
-    fx(record ? 'record' : exFinished ? 'exercise' : 'set');
-    const lastSetOfWorkout = isLast && exLog.sets.every((x, k) => x.done || k === j);
-    if (!lastSetOfWorkout) st.startRest(pe?.restSec ?? 90);
-    const next = exLog.sets.findIndex((x, k) => k > j && !x.done);
-    const nextAny = next >= 0 ? next : exLog.sets.findIndex((x, k) => k !== j && !x.done);
+    fx(record ? 'record' : finished ? 'exercise' : 'set');
+    if (!(isLast && finished)) st.startRest(pe?.restSec ?? 90);
+    // o'tkazib yuborilgan isinish setiga qaytarmaymiz (isinishning o'zi belgilanayotgan bo'lsa — keyingi isinish ham hisob)
+    const open = (x: SetLog, k: number) => k !== j && !x.done && (!x.warmup || !!s.warmup);
+    const next = exLog.sets.findIndex((x, k) => k > j && open(x, k));
+    const nextAny = next >= 0 ? next : exLog.sets.findIndex(open);
     setScrollTarget({ key: nextAny >= 0 ? `${idx}-${nextAny}` : 'next-ex' });
   };
 
@@ -521,22 +593,109 @@ export default function Workout() {
     const reps = s.reps || warmT?.reps || extraBase(j)?.reps || sug?.reps || pe?.repMin || 0;
     return { kg, reps, typed, no: j + 1 - wb };
   };
-  // bir nechta set — hammasi ro'yxatda, qatorni o'ngga surib bajariladi (bitta set bo'lsa — katta − / + va «Bajardim»)
-  const list = !table && (exLog?.sets.length ?? 0) >= 2;
+  // bir nechta set — hammasi ro'yxatda, qatorni o'ngga surib bajariladi (rejada bitta set bo'lsa — katta − / + va «Bajardim»).
+  // Setlari o'chirilib bittasi qolsa ham ro'yxat turaveradi: ko'rinish birdan almashib qolmasin
+  const list = !table && ((exLog?.sets.length ?? 0) >= 2 || (!!exLog?.sets.length && (pe?.sets ?? 1) >= 2));
+  /** isinish setlari — ro'yxatda bitta alohida qator (ishchi setlarga aralashmaydi) */
+  const warmJs = list ? exLog.sets.flatMap((x, j) => (x.warmup ? [j] : [])) : [];
+  const warmDone = warmJs.length > 0 && warmJs.every((j) => exLog.sets[j].done);
+  /** ✓ — hamma isinish seti bir bosishda bajariladi (maqsaddagi qiymat bilan); yana bosilsa — qaytadi */
+  const tickWarm = () => {
+    if (warmDone) return warmJs.forEach((j) => void completeSet(j));
+    const open = warmJs.filter((j) => !exLog.sets[j].done);
+    for (const j of open) {
+      const s = exLog.sets[j];
+      const e = effOf(j);
+      preDone.current.set(`${idx}-${j}`, { kg: s.kg, reps: s.reps, kgSet: s.kgSet });
+      st.updateSet(idx, j, { kg: e.kg, reps: e.reps, done: true });
+    }
+    setSnack(null);
+    justDone.current = { key: `${idx}-w`, t: performance.now() };
+    setLastDone({ ex: idx, set: open[open.length - 1] });
+    const finished = exFinished(exLog.sets.map((x) => (x.warmup ? { ...x, done: true } : x)));
+    setExDone(finished ? idx : null);
+    fx('set');
+    if (!(isLast && finished)) st.startRest(pe?.restSec ?? 90);
+    const next = exLog.sets.findIndex((x) => !x.warmup && !x.done);
+    if (next >= 0) setScrollTarget({ key: `${idx}-${next}` });
+  };
   swipeAct.current = (j) => {
+    if (j === WARM_KEY) return void (warmDone || tickWarm());
     swipeHint.seen();
     if (exLog.sets[j]?.done) return;
     if (!list) return void completeSet(j);
     const e = effOf(j);
     void completeSet(j, { kg: e.kg, reps: e.reps });
   };
-  const firstOpen = exLog ? exLog.sets.findIndex((x) => !x.done) : -1;
+  /** o'rinlar surilganda: belgilashdan oldingi qiymatlar, rekord nishonlari va «qanday bo'ldi?» savoli o'z setida qoladi */
+  const movePlaces = (exI: number, to: (j: number) => number | null) => {
+    moved.current = true;
+    justDone.current = { key: '', t: 0 };
+    const key = (k: string) => {
+      const [e, j] = k.split('-').map(Number);
+      const at = e === exI ? to(j) : j;
+      return at === null ? null : `${e}-${at}`;
+    };
+    const pre = [...preDone.current].flatMap(([k, v]) => (key(k) ? [[key(k)!, v] as const] : []));
+    preDone.current.clear();
+    pre.forEach(([k, v]) => preDone.current.set(k, v));
+    setPrSets((p) => p.flatMap((k) => key(k) ?? []));
+    setLastDone((d) => (d?.ex !== exI ? d : ((at) => (at === null ? null : { ex: exI, set: at }))(to(d.set))));
+    setSel(null);
+    setUndo(null);
+    setTypeFor(null);
+    // qatorlar o'rni bo'yicha kalitlangan: surilganda bajarilgan qatorning lime foni qaytadan oqmasin
+    const box = document.querySelector<HTMLElement>('[data-sets]');
+    if (!box) return;
+    box.dataset.still = '';
+    setTimeout(() => delete box.dataset.still, 80);
+  };
+  const dropSets = (js: number[], text: string) => {
+    const items = js.map((j) => ({ j, set: exLog.sets[j], pre: preDone.current.get(`${idx}-${j}`), rec: prSets.includes(`${idx}-${j}`) }));
+    movePlaces(idx, (j) => placeAfterDrop(js, j));
+    st.removeSets(idx, js);
+    fx('tap');
+    setSnack({ text, ex: idx, exId: exLog.exerciseId, items });
+    // qolgan setlar bajarilgan bo'lsa — mashq shu bilan tugadi, ro'yxat keyingisini ochadi
+    if (!table && !allDoneHere && exFinished(exLog.sets.filter((_, j) => !js.includes(j)))) setExDone(idx);
+  };
+  /** bitta set (chapga surib yoki «Set turi» oynasidan); yagona ishchi set o'chmaydi */
+  const dropSet = (j: number) => {
+    if (!canDropSet(exLog.sets, j)) return;
+    dropSets([j], exLog.sets[j].warmup ? 'Isinish seti o‘chirildi' : `${effOf(j).no}-set o‘chirildi`);
+  };
+  /** isinish qatori: belgilanmagan isinish setlari (hammasi bajarilgan bo'lsa — hammasi) olib tashlanadi */
+  const dropWarm = () => {
+    const open = warmJs.filter((j) => !exLog.sets[j].done);
+    dropSets(open.length ? open : warmJs, 'Isinish olib tashlandi');
+  };
+  swipeDel.current = (j) => {
+    if (j === WARM_KEY) return dropWarm();
+    swipeHint.seen();
+    dropSet(j);
+  };
+  const undoDrop = () => {
+    const x = snack;
+    setSnack(null);
+    if (!x?.items.length || active.log.exercises[x.ex]?.exerciseId !== x.exId) return;
+    const js = x.items.map((i) => i.j);
+    setExDone(null);
+    movePlaces(x.ex, (j) => placeAfterPut(js, j));
+    st.putSets(x.ex, x.items);
+    for (const i of x.items) if (i.pre) preDone.current.set(`${x.ex}-${i.j}`, i.pre);
+    setPrSets((p) => [...p, ...x.items.filter((i) => i.rec).map((i) => `${x.ex}-${i.j}`)]);
+    if (x.ex !== idx) st.setActiveIndex(x.ex);
+    fx('tap');
+  };
+  const workTotal = exLog ? exLog.sets.filter((x) => !x.warmup).length : 0;
+  const openAny = exLog ? exLog.sets.findIndex((x) => !x.done) : -1;
+  // ro'yxatda navbatdagi — birinchi bajarilmagan ishchi set (isinish alohida qatorda, o'tkazib yuborilsa ham bo'ladi)
+  const firstOpen = !list || !workTotal ? openAny : exLog.sets.findIndex((x) => !x.done && !x.warmup);
   const cur = !list && sel !== null && exLog?.sets[sel] ? sel : firstOpen;
   const curSet = cur >= 0 ? exLog.sets[cur] : undefined;
   const curEff = curSet ? effOf(cur) : undefined;
   const warmBefore = cur >= 0 ? exLog.sets.slice(0, cur).filter((x) => x.warmup).length : 0;
   const workNo = cur + 1 - warmBefore;
-  const workTotal = exLog ? exLog.sets.filter((x) => !x.warmup).length : 0;
   const kgTyped = !!curEff?.typed;
   const effKg = curEff?.kg ?? 0;
   const effReps = curEff?.reps ?? 0;
@@ -743,8 +902,8 @@ export default function Workout() {
   // ---- «Bitta ro'yxat»: isinish → asosiy mashqlar → cho'zilish; hozirgi mashq ochiq, qolganlari bir qatordan ----
   const warmLeft = book.warm.filter((x) => !bookDone.includes(`w:${x.id}`)).length;
   const coolLeft = book.cool.filter((x) => !bookDone.includes(`c:${x.id}`)).length;
-  const mainDone = totalSets > 0 && doneSets === totalSets;
-  const phase = warmLeft > 0 && doneSets === 0 ? 'warm' : !mainDone ? 'main' : coolLeft ? 'cool' : 'end';
+  const mainDone = !active.log.exercises.some((e) => exOpen(e.sets));
+  const phase = (cardioEx ? cardioOn : warmLeft > 0 && doneSets === 0) ? 'warm' : !mainDone ? 'main' : coolLeft ? 'cool' : 'end';
   const pathText =
     phase === 'warm'
       ? `Isinish · ${book.warm.length} ta, ~${book.warmMin} daqiqa`
@@ -766,8 +925,85 @@ export default function Workout() {
           .filter(Boolean)
           .join(' · ')
       : `${workTotal} ta set bajarildi`;
+  /** isinish qatori: «20 kg × 10, keyin 27,5 kg × 2» — yozilgan yoki maqsaddagi qiymatlar */
+  const warmTx = warmJs.map((j) => {
+    const e = effOf(j);
+    return e.kg > 0 ? `${fmtKg(e.kg).replace('.', ',')}\u00a0kg\u00a0×\u00a0${e.reps}` : dose(e.reps);
+  });
+  const warmLine = warmTx.length < 2 ? warmTx.join('') : `${warmTx.slice(0, -1).join(', ')}, keyin ${warmTx[warmTx.length - 1]}`;
   // isinish setlari hali qo'shilmagan va hech bir set bajarilmagan — tavsiyadagi isinishni bir bosishda qo'shish
   const warmAdd = !anyDone && !exLog.sets.some((x) => x.warmup) ? (sug?.warmups.length ?? 0) : 0;
+  /** ro'yxatdagi set qatori: o'ngga surilsa — bajarildi, chapga — o'chadi */
+  const setRow = (s: SetLog, j: number) => {
+    const e = effOf(j);
+    const last = s.warmup ? undefined : (lastSets[e.no - 1] ?? lastSets[lastSets.length - 1]);
+    const was = !last ? '—' : (last.kg ?? 0) > 0 ? `${fmtKg(last.kg ?? 0)} × ${last.reps}` : dose(last.reps);
+    const name = s.warmup ? 'Isinish seti' : `${e.no}-set`;
+    const rec = s.done && prSets.includes(`${idx}-${j}`);
+    return (
+      <div
+        key={j}
+        data-scroll={`${idx}-${j}`}
+        className={`wo3-grid wo3-row swipe-row ${showKg ? '' : 'nokg'} ${s.done ? 'done' : ''} ${j === firstOpen ? 'on' : ''} ${isNew(j) ? 'is-new' : ''}`}
+        {...swipe.bind(j, { done: s.done, del: canDropSet(exLog.sets, j) })}
+      >
+        <button className={`wo3-no ${s.warmup ? 'w' : s.kind === 'drop' ? 'd' : s.kind === 'failure' ? 'f' : ''}`} onClick={() => setTypeFor(j)} aria-label={`${name}: turi yoki o‘chirish`}>
+          {s.warmup ? 'I' : s.kind === 'drop' ? 'D' : s.kind === 'failure' ? 'Ch' : e.no}
+        </button>
+        <span className="wo3-was num" aria-label={last ? `O‘tgan safar ${was}` : 'O‘tgan natija yo‘q'}>
+          {rec ? (
+            <b>
+              <Icon name="trophy" size={12} /> rekord
+            </b>
+          ) : (
+            was
+          )}
+        </span>
+        {showKg && (
+          <NumCell decimal max={650} label={`${name}: ${ex.assisted ? 'yordam vazni' : 'vazn'}, kg`} placeholder={e.kg > 0 ? fmtKg(e.kg) : '—'} value={s.kg} zero={s.kgSet} onValue={(kg, typed) => st.updateSet(idx, j, { kg, kgSet: typed })} />
+        )}
+        <NumCell max={ex.timed ? 3600 : 100} label={`${name}: ${ex.timed ? 'soniya' : 'takror'}`} placeholder={e.reps ? String(e.reps) : '—'} value={s.reps} onValue={(reps) => st.updateSet(idx, j, { reps })} />
+        <button
+          className={`wo3-ck ${s.done ? 'on' : ''}`}
+          onClick={() => void (s.done ? completeSet(j) : completeSet(j, { kg: e.kg, reps: e.reps }))}
+          aria-label={s.done ? `${name}: belgini olib tashlash` : `${name} bajarildi`}
+          aria-pressed={s.done}
+        >
+          <Icon name="check" size={20} />
+        </button>
+        <SwipeFill />
+        <SwipeDel />
+      </div>
+    );
+  };
+  /** isinish — bitta alohida qator: ✕ — olib tashlash, ✓ — bajarildi; yozuvi bosilsa — har bir isinish seti (vaznini o'zgartirish) */
+  const warmRow = warmJs.length > 0 && (
+    <>
+      <div className={`wo5-warm swipe-row ${warmDone ? 'done' : ''} ${justDone.current.key === `${idx}-w` && performance.now() - justDone.current.t < 900 ? 'is-new' : ''}`} {...swipe.bind(WARM_KEY, { done: warmDone, del: workTotal > 0 })}>
+        <button type="button" className="wo5-warm-tx" onClick={() => setWarmOpen((x) => !x)} aria-expanded={warmOpen}>
+          <Icon name="flame" size={24} />
+          <span>
+            <b>
+              Isinish · {warmJs.length} set
+              <Icon name={warmOpen ? 'up' : 'down'} size={16} />
+            </b>
+            <span className="num">{warmLine}</span>
+          </span>
+        </button>
+        {!warmDone && workTotal > 0 && (
+          <button type="button" className="wo5-warm-x" onClick={dropWarm} aria-label="Isinishni olib tashlash">
+            <Icon name="x" size={20} />
+          </button>
+        )}
+        <button type="button" className={`wo3-ck ${warmDone ? 'on' : ''}`} onClick={tickWarm} aria-pressed={warmDone} aria-label={warmDone ? 'Isinish: belgini olib tashlash' : 'Isinish bajarildi'}>
+          <Icon name="check" size={20} />
+        </button>
+        <SwipeFill />
+        <SwipeDel />
+      </div>
+      {warmOpen && warmJs.map((j) => setRow(exLog.sets[j], j))}
+    </>
+  );
   const curCard = !!ex && !table && (
     <motion.div key={`cur-${idx}`} className="wo4-cur" data-cur="" initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
       <div className="wo4-cur-top">
@@ -802,56 +1038,19 @@ export default function Workout() {
 
       {list ? (
         <>
-          <div className="wo3-card flat">
+          <div className="wo3-card flat" data-sets="">
             <ActiveSetBg target={firstOpen >= 0 ? `${idx}-${firstOpen}` : null} />
-            <div className={`wo3-grid wo3-head ${showKg ? '' : 'nokg'}`} aria-hidden="true">
-              <span>Set</span>
-              <span>O‘tgan</span>
-              {showKg && <span>{ex.assisted ? 'Yordam' : 'kg'}</span>}
-              <span>{unit}</span>
-              <span />
-            </div>
-            {exLog.sets.map((s, j) => {
-              const e = effOf(j);
-              const last = s.warmup ? undefined : (lastSets[e.no - 1] ?? lastSets[lastSets.length - 1]);
-              const was = !last ? '—' : (last.kg ?? 0) > 0 ? `${fmtKg(last.kg ?? 0)} × ${last.reps}` : dose(last.reps);
-              const name = s.warmup ? 'Isinish seti' : `${e.no}-set`;
-              const rec = s.done && prSets.includes(`${idx}-${j}`);
-              return (
-                <div
-                  key={j}
-                  data-scroll={`${idx}-${j}`}
-                  className={`wo3-grid wo3-row swipe-row ${showKg ? '' : 'nokg'} ${s.done ? 'done' : ''} ${j === firstOpen ? 'on' : ''} ${isNew(j) ? 'is-new' : ''}`}
-                  {...swipe.bind(j, s.done)}
-                >
-                  <button className={`wo3-no ${s.warmup ? 'w' : s.kind === 'drop' ? 'd' : s.kind === 'failure' ? 'f' : ''}`} onClick={() => setTypeFor(j)} aria-label={`${name}: turi yoki o‘chirish`}>
-                    {s.warmup ? 'I' : s.kind === 'drop' ? 'D' : s.kind === 'failure' ? 'Ch' : e.no}
-                  </button>
-                  <span className="wo3-was num" aria-label={last ? `O‘tgan safar ${was}` : 'O‘tgan natija yo‘q'}>
-                    {rec ? (
-                      <b>
-                        <Icon name="trophy" size={12} /> rekord
-                      </b>
-                    ) : (
-                      was
-                    )}
-                  </span>
-                  {showKg && (
-                    <NumCell decimal max={650} label={`${name}: ${ex.assisted ? 'yordam vazni' : 'vazn'}, kg`} placeholder={e.kg > 0 ? fmtKg(e.kg) : '—'} value={s.kg} zero={s.kgSet} onValue={(kg, typed) => st.updateSet(idx, j, { kg, kgSet: typed })} />
-                  )}
-                  <NumCell max={ex.timed ? 3600 : 100} label={`${name}: ${ex.timed ? 'soniya' : 'takror'}`} placeholder={e.reps ? String(e.reps) : '—'} value={s.reps} onValue={(reps) => st.updateSet(idx, j, { reps })} />
-                  <button
-                    className={`wo3-ck ${s.done ? 'on' : ''}`}
-                    onClick={() => void (s.done ? completeSet(j) : completeSet(j, { kg: e.kg, reps: e.reps }))}
-                    aria-label={s.done ? `${name}: belgini olib tashlash` : `${name} bajarildi`}
-                    aria-pressed={s.done}
-                  >
-                    <Icon name="check" size={20} />
-                  </button>
-                  <SwipeFill />
-                </div>
-              );
-            })}
+            {warmRow}
+            {workTotal > 0 && (
+              <div className={`wo3-grid wo3-head ${showKg ? '' : 'nokg'}`} aria-hidden="true">
+                <span>Set</span>
+                <span>O‘tgan</span>
+                {showKg && <span>{ex.assisted ? 'Yordam' : 'kg'}</span>}
+                <span>{unit}</span>
+                <span />
+              </div>
+            )}
+            {exLog.sets.map((s, j) => (s.warmup ? null : setRow(s, j)))}
           </div>
           <div className="wo4-pad">
             {ex.timed &&
@@ -1036,7 +1235,7 @@ export default function Workout() {
           <div className="seg-progress" aria-hidden="true">
             {active.log.exercises.map((e, i) => (
               <i key={i} style={i === idx ? { background: 'rgba(212, 250, 80, 0.22)' } : undefined}>
-                <b style={{ width: `${e.sets.length ? (e.sets.filter((s) => s.done).length / e.sets.length) * 100 : 0}%` }} />
+                <b style={{ width: `${donePct(e.sets)}%` }} />
               </i>
             ))}
           </div>
@@ -1088,13 +1287,13 @@ export default function Workout() {
           <div className="wo4-seg" aria-hidden="true">
             {book.warm.map((x) => (
               <i key={`w-${x.id}`}>
-                <span style={{ width: bookDone.includes(`w:${x.id}`) ? '100%' : 0 }} />
+                <span style={{ width: bookDone.includes(`w:${x.id}`) ? '100%' : cardioLeft !== null && x === cardioEx ? `${Math.max(0, 1 - cardioLeft / holdSec(x)) * 100}%` : 0 }} />
               </i>
             ))}
             {book.warm.length > 0 && <b />}
             {active.log.exercises.map((e, i) => (
-              <i key={i} className={i === idx ? 'cur' : ''} style={{ flexGrow: Math.max(1, e.sets.length) }}>
-                <span style={{ width: `${e.sets.length ? (e.sets.filter((x) => x.done).length / e.sets.length) * 100 : 0}%` }} />
+              <i key={i} className={i === idx ? 'cur' : ''} style={{ flexGrow: Math.max(1, shownSets(e.sets).length) }}>
+                <span style={{ width: `${donePct(e.sets)}%` }} />
               </i>
             ))}
             {book.cool.length > 0 && <b />}
@@ -1158,7 +1357,7 @@ export default function Workout() {
           {sug && <TargetCard ex={ex} sug={sug} repMax={pe?.scheme === 'block' ? sug.reps : (pe?.repMax ?? sug.reps)} barKg={settings.barKg} />}
 
           {/* Setlar jadvali */}
-          <div className="card flush" style={{ position: 'relative' }}>
+          <div className="card flush" style={{ position: 'relative' }} data-sets="">
             <ActiveSetBg target={firstOpen >= 0 ? `${idx}-${firstOpen}` : null} />
             <div className="set-grid set-head">
               <span>SET</span>
@@ -1170,7 +1369,7 @@ export default function Workout() {
             {exLog.sets.map((s, j) => {
               const prev = sug?.last?.sets[j] ?? sug?.last?.sets[sug.last.sets.length - 1];
               return (
-                <div key={j} data-scroll={`${idx}-${j}`} className={`set-grid set-row swipe-row ${s.done ? 'done' : ''} ${s.warmup ? 'warm' : ''} ${isNew(j) ? 'is-new' : ''}`} {...swipe.bind(j, s.done)}>
+                <div key={j} data-scroll={`${idx}-${j}`} className={`set-grid set-row swipe-row ${s.done ? 'done' : ''} ${s.warmup ? 'warm' : ''} ${isNew(j) ? 'is-new' : ''}`} {...swipe.bind(j, { done: s.done, del: canDropSet(exLog.sets, j) })}>
                   <button
                     style={{ minWidth: 34, height: 40 }}
                     className={`pill-num set-type ${s.warmup ? 'w' : s.kind === 'drop' ? 'd' : s.kind === 'failure' ? 'f' : ''}`}
@@ -1195,6 +1394,7 @@ export default function Workout() {
                     <Icon name="check" size={18} />
                   </button>
                   <SwipeFill />
+                  <SwipeDel />
                 </div>
               );
             })}
@@ -1218,22 +1418,49 @@ export default function Workout() {
 
       {!table && (
         <>
-          {book.warm.length > 0 && (
+          {cardioEx && cardioOn && (
+            <CardioStep
+              ex={cardioEx}
+              state={cardio}
+              now={now}
+              onChange={setCardio}
+              onFinish={(sec) => {
+                fx('exercise');
+                toggleBook(cardioKey, true);
+                setCardio({ end: null, skip: undefined, sec });
+              }}
+              onTech={setCardioTech}
+            />
+          )}
+          {cardioEx && !cardioOn && (
+            <div className="wo5-done" data-sec="warm">
+              {bookDone.includes(cardioKey) ? (
+                <StepHead n={1} name={cardioEx.name} note={`${Math.max(1, Math.round((cardio.sec ?? holdSec(cardioEx)) / 60))} daqiqa`} state="ok" onOpen={() => (toggleBook(cardioKey, false), setCardio({ skip: false, end: null }))} openLabel={`${cardioEx.name}: bajarildi. Qayta ochish`} />
+              ) : (
+                <StepHead n={1} name={cardioEx.name} note="o‘tkazildi" state="off" onOpen={() => setCardio({ skip: false, end: null })} openLabel={`${cardioEx.name}: o‘tkazib yuborildi. Ochish`} />
+              )}
+            </div>
+          )}
+          {!cardioEx && book.warm.length > 0 && (
             <BookSection sec="warm" name="Isinish" foldText="Isinish bajarildi" prefix="w" items={book.warm} min={book.warmMin} done={bookDone} onOpen={(x, key) => setBookEx({ ex: x, key })} onToggle={tickBook} />
           )}
 
           <section className="wo4-sec" aria-label="Asosiy mashqlar">
-            <h3 className="wo4-sec-h">
-              <span>Asosiy</span>
-              <span className="num">
-                {doneSets} / {totalSets} set
-              </span>
-            </h3>
+            {cardioEx ? (
+              <StepHead n={2} name="Asosiy mashqlar" note={cardioOn && !doneSets ? `${totalSets} set` : `${doneSets} / ${totalSets} set`} state={cardioOn ? 'off' : mainDone ? 'ok' : 'on'} />
+            ) : (
+              <h3 className="wo4-sec-h">
+                <span>Asosiy</span>
+                <span className="num">
+                  {doneSets} / {totalSets} set
+                </span>
+              </h3>
+            )}
             {active.log.exercises.map((e, i) =>
-              i === idx && curCard ? (
+              i === idx && curCard && !cardioOn ? (
                 curCard
               ) : (
-                <ExRow key={i} log={e} ex={EXERCISE_MAP[e.exerciseId]} sug={sugs[i]} pe={active.plan[i]} rec={prSets.some((k) => k.startsWith(`${i}-`))} onOpen={() => st.setActiveIndex(i)} />
+                <ExRow key={i} log={e} ex={EXERCISE_MAP[e.exerciseId]} sug={sugs[i]} pe={active.plan[i]} rec={prSets.some((k) => k.startsWith(`${i}-`))} onOpen={() => (cardioOn && setCardio({ skip: true, end: null }), st.setActiveIndex(i))} />
               ),
             )}
           </section>
@@ -1296,7 +1523,7 @@ export default function Workout() {
 
       {/* Hozirgina bajarilgan set: 5 soniya «Bekor qilish» (dam paneli ustida) */}
       <AnimatePresence>
-        {table && undo && (
+        {table && undo && !snack && (
           <motion.button
             key="undo"
             className="undo-pill"
@@ -1309,6 +1536,29 @@ export default function Workout() {
           >
             Bekor qilish
           </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* set o'chirildi: 8 soniya «Qaytarish» (dam paneli ustida) */}
+      <AnimatePresence>
+        {snack && (
+          <motion.div
+            key="snack"
+            className="wo-snack"
+            role="status"
+            style={{ bottom: `calc(var(--safe-b) + ${remaining !== null && restH ? restH + 12 : 24}px)` }}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span>{snack.text}</span>
+            {snack.items.length > 0 && (
+              <button type="button" onClick={undoDrop}>
+                <Icon name="undo" size={18} /> Qaytarish
+              </button>
+            )}
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -1371,12 +1621,12 @@ export default function Workout() {
                 />
               );
             })}
-            {exLog.sets.length > 1 && (
+            {canDropSet(exLog.sets, typeFor) && (
               <button
                 className="btn btn-ghost btn-block"
                 style={{ color: 'var(--danger)' }}
                 onClick={() => {
-                  st.removeSet(idx, typeFor);
+                  dropSet(typeFor);
                   setTypeFor(null);
                 }}
               >
@@ -1454,8 +1704,9 @@ export default function Workout() {
             <ol className="pl-list wo2-list">
               {active.log.exercises.map((e, i) => {
                 const x = EXERCISE_MAP[e.exerciseId];
-                const d = e.sets.filter((q) => q.done).length;
-                const done = e.sets.length > 0 && d === e.sets.length;
+                const own = shownSets(e.sets);
+                const d = own.filter((q) => q.done).length;
+                const done = exFinished(e.sets);
                 const now = i === idx;
                 const kgNow = e.sets.find((q) => !q.done && q.kg > 0)?.kg ?? sugs[i]?.kg;
                 return (
@@ -1472,7 +1723,7 @@ export default function Workout() {
                       <span className="pl-row-t">
                         <b>{x?.name ?? e.exerciseId}</b>
                         <span className="num">
-                          {d}/{e.sets.length} set{kgNow && !done ? ` · ${fmtKg(kgNow).replace('.', ',')} kg` : ''}
+                          {d}/{own.length} set{kgNow && !done ? ` · ${fmtKg(kgNow).replace('.', ',')} kg` : ''}
                         </span>
                       </span>
                       {now ? (
@@ -1542,6 +1793,11 @@ export default function Workout() {
             extra={showPreSet && !preSetInCard && <PreSetCheck key={ex.id} ex={ex} injuries={profile.injuries} expanded onDone={() => setSafetySeen((x) => [...x, ex.id])} />}
           />
         )}
+      </Sheet>
+
+      {/* 1-qadam: tanlangan trenajyor texnikasi (taymer kartaning o'zida) */}
+      <Sheet open={!!cardioTech} onClose={() => setCardioTech(null)} label={cardioTech?.name ?? 'Texnika'}>
+        {cardioTech && <TechniqueSheet ex={cardioTech} />}
       </Sheet>
 
       {/* isinish / cho'zilish pozasi: taymer tugasa — belgilanadi */}
@@ -1646,6 +1902,7 @@ export default function Workout() {
             doneSets={doneSets}
             totalSets={totalSets}
             filledSets={filledSets}
+            warmed={anySet}
             groups={finishGroups}
             exercises={finishExercises}
             canSaveDay={canSaveDay}
@@ -1770,7 +2027,7 @@ function BigStepper({
           value={shown}
           placeholder={placeholder}
           // uzun son (102.5) katakdan chiqib ketmasin
-          style={shown.length >= 5 ? { fontSize: 'var(--fs-lg)' } : shown.length === 4 ? { fontSize: 'var(--fs-xl)' } : undefined}
+          style={shown.length >= 5 ? { fontSize: 'var(--fs-md)' } : shown.length === 4 ? { fontSize: 'var(--fs-lg)' } : undefined}
           onFocus={(e) => {
             setDraft(shown);
             justFocused.current = true;
@@ -1927,6 +2184,7 @@ function FinishSheet({
   doneSets,
   totalSets,
   filledSets,
+  warmed,
   groups,
   exercises,
   canSaveDay,
@@ -1942,6 +2200,8 @@ function FinishSheet({
   totalSets: number;
   /** vazn/takror yozilgan, lekin ✓ bosilmagan setlar */
   filledSets: number;
+  /** bitta bo'lsa ham set (isinish ham) belgilangan */
+  warmed: boolean;
   groups: MuscleGroup[];
   exercises: { id: string; name: string }[];
   canSaveDay: boolean;
@@ -1973,7 +2233,7 @@ function FinishSheet({
   // hozir yakunlanayotgan kun hali tarixda yo'q — uni ham «bajarilgan» deb hisoblaymiz (aks holda keyingisi o'zi bo'lib chiqardi)
   const activeDayId = useStore((s) => s.active?.log.dayId);
   const next = useMemo(() => nextPlanned(t.days, t.today, new Set([...t.doneDayIds, ...(activeDayId ? [activeDayId] : [])]), t.baseDays), [t, activeDayId]);
-  if (doneSets === 0 && filledSets > 0)
+  if (doneSets === 0 && !warmed && filledSets > 0)
     return (
       <div className="stack gap-12">
         <h3 className="title">Setlar belgilanmagan</h3>
@@ -2000,7 +2260,7 @@ function FinishSheet({
         )}
       </div>
     );
-  if (doneSets === 0)
+  if (doneSets === 0 && !warmed)
     return (
       <div className="stack gap-12">
         <h3 className="title">Hech qanday set belgilanmagan</h3>
@@ -2217,9 +2477,10 @@ function Dots({ sets, cur = -1 }: { sets: SetLog[]; cur?: number }) {
 
 /** Yig'ilgan mashq qatori: rasm, nom, «3 set · 45 kg × 10» (bajarilgani: «3/3 set · 80 × 10, 80 × 9»), setlar nuqtalari; bosilsa — ochiladi */
 function ExRow({ log, ex, sug, pe, rec, onOpen }: { log: ExerciseLog; ex?: Exercise; sug?: Suggestion; pe?: PlannedExercise; rec: boolean; onOpen: () => void }) {
-  const n = log.sets.length;
-  const d = log.sets.filter((s) => s.done).length;
-  const done = n > 0 && d === n;
+  const own = shownSets(log.sets);
+  const n = own.length;
+  const d = own.filter((s) => s.done).length;
+  const done = exFinished(log.sets);
   const name = ex?.name ?? log.exerciseId;
   let sub: string;
   if (done) {
@@ -2243,7 +2504,7 @@ function ExRow({ log, ex, sug, pe, rec, onOpen }: { log: ExerciseLog; ex?: Exerc
           {rec && <Icon name="trophy" size={14} className="wo4-rec" />}
           {sub}
         </span>
-        <Dots sets={log.sets} />
+        <Dots sets={own} />
       </span>
       {done ? (
         <span className="wo4-ok">
@@ -2342,18 +2603,20 @@ function RestDock({ remaining, total, at, sugs }: { remaining: number; total: nu
   const sug = at ? sugs[at.ex] : undefined;
   const pe = at ? active.plan[at.ex] : undefined;
   const target = effortTarget(sug?.rir ?? pe?.rir ?? 2);
-  const rest = exLog && at ? exLog.sets.map((x, k) => ({ x, k })).filter(({ x, k }) => k !== at.set && !x.done) : [];
+  const rest = exLog && at ? exLog.sets.map((x, k) => ({ x, k })).filter(({ x, k }) => k !== at.set && !x.done && (!x.warmup || !!done?.warmup)) : [];
   const nxt = rest.find((r) => r.k > (at?.set ?? 0)) ?? rest[0];
   const kgless = !!ex && (ex.loadType === 'bodyweight' || ex.loadType === 'band') && !ex.assisted;
   // yordamchi trenajyor (kg — yordam: ko'p = yengil) va vaqtli mashq (takror — soniya) uchun vazn formulasi teskari/ma'nosiz
   const fixedKg = kgless || !!ex?.assisted || !!ex?.timed;
   // javob berilgunga qadar qolgan setlar vazni (javob almashtirilsa — shu asosdan qayta hisoblanadi)
   const [orig] = useState(() => new Map(rest.map(({ x, k }) => [k, x.kg])));
-  const [base] = useState(() => (nxt ? nxt.x.kg || done?.kg || sug?.kg || 0 : 0));
+  // keyingi set vazni: yozilgani, hozirgi ishchi setniki yoki tavsiya (isinish setining vazni — ish vazni emas)
+  const kgOf = (x: SetLog) => x.kg || (x.warmup === done?.warmup || !done?.warmup ? done?.kg : 0) || sug?.kg || 0;
+  const [base] = useState(() => (nxt ? kgOf(nxt.x) : 0));
   const ask = !!done?.done && !done.warmup && !!ex;
   const choice: Effort | null = ask && done.rir !== undefined ? effortOf(done.rir, target) : null;
   const nextReps = nxt ? nxt.x.reps || sug?.reps || pe?.repMin || 0 : 0;
-  const nextKg = nxt ? nxt.x.kg || done?.kg || sug?.kg || 0 : 0;
+  const nextKg = nxt ? kgOf(nxt.x) : 0;
   const pick = (e: Effort) => {
     if (!at || !done || !ex) return;
     const rir = effortRir(e, target);
@@ -2381,7 +2644,7 @@ function RestDock({ remaining, total, at, sugs }: { remaining: number; total: nu
   const updDir = choice && !fixedKg && nxt && diff !== 0 ? (diff > 0 ? 'up' : 'down') : null;
   // mashq tugadi — keyingisi: keyingi bajarilmagan mashq (ro'yxat o'zi shunga o'tadi)
   const exs = active.log.exercises;
-  const openEx = (i: number) => exs[i].sets.some((x) => !x.done);
+  const openEx = (i: number) => exOpen(exs[i].sets);
   const nextI = at && !nxt ? ([...exs.keys()].find((i) => i > at.ex && openEx(i)) ?? [...exs.keys()].find((i) => i !== at.ex && openEx(i))) : undefined;
   const nextEx = nextI !== undefined ? EXERCISE_MAP[exs[nextI].exerciseId] : undefined;
   const no = (j: number) => (exLog ? j + 1 - exLog.sets.slice(0, j).filter((x) => x.warmup).length : j + 1);

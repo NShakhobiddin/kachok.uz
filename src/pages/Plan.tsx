@@ -16,6 +16,7 @@ import { weekStreak } from '../engine/stats';
 import { coachTip, planTotals } from '../engine/today';
 import { DAYS, DAYS_SHORT, MONTHS, addDays, fmtDuration, isoDate, startOfWeek, weekdayIdx } from '../lib/date';
 import { useDayPlan, useToday } from '../lib/useToday';
+import { setTotals } from '../lib/woSets';
 import { useStore } from '../store/useStore';
 import type { WorkoutDay } from '../types';
 
@@ -105,8 +106,7 @@ function TodayTab({ onWeek }: { onWeek: () => void }) {
   const tip = useMemo(() => (day && !done && !t.deload ? coachTip(plan, logs, { tired, barKg }) : null), [day, done, t.deload, plan, logs, tired, barKg]);
 
   if (active) {
-    const d = active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0);
-    const n = active.log.exercises.reduce((a, e) => a + e.sets.length, 0);
+    const { done: d, total: n } = setTotals(active.log.exercises);
     return (
       <div className="stack gap-12">
         <p className="pl-line">

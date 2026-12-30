@@ -70,7 +70,7 @@ export default function Quick() {
     const items = pick.items.map(({ ex }) => ({ ...manualPlanned(ex, profile), sets }));
     fx('start');
     leaveWith(
-      () => startWorkout(null, items, light ? READY[0].v : t.readinessToday, undefined, light ? 'Yengil boshlash' : `Tez mashg‘ulot · ${FOCUS_NAME[focus].toLowerCase()}`),
+      () => startWorkout(null, items, light ? READY[0].v : t.readinessToday, undefined, light ? 'Yengil boshlash' : `Tez mashg‘ulot · ${FOCUS_NAME[focus].toLowerCase()}`, undefined, equipment.includes('cardio')),
       () => nav('/workout', { replace: true }),
     );
   };
@@ -85,7 +85,7 @@ export default function Quick() {
     setFreeOpen(false);
     fx('start');
     leaveWith(
-      () => startWorkout(null, ids.flatMap((id) => (EXERCISE_MAP[id] ? [manualPlanned(EXERCISE_MAP[id], profile)] : [])), t.readinessToday),
+      () => startWorkout(null, ids.flatMap((id) => (EXERCISE_MAP[id] ? [manualPlanned(EXERCISE_MAP[id], profile)] : [])), t.readinessToday, undefined, undefined, undefined, equipment.includes('cardio')),
       () => nav('/workout', { replace: true }),
     );
   };

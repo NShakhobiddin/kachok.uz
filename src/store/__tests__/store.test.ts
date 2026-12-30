@@ -118,6 +118,24 @@ describe('faol mashg‘ulot', () => {
   });
 });
 
+describe('set o‘chirish va qaytarish', () => {
+  it('o‘chirilgan setlar o‘z joyiga qiymati bilan qaytadi; tanlangan joy (kardio) saqlanadi', () => {
+    const day = S().program!.days[0];
+    S().startWorkout(day, day.exercises, undefined, undefined, undefined, undefined, false);
+    expect(S().active!.cardio).toBe(false);
+    S().addWarmups(0, 2);
+    S().updateSet(0, 0, { kg: 20, reps: 10 });
+    S().updateSet(0, 3, { kg: 60, reps: 8, done: true });
+    const before = S().active!.log.exercises[0].sets;
+    const js = [0, 1, 3];
+    const items = js.map((j) => ({ j, set: before[j] }));
+    S().removeSets(0, js);
+    expect(S().active!.log.exercises[0].sets).toEqual(before.filter((_, j) => !js.includes(j)));
+    S().putSets(0, items);
+    expect(S().active!.log.exercises[0].sets).toEqual(before);
+  });
+});
+
 describe('mashg‘ulotdan dasturga saqlash', () => {
   it('o‘zgarish bo‘lmasa taklif qilinmaydi; mashg‘ulot paytida dasturda o‘chirilgan mashq qaytib kelmaydi', () => {
     const day = S().program!.days[0];

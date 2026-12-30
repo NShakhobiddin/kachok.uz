@@ -65,6 +65,19 @@ export function inPlace(r: Routine, at: Place): boolean {
   if (r.kind === 'cardio') return at === 'gym' || !r.needs.includes('cardio');
   return true;
 }
+/** «Uyda» ro'yxati: avval faqat jihozsiz to'plamlar (free); jihoz kerak bo'lgani (gantel, girya, lenta, turnik…) — alohida «Jihozim bor» qatorida (gear) */
+export function splitGear(list: Routine[], at?: Place): { free: Routine[]; gear: Routine[] } {
+  if (at !== 'home') return { free: list, gear: [] };
+  const no = (r: Routine) => GEAR_ORDER.indexOf(r.needs[0]);
+  return { free: list.filter((r) => r.needs.length === 0), gear: list.filter((r) => r.needs.length > 0).sort((a, b) => no(a) - no(b)) };
+}
+/** uy jihozlari qisqa nomi (qatorda va «Jihozim bor» ostida), shu tartibda chiqadi */
+export const GEAR_NAME: Partial<Record<EquipmentId, string>> = { dumbbells: 'Gantel', kettlebell: 'Girya', bands: 'Rezina lenta', miniBand: 'Mini-lenta', pullupBar: 'Turnik', dipBars: 'Brusya', jumpRope: 'Arg‘amchi' };
+const GEAR_ORDER = Object.keys(GEAR_NAME) as EquipmentId[];
+/** «Turnik va brusya» — to'plamga kerak jihozlar */
+export const gearText = (r: Routine) => r.needs.map((n, i) => (i ? GEAR_NAME[n]?.toLowerCase() : GEAR_NAME[n]) ?? n).join(' va ');
+/** «gantel, girya, lenta, turnik» — ro'yxatdagi hamma jihoz, takrorsiz */
+export const gearList = (list: Routine[]) => GEAR_ORDER.filter((n) => list.some((r) => r.needs.includes(n))).map((n) => (n === 'bands' ? 'lenta' : GEAR_NAME[n]!.toLowerCase())).join(', ');
 /** faqat bitta joyga mos to'plam — o'sha joy (qator belgisi uchun); ikkalasiga ham mos (tezkor, cho'zilish, sog'liq) — null */
 export function placeOf(r: Routine): Place | null {
   const gym = inPlace(r, 'gym');
@@ -244,7 +257,7 @@ export const STRENGTH_STEPS: Record<StrengthFocus, Record<Place, GoalPlan & { wh
   },
   upper: {
     gym: { first: ['w-upper'], next: ['gym-upper', 'gym-push', 'gym-pull'], why: 'Blokda tortish, gantel jimi va yelka mashqlari: ko‘krak, orqa va yelka birga. Yengil vazndan boshlang.' },
-    home: { first: ['home-pullup-zero'], next: ['home-upper', 'home-turnik'], why: 'Turnikka sakrab chiqing yoki stulga turing va 3–5 soniyada sekin tushing. Bu birinchi tortilishgacha olib boradi.' },
+    home: { first: ['home-upper'], next: ['home-pullup-zero', 'home-turnik'], why: 'Jihozsiz: otjimaniya uch xil burchakda, «supermen» — orqa uchun. Qiyin bo‘lsa, otjimaniyani tizzada yoki qo‘lni stulga qo‘yib bajaring.' },
   },
   lower: {
     gym: { first: ['gym-lower-machines'], next: ['gym-legs', 'w-glutes'], why: 'Trenajyorlarda: harakat yo‘li tayin, texnikani o‘rganish oson. Shtanga bilan o‘tirishga keyin o‘tasiz.' },
@@ -480,10 +493,12 @@ export function recommendRoutines(p: Profile, list: Routine[] = ROUTINES): Routi
  * jins bo'yicha. Birinchisi — asosiy taklif, qolganlari — «Boshqasi» tugmasi uchun.
  */
 export function heroRoutines(p: Profile, at: Place, list: Routine[] = ROUTINES, max = 5): Routine[] {
-  // uyda tanlansa — zal jihozlari hisobga olinmaydi (tavsiya uy to'plamlaridan)
-  const prof = at === 'home' && hasGym(p) ? { ...p, equipment: p.equipment.filter((e) => HOME_LIKE.includes(e)) } : p;
+  // uyda tanlansa — zal profilidagi jihozlar hisobga olinmaydi (uyda nima borligi noma'lum): faqat jihozsiz to'plamlar.
+  // Uy profilida esa jihozini o'zi aytgan — shu jihozlar bilan bajariladigani ham chiqadi
+  const prof = at === 'home' && hasGym(p) ? { ...p, equipment: [] } : p;
+  const geared = (r: Routine) => at !== 'home' || r.needs.every((n) => prof.equipment.includes(n));
   // to'liq mashg'ulot: zalda — zal, uyda — uy to'plami (tezkor emas); erkak profilida ayollar to'plami taklif qilinmaydi
-  const fits = (r: Routine) => r.kind === at && offerable(r, p) && !(r.women && p.sex === 'male') && !notForHealth(r, p) && rowsFor(r, prof).some((x) => !skipped(x));
+  const fits = (r: Routine) => r.kind === at && geared(r) && offerable(r, p) && !(r.women && p.sex === 'male') && !notForHealth(r, p) && rowsFor(r, prof).some((x) => !skipped(x));
   const own = recommendRoutines(prof, list).filter(fits);
   // sog'liq holatiga mos to'plam: so'rovnomada «ha» bo'lsa — birinchi, faqat og'riq bo'lsa — asosiy tavsiyadan keyin
   const care = careRoutines(p, list).slice(0, 2);

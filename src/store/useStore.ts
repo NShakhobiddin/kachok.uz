@@ -44,6 +44,8 @@ export interface ActiveWorkout {
   programId?: string;
   /** tayyor to'plamdan boshlangan bo'lsa — uning id si (sog'liq to'plamida isinish va cho'zilish shunga qarab) */
   routineId?: string;
+  /** «Tez mashg'ulot»da tanlangan joyda kardio trenajyor bormi (uyda — yo'q): isinish shunga qarab. Aytilmagan bo'lsa — to'plam yoki profil bo'yicha */
+  cardio?: boolean;
   /** mashg'ulot paytidagi almashtirishlar va qo'shimchalar */
   swaps?: { from: string; to: string }[];
   added?: string[];
@@ -223,13 +225,15 @@ interface State {
   removeDay: (dayId: string) => void;
 
   /** title — dasturdan tashqari mashg'ulot nomi (masalan, uydagi tayyor mashg'ulot) */
-  startWorkout: (day: WorkoutDay | null, plan: PlannedExercise[], readiness?: number, initial?: ExerciseLog[], title?: string, routineId?: string) => void;
+  startWorkout: (day: WorkoutDay | null, plan: PlannedExercise[], readiness?: number, initial?: ExerciseLog[], title?: string, routineId?: string, cardio?: boolean) => void;
   setActiveIndex: (i: number) => void;
   updateSet: (exIdx: number, setIdx: number, patch: Partial<SetLog>) => void;
   addSet: (exIdx: number, set?: Partial<SetLog>) => void;
   /** mashq boshiga n ta isinish seti (vazn va takror — tavsiyadan, ekranda kulrang) */
   addWarmups: (exIdx: number, n: number) => void;
-  removeSet: (exIdx: number, setIdx: number) => void;
+  /** setlarni o'chirish (o'rinlari bo'yicha) va qaytarib qo'yish («Qaytarish») */
+  removeSets: (exIdx: number, js: number[]) => void;
+  putSets: (exIdx: number, items: { j: number; set: SetLog }[]) => void;
   /** mashqni joriy mashg'ulotdan olib tashlash (dastur o'zgarmaydi) */
   removeActiveExercise: (exIdx: number) => void;
   /** vazn/takror yozilgan, lekin ✓ bosilmagan setlarni bajarilgan deb belgilash; nechtasi belgilandi */
@@ -545,7 +549,7 @@ export const useStore = create<State>()(
         syncSchedule(days, program);
       },
 
-      startWorkout: (day, plan0, readiness, initialEx0, title, routineId) => {
+      startWorkout: (day, plan0, readiness, initialEx0, title, routineId, cardio) => {
         // katalogda yo'q mashqlar (yangilanishda olib tashlangan) mashg'ulotga kirmaydi — sahifa yiqilmasin
         const plan = plan0.filter((pe) => !!exById(pe.exerciseId));
         const initialEx = initialEx0?.filter((e) => !!exById(e.exerciseId));
@@ -562,6 +566,7 @@ export const useStore = create<State>()(
             startIds: rotated(get().program, day) ? undefined : plan.map((p) => p.exerciseId),
             programId: day ? get().program?.id : undefined,
             routineId,
+            cardio,
           },
         });
         emit('workout_started', { in_program: !!day, exercises: exercises.length });
@@ -593,10 +598,21 @@ export const useStore = create<State>()(
         const exercises = a.log.exercises.map((e, i) => (i !== exIdx ? e : { ...e, sets: [...Array.from({ length: n }, () => ({ kg: 0, reps: 0, done: false, warmup: true })), ...e.sets] }));
         set({ active: { ...a, log: { ...a.log, exercises } } });
       },
-      removeSet: (exIdx, setIdx) => {
+      removeSets: (exIdx, js) => {
         const a = get().active;
         if (!a) return;
-        const exercises = a.log.exercises.map((e, i) => (i !== exIdx ? e : { ...e, sets: e.sets.filter((_, j) => j !== setIdx) }));
+        const exercises = a.log.exercises.map((e, i) => (i !== exIdx ? e : { ...e, sets: e.sets.filter((_, j) => !js.includes(j)) }));
+        set({ active: { ...a, log: { ...a.log, exercises } } });
+      },
+      putSets: (exIdx, items) => {
+        const a = get().active;
+        if (!a) return;
+        const exercises = a.log.exercises.map((e, i) => {
+          if (i !== exIdx) return e;
+          const sets = [...e.sets];
+          for (const x of [...items].sort((p, q) => p.j - q.j)) sets.splice(Math.min(x.j, sets.length), 0, x.set);
+          return { ...e, sets };
+        });
         set({ active: { ...a, log: { ...a.log, exercises } } });
       },
       removeActiveExercise: (exIdx) => {

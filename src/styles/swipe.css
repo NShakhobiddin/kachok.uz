@@ -30,27 +30,110 @@
   background: var(--accent-ink);
   color: var(--accent);
 }
+/* chapga surish: qator mazmuni --sx ga suriladi, ortidan qizil «O‘chirish» ochiladi */
+.swipe-del {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  z-index: 3;
+  width: 100%;
+  display: none;
+  align-items: center;
+  gap: var(--s-2);
+  padding-left: var(--s-5);
+  background: var(--red);
+  color: #1b0503;
+  font-size: var(--fs-base);
+  font-weight: 700;
+  pointer-events: none;
+}
+[data-swipe-left] > .swipe-del {
+  display: flex;
+}
+/* !important: ichidagi ✓ tugmasining o'z transform va transition'i bor — barmoqdan orqada qolmasin */
+[data-swipe-left] > :not(.swipe-fill) {
+  transform: translateX(var(--sx, 0)) !important;
+  transition: none !important;
+}
+[data-swipe-left='back'] > :not(.swipe-fill) {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+[data-swipe-left='go'] > :not(.swipe-fill) {
+  transition: transform 0.14s ease-out !important;
+}
 .swipe-hint {
   margin: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
+  justify-content: space-between;
+  padding: 0 var(--s-1);
   font-size: var(--fs-base);
   font-weight: 600;
   color: var(--text-2);
 }
-.swipe-hint svg {
+.swipe-hint span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.swipe-hint span:first-child svg {
+  color: var(--red);
+  animation: swipe-nudge 1.4s ease-in-out infinite reverse;
+  --nudge: -6px;
+}
+.swipe-hint span:last-child svg {
   color: var(--accent);
   animation: swipe-nudge 1.4s ease-in-out infinite;
+  --nudge: 6px;
 }
 @keyframes swipe-nudge {
   50% {
-    transform: translateX(10px);
+    transform: translateX(var(--nudge));
   }
 }
+
+/* o'chirilgan set: pastdagi «Qaytarish» (dam paneli bo'lsa — uning ustida) */
+.wo-snack {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: calc(100% - 2 * var(--pad));
+  max-width: 528px;
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 6px 6px 6px 22px;
+  border-radius: 30px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.8);
+}
+.wo-snack button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
 @media (prefers-reduced-motion: reduce) {
-  .swipe-hint svg {
+  .swipe-hint span svg {
     animation: none;
+  }
+  [data-swipe-left] > :not(.swipe-fill) {
+    transition: none !important;
   }
 }

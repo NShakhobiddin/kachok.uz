@@ -26,6 +26,7 @@ import { EASY_READINESS, fmtKg } from '../engine/progression';
 import { allowed } from '../engine/rules';
 import { muscleRecovery, weekStreak } from '../engine/stats';
 import { stretchFor } from '../lib/sets';
+import { exFinished, setTotals, shownSets } from '../lib/woSets';
 import { addDays, DAYS, DAYS_SHORT, daysBetween, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
 import { bodyRegions, dayTitle, isNamedDay } from '../lib/plainTitle';
@@ -129,8 +130,7 @@ export default function Home() {
     const id = setInterval(() => tick((n) => n + 1), 30_000);
     return () => clearInterval(id);
   }, [isLive]);
-  const activeDone = active ? active.log.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0) : 0;
-  const activeTotal = active ? active.log.exercises.reduce((a, e) => a + e.sets.length, 0) : 0;
+  const { done: activeDone, total: activeTotal } = setTotals(active?.log.exercises ?? []);
   const finished = logs.filter((l) => l.finishedAt);
   const lastLog = finished.reduce<(typeof finished)[number] | undefined>((a, l) => (!a || l.startedAt > a.startedAt ? l : a), undefined);
   const daysSince = lastLog ? daysBetween(new Date(lastLog.startedAt), now) : null;
@@ -291,8 +291,8 @@ export default function Home() {
       ? active!.log.exercises.flatMap((e, i) => {
           const ex = EXERCISE_MAP[e.exerciseId];
           if (!ex) return [];
-          const n = e.sets.filter((x) => x.done).length;
-          return [{ key: e.exerciseId + i, ex, sub: `${n} / ${e.sets.length} set`, done: n > 0 && n === e.sets.length, to: '/workout' }];
+          const own = shownSets(e.sets);
+          return [{ key: e.exerciseId + i, ex, sub: `${own.filter((x) => x.done).length} / ${own.length} set`, done: exFinished(e.sets), to: '/workout' }];
         })
       : mode === 'done' && dayLog
         ? dayLog.exercises.flatMap((e, i) => {

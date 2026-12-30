@@ -1,0 +1,210 @@
+/* Mashg'ulot qadamlari: 1 — kardio trenajyorda isinish, 2 — asosiy mashqlar (CardioStep.tsx) */
+.wo4-sec.wo5 {
+  gap: 0;
+}
+.wo5-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 var(--s-1);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+.wo5-step button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.wo5-step i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+.wo5-step span {
+  flex: 1;
+  min-width: 0;
+}
+.wo5-step em {
+  flex: none;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.wo5-step.off {
+  color: var(--text-2);
+}
+.wo5-step.off i {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.wo5-step.ok i {
+  background: var(--accent-deep);
+  color: var(--accent);
+}
+/* yig'ilgan 1-qadamdan keyin 2-qadam yaqin turadi */
+.wo5-done + .wo4-sec {
+  margin-top: 0;
+}
+
+.wo5-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  margin-top: var(--s-1);
+  padding: var(--s-4) var(--s-4) var(--s-2);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--accent-line);
+}
+.wo5-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.wo5-top b {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--fs-4xl);
+  font-weight: 800;
+  line-height: 1;
+}
+.wo5-top p {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.wo5-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.wo5-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transition: transform 0.3s linear;
+}
+.wo5-m3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.wo5-m3 button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: var(--s-2) var(--s-1) 11px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.wo5-m3 button.on {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+.wo5-lk {
+  display: flex;
+  margin-top: calc(-1 * var(--s-3));
+}
+.wo5-lk button {
+  flex: 1;
+  min-height: 44px;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* mashq kartasidagi isinish: bitta alohida qator (✕ — olib tashlash, ✓ — bajarildi), yozuvi bosilsa — har bir isinish seti */
+.wo5-warm {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 60px;
+  padding: 0 var(--s-3);
+  border-top: 1px solid var(--line);
+  background: rgba(255, 181, 71, 0.07);
+}
+.wo5-warm.done {
+  background: var(--accent-soft);
+}
+.wo5-warm-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 60px;
+  padding: var(--s-1) 0;
+  color: inherit;
+  text-align: left;
+}
+.wo5-warm-tx > svg {
+  flex: none;
+  color: var(--yellow);
+}
+.wo5-warm-tx > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.wo5-warm-tx b {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.wo5-warm-tx b svg {
+  color: var(--text-3);
+}
+.wo5-warm-tx .num {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.wo5-warm-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wo5-bar i {
+    transition: none;
+  }
+}

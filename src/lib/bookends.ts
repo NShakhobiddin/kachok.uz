@@ -25,7 +25,7 @@ const treadmill = EXERCISE_MAP['incline-treadmill-walk'];
 export const CARDIO_WARM: Exercise | undefined = treadmill && { ...treadmill, name: 'Kardio trenajyorda', hold: 300, perSide: false };
 export const CARDIO_WARM_IMGS = ['stair-climber', 'elliptical-trainer', 'incline-treadmill-walk'];
 /** trenajyor yo'q (uyda): joyida yulduzcha sakrash va tizzani baland ko'tarib yugurish — har biri 1 daqiqa */
-const HOME_WARM: Exercise[] = (['jumping-jacks', 'high-knees'] as const).flatMap((id) => (EXERCISE_MAP[id] ? [{ ...EXERCISE_MAP[id], hold: 60, perSide: false }] : []));
+export const HOME_WARM: Exercise[] = (['jumping-jacks', 'high-knees'] as const).flatMap((id) => (EXERCISE_MAP[id] ? [{ ...EXERCISE_MAP[id], hold: 60, perSide: false }] : []));
 
 /** sakrash mumkin bo'lmaganda (tizza og'rig'i, yurak yoki suyak-bo'g'im muammosi) va sog'liq to'plamlarida — sekin yurish.
  *  Qadamlar o'ziniki: «walking» mashqining matnida tez sur'at aytilgan, isinishda esa sekin */
@@ -100,10 +100,27 @@ function careBookends(cool: string[], equipment: readonly EquipmentId[], p?: Pic
 }
 
 /**
- * Mashg'ulot ichidagi isinish va cho'zilish: faqat kuch mashqlari bor kunda (cho'zilish yoki uzoq kardio to'plamida — yo'q);
- * mashg'ulotda allaqachon bor mashqlar takrorlanmaydi. routineId — tayyor to'plamdan boshlangan bo'lsa (sog'liq to'plamining o'z qoidasi)
+ * Isinish trenajyorda bo'ladimi: uy to'plami va tezkor (jihozsiz) to'plamda — yo'q, zal profilida ham; «Tez mashg'ulot»da — tanlangan
+ * joyga qarab (cardio); qolgan hollarda — profildagi jihozga qarab.
  */
-export function workoutBookends(exIds: string[], equipment: readonly EquipmentId[] = [], p?: Pick<Profile, 'injuries' | 'healthFlags'> | null, routineId?: string) {
+export function warmGear(equipment: readonly EquipmentId[], routineId?: string, cardio?: boolean): readonly EquipmentId[] {
+  const kind = routineId ? ROUTINE_MAP[routineId]?.kind : undefined;
+  const own = equipment.includes('cardio');
+  const has = cardio ?? (own && kind !== 'home' && kind !== 'express');
+  if (has === own) return equipment;
+  return has ? [...equipment, 'cardio'] : equipment.filter((e) => e !== 'cardio');
+}
+
+/** Alohida qadam bo'lib turadigan isinish (trenajyorda 5 daqiqa): ro'yxatda shundan boshqasi yo'q bo'lsa — o'zi */
+export const cardioWarm = (warm: Exercise[]): Exercise | undefined => (warm.length === 1 && (warm[0] === CARDIO_WARM || warm[0] === EASY_TREADMILL) ? warm[0] : undefined);
+
+/**
+ * Mashg'ulot ichidagi isinish va cho'zilish: faqat kuch mashqlari bor kunda (cho'zilish yoki uzoq kardio to'plamida — yo'q);
+ * mashg'ulotda allaqachon bor mashqlar takrorlanmaydi. routineId — tayyor to'plamdan boshlangan bo'lsa (sog'liq to'plamining o'z qoidasi,
+ * uy to'plamida — trenajyorsiz isinish); cardio — «Tez mashg'ulot»da tanlangan joyda trenajyor bormi
+ */
+export function workoutBookends(exIds: string[], gear: readonly EquipmentId[] = [], p?: Pick<Profile, 'injuries' | 'healthFlags'> | null, routineId?: string, cardio?: boolean) {
+  const equipment = warmGear(gear, routineId, cardio);
   const strength = exIds.some((id) => {
     const ex = EXERCISE_MAP[id];
     return !!ex && ex.kind !== 'stretch' && !inMinutes(ex);
