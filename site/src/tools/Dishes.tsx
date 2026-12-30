@@ -1,5 +1,6 @@
 // Milliy taomlar: porsiyadagi kaloriya va oqsil, kunlik me’yorning qancha qismi; mahsulotlarning glikemik indeksi.
 import { CaretDown, MagnifyingGlass, PersonSimpleRun } from '@phosphor-icons/react/ssr';
+import { FoodIcon } from '../../../src/components/ui/FoodIcon';
 import { useId, useMemo, useState } from 'react';
 import { fmt, useShared, useSiteData } from '../data';
 import type { DishRow, GiRow } from '../model';
@@ -142,7 +143,7 @@ function Dish({ d, daily, open, onToggle }: { d: DishRow; daily: number; open: b
     <li className="dish">
       <button type="button" className="dish-btn" onClick={onToggle} aria-expanded={open} aria-controls={moreId}>
         <span className="dish-ico" aria-hidden="true">
-          {d.icon}
+          <FoodIcon name={d.icon} size={24} />
         </span>
         <span className="dish-mid">
           <span className="title-3">{d.name}</span>

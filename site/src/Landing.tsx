@@ -1,4 +1,4 @@
-// Bosh sahifa: taklif → shior → muammolar → imkoniyatlar → qanday boshlash → kalkulyatorlar → manbalar → savollar → chaqiriq.
+// Bosh sahifa: umumiy ma’lumot (taklif → shior → muammolar → imkoniyatlar → qanday boshlash) → sinab ko‘rish (sizga mos dastur → rasm lentasi → 3D anatomiya → kalkulyatorlar) → bilim (faktlar → «Mif yoki haqiqat?» → manbalar) → savollar → chaqiriq.
 import {
   ArrowUpRight,
   BookOpen,
@@ -10,36 +10,57 @@ import {
   House,
   Lightning,
   PersonSimpleRun,
+  Cube,
+  ListChecks,
   Question,
+  Ruler,
+  Target,
   Timer,
 } from "@phosphor-icons/react/ssr";
-import { useEffect, useRef } from "react";
-import { Footer, Nav } from "./Chrome";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Footer, MobileCta, Nav } from "./Chrome";
 import { useSiteData } from "./data";
 import { faqs } from "./faq";
-import { APP_URL, BOT_NAME, PRIVACY_URL } from "./links";
+import { APP_URL, asset, BOT_NAME, PRIVACY_URL } from "./links";
+import { AllSources } from "./sections/AllSources";
+import { Anatomy } from "./sections/Anatomy";
+import { Facts } from "./sections/Facts";
+import { Gallery } from "./sections/Gallery";
+import { Myths } from "./sections/Myths";
+import { Plan } from "./sections/Plan";
 import { Calories } from "./tools/Calories";
 import { Dishes } from "./tools/Dishes";
+import { Goal } from "./tools/Goal";
 import { Muscles } from "./tools/Muscles";
 import { Strength } from "./tools/Strength";
-import { BotButton, CheckItem, Phone } from "./ui";
+import { Waist } from "./tools/Waist";
+import { BotButton, CheckItem, Phone, SwipeDots } from "./ui";
 
 export function Landing() {
   return (
     <>
       <Nav />
       <main id="main">
+        {/* 1. umumiy ma’lumot: nima bu va qanday boshlanadi */}
         <Hero />
         <Tagline />
         <Pains />
         <Features />
         <Steps />
+        {/* 2. sinab ko‘rish: dastur, rasmlar, 3D, kalkulyatorlar */}
+        <Plan />
+        <Gallery />
+        <Anatomy />
         <Tools />
+        {/* 3. bilim: faktlar, miflar, manbalar */}
+        <Facts />
+        <Myths />
         <Science />
         <FaqSection />
         <FinalCta />
       </main>
       <Footer />
+      <MobileCta />
     </>
   );
 }
@@ -67,11 +88,29 @@ function Hero() {
           </p>
           <div className="hero-cta">
             <BotButton from="site_hero" />
-            <span className="caption-2 faint">
-              Bepul · karta va parol kerak emas · 4 ta savoldan keyin dastur
-              tayyor
-            </span>
+            <Assure />
           </div>
+          <nav className="quick" aria-label="Hoziroq sinab ko‘ring">
+            <span className="caption-3 muted">Hoziroq sinab ko‘ring:</span>
+            <div className="quick-row">
+              <a className="chip button-sm" href="#dastur">
+                <ListChecks size={16} aria-hidden="true" />
+                Menga mos dastur
+              </a>
+              <a className="chip button-sm" href="#anatomiya">
+                <Cube size={16} aria-hidden="true" />
+                3D anatomiya
+              </a>
+              <a className="chip button-sm" href="#vositalar">
+                <Calculator size={16} aria-hidden="true" />
+                Kalkulyatorlar
+              </a>
+              <a className="chip button-sm" href="#mif">
+                <Question size={16} aria-hidden="true" />
+                Mif yoki haqiqat
+              </a>
+            </div>
+          </nav>
           <ul className="proof body-6" aria-label="Ilovada">
             <li>
               <b className="body-4">{stats.illustrated}</b> ta mashq rasmi
@@ -418,13 +457,71 @@ function Steps() {
   );
 }
 
+/** kalkulyatorlar: bir vaqtda bittasi ko‘rinadi (telefonda sahifa 6 ta vosita bilan juda uzun bo‘lib ketardi) */
+const TOOLS = [
+  { id: "kaloriya", t: "Kaloriya", icon: <Calculator size={16} />, el: <Calories /> },
+  { id: "taomlar", t: "Milliy taomlar", icon: <ForkKnife size={16} />, el: <Dishes /> },
+  { id: "mushaklar", t: "Mushaklar", icon: <Lightning size={16} />, el: <Muscles /> },
+  { id: "kuch", t: "Kuch darajasi", icon: <ChartLineUp size={16} />, el: <Strength /> },
+  { id: "bel", t: "Bel/bo‘y", icon: <Ruler size={16} />, el: <Waist /> },
+  { id: "maqsad", t: "Maqsad muddati", icon: <Target size={16} />, el: <Goal /> },
+];
+const TOOL_IDS = TOOLS.map((x) => x.id);
+
 function Tools() {
-  const links = [
-    { id: "kaloriya", t: "Kaloriya va oqsil", icon: <Calculator size={16} /> },
-    { id: "taomlar", t: "Milliy taomlar", icon: <ForkKnife size={16} /> },
-    { id: "mushaklar", t: "Mushaklar xaritasi", icon: <Lightning size={16} /> },
-    { id: "kuch", t: "Kuch darajasi", icon: <ChartLineUp size={16} /> },
-  ];
+  const [active, setActive] = useState(TOOL_IDS[0]);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  const open = useCallback((id: string, scroll: boolean) => {
+    setActive(id);
+    // tab qatori o‘ziga yopishgan bo‘lsa (vosita o‘rtasida turibmiz) — yangi vositaning boshiga qaytamiz
+    if (scroll && boxRef.current && boxRef.current.getBoundingClientRect().top < 0)
+      boxRef.current.scrollIntoView({ block: "start" });
+  }, []);
+
+  // #taomlar kabi havolalar (sahifa ichida yoki boshqa sahifadan) — kerakli vositani ochadi
+  useEffect(() => {
+    const fromHash = () => {
+      const id = location.hash.slice(1);
+      if (!TOOL_IDS.includes(id)) return;
+      setActive(id);
+      requestAnimationFrame(() => boxRef.current?.scrollIntoView({ block: "start" }));
+    };
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href^="#"]');
+      const id = a?.getAttribute("href")?.slice(1);
+      if (!id || !TOOL_IDS.includes(id)) return;
+      e.preventDefault();
+      history.replaceState(null, "", `#${id}`);
+      setActive(id);
+      requestAnimationFrame(() => boxRef.current?.scrollIntoView({ block: "start" }));
+    };
+    fromHash();
+    document.addEventListener("click", onClick);
+    window.addEventListener("hashchange", fromHash);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("hashchange", fromHash);
+    };
+  }, []);
+
+  // tanlangan tab qatorda ko‘rinib tursin (telefonda qator yonga suriladi)
+  useEffect(() => {
+    const bar = barRef.current;
+    const tab = bar?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (bar && tab) bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
+  }, [active]);
+
+  const onKey = (e: KeyboardEvent) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = TOOL_IDS[(TOOL_IDS.indexOf(active) + d + TOOL_IDS.length) % TOOL_IDS.length];
+    open(next, false);
+    requestAnimationFrame(() => document.getElementById(`tab-${next}`)?.focus());
+  };
+
   return (
     <section id="vositalar" className="section" aria-labelledby="tools-t">
       <div className="container">
@@ -437,20 +534,36 @@ function Tools() {
             Ro‘yxatdan o‘tmasdan. Natijalar ilovadagi formulalar bilan
             hisoblanadi, kiritgan raqamlaringiz hech qayerga yuborilmaydi.
           </p>
-          <nav className="tool-nav" aria-label="Kalkulyatorlar">
-            {links.map((l) => (
-              <a key={l.id} className="chip button-sm" href={`#${l.id}`}>
-                {l.icon}
-                {l.t}
-              </a>
-            ))}
-          </nav>
         </div>
-        <div className="tools">
-          <Calories />
-          <Dishes />
-          <Muscles />
-          <Strength />
+        <div ref={boxRef} className="tools-box">
+          <div ref={barRef} className="tool-tabs" role="tablist" aria-label="Kalkulyatorlar" onKeyDown={onKey}>
+            {TOOLS.map((x) => (
+              <button
+                key={x.id}
+                id={`tab-${x.id}`}
+                type="button"
+                role="tab"
+                aria-selected={x.id === active}
+                aria-controls={`panel-${x.id}`}
+                tabIndex={x.id === active ? 0 : -1}
+                className="chip button-sm"
+                onClick={() => {
+                  history.replaceState(null, "", `#${x.id}`);
+                  open(x.id, true);
+                }}
+              >
+                {x.icon}
+                {x.t}
+              </button>
+            ))}
+          </div>
+          <div className="tools">
+            {TOOLS.map((x) => (
+              <div key={x.id} id={`panel-${x.id}`} role="tabpanel" aria-labelledby={`tab-${x.id}`} hidden={x.id !== active}>
+                {x.el}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -459,6 +572,7 @@ function Tools() {
 
 function Science() {
   const { stats, sources } = useSiteData();
+  const listRef = useRef<HTMLUListElement>(null);
   return (
     <section id="manbalar" className="section" aria-labelledby="sci-t">
       <div className="container">
@@ -472,7 +586,7 @@ function Science() {
             {stats.sources} ta manba ko‘rsatilgan. Asosiylari:
           </p>
         </div>
-        <ul className="sources">
+        <ul ref={listRef} className="sources swipe">
           {sources.map((s, i) => (
             <li
               key={s.short}
@@ -495,6 +609,8 @@ function Science() {
             </li>
           ))}
         </ul>
+        <SwipeDots target={listRef} count={sources.length} />
+        <AllSources />
       </div>
     </section>
   );
@@ -546,6 +662,20 @@ function FaqSection() {
   );
 }
 
+/** asosiy tugma ostidagi kafolatlar: faqat rost bo‘lgan gaplar */
+function Assure() {
+  return (
+    <ul className="assure caption-1" aria-label="Shartlar">
+      {["Bepul", "Yuklab olish shart emas", "Karta va parol kerak emas"].map((t) => (
+        <li key={t}>
+          <Check size={14} weight="bold" aria-hidden="true" />
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function FinalCta() {
   const { stats } = useSiteData();
   return (
@@ -559,9 +689,18 @@ function FinalCta() {
             {stats.illustrated} ta mashq rasmi, {stats.dishes} ta milliy taom va
             sizga moslangan dastur. Bepul, o‘zbek tilida, Telegram ichida.
           </p>
-          <div className="hero-cta" style={{ alignItems: "center" }}>
-            <BotButton from="site_final" />
-            <span className="caption-2 faint">Karta va parol kerak emas</span>
+          <div className="final-cta">
+            <div className="hero-cta" style={{ alignItems: "center" }}>
+              <BotButton from="site_final" />
+              <Assure />
+            </div>
+            {/* kompyuterda: telefon kamerasi bilan skanerlab, botni telefonda ochish */}
+            <div className="final-qr">
+              <img src={asset("qr-bot.svg")} width={132} height={132} alt="GYMbos botini ochadigan QR kod" loading="lazy" />
+              <span className="caption-2 muted">
+                Kompyuterdasizmi? Telefon kamerasi bilan skanerlang
+              </span>
+            </div>
           </div>
         </div>
       </div>

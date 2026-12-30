@@ -33,3 +33,5 @@ export const useShared = () => useContext(SharedCtx);
 export const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 /** o‘nli kasr vergul bilan: 2,5 */
 export const fmt1 = (n: number) => (Math.round(n * 10) / 10).toString().replace('.', ',');
+/** haftalik vazn sur’ati: 0,45 kg yaxlitlanib 0,5 bo‘lib qolmasin (ilovada ham 0,45) */
+export const fmt2 = (n: number) => (Math.round(n * 100) / 100).toString().replace('.', ',');

@@ -3,7 +3,7 @@ import { CaretDown, Info } from '@phosphor-icons/react/ssr';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ACTIVITY, nutritionPlan } from '../../../src/engine/nutrition';
 import type { ActivityLevel, Goal, Level, Profile, Sex } from '../../../src/types';
-import { fmt, fmt1, useShared } from '../data';
+import { fmt, fmt1, fmt2, useShared } from '../data';
 import { BotButton, Chips, NumberField, parseNum, Seg } from '../ui';
 
 const GOALS: { v: Goal; t: string }[] = [
@@ -92,12 +92,14 @@ export function Calories() {
               <select id={actId} className="input" value={activity} onChange={(e) => setActivity(e.target.value as ActivityLevel)}>
                 {(Object.keys(ACTIVITY) as ActivityLevel[]).map((k) => (
                   <option key={k} value={k}>
-                    {ACTIVITY[k].name}: {ACTIVITY[k].desc}
+                    {ACTIVITY[k].name}
                   </option>
                 ))}
               </select>
               <CaretDown size={16} className="select-caret" aria-hidden="true" />
             </div>
+            {/* tavsif alohida: telefonda tanlov maydoniga uzun matn sig‘maydi */}
+            <span className="caption-5 faint">{ACTIVITY[activity].desc}</span>
           </div>
           <Chips label="Haftada necha kun kuch mashqi" value={days} options={DAYS} onChange={setDays} />
           <Chips label="Maqsad" value={goal} options={GOALS} onChange={setGoal} />
@@ -140,7 +142,7 @@ export function Calories() {
               </div>
               <div>
                 <span className="caption-4 faint">Kutilgan o‘zgarish</span>
-                <span className="body-1 num">{change === 0 ? 'vazn o‘zgarmaydi' : `${change > 0 ? '+' : '−'}${fmt1(Math.abs(change))} kg / hafta`}</span>
+                <span className="body-1 num">{change === 0 ? 'vazn o‘zgarmaydi' : `${change > 0 ? '+' : '−'}${fmt2(Math.abs(change))} kg / hafta`}</span>
               </div>
             </div>
             {plan.notes.map((n) => (

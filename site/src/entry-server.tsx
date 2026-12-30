@@ -1,14 +1,16 @@
 // Yig‘ishda: sahifalarni HTML qilib chizadi (qidiruv tizimlari va tez ochilish uchun) — scripts/site-prerender.mjs chaqiradi.
 import { renderToString } from 'react-dom/server';
 import { App, type Page } from './App';
-import { buildSiteData } from './buildData';
+import { buildPlans, buildSiteData } from './buildData';
+
+export { buildPlans };
 import { faqs } from './faq';
 import { BOT_NAME } from './links';
 
 export function render(page: Page) {
   const full = buildSiteData();
   // maxfiylik sahifasiga faqat pastki qism uchun kerakli raqamlar
-  const data = page === 'index' ? full : { ...full, dishes: [], groups: [], gi: [], muscles: {}, sources: [] };
+  const data = page === 'index' ? full : { ...full, dishes: [], groups: [], gi: [], muscles: {}, sources: [], facts: [], myths: [], allSources: [], showcase: [], gallery: [], m3names: {} };
   const html = renderToString(<App page={page} data={data} />);
   const url = __SITE_URL__;
   const ld: object[] =
