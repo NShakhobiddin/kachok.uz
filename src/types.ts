@@ -496,13 +496,17 @@ export interface FoodEntry {
   id: string;
   /** YYYY-MM-DD */
   date: string;
-  /** 0 nonushta · 1 tushlik · 2 kechki · 3 tamaddi */
+  /** yeyilgan vaqti, "13:20" (qurilma vaqti). Eski yozuvlarda yo'q — ular mahal nomi bilan ko'rsatiladi */
+  at?: string;
+  /** 0 nonushta · 1 tushlik · 2 kechki · 3 tamaddi (vaqtidan o'zi qo'yiladi) */
   meal: 0 | 1 | 2 | 3;
   foodId?: string;
   name: string;
   g?: number;
   /** "1 kosa", "2 dona" */
   label?: string;
+  /** qo'l o'lchovi: kaft, musht, hovuch, qoshiq — bazada yo'q ovqatlar uchun (bazadagisi hisoblanadi: foodHands.ts) */
+  h?: [number, number, number, number];
   kcal: number;
   p: number;
   f: number;

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { foodImg } from '../data/foodImages';
 import { RECIPE_PREFIX, fmtQty, ingredientLine, type MealSlot, type RecipeInfo } from '../data/recipes';
+import { whenEaten } from '../engine/foodDay';
 import { mealIdeas } from '../engine/mealIdeas';
 import type { NutritionPlan } from '../engine/nutrition';
 import { isoDate } from '../lib/date';
@@ -113,26 +114,26 @@ export function MealIdeasCard({ np, onAll }: { np: NutritionPlan; onAll?: () => 
           Barcha retseptlar <Icon name="right" size={14} />
         </button>
       )}
-      <RecipeSheet recipe={open?.r ?? null} servings={open?.servings} meal={ideas.slot} onClose={() => setOpen(null)} />
+      <RecipeSheet recipe={open?.r ?? null} servings={open?.servings} onClose={() => setOpen(null)} />
     </div>
   );
 }
 
 /** Retsept oynasi */
-export function RecipeSheet({ recipe, servings = 1, meal, onClose }: { recipe: RecipeInfo | null; servings?: number; meal?: MealSlot; onClose: () => void }) {
+export function RecipeSheet({ recipe, servings = 1, meal, onClose }: { recipe: RecipeInfo | null; servings?: number; /** tanlangan mahal; null — hozir */ meal?: MealSlot | null; onClose: () => void }) {
   return (
     <Sheet open={!!recipe} onClose={onClose} label={recipe?.name ?? 'Retsept'}>
       {/* key — boshqa retsept ochilganda holat (porsiya, kishi soni) yangidan */}
-      {recipe && <RecipeBody key={recipe.id + servings} r={recipe} servings={servings} meal={meal ?? recipe.meals[0]} />}
+      {recipe && <RecipeBody key={recipe.id + servings} r={recipe} servings={servings} meal={meal ?? null} />}
     </Sheet>
   );
 }
 
-function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: number; meal: MealSlot }) {
+function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: number; meal: MealSlot | null }) {
   const addFood = useStore((s) => s.addFood);
   const [people, setPeople] = useState(r.people ?? 1);
   const [portion, setPortion] = useState(servings);
-  const [meal, setMeal] = useState<MealSlot>(meal0);
+  const [meal, setMeal] = useState<MealSlot | null>(meal0);
   const [added, setAdded] = useState(false);
   const v = { kcal: Math.round(r.kcal * portion), p: Math.round(r.p * portion), c: Math.round(r.c * portion), f: Math.round(r.f * portion) };
   // tavsiya qilingan porsiya ro'yxatda bo'lmasa (masalan, 1¾) — eng yaqini ko'rsatilmaydi, aniq qiymat qo'shiladi
@@ -216,7 +217,7 @@ function RecipeBody({ r, servings, meal: meal0 }: { r: RecipeInfo; servings: num
         added={added}
         onAdd={() => {
           fx('add');
-          addFood({ id: uid(), date: isoDate(), meal, foodId: RECIPE_PREFIX + r.id, name: r.name, label: `${fmtQty(portion)} porsiya`, kcal: v.kcal, p: r.p * portion, f: r.f * portion, c: r.c * portion });
+          addFood({ id: uid(), date: isoDate(), ...whenEaten(meal), foodId: RECIPE_PREFIX + r.id, name: r.name, label: `${fmtQty(portion)} porsiya`, kcal: v.kcal, p: r.p * portion, f: r.f * portion, c: r.c * portion });
           setAdded(true);
         }}
       />

@@ -1,50 +1,90 @@
-// Ovqat → Bugun («Ixcham»): bitta ekranga sig'adi. Halqa va qisqa xulosa bitta kartada (bosilsa — grammlar),
-// suv bitta qatorda, mahallar ixcham qatorlarda (yeyilgani — kaloriya, bo'shi — «+»), «Ovqat qo'shish» doim barmoq ostida.
+// Ovqat → Kundalik: kun qo'l o'lchovida (4 hisoblagich: kaft, musht, hovuch, qoshiq), pastida suv va yeyilganlar — vaqti bilan,
+// istalgan tartibda. Kaloriya, oqsil, uglevod va yog' grammlari kartani ochganda. «Nima yedim?» doim barmoq ostida.
 import { useEffect, useMemo, useState } from 'react';
 import type { NutritionPlan } from '../engine/nutrition';
-import { fmtKcal, macroWords, nextMealIndex, plateVerdict, type MacroWord } from '../engine/plate';
-import { foodImg } from '../data/foodImages';
-import { RECIPE_PREFIX, type RecipeInfo } from '../data/recipes';
+import { entryHands } from '../data/foodHands';
+import { shortName } from '../data/quickFoods';
+import { fmtQty } from '../data/recipes';
+import { dayGroups, MEAL_TIME, type FoodGroup } from '../engine/foodDay';
+import { addHands, half, HAND_NAMES, handNorm, NO_HANDS } from '../engine/hands';
+import { fmtKcal, plateVerdict } from '../engine/plate';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
-import { FoodImg } from './FoodImg';
 import { MACRO_COLORS } from './charts';
-import { AddFoodSheet, entryMeta, MacroLine, MEALS, MEALS_TO, sumEntries } from './FoodDiary';
-import { MealIdeasCard, RecipeSheet, useMealIdeas } from './Recipes';
+import { EatSheet, HAND_FOODS, HAND_FOODS_VEG } from './EatSheet';
+import { entryMeta, MacroLine, MEALS, sumEntries } from './FoodDiary';
+import { MealIdeasCard, useMealIdeas } from './Recipes';
+import { HandIcon } from './ui/HandIcon';
 import { Icon, type IconName } from './ui/Icon';
 import { afterSheetClosed, Sheet } from './ui/Sheet';
 import { Unfold } from './ui/Unfold';
 import { fx } from '../lib/fx';
 
-type Meal = FoodEntry['meal'];
-// ovqat mahali ikonkasi (emoji emas): nonushta, tushlik, kechki, gazak
+// vaqti yozilmagan (eski) yozuvlarda — mahal belgisi
 const MEAL_ICON: IconName[] = ['sun', 'plate', 'moon', 'food'];
-/** mahal qatorining surati: yeyilgan (yoki taklif qilingan) taom rasmi, bo'lmasa — shu mahalga xos taom (xira) */
-const MEAL_PHOTO = ['rcp-omelet-tomato', 'osh', 'rcp-baked-fish', 'rcp-greek-bowl'];
-function MealPhoto({ meal, foodId }: { meal: Meal; foodId?: string }) {
-  return (
-    <FoodImg
-      wrap="ix-emo food-photo"
-      src={(foodId && foodImg(foodId)) || foodImg(MEAL_PHOTO[meal])}
-      fallback={
-        <span className="ix-emo" aria-hidden="true">
-          <Icon name={MEAL_ICON[meal]} size={20} />
-        </span>
-      }
-    />
-  );
-}
-/** halqa: r=42 (viewBox 100) → aylana uzunligi */
-const RING = 2 * Math.PI * 42;
 
-function Dot({ label, w }: { label: string; w: MacroWord }) {
+const round10 = (n: number) => Math.round(n / 10) * 10;
+
+/** Kun kartasi: 4 hisoblagich; sarlavha qatori bosilsa — kaloriya va grammlar */
+function DayCard({ list, np, isToday }: { list: FoodEntry[]; np: NutritionPlan; isToday: boolean }) {
+  const profile = useStore((s) => s.profile)!;
+  const [open, setOpen] = useState(false);
+  const tot = sumEntries(list);
+  const eaten = Math.round(tot.kcal);
+  const left = np.kcal - eaten;
+  const norm = handNorm(np);
+  const hands = useMemo(() => list.reduce((a, e) => addHands(a, entryHands(e)), NO_HANDS), [list]);
+  const verdict = plateVerdict({ tot, np, isToday, goal: profile.goal, vegetarian: profile.dietPrefs.vegetarian });
+  const over = left < -150;
+  const rest = !isToday && !list.length ? 'yozilmagan' : over ? `≈ ${fmtKcal(round10(-left))} kkal ortiq` : left <= 150 ? 'me’yor bajarildi' : isToday ? `yana ≈ ${fmtKcal(round10(left))} kkal` : `≈ ${fmtKcal(round10(left))} kkal kam`;
+  const labels = profile.dietPrefs.vegetarian ? HAND_FOODS_VEG : HAND_FOODS;
   return (
-    <span className="ix-dot">
-      <i className={w.tone} />
-      {/* rang bilan birga so'z ham: «Oqsil kam», «Uglevod ko‘p» (faqat rangga tayanmaymiz) */}
-      {label}
-      {w.tone === 'low' ? ' kam' : w.tone === 'high' ? ' ko‘p' : ''}
-    </span>
+    <section className="hd-card">
+      <button className="hd-top" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`${isToday ? 'Bugun' : 'Bu kun'}: ${rest}. Kaloriya va grammlarni ${open ? 'yashirish' : 'ko‘rish'}`}>
+        <b>{isToday ? 'Bugun' : 'Bu kun'}</b>
+        <span className={`num ${over ? 'over' : ''}`}>
+          {rest} <Icon name={open ? 'up' : 'down'} size={16} />
+        </span>
+      </button>
+      <Unfold open={open} className="hd-more">
+        <div className="stack gap-10">
+          <p>
+            <b>{verdict.head}.</b> <span className="muted">{verdict.text}</span>
+          </p>
+          <span className="small muted num">
+            {fmtKcal(eaten)} / {fmtKcal(np.kcal)} kkal yeyildi
+          </span>
+          <div className="grid-3">
+            <MacroLine label="Oqsil" value={tot.p} target={np.protein} color={MACRO_COLORS.p} />
+            <MacroLine label="Uglevod" value={tot.c} target={np.carbs} color={MACRO_COLORS.c} />
+            <MacroLine label="Yog‘" value={tot.f} target={np.fat} color={MACRO_COLORS.f} />
+          </div>
+        </div>
+      </Unfold>
+      {labels.map((label, i) => {
+        const n = half(hands[i]);
+        const pips = Math.max(norm[i], Math.ceil(n));
+        // non va yog'ning ortig'i sariq; go'sht va sabzavotning ko'pi yomon emas
+        const warn = (i === 1 || i === 3) && n > norm[i];
+        return (
+          <div key={label} className="hd-row" role="img" aria-label={`${label}: ${fmtQty(n)} ${HAND_NAMES[i]}, me’yor ${norm[i]}`}>
+            <HandIcon i={i} />
+            <span className="hd-mid">
+              <b>{label}</b>
+              <span className="hd-pips">
+                {Array.from({ length: pips }, (_, k) => (
+                  <i key={k} className={`${n >= k + 1 ? 'on' : n > k ? 'half' : ''}${warn && k >= norm[i] ? ' over' : ''}`} />
+                ))}
+              </span>
+            </span>
+            <span className="hd-n num">
+              <b>{fmtQty(n)}</b> / {norm[i]}
+            </span>
+          </div>
+        );
+      })}
+      {over && !open && <p className="hd-note muted">{verdict.text}</p>}
+    </section>
   );
 }
 
@@ -52,35 +92,22 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
   const food = useStore((s) => s.food);
   const removeFood = useStore((s) => s.removeFood);
   const addFood = useStore((s) => s.addFood);
-  const profile = useStore((s) => s.profile)!;
   const waterMl = useStore((s) => s.water[date] ?? 0);
   const addWater = useStore((s) => s.addWater);
-  // oxirgi o'chirilgan yozuv — bir bosishda qaytarish uchun
-  const [undo, setUndo] = useState<FoodEntry | null>(null);
+  // oxirgi amalni bir bosishda qaytarish: qo'shilgan yoki o'chirilgan yozuv
+  const [undo, setUndo] = useState<{ text: string; label: string; run: () => void } | null>(null);
   useEffect(() => {
     if (!undo) return;
     const t = setTimeout(() => setUndo(null), 6000);
     return () => clearTimeout(t);
   }, [undo]);
-  const [adding, setAdding] = useState<Meal | null>(null);
-  const [openMeal, setOpenMeal] = useState<number | null>(null);
-  const [grams, setGrams] = useState(false);
+  const [adding, setAdding] = useState<{ at?: string } | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const [ideasOpen, setIdeasOpen] = useState(false);
-  const [recipe, setRecipe] = useState<{ r: RecipeInfo; servings: number } | null>(null);
 
   const list = useMemo(() => food.filter((e) => e.date === date), [food, date]);
-  const tot = sumEntries(list);
-  const eaten = Math.round(tot.kcal);
-  const left = np.kcal - eaten;
-  const eatenMeals = new Set<number>(list.map((e) => e.meal));
-  const hour = new Date().getHours();
-  const verdict = plateVerdict({ tot, np, isToday, hour, eatenMeals, goal: profile.goal, vegetarian: profile.dietPrefs.vegetarian });
-  const words = macroWords(tot, np);
+  const groups = useMemo(() => dayGroups(list), [list]);
   const ideas = useMealIdeas(np);
-  const pick = isToday && ideas.mode !== 'over' ? ideas.picks[0] : undefined;
-  const nextMeal = nextMealIndex(hour, eatenMeals);
-  const frac = Math.min(1, eaten / Math.max(1, np.kcal));
-  const over = left < -150;
   const glasses = Math.round(waterMl / 250);
   const goalGlasses = Math.max(1, Math.round(waterGoalMl / 250));
   const glassCount = Math.min(14, Math.max(goalGlasses, glasses));
@@ -92,49 +119,15 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
     fx(target < glasses ? 'remove' : target === goalGlasses ? 'success' : 'water');
     addWater((target - glasses) * 250);
   };
-  const ringText = `${left >= 0 ? `${fmtKcal(left)} kkal qoldi` : `${fmtKcal(-left)} kkal ortiqcha`}, ${fmtKcal(eaten)} / ${fmtKcal(np.kcal)} yeyildi`;
+  const remove = (e: FoodEntry) => {
+    fx('remove');
+    removeFood(e.id);
+    setUndo({ text: `«${shortName(e.name)}» o‘chirildi`, label: 'Qaytarish', run: () => (fx('add'), addFood(e)) });
+  };
 
   return (
     <div className="stack gap-10">
-      {/* Halqa + bitta xulosa + oqsil/uglevod/yog' nuqtalari — bitta kartada; bosilsa grammlar */}
-      <button
-        className={`ix-hero ${verdict.tone}`}
-        onClick={() => setGrams((v) => !v)}
-        aria-expanded={grams}
-        aria-label={`${ringText}. ${verdict.head}. ${verdict.text} Oqsil — ${words.p.text}, uglevod — ${words.c.text}, yog‘ — ${words.f.text}. Grammlarni ${grams ? 'yashirish' : 'ko‘rish'}`}
-      >
-        <span className="ix-ring" aria-hidden="true">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="42" className="ix-ring-track" />
-            {frac > 0 && <circle cx="50" cy="50" r="42" className="ix-ring-arc" style={{ strokeDasharray: `${frac * RING} ${RING}`, stroke: over ? 'var(--yellow)' : undefined }} />}
-          </svg>
-          <span className="ix-ring-c">
-            <b className="num">{fmtKcal(Math.abs(left))}</b>
-            <small>{left >= 0 ? 'kkal qoldi' : 'ortiqcha'}</small>
-          </span>
-        </span>
-        <span className="ix-hero-t" aria-hidden="true">
-          <b>{verdict.head}</b>
-          <span>{verdict.text}</span>
-          <span className="ix-dots">
-            <Dot label="Oqsil" w={words.p} />
-            <Dot label="Uglevod" w={words.c} />
-            <Dot label="Yog‘" w={words.f} />
-          </span>
-        </span>
-      </button>
-      {grams && (
-        <div className="card tight stack gap-10">
-          <span className="small muted num">
-            {fmtKcal(eaten)} / {fmtKcal(np.kcal)} kkal yeyildi
-          </span>
-          <div className="grid-3">
-            <MacroLine label="Oqsil" value={tot.p} target={np.protein} color={MACRO_COLORS.p} />
-            <MacroLine label="Uglevod" value={tot.c} target={np.carbs} color={MACRO_COLORS.c} />
-            <MacroLine label="Yog‘" value={tot.f} target={np.fat} color={MACRO_COLORS.f} />
-          </div>
-        </div>
-      )}
+      <DayCard list={list} np={np} isToday={isToday} />
 
       {/* Suv — bitta qator */}
       <div className="ix-water">
@@ -162,104 +155,54 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
         )}
       </div>
 
-      {/* 4 mahal: yeyilgani — kaloriya (bosilsa yozuvlar), bo'shi — «+» (navbatdagisiga taklif) */}
-      <div className="ix-meals">
-        {MEALS.map((name, mi) => {
-          const m = mi as Meal;
-          const items = list.filter((e) => e.meal === m);
-          const s = sumEntries(items);
-          const sug = !items.length && pick && ideas.slot === m ? pick : undefined;
-          const open = openMeal === m && items.length > 0;
-          const names = [...new Set(items.map((e) => e.name))].join(', ');
-          return (
-            <div key={name} className={`ix-meal ${items.length ? 'has' : 'is-empty'}`}>
-              <div className="ix-meal-row">
-                <button
-                  className="ix-meal-main"
-                  onClick={() => (items.length ? setOpenMeal(open ? null : m) : sug ? setRecipe({ r: sug.recipe, servings: sug.servings }) : setAdding(m))}
-                  aria-expanded={items.length ? open : undefined}
-                  aria-label={items.length ? `${name}: ${names}, ${Math.round(s.kcal)} kkal` : sug ? `${name}: taklif — ${sug.recipe.name}` : `${name}: bo‘sh, bosib qo‘shing`}
-                >
-                  <MealPhoto meal={m} foodId={items.find((e) => e.foodId && foodImg(e.foodId))?.foodId ?? (sug ? RECIPE_PREFIX + sug.recipe.id : undefined)} />
-                  <span className="grow stack" style={{ gap: 1, minWidth: 0 }}>
-                    <b>{name}</b>
-                    <span className={`small ellipsis ${items.length || !sug ? 'muted' : 'accent'}`}>{items.length ? names : sug ? `Taklif: ${sug.recipe.name}` : 'qo‘shish'}</span>
-                  </span>
-                  {items.length > 0 && (
-                    <span className="ix-kcal num">
-                      {Math.round(s.kcal)} <small>kkal</small>
-                    </span>
-                  )}
-                </button>
-                {!items.length && (
-                  <button className="ix-plus" onClick={() => setAdding(m)} aria-label={`${MEALS_TO[m]} qo‘shish`}>
-                    <Icon name="plus" size={18} />
-                  </button>
-                )}
-              </div>
-              <Unfold open={open} className="plate-items">
-                {items.map((e) => (
-                  <div key={e.id} className="row gap-8 small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
-                    <span className="grow" style={{ minWidth: 0 }}>
-                      <span className="ellipsis" style={{ display: 'block' }}>
-                        {e.name}
-                      </span>
-                      <span className="tiny faint num">{entryMeta(e)}</span>
-                    </span>
-                    <b className="num">{Math.round(e.kcal)}</b>
-                    <button
-                      className="icon-btn"
-                      style={{ width: 34, height: 34 }}
-                      onClick={() => {
-                        fx('remove');
-                        removeFood(e.id);
-                        setUndo(e);
-                      }}
-                      aria-label={`${e.name} — o‘chirish`}
-                    >
-                      <Icon name="x" size={16} />
-                    </button>
-                  </div>
-                ))}
-                <button className="small strong row gap-6 ix-more-add" onClick={() => setAdding(m)}>
-                  <Icon name="plus" size={16} /> {MEALS_TO[m]} yana qo‘shish
-                </button>
-              </Unfold>
-            </div>
-          );
-        })}
-      </div>
-
-      {undo && (
-        <div className="notice info row between gap-8" role="status">
-          <span className="grow" style={{ minWidth: 0 }}>
-            «{undo.name}» o‘chirildi
-          </span>
-          <button
-            className="btn btn-secondary btn-xs"
-            onClick={() => {
-              fx('add');
-              addFood(undo);
-              setUndo(null);
-            }}
-          >
-            Qaytarish
-          </button>
+      {/* Yeyilganlar: vaqti bilan, bosilsa — yozuvlar */}
+      {groups.length > 0 && (
+        <div className="ix-meals">
+          {groups.map((g) => (
+            <MealRow key={g.key} g={g} open={openKey === g.key} onToggle={() => setOpenKey(openKey === g.key ? null : g.key)} onRemove={remove} onMore={() => setAdding({ at: g.at ?? MEAL_TIME[g.meal] })} />
+          ))}
         </div>
       )}
       {isToday && ideas.picks.length > 0 && (
-        <button className="small strong row gap-6 plate-more" onClick={() => setIdeasOpen(true)}>
-          {ideas.mode === 'over' ? 'Yengil takliflar' : 'Boshqa takliflar'} <Icon name="right" size={14} />
+        <button className="ea-row" onClick={() => setIdeasOpen(true)}>
+          <Icon name="bulb" size={22} />
+          <span className="grow">Yana nima yesam?</span>
+          <Icon name="right" size={18} />
         </button>
       )}
 
       {/* doim barmoq ostida — pastki menyu ustida yopishib turadi */}
-      <button className="btn btn-primary btn-block plate-add sticky-cta" onClick={() => setAdding(isToday ? nextMeal : 1)}>
-        <Icon name="plus" size={22} /> Ovqat qo‘shish
-      </button>
+      <div className="sticky-cta">
+        {undo && (
+          <div className="undo-bar" role="status">
+            <span className="grow small strong ellipsis">{undo.text}</span>
+            <button
+              className="small strong accent-text"
+              onClick={() => {
+                undo.run();
+                setUndo(null);
+              }}
+            >
+              {undo.label}
+            </button>
+          </div>
+        )}
+        <button className="btn btn-primary btn-block plate-add" onClick={() => setAdding({})}>
+          <Icon name="plus" size={22} /> Nima yedim?
+        </button>
+      </div>
 
-      <AddFoodSheet open={adding !== null} meal={adding ?? 0} date={date} onClose={() => setAdding(null)} />
-      <RecipeSheet recipe={recipe?.r ?? null} servings={recipe?.servings} meal={ideas.slot} onClose={() => setRecipe(null)} />
+      <EatSheet
+        open={adding !== null}
+        at={adding?.at}
+        date={date}
+        isToday={isToday}
+        onClose={() => setAdding(null)}
+        onAdded={(ids, names) => {
+          setAdding(null);
+          setUndo({ text: `Qo‘shildi: ${names}`, label: 'Bekor qilish', run: () => (fx('remove'), ids.forEach(removeFood)) });
+        }}
+      />
       <Sheet open={ideasOpen} onClose={() => setIdeasOpen(false)} label="Takliflar">
         {ideasOpen && (
           <MealIdeasCard
@@ -272,6 +215,44 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
           />
         )}
       </Sheet>
+    </div>
+  );
+}
+
+function MealRow({ g, open, onToggle, onRemove, onMore }: { g: FoodGroup; open: boolean; onToggle: () => void; onRemove: (e: FoodEntry) => void; onMore: () => void }) {
+  const kcal = Math.round(sumEntries(g.items).kcal);
+  const names = [...new Set(g.items.map((e) => shortName(e.name)))].map((n, i) => (i ? n[0].toLowerCase() + n.slice(1) : n)).join(', ');
+  return (
+    <div className="ix-meal">
+      <button className="hd-meal" onClick={onToggle} aria-expanded={open} aria-label={`${g.at ?? MEALS[g.meal]}: ${names}, ${kcal} kkal`}>
+        <span className="hd-time num">{g.at ?? <Icon name={MEAL_ICON[g.meal]} size={20} />}</span>
+        <span className="grow stack" style={{ gap: 1, minWidth: 0 }}>
+          {!g.at && <span className="tiny muted">{MEALS[g.meal]}</span>}
+          <b>{names}</b>
+        </span>
+        <span className="ix-kcal num">
+          {fmtKcal(kcal)} <small>kkal</small>
+        </span>
+      </button>
+      <Unfold open={open} className="plate-items">
+        {g.items.map((e) => (
+          <div key={e.id} className="row gap-8 small" style={{ padding: '4px 0', borderTop: '1px solid var(--line)' }}>
+            <span className="grow" style={{ minWidth: 0 }}>
+              <span className="ellipsis" style={{ display: 'block' }}>
+                {e.name}
+              </span>
+              <span className="tiny faint num">{entryMeta(e)}</span>
+            </span>
+            <b className="num">{Math.round(e.kcal)}</b>
+            <button className="icon-btn" onClick={() => onRemove(e)} aria-label={`${e.name} — o‘chirish`}>
+              <Icon name="x" size={16} />
+            </button>
+          </div>
+        ))}
+        <button className="small strong row gap-6 ix-more-add" onClick={onMore}>
+          <Icon name="plus" size={16} /> Yana qo‘shish
+        </button>
+      </Unfold>
     </div>
   );
 }

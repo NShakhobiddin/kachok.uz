@@ -53,6 +53,10 @@ export function fmtClock(sec: number): string {
   return `${m}:${String(s % 60).padStart(2, '0')}`;
 }
 
+/** "15:05" (qurilma vaqti) */
+export const clock = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+export const isClock = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+
 export function daysBetween(a: Date, b: Date): number {
   return Math.round((startDay(b).getTime() - startDay(a).getTime()) / 86400000);
 }

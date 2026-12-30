@@ -13,7 +13,7 @@ export function useFoodSrc(src: string | null | undefined): [string | undefined,
   return [src && src !== bad ? src : undefined, () => src && setBad(src)];
 }
 
-/** wrap — rasm atrofidagi doira yoki kvadrat (faqat rasm bor payt), masalan «ix-emo food-photo» */
+/** wrap — rasm atrofidagi doira yoki kvadrat (faqat rasm bor payt), masalan «lesson-ico food-photo» */
 export function FoodImg({ src: url, className, wrap, fallback }: { src: string | null | undefined; className?: string; wrap?: string; fallback: ReactNode }) {
   const [src, onError] = useFoodSrc(url);
   if (!src) return fallback;

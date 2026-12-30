@@ -7,10 +7,10 @@ import { CATALOG, CATEGORIES, categoryItems, fittingDishes, recipeItem, searchCa
 import { foodImg } from '../data/foodImages';
 import { FOOD_MAP, portion } from '../data/foods';
 import { RECIPE_MAP, type RecipeInfo } from '../data/recipes';
+import { whenEaten } from '../engine/foodDay';
 import type { NutritionPlan } from '../engine/nutrition';
-import { fmtG, nextMealIndex } from '../engine/plate';
+import { fmtG } from '../engine/plate';
 import { isoDate } from '../lib/date';
-import { useDateKey } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
 import { MEALS_TO } from './FoodDiary';
@@ -50,7 +50,7 @@ function Badge({ it }: { it: CatalogItem }) {
   );
 }
 
-function FoodCard({ it, meal, onOpen, onAdd }: { it: CatalogItem; meal: Meal; onOpen: () => void; onAdd: () => void }) {
+function FoodCard({ it, meal, onOpen, onAdd }: { it: CatalogItem; meal: Meal | null; onOpen: () => void; onAdd: () => void }) {
   const img = foodImg(it.foodId, 'card');
   const sub = it.kind === 'dish' ? `${it.serving} · ${it.kcal} kkal` : `${it.kcal} kkal · oqsil ${fmtG(it.p)} g`;
   return (
@@ -72,7 +72,7 @@ function FoodCard({ it, meal, onOpen, onAdd }: { it: CatalogItem; meal: Meal; on
           <span className="num">{sub}</span>
         </span>
       </button>
-      <button className="fc-add" onClick={onAdd} aria-label={`${it.name} — ${MEALS_TO[meal]} qo‘shish`}>
+      <button className="fc-add" onClick={onAdd} aria-label={`${it.name} — ${meal === null ? 'hozirga' : MEALS_TO[meal]} qo‘shish`}>
         <Icon name="plus" size={20} />
       </button>
     </div>
@@ -92,10 +92,8 @@ export function FoodCatalog({
   setCategory: (c: Category | null) => void;
   onProducts: () => void;
 }) {
-  const food = useStore((s) => s.food);
   const addFood = useStore((s) => s.addFood);
   const removeFood = useStore((s) => s.removeFood);
-  const today = useDateKey();
   const [q, setQ] = useState('');
   const [weight, setWeight] = useState<Weight | 'all'>('all');
   const [shuffle, setShuffle] = useState(0);
@@ -109,12 +107,8 @@ export function FoodCatalog({
     return () => clearTimeout(t);
   }, [toast]);
 
-  const eaten = useMemo(() => new Set<number>(food.filter((e) => e.date === today).map((e) => e.meal)), [food, today]);
-  // «+» bilan yaqinda qo'shilgan bo'lsa — o'sha ovqatlanish: nonushtaga ikkinchi taom qo'shilganda u tushlikka o'tib ketmasin
-  const [lastAdd, setLastAdd] = useState<{ meal: 0 | 1 | 2 | 3; at: number } | null>(null);
-  // foydalanuvchi o'zi tanlagan mahal (yuqoridagi tugmalar) — shu oynada o'zgarmaydi
+  // tanlanmagan bo'lsa — hozirgi vaqtga yoziladi (istalgan vaqtda yeyiladi); tanlangan mahal shu oynada o'zgarmaydi
   const [picked, setPicked] = useState<Meal | null>(null);
-  const meal = picked ?? (lastAdd && Date.now() - lastAdd.at < 30 * 60_000 ? lastAdd.meal : nextMealIndex(new Date().getHours(), eaten));
 
   const open = (it: CatalogItem) => (it.kind === 'dish' ? setDish(DISH_MAP[it.id] ?? null) : setRecipe(RECIPE_MAP[it.id] ? { r: RECIPE_MAP[it.id], servings: 1 } : null));
   const quickAdd = (it: CatalogItem) => {
@@ -122,17 +116,16 @@ export function FoodCatalog({
     if (it.kind === 'dish') {
       const d = DISH_MAP[it.id];
       if (!d) return;
-      addFood({ id, date: isoDate(), meal, foodId: d.id, name: d.food.name, g: d.unit.g, label: it.serving, ...portion(FOOD_MAP[d.id] ?? d.food, d.unit.g) });
+      addFood({ id, date: isoDate(), ...whenEaten(picked), foodId: d.id, name: d.food.name, g: d.unit.g, label: it.serving, ...portion(FOOD_MAP[d.id] ?? d.food, d.unit.g) });
     } else {
       const r = RECIPE_MAP[it.id];
       if (!r) return;
-      addFood({ id, date: isoDate(), meal, foodId: it.foodId, name: r.name, label: '1 porsiya', kcal: r.kcal, p: r.p, f: r.f, c: r.c });
+      addFood({ id, date: isoDate(), ...whenEaten(picked), foodId: it.foodId, name: r.name, label: '1 porsiya', kcal: r.kcal, p: r.p, f: r.f, c: r.c });
     }
     fx('add');
-    setLastAdd({ meal, at: Date.now() });
-    setToast({ id, text: `${MEALS_TO[meal]} qo‘shildi: ${it.name} · ${it.kcal} kkal` });
+    setToast({ id, text: `${picked === null ? 'Qo‘shildi' : `${MEALS_TO[picked]} qo‘shildi`}: ${it.name} · ${it.kcal} kkal` });
   };
-  const card = (it: CatalogItem) => <FoodCard key={`${it.kind}:${it.id}`} it={it} meal={meal} onOpen={() => open(it)} onAdd={() => quickAdd(it)} />;
+  const card = (it: CatalogItem) => <FoodCard key={`${it.kind}:${it.id}`} it={it} meal={picked} onOpen={() => open(it)} onAdd={() => quickAdd(it)} />;
 
   const query = q.trim();
   const found = useMemo(() => (query ? searchCatalog(query) : []), [query]);
@@ -168,11 +161,11 @@ export function FoodCatalog({
       {/* «+» qaysi mahalga yozishi ko'rinib tursin va o'zgartirsa bo'lsin */}
       <div className="stack gap-6">
         <span className="small muted" id="fc-meal-l">
-          «+» qaysi ovqatlanishga qo‘shadi
+          {picked === null ? '«+» hozirgi vaqtga yozadi. Boshqa mahal:' : `«+» ${MEALS_TO[picked].toLowerCase()} yozadi`}
         </span>
         <div className="fc-seg fc-meal" role="radiogroup" aria-labelledby="fc-meal-l">
           {MEAL_SHORT.map((n, i) => (
-            <button key={n} role="radio" aria-checked={meal === i} className={meal === i ? 'on' : ''} onClick={() => setPicked(i as Meal)}>
+            <button key={n} role="radio" aria-checked={picked === i} className={picked === i ? 'on' : ''} onClick={() => setPicked(picked === i ? null : (i as Meal))}>
               {n}
             </button>
           ))}
@@ -181,7 +174,7 @@ export function FoodCatalog({
 
       {query ? (
         <>
-          <span className="small muted">{found.length ? `${found.length} ta topildi` : 'Topilmadi. Boshqa nom bilan qidiring yoki «Ovqat qo‘shish»da qo‘lda yozing.'}</span>
+          <span className="small muted">{found.length ? `${found.length} ta topildi` : 'Topilmadi. «Kundalik»dagi «Nima yedim?»da istalgan ovqatni yozsa bo‘ladi.'}</span>
           <div className="fc-grid">{found.map(card)}</div>
         </>
       ) : (
@@ -288,8 +281,8 @@ export function FoodCatalog({
         </div>
       )}
 
-      <RecipeSheet recipe={recipe?.r ?? null} servings={recipe?.servings} meal={meal} onClose={() => setRecipe(null)} />
-      <DishSheet dish={dish} np={np} meal={meal} onClose={() => setDish(null)} />
+      <RecipeSheet recipe={recipe?.r ?? null} servings={recipe?.servings} meal={picked} onClose={() => setRecipe(null)} />
+      <DishSheet dish={dish} np={np} meal={picked} onClose={() => setDish(null)} />
     </div>
   );
 }

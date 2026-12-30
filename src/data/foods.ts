@@ -2,6 +2,9 @@
 // Asosiy mahsulotlar: USDA FoodData Central. Milliy taomlar: an'anaviy retseptlar bo'yicha hisoblangan o'rtacha qiymat
 // (oshxonaga qarab ±20% farq qiladi). Porsiyalar — O'zbekistondagi odatiy idish va dona o'lchamlari.
 
+import type { Hands } from '../engine/hands';
+import type { FoodIconName } from './foodIcons';
+
 export type FoodCat = 'recipe' | 'dish' | 'meat' | 'dairy' | 'grain' | 'veg' | 'fruit' | 'nut' | 'fat' | 'sweet' | 'drink' | 'fast';
 
 export interface FoodItem {
@@ -18,6 +21,11 @@ export interface FoodItem {
   units?: { name: string; g: number }[];
   /** grammda kiritib bo‘lmaydi (retsept — faqat porsiya) */
   noGram?: boolean;
+  /** 100 g dagi qo‘l o‘lchovi: kaft, musht, hovuch, qoshiq (lug‘at va o‘zi yozgan ovqatlar; qolganlariniki — foodHands.ts) */
+  h?: Hands;
+  /** lug‘at taomi: xuddi shu taomning rasmi (id) va belgisi */
+  img?: string;
+  icon?: FoodIconName;
 }
 
 export const FOOD_CATS: Record<FoodCat, string> = {
@@ -123,7 +131,7 @@ export const FOOD_DB: FoodItem[] = [
   F('shirmoy-non', 'Shirmoy non', 'grain', 300, 8, 6, 54, [{ name: 'chorak', g: 70 }, { name: 'dona', g: 280 }]),
   F('bread-white', 'Oq non (buxanka)', 'grain', 265, 8, 3.2, 49, [{ name: 'bo‘lak', g: 30 }]),
   F('bread-rye', 'Qora non', 'grain', 250, 8.5, 3.3, 48, [{ name: 'bo‘lak', g: 30 }]),
-  F('lavash', 'Lavash', 'grain', 275, 9, 1.2, 56, [{ name: 'dona', g: 80 }]),
+  F('lavash', 'Lavash non', 'grain', 275, 9, 1.2, 56, [{ name: 'dona', g: 80 }]),
   F('rice', 'Guruch (pishgan)', 'grain', 130, 2.7, 0.3, 28, [{ name: 'porsiya', g: 200 }]),
   F('buckwheat', 'Grechka (pishgan)', 'grain', 92, 3.4, 0.6, 20, [{ name: 'porsiya', g: 200 }]),
   F('oats', 'Suli yormasi (quruq)', 'grain', 379, 13, 6.5, 68, [{ name: 'porsiya', g: 60 }], 'gerkules ovsyanka'),
@@ -207,23 +215,6 @@ export function normalize(s: string): string {
     .replace(/[‘’ʻʼ`']/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-export function searchFoods(q: string, limit = 40, list: FoodItem[] = FOOD_DB): FoodItem[] {
-  const n = normalize(q);
-  if (!n) return list.slice(0, limit);
-  const words = n.split(' ');
-  return list.map((f) => {
-    const hay = normalize(`${f.name} ${f.alt ?? ''}`);
-    if (!words.every((w) => hay.includes(w))) return null;
-    // so'z boshida mos kelsa — yuqoriroq
-    const score = (normalize(f.name).startsWith(n) ? 0 : 1) + (hay.split(' ').some((w) => w.startsWith(words[0])) ? 0 : 1);
-    return { f, score };
-  })
-    .filter((x): x is { f: FoodItem; score: number } => !!x)
-    .sort((a, b) => a.score - b.score)
-    .slice(0, limit)
-    .map((x) => x.f);
 }
 
 /** Berilgan grammdagi qiymatlar */

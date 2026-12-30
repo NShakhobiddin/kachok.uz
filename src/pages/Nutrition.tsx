@@ -4,6 +4,8 @@ import { FoodImg } from '../components/FoodImg';
 import { LineChart, MacroBar } from '../components/charts';
 import { TdeeCard } from '../components/FoodDiary';
 import { FoodPlate } from '../components/FoodPlate';
+import { HAND_FOODS, HAND_FOODS_VEG, HAND_IMG } from '../components/EatSheet';
+import { HandIcon } from '../components/ui/HandIcon';
 import { ProGate } from '../components/ProGate';
 import { FoodCatalog } from '../components/FoodCatalog';
 import { ProductList } from '../components/FoodGuide';
@@ -19,6 +21,8 @@ import { foodImg } from '../data/foodImages';
 import { sourceById } from '../data/sources';
 import { ACTIVITY, SUPPLEMENTS, clampKcalAdjust, mealPlan, weeklyCheck, weightTrend } from '../engine/nutrition';
 import { fmtKg } from '../engine/progression';
+import { HAND_NAMES, handNorm } from '../engine/hands';
+import { fmtKcal } from '../engine/plate';
 import { fmtDate, isoDate } from '../lib/date';
 import { useNutrition } from '../lib/useNutrition';
 import { useToday } from '../lib/useToday';
@@ -26,6 +30,8 @@ import { useStore } from '../store/useStore';
 
 // 'recipes', 'foods' — bitta «Taomlar» katalogi (eski ?tab=recipes havolalari ishlayveradi); 'products' — mahsulotlar jadvali
 /** yuqoridagi yorliqlar tartibi */
+/** son va birligi bir qatorda qolsin */
+const NB = '\u00a0';
 const TOPS = ['diary', 'foods', 'plan'] as const;
 type Tab = 'diary' | 'recipes' | 'foods' | 'products' | 'plan';
 const addDays = (iso: string, n: number) => isoDate(new Date(new Date(iso + 'T12:00:00').getTime() + n * 86400000));
@@ -138,6 +144,8 @@ export default function Nutrition() {
   // yashil belgi faqat "reja bo'yicha" xulosasida; "kuting" turidagi xabarlar — ma'lumot
   const onPlan = !!check && check.delta === 0 && check.message.includes('reja bo‘yicha');
   const [how, setHow] = useState(false);
+  const [why, setWhy] = useState(false);
+  const norm = handNorm(np);
   const [logW, setLogW] = useState(false);
   const [openMeal, setOpenMeal] = useState<number | null>(0);
   const mealKcal = meals.reduce((a, m) => a + m.kcal, 0);
@@ -247,55 +255,75 @@ export default function Nutrition() {
 
       {tab === 'plan' && (
         <>
-          <div className="card raised stack gap-16">
-            <div className="row between" style={{ alignItems: 'flex-end' }}>
-              <div className="stack gap-4">
-                <span className="eyebrow">Maqsad: {GOAL_TEXT[profile.goal]}</span>
-                <span className="small muted">Kunlik kaloriya</span>
-                <span style={{ fontSize: 'var(--fs-4xl)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1 }}>
-                  {np.kcal}
-                  <span className="title muted" style={{ marginLeft: 8 }}>
-                    kkal
-                  </span>
-                </span>
-              </div>
-              <button className="small strong" style={{ color: 'var(--accent)' }} onClick={() => setHow(true)}>
-                Qanday hisoblandi?
-              </button>
+          {/* Me'yor qo'l o'lchovida; kaloriya va grammlar — «Nega shuncha?» ichida */}
+          <section className="card raised hd-norm">
+            <div className="stack gap-4">
+              <h2>Kuningiz me’yori</h2>
+              <p className="muted num">
+                {GOAL_TEXT[profile.goal][0].toUpperCase() + GOAL_TEXT[profile.goal].slice(1)} uchun: ≈{NB}{fmtKcal(np.kcal)}{NB}kkal, oqsil{NB}{np.protein}{NB}g
+              </p>
             </div>
-            <MacroBar p={np.protein} f={np.fat} c={np.carbs} />
-            <div className="row wrap gap-8 small">
-              <span className="tag">Tola {np.fiber}+ g</span>
-              <span className="tag">
-                Suv {fmtKg(np.waterL)} L <span className="faint">+{fmtKg(np.waterTrainingL)} L mashq kuni</span>
-              </span>
-              <span className="tag">Oqsil har mahalda ~{np.proteinPerMeal} g</span>
-            </div>
-            {np.weeklyChangeKg !== 0 && (
-              <div className="notice info">
-                <Icon name="target" />
-                <span>
-                  Kutilayotgan o‘zgarish:{' '}
-                  <b>
-                    haftasiga {np.weeklyChangeKg > 0 ? '+' : ''}
-                    {fmtKg(np.weeklyChangeKg)} kg
+            <div className="hd-tiles">
+              {(profile.dietPrefs.vegetarian ? HAND_FOODS_VEG : HAND_FOODS).map((label, i) => (
+                <div key={label} className="hd-tile">
+                  <FoodImg
+                    src={foodImg(profile.dietPrefs.vegetarian && !i ? 'tvorog' : HAND_IMG[i])}
+                    fallback={
+                      <span className="hd-ph" aria-hidden="true">
+                        <HandIcon i={i} size={40} />
+                      </span>
+                    }
+                  />
+                  <b className="num">
+                    <HandIcon i={i} size={24} /> {norm[i]} {HAND_NAMES[i]}
                   </b>
-                  . {np.notes[0]}
-                </span>
-              </div>
-            )}
-            {kcalAdjust !== 0 && !useAdaptive && (
-              <div className="row between small">
-                <span className="muted">
-                  Haftalik tekshiruv bo‘yicha tuzatish: {kcalAdjust > 0 ? '+' : ''}
-                  {kcalAdjust} kkal
-                </span>
-                <button className="strong" style={{ color: 'var(--text-2)' }} onClick={() => setKcalAdjust(0)}>
-                  Bekor qilish
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+            <button className="hd-why" onClick={() => setWhy((v) => !v)} aria-expanded={why}>
+              Nega shuncha? <Icon name={why ? 'up' : 'down'} size={18} />
+            </button>
+            <Unfold open={why}>
+              <div className="stack gap-16 hd-why-in">
+                <MacroBar p={np.protein} f={np.fat} c={np.carbs} />
+                <div className="row wrap gap-8 small">
+                  <span className="tag">Tola {np.fiber}+ g</span>
+                  <span className="tag">
+                    Suv {fmtKg(np.waterL)} L <span className="faint">+{fmtKg(np.waterTrainingL)} L mashq kuni</span>
+                  </span>
+                  <span className="tag">Oqsil har mahalda ~{np.proteinPerMeal} g</span>
+                </div>
+                {np.weeklyChangeKg !== 0 && (
+                  <div className="notice info">
+                    <Icon name="target" />
+                    <span>
+                      Kutilayotgan o‘zgarish:{' '}
+                      <b>
+                        haftasiga {np.weeklyChangeKg > 0 ? '+' : ''}
+                        {fmtKg(np.weeklyChangeKg)} kg
+                      </b>
+                      . {np.notes[0]}
+                    </span>
+                  </div>
+                )}
+                {kcalAdjust !== 0 && !useAdaptive && (
+                  <div className="row between small">
+                    <span className="muted">
+                      Haftalik tekshiruv bo‘yicha tuzatish: {kcalAdjust > 0 ? '+' : ''}
+                      {kcalAdjust} kkal
+                    </span>
+                    <button className="strong" style={{ color: 'var(--text-2)' }} onClick={() => setKcalAdjust(0)}>
+                      Bekor qilish
+                    </button>
+                  </div>
+                )}
+                <button className="btn btn-secondary" onClick={() => setHow(true)}>
+                  Qanday hisoblandi?
                 </button>
               </div>
-            )}
-          </div>
+            </Unfold>
+          </section>
 
           {/* vazn va moslashuvchan kaloriya — kaloriya rejasi yonida (oldin kundalik ostida edi) */}
           {weightSection}

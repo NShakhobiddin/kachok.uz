@@ -2,29 +2,10 @@
 // Kirill yozuvi lotinga o‘giriladi, apostrof va defis farqi hisobga olinmaydi. Tartib: aniq nom → shu mushakning asosiy
 // mashqlari → shu mushak ham ishlaydiganlar → nomida bor mashqlar → boshqa nomlari bo‘yicha; teng bo‘lsa — bahosi yuqorisi.
 import { GROUPS, MUSCLES, shownMuscles } from '../data/catalog';
-import { normalize } from '../data/foods';
 import type { Exercise, MuscleId } from '../types';
+import { fold } from './fold';
 
-const CYR: Record<string, string> = {
-  а: 'a', б: 'b', в: 'v', г: 'g', ғ: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', қ: 'q', л: 'l', м: 'm', н: 'n', о: 'o', ў: 'o', п: 'p',
-  р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ҳ: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya',
-};
-
-/**
- * Solishtirish uchun yagona ko‘rinish: kichik harf, lotin, apostrof va tinish belgilarisiz. Turlicha yoziladigan tovushlar
- * birlashadi: x/h, ye/e («yelka» — «елка»), ts/s/c («bitseps» — «biceps» — «бицепс»), zh/j, qo‘sh undoshlar («press» — «pres»).
- */
-export function fold(s: string): string {
-  return normalize(s)
-    .replace(/[а-яёўқғҳ]/g, (c) => CYR[c] ?? '')
-    .replace(/x/g, 'h')
-    .replace(/zh/g, 'j')
-    .replace(/ts|c(?=[eiy])/g, 's')
-    .replace(/ye/g, 'e')
-    .replace(/([a-z])\1/g, '$1')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
+export { fold };
 
 /** Mushakning boshqa nomlari: o‘zbekcha so‘zlashuv, ruscha (lotinda), inglizcha */
 const MUSCLE_AKA: Record<MuscleId, string[]> = {

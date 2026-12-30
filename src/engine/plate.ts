@@ -43,16 +43,6 @@ export function macroWords(tot: PlateTotals, np: PlateTargets): { p: MacroWord; 
   return { p, c: over(tot.c, np.carbs), f: over(tot.f, np.fat) };
 }
 
-/** keyingi ovqat mahali (o'rin-joy kelishigi): soatga va yeyilgan mahallarga qarab */
-const MEAL_AT = ['nonushtada', 'tushlikda', 'kechki ovqatda', 'tamaddida'] as const;
-export function nextMealIndex(hour: number, eaten: Set<number>): 0 | 1 | 2 | 3 {
-  let s = hour < 11 ? 0 : hour < 16 ? 1 : hour < 22 ? 2 : 3;
-  while (s < 2 && eaten.has(s)) s += 1;
-  // kechki ovqat ham yozilgan — keyingisi tamaddi (mealIdeas.nextSlot bilan bir xil)
-  if (s === 2 && eaten.has(2)) s = 3;
-  return s as 0 | 1 | 2 | 3;
-}
-
 export interface Verdict {
   tone: 'good' | 'info' | 'warn';
   /** qisqa sarlavha ("Yaxshi ketyapsiz") */
@@ -63,18 +53,15 @@ export interface Verdict {
 
 const round10 = (n: number) => Math.round(n / 10) * 10;
 
-/** Bitta xulosa: qisqa sarlavha va bitta gap (halqa yonida 2–3 qatorga sig'adi) */
+/** Bitta xulosa: qisqa sarlavha va bitta gap. Mahal aytilmaydi: odam istalgan vaqtda yeydi */
 export function plateVerdict(input: {
   tot: PlateTotals;
   np: PlateTargets;
   isToday: boolean;
-  hour: number;
-  /** bugun yeyilgan mahallar (0..3) */
-  eatenMeals: Set<number>;
   goal: string;
   vegetarian?: boolean;
 }): Verdict {
-  const { tot, np, isToday, hour, eatenMeals, goal, vegetarian } = input;
+  const { tot, np, isToday, goal, vegetarian } = input;
   const eaten = Math.round(tot.kcal);
   const left = np.kcal - eaten;
   if (!isToday) {
@@ -86,10 +73,7 @@ export function plateVerdict(input: {
   const proteinLow = macroWords(tot, np).p.tone === 'low';
   if (left < -150) return { tone: 'warn', head: `Me’yordan ~${fmtKcal(round10(-left))} kkal ko‘p`, text: 'Xavotir olmang — ertaga odatdagidek ovqatlaning.' };
   if (left <= 150) return { tone: 'good', head: 'Me’yor bajarildi — zo‘r!', text: proteinLow ? 'Faqat oqsil biroz kam qoldi.' : 'Oqsil ham yetarli.' };
-  if (proteinLow) {
-    const where = MEAL_AT[nextMealIndex(hour, eatenMeals)];
-    return { tone: 'good', head: 'Yaxshi ketyapsiz', text: `Oqsil kam — ${where} ${vegetarian ? 'tuxum, tvorog yoki loviya' : 'go‘sht yoki tuxum'} bo‘lsin.` };
-  }
+  if (proteinLow) return { tone: 'good', head: 'Yaxshi ketyapsiz', text: `Oqsil kam: ${vegetarian ? 'tuxum, tvorog yoki loviya' : 'go‘sht, tuxum yoki tvorog'} qo‘shing.` };
   // mushak va kuch uchun kaloriya kerak; ozishda — «mumkin» (ortig'i shart emas)
   return { tone: 'good', head: 'Yaxshi ketyapsiz', text: `Yana ~${fmtKcal(round10(left))} kkal ${goal === 'fatLoss' ? 'yeyishingiz mumkin' : 'yeyishingiz kerak'}.` };
 }

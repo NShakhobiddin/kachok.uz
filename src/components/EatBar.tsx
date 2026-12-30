@@ -1,5 +1,5 @@
 // Taom va retsept oynasining pastki paneli: doim ko'rinadi (oyna aylantirilganda ham) — miqdor, «Yedim · N kkal»,
-// qaysi mahalga yozilishi (bosilsa — boshqa mahal).
+// qachonga yozilishi: hozirga (vaqti bilan) yoki bosib tanlangan mahalga.
 import { useState } from 'react';
 import type { FoodEntry } from '../types';
 import { MEALS_TO, MealChips } from './FoodDiary';
@@ -22,8 +22,9 @@ export function EatBar({
   index: number;
   setIndex: (i: number) => void;
   kcal: number;
-  meal: Meal;
-  setMeal: (m: Meal) => void;
+  /** null — hozir (vaqti yoziladi) */
+  meal: Meal | null;
+  setMeal: (m: Meal | null) => void;
   added: boolean;
   onAdd: () => void;
 }) {
@@ -66,7 +67,7 @@ export function EatBar({
         </button>
       </div>
       <button className="eat-meal" onClick={() => setPick((v) => !v)} disabled={added} aria-expanded={pick}>
-        {added ? `${MEALS_TO[meal]} yozildi` : `${MEALS_TO[meal]} yoziladi · boshqa mahal`}
+        {`${meal === null ? 'Hozirga' : MEALS_TO[meal]} ${added ? 'yozildi' : 'yoziladi · boshqa vaqt'}`}
         {!added && <Icon name={pick ? 'up' : 'down'} size={14} />}
       </button>
     </div>

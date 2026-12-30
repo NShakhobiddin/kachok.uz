@@ -4,6 +4,7 @@ import { clampKcalAdjust } from '../engine/nutrition';
 import { GROUP_ORDER } from '../data/catalog';
 import { EXERCISE_MAP } from '../data/exercises';
 import { retiredTo } from '../data/retired';
+import { isClock } from '../lib/date';
 import type { WeekMoves } from '../engine/today';
 import type { ActiveWorkout, DayTargets } from './useStore';
 import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
@@ -212,6 +213,8 @@ export function sanitizeFood(v: unknown): FoodEntry | null {
     ...(isStr(v.foodId) ? { foodId: v.foodId } : {}),
     ...(isNum(v.g) ? { g: v.g } : {}),
     ...(isStr(v.label) ? { label: v.label } : {}),
+    ...(isClock(v.at) ? { at: v.at } : {}),
+    ...(Array.isArray(v.h) && v.h.length === 4 && v.h.every((n) => isNum(n) && n >= 0) ? { h: v.h as FoodEntry['h'] } : {}),
   };
 }
 

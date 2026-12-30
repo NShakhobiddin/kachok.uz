@@ -241,6 +241,23 @@ describe('zaxira: eksport / import', () => {
     expect(S().food.map((f) => f.id)).toEqual(['f']);
   });
 
+  it('ovqat yozuvidagi vaqt va qo‘l o‘lchovi saqlanadi, buzug‘i tashlanadi', () => {
+    const f = { date: '2026-10-29', meal: 1, name: 'Shavla', kcal: 420, p: 15, f: 12, c: 60 };
+    S().importData(
+      JSON.stringify({
+        profile,
+        logs: [],
+        food: [
+          { ...f, id: 'a', at: '14:05', h: [0.5, 1.5, 0, 1] },
+          { ...f, id: 'b', at: '25:00', h: [1, 2, 3] },
+          { ...f, id: 'c', at: 5, h: [1, -1, 0, 0] },
+        ],
+      }),
+    );
+    expect(S().food[0]).toMatchObject({ at: '14:05', h: [0.5, 1.5, 0, 1] });
+    expect(S().food.slice(1).map((x) => [x.at, x.h])).toEqual([[undefined, undefined], [undefined, undefined]]);
+  });
+
   it('setDeltaMeso eksport/import qilinadi va reset da tozalanadi', () => {
     useStore.setState({ setDelta: { chest: 2 }, setDeltaMeso: 1 });
     const json = exportData();

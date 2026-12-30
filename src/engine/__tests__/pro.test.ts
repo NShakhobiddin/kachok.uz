@@ -8,7 +8,6 @@ import { EQUIPMENT_PRESETS } from '../../data/catalog';
 import { blockWeek, resolveMethod } from '../methods';
 import { adaptiveTdee, dailyIntake } from '../nutrition';
 import { navyBodyFat, whtr, whtrZone } from '../bodycomp';
-import { searchFoods } from '../../data/foods';
 import { CORE_EXERCISES, EXERCISES } from '../../data/exercises';
 import { EMG_SOURCES } from '../../data/activation';
 import { M3_KEYS } from '../../data/muscles3d';
@@ -258,11 +257,6 @@ describe('Moslashuvchan sarf va tana tarkibi', () => {
     expect(whtr(85, 180)).toBeCloseTo(0.472, 3);
     expect(whtrZone(0.47).name).toBe('Sog‘lom');
     expect(whtrZone(0.55).tone).toBe('warn');
-  });
-  it('ovqat qidiruvi apostrofsiz ham topadi', () => {
-    expect(searchFoods('lagmon')[0].id).toBe('lagmon');
-    expect(searchFoods('osh')[0].id).toBe('osh');
-    expect(searchFoods('tovuq').length).toBeGreaterThanOrEqual(3);
   });
 });
 

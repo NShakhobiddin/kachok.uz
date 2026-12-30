@@ -10,6 +10,7 @@ import { qtyLabel } from '../data/quickFoods';
 import { FOOD_CATS, FOOD_DB, normalize, portion, type FoodCat, type FoodItem } from '../data/foods';
 import { GI_COLOR, GI_LABEL, energySplit, giFor, giLevel, glycemicLoad } from '../data/glycemic';
 import { RECIPE_MAP, RECIPE_PREFIX, fmtQty, type MealSlot } from '../data/recipes';
+import { whenEaten } from '../engine/foodDay';
 import type { NutritionPlan } from '../engine/nutrition';
 import { fmtG } from '../engine/plate';
 import { isoDate } from '../lib/date';
@@ -84,8 +85,8 @@ function Thumb({ id, icon }: { id: string; icon: FoodIconName }) {
   );
 }
 
-/** meal — qaysi mahalga yozilishi (berilmasa — soatga qarab) */
-export function DishSheet({ dish, np, meal, onClose }: { dish: DishView | null; np: NutritionPlan; meal?: MealSlot; onClose: () => void }) {
+/** meal — qaysi mahalga yozilishi (berilmasa yoki null — hozirgi vaqt bilan) */
+export function DishSheet({ dish, np, meal, onClose }: { dish: DishView | null; np: NutritionPlan; meal?: MealSlot | null; onClose: () => void }) {
   return (
     <Sheet open={!!dish} onClose={onClose} label={dish?.food.name ?? 'Taom'}>
       {dish && <DishBody key={dish.id} d={dish} np={np} meal0={meal} />}
@@ -95,11 +96,11 @@ export function DishSheet({ dish, np, meal, onClose }: { dish: DishView | null; 
 
 const PORTIONS = [0.5, 1, 1.5, 2];
 
-function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: MealSlot }) {
+function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: MealSlot | null }) {
   const kg = useStore((s) => s.profile?.weightKg ?? 75);
   const addFood = useStore((s) => s.addFood);
   const [k, setK] = useState(1);
-  const [meal, setMeal] = useState<MealSlot>(meal0 ?? (new Date().getHours() < 11 ? 0 : new Date().getHours() < 16 ? 1 : 2));
+  const [meal, setMeal] = useState<MealSlot | null>(meal0 ?? null);
   const [added, setAdded] = useState(false);
   const [recipe, setRecipe] = useState(false);
   const g = Math.round(d.unit.g * k);
@@ -205,7 +206,7 @@ function DishBody({ d, np, meal0 }: { d: DishView; np: NutritionPlan; meal0?: Me
         added={added}
         onAdd={() => {
           fx('add');
-          addFood({ id: uid(), date: isoDate(), meal, foodId: d.id, name: d.food.name, g, label: qty(k), ...v });
+          addFood({ id: uid(), date: isoDate(), ...whenEaten(meal), foodId: d.id, name: d.food.name, g, label: qty(k), ...v });
           setAdded(true);
         }}
       />
