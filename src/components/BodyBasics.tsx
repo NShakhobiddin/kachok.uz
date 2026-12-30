@@ -393,7 +393,9 @@ function WeightPlanForm({ initialTarget, onDone }: { initialTarget?: number; onD
   const [target, setTarget] = useState(suggested);
   const dir: -1 | 1 = target < cur ? -1 : 1;
   const rates = planRates(dir);
-  const [pick, setPick] = useState(1);
+  // boshida: ozishda ovqat rejasidagi sur'at (~0,45 kg), vazn olishda o'rtachasi
+  const [picked, setPick] = useState<number | null>(null);
+  const pick = picked ?? (dir < 0 ? 2 : 1);
   const same = Math.abs(target - cur) < 0.25;
   const plan = weightPlan({ current: cur, target, rate: rates[pick], tdee: np.tdee, floor: np.floor, heightCm: profile.heightCm });
   const tz = bmiZone(plan.bmiAtTarget);

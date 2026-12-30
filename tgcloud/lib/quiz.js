@@ -158,10 +158,10 @@ export const QUIZ = [
   [
    "400 g",
    "40 g",
-   "130–175 g"
+   "~130 g"
   ],
   2,
-  "1,6–2,2 g/kg × 80 ≈ 130–175 g.",
+  "1,6 g/kg × 80 ≈ 130 g.",
   "Oqsil: qancha, qachon, qayerdan"
  ],
  [
@@ -189,7 +189,7 @@ export const QUIZ = [
   [
    "70%",
    "5%",
-   "20–35%"
+   "20–30%"
   ],
   2,
   "Gormonlar salomatligi uchun kamida ~20%.",

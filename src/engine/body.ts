@@ -92,8 +92,8 @@ export interface WeightPlan {
   tooFast: boolean;
 }
 
-/** Vazn olish/tashlash sur'atlari: ozishda 0.25–0.75, vazn olishda 0.15–0.4 kg/hafta */
-export const planRates = (dir: -1 | 1) => (dir < 0 ? [0.25, 0.5, 0.75] : [0.15, 0.25, 0.4]);
+/** Vazn olish/tashlash sur'atlari: ozishda 0.25–0.45 (kamomad 500 kkal dan oshmaydi — nutrition.ts MAX_DEFICIT), vazn olishda 0.15–0.4 kg/hafta */
+export const planRates = (dir: -1 | 1) => (dir < 0 ? [0.25, 0.35, 0.45] : [0.15, 0.25, 0.4]);
 
 /** Vazn rejasi: shu sur'atda qachon yetiladi, kuniga qancha kaloriya, maqsad vaznida BMI */
 export function weightPlan(o: { current: number; target: number; rate: number; tdee: number; floor: number; heightCm: number; now?: Date }): WeightPlan {
