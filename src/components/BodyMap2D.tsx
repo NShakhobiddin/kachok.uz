@@ -41,6 +41,8 @@ export interface BodyMap2DProps {
   body?: Body2D;
   /** to'liq yongan mushaklar neon kabi yonib-o'chadi (atrofida yorug'lik); harakat kamaytirilganda — qimirlamaydi */
   neon?: boolean;
+  /** kichik xarita: mushak bosiladi, lekin klaviatura va ekran o'quvchi navbatiga qo'shilmaydi (yonida shu ishni qiladigan havola bor) */
+  quiet?: boolean;
 }
 
 /** profildagi jinsga qarab tana (ayol — ayol tanasi, qolgan hammasi — erkak) */
@@ -93,6 +95,7 @@ export function BodyMap2D({
   className,
   body,
   neon = false,
+  quiet = false,
 }: BodyMap2DProps) {
   // useId belgilari (: « ») url(#…) ichida ishonchsiz — faqat harf va raqam qoldiriladi
   const glowId = `bm2g${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -181,7 +184,7 @@ export function BodyMap2D({
               className={[selectable && 'bm2-path', neon && (level[k] ?? 0) >= LIT && 'bm2-lit'].filter(Boolean).join(' ') || undefined}
               fill="var(--accent)"
               style={{ opacity: level[k] ?? 0, transition: 'opacity .22s', cursor: selectable ? 'pointer' : undefined, pointerEvents: selectable ? 'all' : 'none' }}
-              {...(selectable
+              {...(selectable && !quiet
                 ? {
                     role: 'button',
                     tabIndex: v === views[0] || !paths[views[0]][k] ? 0 : -1,

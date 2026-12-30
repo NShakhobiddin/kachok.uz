@@ -87,6 +87,9 @@ const FACES: { v: number; bars: number; label: string }[] = [
   { v: 4.6, bars: 3, label: 'Zo‘r' },
 ];
 
+/** saqlangan javobga eng yaqin holat (nomi va batareyasi) */
+export const moodOf = (v: number) => FACES.reduce((a, o) => (Math.abs(o.v - v) < Math.abs(a.v - v) ? o : a));
+
 /** batareya: 1–3 ta to'la bo'lak — kuch darajasi (Icon bilan bir xil 24×24 to'r, 1,5 px chiziq) */
 export function Battery({ bars, size = 30 }: { bars: number; size?: number }) {
   return (
@@ -108,7 +111,7 @@ export function ReadyStep({ open, img, day, starting, current, onClose, onPick }
   // pastki oynalar bilan bir xil: Escape, Telegram/telefon «Orqaga»si avval shu ekranni yopadi (ilovadan chiqib ketmasin)
   useBackClose(open, onClose);
   if (!open) return null;
-  const chosen = current === undefined ? null : FACES.reduce((a, o) => (Math.abs(o.v - current) < Math.abs(a.v - current) ? o : a));
+  const chosen = current === undefined ? null : moodOf(current);
   return (
     <div className={`hx-ready${day ? ' has-day' : ''}`} role="dialog" aria-modal="true" aria-label="Bugun o‘zingizni qanday his qilyapsiz?">
       {day ? (

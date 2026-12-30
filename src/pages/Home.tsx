@@ -1,4 +1,4 @@
-// Bugun («Hafta halqalari»): tepada GYMbos belgisi, «Eshitish» va «Kayfiyat» tugmalari, profil (burchagida olov).
+// Bugun («Hafta halqalari»): tepada GYMbos belgisi, «Eshitish» tugmasi, profil (burchagida olov). Kayfiyat «Boshlash»da so'raladi, javobi — kartada.
 // Hafta — 7 kun: mashq kunlarida halqa (bajarilsa to'la), dam kunlari oddiy raqam. Ostida Ovqat va Suv plitkalari,
 // keyin tanlangan kun kartasi (nom, qisqa ma'lumot, tana xaritasi); mashqlar ro'yxati karta tagidagi tugma bilan ochiladi.
 // Pastda bitta katta tugma va yonida «Boshqacha»: vaqt kam, charchoq, ko'chirish, cho'zilish, boshqa mashq, dars.
@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BodyMap2DLazy as BodyMap2D } from '../components/BodyMap2DLazy';
 import { CoachBanner } from '../components/CoachBanner';
-import { READY, ReadyStep, rx, srcIdFor, useStartDay } from '../components/DayPlan';
+import { Battery, moodOf, READY, ReadyStep, rx, srcIdFor, useStartDay } from '../components/DayPlan';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { Logo } from '../components/Logo';
 import { NetState } from '../components/States';
@@ -17,14 +17,13 @@ import { Unfold } from '../components/ui/Unfold';
 import { EXERCISE_MAP } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { repdbMotion } from '../data/repdb';
-import { LESSONS } from '../data/lessons';
-import { dailyPick } from '../data/motivation';
 import { holdSec, ROUTINE_MAP, routineExercises, routineMinutes } from '../data/routines';
 import { fmtKcal } from '../engine/plate';
 import { estimateMinutes } from '../engine/program';
 import { EASY_READINESS, fmtKg } from '../engine/progression';
 import { allowed } from '../engine/rules';
 import { muscleRecovery, weekStreak } from '../engine/stats';
+import { todayLesson } from '../lib/lessons';
 import { stretchFor } from '../lib/sets';
 import { exFinished, setTotals, shownSets } from '../lib/woSets';
 import { addDays, DAYS, DAYS_SHORT, daysBetween, fmtDuration, isoDate, startOfWeek } from '../lib/date';
@@ -78,6 +77,8 @@ export default function Home() {
   }
   const day = t.days.find((d) => d.weekday === sel) ?? null;
   const plan = useDayPlan(day);
+  // «charchagan» javobisiz reja — kartada «17 set o‘rniga 11» deb farqi aytiladi
+  const usual = useDayPlan(day, null);
   const srcId = day ? srcIdFor(program, t.meso, t.rotKeys, day) : null;
 
   const now = new Date();
@@ -178,7 +179,6 @@ export default function Home() {
     addWater(250);
     setUndo({ text: `Suv: ${glasses + 1} / ${glassesGoal} stakan`, revert: () => addWater(-250) });
   };
-  const mood = t.readinessToday === undefined ? 'Bugun qandaysiz?' : t.readinessToday < 2.5 ? 'Charchagan' : t.readinessToday < 4 ? 'Odatdagidek' : 'Zo‘r';
 
   const [allOpen, setAllOpen] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
@@ -274,6 +274,18 @@ export default function Home() {
   // qisqa ma'lumot ikonka bilan: mashq kunida — mashqlar, setlar, vaqt; dam kunida — tiklanish va keyingi mashq
   type MetaItem = [icon: IconName, text: string];
   const workSets = plan.reduce((a, { sug }) => a + sug.sets, 0);
+  // bugungi holat javobi berilgan bo'lsa — kartada: nima o'zgargani va «O‘zgartirish» («Boshlash» endi qayta so'ramaydi)
+  const mood = t.readinessToday === undefined ? null : moodOf(t.readinessToday);
+  const usualSets = usual.reduce((a, { sug }) => a + sug.sets, 0);
+  const isTired = t.readinessToday !== undefined && t.readinessToday < EASY_READINESS;
+  const moodRow =
+    !mood || mode !== 'start' || comeback
+      ? null
+      : !isTired
+        ? [mood.label, 'bugungi holatingiz']
+        : usualSets > workSets
+          ? ['Yengillashtirildi', `charchagansiz: ${usualSets} set o‘rniga ${workSets}`]
+          : [mood.label, t.deload ? 'yengil hafta, setlar shundoq ham kam' : 'vazn biroz yengilroq'];
   const doneSets = dayLog ? dayLog.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done && !s.warmup).length, 0) : 0;
   const metaItems: MetaItem[] = comeback
     ? [['timer', meta]]
@@ -337,7 +349,7 @@ export default function Home() {
   return (
     <div className="page kp">
       <h1 className="sr-only">Bugun</h1>
-      {/* tepada: GYMbos belgisi, «Eshitish» (o'zbek ovozi bo'lsa), «Kayfiyat», profil — burchagida haftalar ketma-ketligi */}
+      {/* tepada: GYMbos belgisi, «Eshitish» (o'zbek ovozi bo'lsa), profil — burchagida haftalar ketma-ketligi */}
       <header className="hb-top">
         <Logo size={18} flat />
         {voice && (
@@ -345,9 +357,6 @@ export default function Home() {
             <Icon name="volume" size={20} />
           </button>
         )}
-        <button className="hb-ib" onClick={() => setMoodOpen(true)} aria-haspopup="dialog" aria-label={`Kayfiyat: ${mood}`}>
-          <Icon name="smile" size={20} />
-        </button>
         <Link to="/profile" className="hx-av" aria-label={`Profil va sozlamalar${streak > 1 ? `. ${streak} hafta ketma-ket` : ''}`}>
           {profile.name ? profile.name[0].toUpperCase() : <Icon name="user" size={20} />}
           {streak > 1 && (
@@ -492,6 +501,16 @@ export default function Home() {
             )}
           </div>
           {under.length > 0 && <div className="kp-under">{under}</div>}
+          {moodRow && (
+            <button className="kp-mood" onClick={() => setMoodOpen(true)} aria-haspopup="dialog">
+              <Battery bars={mood!.bars} size={24} />
+              <span className="grow">
+                <b>{moodRow[0]}</b>
+                <span className="num">{moodRow[1]}</span>
+              </span>
+              <em>O‘zgartirish</em>
+            </button>
+          )}
           {rows.length > 0 && (
             <button className="kp-foot" aria-expanded={listOpen} aria-controls="kp-list" onClick={() => setListOpen(!listOpen)}>
               {listTitle}
@@ -588,7 +607,7 @@ export default function Home() {
         )}
       </Sheet>
 
-      {/* kayfiyat — boshlashdan oldin (javob = boshlash) yoki tepadagi tugmadan (faqat moslash) */}
+      {/* kayfiyat — boshlashdan oldin (javob = boshlash) yoki kartadagi «O‘zgartirish» / «Boshqacha» dan (faqat moslash) */}
       {readyStep}
       <ReadyStep
         open={moodOpen}
@@ -615,7 +634,7 @@ function muscles(ids: string[], k: 'primary' | 'secondary'): MuscleId[] {
  * Vaqtim kam → 15 daqiqalik tez mashg'ulot; Charchadim → bugungi mashg'ulot yengillashadi (bekor qilsa bo'ladi);
  * Bugun bora olmayman → hafta rejasi, bugungi kun ko'chiriladi; Tanam qotib qoldi → cho'zilish;
  * Boshqa mashq qilaman → tez mashg'ulot (qism, vaqt, jihoz); Bir narsa o'rganay → bugungi dars. Pastda — haftalik reja.
- * Suv, kayfiyat va «Eshitish» — Bugun ekranining tepasida; ovqat — «Ovqat», maqsad va hisobot — «Natija». */
+ * Mashqsiz kunda — «Bugungi holatim» (kayfiyat). Suv va «Eshitish» — Bugun ekranining tepasida; ovqat — «Ovqat», maqsad va hisobot — «Natija». */
 function HomeAll({
   mode,
   canMove,
@@ -638,7 +657,7 @@ function HomeAll({
   const nav = useNavigate();
   const stretchDone = Math.round(useStore((s) => s.stretchLog[isoDate()] ?? 0));
   const lessonsDone = useStore((s) => s.lessonsDone);
-  const lesson = LESSONS.find((l) => !lessonsDone.includes(l.id)) ?? dailyPick(LESSONS);
+  const lesson = todayLesson(lessonsDone);
   const isTired = readiness !== undefined && readiness < EASY_READINESS;
   // oyna tarixdan chiqib bo'lgach o'tamiz — aks holda orqaga qaytish bu sahifaga emas, oynaga tushadi
   const go = (to: string) => {
@@ -660,7 +679,10 @@ function HomeAll({
             ? R({ id: 'tired', icon: 'battery', q: 'Charchadim', a: 'Yengillashtirilgan · o‘zgartirish', onClick: () => run(act.mood) })
             : R({ id: 'tired', icon: 'battery', q: 'Charchadim', a: 'Mashg‘ulot yengillashadi', onClick: () => run(act.tired) }),
         ]
-      : []),
+      : mode !== 'active'
+        ? // reja mashqi yo'q kun: javob tez mashg'ulot va to'plamlarga ta'sir qiladi
+          [R({ id: 'mood', icon: 'battery', q: 'Bugungi holatim', a: readiness === undefined ? 'Charchagan bo‘lsangiz, mashqlar yengillashadi' : `${moodOf(readiness).label} · o‘zgartirish`, onClick: () => run(act.mood) })]
+        : []),
     ...(canMove ? [R({ id: 'move', icon: 'calendarMove', q: 'Bugun bora olmayman', a: 'Boshqa kunga ko‘chiramiz', onClick: () => go(planTo) })] : []),
     {
       id: 'stretch',

@@ -15,7 +15,7 @@ import { BackButton } from '../components/ui/BackButton';
 export default function LessonView() {
   const { id } = useParams();
   const nav = useNavigate();
-  const back = useBack('/library?tab=lessons');
+  const back = useBack('/lessons');
   const lesson = lessonById(id ?? '');
   const completeLesson = useStore((s) => s.completeLesson);
   const [i, setI] = useState(0);

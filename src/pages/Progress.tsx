@@ -5,6 +5,7 @@ import { ColumnChart, TargetBars } from '../components/charts';
 import { BodyHero } from '../components/BodyHero';
 import { BodyMap2D, litFromLoad } from '../components/BodyMap2D';
 import { BodyStats } from '../components/BodyStats';
+import { LessonCover } from '../components/LessonCover';
 import { RecoveryCard } from '../components/RecoveryCard';
 import { EmptyBody } from '../components/EmptyBody';
 import { ExerciseThumb } from '../components/ExerciseThumb';
@@ -33,6 +34,7 @@ import { fmtKg } from '../engine/progression';
 import { allPRs, bestStreak, finished, lastWeeks, logSets, logVolume, totals, volumeComparison, weekNeed, weekStreak, weekSummary, weeklyInsights } from '../engine/stats';
 import { addDays, fmtDate, fmtDuration, isoDate, startOfWeek } from '../lib/date';
 import { useArmed } from '../lib/hooks';
+import { lessonsRead, todayLesson } from '../lib/lessons';
 import { useStore } from '../store/useStore';
 import type { MuscleId, WorkoutLog } from '../types';
 
@@ -238,6 +240,7 @@ export default function Progress() {
             </span>
           </button>
         )}
+        <LessonTile done={lessonsDone} />
         {any && (
           <button className="nb-t w nb-mus" onClick={() => setPanel('mushak')} aria-label={`Bu hafta mushaklar: ${groups.slice(0, 4).map((a) => `${muscleName(a.group)} ${setsLabel(a.sets)}`).join(', ') || 'hali yo‘q'}`}>
             <span className="nb-map" aria-hidden="true">
@@ -419,6 +422,26 @@ function RegularityBody() {
         </div>
       </section>
     </>
+  );
+}
+
+/** «Bugungi dars»: bosilsa — hamma darslar (tepasida shu dars) */
+function LessonTile({ done }: { done: string[] }) {
+  const l = todayLesson(done);
+  return (
+    <Link to="/lessons" className="nb-t w nb-les">
+      <LessonCover l={l} />
+      <span className="grow">
+        <span className="nb-k">
+          {done.includes(l.id) ? 'Takrorlash uchun dars' : 'Bugungi dars'} · {l.minutes} daqiqa
+        </span>
+        <span className="nb-1">{l.title}</span>
+        <span className="nb-s num">
+          {lessonsRead(done)} / {LESSONS.length} o‘qildi
+        </span>
+      </span>
+      <Icon name="right" size={20} className="nb-go" />
+    </Link>
   );
 }
 

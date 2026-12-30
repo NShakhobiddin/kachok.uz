@@ -31,6 +31,7 @@ const Progress = lazyPage(() => import('./pages/Progress'));
 const Admin = lazyPage(() => import('./pages/Admin'));
 const Profile = lazyPage(() => import('./pages/Profile'));
 const LessonView = lazyPage(() => import('./pages/LessonView'));
+const Lessons = lazyPage(() => import('./pages/Lessons'));
 const Sources = lazyPage(() => import('./pages/Sources'));
 const Lab = lazyPage(() => import('./pages/Lab'));
 const Account = lazyPage(() => import('./pages/Account'));
@@ -49,12 +50,12 @@ const StretchPlayer = lazyPage(() => import('./pages/StretchPlayer'));
 const Report = lazyPage(() => import('./pages/Report'));
 const Friends = lazyPage(() => import('./pages/Friends'));
 
-// Pastki panel (GYMbos): Bugun · Mashqlar · Ovqat · Natija. Do‘stlar va hisobot — Natija ichida, reja va profil — Bugun ichida
+// Pastki panel (GYMbos): Bugun · Mashqlar · Ovqat · Natija. Do‘stlar, hisobot va darslar — Natija ichida, reja va profil — Bugun ichida
 const TABS: { to: string; icon: TabIconName; label: string; also: string[] }[] = [
   { to: '/', icon: 'home', label: 'Bugun', also: ['/plan', '/program', '/profile'] },
   { to: '/library', icon: 'dumbbell', label: 'Mashqlar', also: ['/muscle', '/area', '/routine', '/safety'] },
   { to: '/nutrition', icon: 'food', label: 'Ovqat', also: [] },
-  { to: '/progress', icon: 'chart', label: 'Natija', also: ['/friends', '/report'] },
+  { to: '/progress', icon: 'chart', label: 'Natija', also: ['/friends', '/report', '/lessons'] },
 ];
 
 const tabOf = (path: string) => TABS.findIndex((t) => (t.to === '/' ? path === '/' : path.startsWith(t.to)) || t.also.some((p) => path.startsWith(p)));
@@ -79,7 +80,7 @@ function TabBar({ path }: { path: string }) {
   );
 }
 
-const NO_TAB = ['/onboarding', '/day/', '/workout', '/quick', '/exercise', '/summary', '/lesson', '/lab', '/account', '/premium', '/stretch', '/report', '/admin'];
+const NO_TAB = ['/onboarding', '/day/', '/workout', '/quick', '/exercise', '/summary', '/lesson/', '/lab', '/account', '/premium', '/stretch', '/report', '/admin'];
 // profil to'ldirilmasdan ham ochiladigan sahifalar
 const NO_PROFILE_OK = ['/onboarding', '/lab', '/exercise', '/library', '/lesson', '/sources', '/account', '/premium', '/coach', '/muscle', '/area', '/routine', '/stretch', '/admin'];
 
@@ -257,6 +258,7 @@ const ROUTES = createRoutesFromElements(
     <Route path="/nutrition" element={<Nutrition />} />
     <Route path="/progress" element={<Progress />} />
     <Route path="/profile" element={<Profile />} />
+    <Route path="/lessons" element={<Lessons />} />
     <Route path="/lesson/:id" element={<LessonView />} />
     <Route path="/sources" element={<Sources />} />
     <Route path="/safety" element={<Safety />} />
@@ -266,7 +268,7 @@ const ROUTES = createRoutesFromElements(
     <Route path="/report" element={<Report />} />
     <Route path="/friends" element={<Friends />} />
     <Route path="/muscle/:key" element={<MuscleDetail />} />
-    <Route path="/muscles" element={<Navigate to="/library?tab=muscles" replace />} />
+    <Route path="/muscles" element={<Navigate to="/library?tab=map" replace />} />
     <Route path="/muscles/:group" element={<MuscleGroup />} />
     <Route path="/muscles/:group/info" element={<MuscleGroupInfo />} />
     <Route path="/area/:id" element={<AreaPage />} />

@@ -20,7 +20,10 @@ describe('sahifa o‘tishining turi', () => {
   });
   it('Mashqlar ichidagi oynalar ham karta kabi ochiladi, filtri esa yo‘q', () => {
     expect(plan('/library', '/library?tab=sets&set=strength')).toMatchObject({ kind: 'page' });
-    expect(plan('/library?tab=muscles', '/library?tab=map')).toMatchObject({ kind: 'page' });
+    expect(plan('/library', '/library?tab=map')).toMatchObject({ kind: 'page' });
+    expect(plan('/library', '/library?tab=all')).toMatchObject({ kind: 'page' });
+    expect(plan('/library?tab=all', '/library?set=strength')).toMatchObject({ kind: 'page' });
+    expect(plan('/progress', '/lessons')).toMatchObject({ kind: 'page' });
     expect(plan('/library?set=strength', '/library?set=strength&more=1', 'REPLACE')).toBeNull();
     expect(plan('/muscles/chest', '/muscles/chest?at=gym', 'PUSH')).toBeNull();
   });
@@ -43,6 +46,6 @@ describe('sahifa o‘tishining turi', () => {
   it('qayta yo‘naltirish va anketa — oddiy almashish yoki jim', () => {
     expect(plan('/onboarding', '/', 'REPLACE')).toMatchObject({ kind: 'swap' });
     expect(plan('/lesson/a', '/lesson/b', 'REPLACE')).toBeNull();
-    expect(plan('/muscles', '/library?tab=muscles', 'REPLACE')).toMatchObject({ kind: 'swap' });
+    expect(plan('/muscles', '/library?tab=map', 'REPLACE')).toMatchObject({ kind: 'swap' });
   });
 });

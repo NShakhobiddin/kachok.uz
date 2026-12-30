@@ -1,23 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { AreaTile, PlacePick, placeTotals, usePlace } from '../components/Areas';
+import { AreaTile, usePlace } from '../components/Areas';
 import { BodyGroupMap } from '../components/BodyGroupMap';
 import { useBody2D } from '../components/BodyMap2D';
 import { ExerciseThumb } from '../components/ExerciseThumb';
 import { MuscleAtlas } from '../components/MuscleAtlas';
-import { SetsHub, SetsPage } from '../components/SetsHub';
+import { SetsAll, SetsHub, SetsPage } from '../components/SetsHub';
 import { ExSafetyTags } from '../components/Safety';
 import { OfflineBanner } from '../components/States';
-import { artImg } from '../data/artImages';
 import { Icon } from '../components/ui/Icon';
-import { Segmented, Toggle } from '../components/ui/controls';
+import { Toggle } from '../components/ui/controls';
 import { AREA_TYPES, BODY_CATS, catMuscles } from '../data/bodyCats';
 import { groupOfMuscle } from '../data/bodyGroups';
 import { MUSCLES, shownMuscles } from '../data/catalog';
 import { EXERCISES, LIB_STRETCHES } from '../data/exercises';
 import { searchExercises } from '../lib/exSearch';
 import { CATALOG_ON, loadCatalogAka } from '../data/katalog';
-import { LESSONS } from '../data/lessons';
 import { isM3 } from '../data/muscles3d';
 import { isHomeExercise } from '../data/routines';
 import { areaCounts } from '../engine/bodyGroups';
@@ -26,20 +24,16 @@ import { personalSafety } from '../engine/safety';
 import { useStore } from '../store/useStore';
 import type { MuscleId } from '../types';
 import { BackButton } from '../components/ui/BackButton';
-import { moveSeg } from '../lib/pageMotion';
 
 /** ro'yxat filtri — birinchi oynadagi 6 ta tana qismi bilan bir xil nom va tarkib */
 const AREAS: { k: string; label: string; muscles: MuscleId[] }[] = [{ k: 'all', label: 'Hammasi', muscles: [] }, ...BODY_CATS.map((c) => ({ k: c.id, label: c.title, muscles: catMuscles(c) }))];
 
 /** Mashqlar ro'yxati filtrlari — URL'da shulardan biri bo'lsa, bo'lim ko'rsatilmagan eski havola ham ro'yxatni ochadi */
 const EX_PARAMS = ['q', 'cat', 'area', 'mine', 'safe', 'n'];
-/** asosiy bo'limlar (segment, To‘plamlar — birinchi); «Barcha mashqlar», «Tana xaritasi» va «Mushaklar atlasi» — ichki oynalar, orqaga tugmasi bilan */
-type Tab = 'muscles' | 'sets' | 'lessons';
-type View = Tab | 'exercises' | 'atlas' | 'map';
-const TAB_TITLE: Record<Tab, string> = { sets: 'To‘plamlar', muscles: 'Mushaklar', lessons: 'Darslar' };
-const TAB_LIST = Object.keys(TAB_TITLE) as Tab[];
+/** bosh oyna (sets) va ichki oynalar — orqaga tugmasi bilan */
+type View = 'sets' | 'all' | 'exercises' | 'atlas' | 'map';
 const INNER_TITLE = { exercises: 'Barcha mashqlar', atlas: 'Mushaklar atlasi', map: 'Tana xaritasi' } as const;
-const VIEWS: View[] = ['muscles', 'sets', 'lessons', 'exercises', 'atlas', 'map'];
+const VIEWS: View[] = ['sets', 'all', 'exercises', 'atlas', 'map'];
 
 export default function Library() {
   const [params, setParams] = useSearchParams();
@@ -50,17 +44,21 @@ export default function Library() {
   if (params.get('view') === 'mushak') {
     const mm = params.get('mm');
     const g = (mm && isM3(mm) && groupOfMuscle(mm)) || undefined;
-    return <Navigate to={g ? `/muscles/${g.id}?p=${mm}` : '/library?tab=muscles'} replace />;
+    return <Navigate to={g ? `/muscles/${g.id}?p=${mm}` : '/library?tab=map'} replace />;
   }
-  // birinchi oyna — To‘plamlar; ?tab=muscles — 8 ta tana qismi plitkasi; filtrli eski havola — mashqlar ro'yxati
+  // eski bo'limlar: «Mushaklar» — endi tana xaritasi, «Darslar» — Natija ichidagi alohida sahifa
+  if (raw === 'muscles') return <Navigate to="/library?tab=map" replace />;
+  if (raw === 'lessons') return <Navigate to="/lessons" replace />;
+  // birinchi oyna — SetsHub; filtrli eski havola — mashqlar ro'yxati
   const view: View = VIEWS.includes(raw as View) ? (raw as View) : EX_PARAMS.some((k) => params.has(k)) && !params.has('set') ? 'exercises' : 'sets';
 
   // ?set= — to'plamlar guruhi (Kuch, Kardio, Cho'zilish, Sog'liq, Ayollar uchun) yoki «Meniki»: ichki oyna, orqaga tugmasi bilan
   if (view === 'sets' && params.get('set')) return <SetsPage />;
+  if (view === 'all') return <SetsAll />;
 
   if (view === 'exercises' || view === 'atlas' || view === 'map') {
-    // ilova ichidan ochilgan — oldingi oynaga; havola bilan to'g'ridan-to'g'ri ochilgan — tana qismlari oynasiga
-    const back = () => (loc.key === 'default' ? setParams({ tab: 'muscles' }, { replace: true }) : nav(-1));
+    // ilova ichidan ochilgan — oldingi oynaga; havola bilan to'g'ridan-to'g'ri ochilgan — shu oyna turgan joyga
+    const back = () => (loc.key === 'default' ? setParams(view === 'map' ? {} : { tab: 'all' }, { replace: true }) : nav(-1));
     return (
       <div className="page">
         <header className="mg-head">
@@ -83,72 +81,34 @@ export default function Library() {
           <Icon name="search" />
         </button>
       </div>
-      {view === 'sets' && <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />}
-      <Segmented
-        label="Bo‘lim"
-        value={view}
-        onChange={(v) => moveSeg(TAB_LIST.indexOf(v as Tab) - TAB_LIST.indexOf(view as Tab), () => setParams(v === 'sets' ? {} : { tab: v }), true)}
-        options={TAB_LIST.map((value) => ({ value, label: TAB_TITLE[value] }))}
-      />
-      <div className="mt-16">{view === 'lessons' ? <Lessons /> : view === 'sets' ? <SetsHub /> : <Areas />}</div>
+      <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />
+      <SetsHub />
     </div>
   );
 }
 
-/** Birinchi oyna: «Zalda / Uyda», 6 ta tana qismi va 2 ta tur — rasmli plitkalar; pastda xarita, ro‘yxat, xavfsizlik, atlas */
-function Areas() {
+/** Tana xaritasi: mushak guruhini bosing — shu guruh mashqlari; pastda — 6 ta tana qismi va 2 ta tur (Kardio, Cho'zilish) rasmli plitkalarda */
+function MuscleMap() {
   const body = useBody2D();
-  const [at, setAt] = usePlace();
+  const [at] = usePlace();
   const n = areaCounts(at);
+  const tiles = [...BODY_CATS, ...AREA_TYPES].filter((c) => n[c.id] > 0);
   return (
     <div className="stack gap-20">
-      <PlacePick value={at} onChange={setAt} counts={placeTotals()} />
+      <div className="stack gap-16">
+        <p className="small muted">Mushakni bosing — mashqlar chiqadi. Raqam — nechta mashq.</p>
+        <BodyGroupMap />
+      </div>
       <section>
         <div className="section-head">
-          <h2>Tana qismi</h2>
+          <h2>Tana qismi va turi</h2>
         </div>
         <div className="area-grid">
-          {BODY_CATS.map((c) => (
+          {tiles.map((c) => (
             <AreaTile key={c.id} id={c.id} n={n[c.id]} at={at} body={body} />
           ))}
         </div>
       </section>
-      {AREA_TYPES.some((t) => n[t.id] > 0) && (
-        <section>
-          <div className="section-head">
-            <h2>Turi</h2>
-          </div>
-          <div className="area-grid">
-            {AREA_TYPES.filter((t) => n[t.id] > 0).map((t) => (
-              <AreaTile key={t.id} id={t.id} n={n[t.id]} at={at} body={body} />
-            ))}
-          </div>
-        </section>
-      )}
-      <nav className="area-links" aria-label="Yana">
-        <Link to="?tab=map">
-          <Icon name="user" /> Tana xaritasi
-        </Link>
-        <Link to="?tab=exercises">
-          <Icon name="list" /> Barcha mashqlar
-        </Link>
-        <Link to="/safety">
-          <Icon name="shield" /> Xavfsizlik
-        </Link>
-        <Link to="?tab=atlas">
-          <Icon name="book" /> Mushaklar atlasi
-        </Link>
-      </nav>
-    </div>
-  );
-}
-
-/** Tana xaritasi: mushak guruhini bosing — shu guruh mashqlari */
-function MuscleMap() {
-  return (
-    <div className="stack gap-16">
-      <p className="small muted">Mushakni bosing — mashqlar chiqadi. Raqam — nechta mashq.</p>
-      <BodyGroupMap />
     </div>
   );
 }
@@ -317,48 +277,6 @@ function Exercises() {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function Lessons() {
-  const done = useStore((s) => s.lessonsDone);
-  const cats = Array.from(new Set(LESSONS.map((l) => l.category)));
-  return (
-    <div className="stack gap-20">
-      <div className="card row gap-12">
-        <div className="grow">
-          <div className="strong">Bilim — natijaning yarmi</div>
-          <div className="small muted mt-4">
-            {done.length} / {LESSONS.length} dars tugatildi
-          </div>
-        </div>
-        <div style={{ width: 90 }} className="progress">
-          <i style={{ width: `${(done.length / LESSONS.length) * 100}%`, background: 'var(--accent)' }} />
-        </div>
-      </div>
-      {cats.map((c) => (
-        <div key={c} className="stack gap-8">
-          <div className="eyebrow">{c}</div>
-          {LESSONS.filter((l) => l.category === c).map((l) => {
-            const isDone = done.includes(l.id);
-            return (
-              <Link key={l.id} to={`/lesson/${l.id}`} className="card tight row gap-12" style={{ color: 'inherit' }}>
-                <span className="lesson-cover" aria-hidden="true">
-                  {artImg('lesson', l.id) ? <img src={artImg('lesson', l.id)!} alt="" loading="lazy" decoding="async" /> : <Icon name={l.icon} />}
-                </span>
-                <div className="grow" style={{ minWidth: 0 }}>
-                  <div className="strong">{l.title}</div>
-                  <div className="tiny faint mt-4">
-                    {l.slides.length} slayd · {l.minutes} daq · {l.summary}
-                  </div>
-                </div>
-                {isDone ? <Icon name="check" size={20} style={{ color: 'var(--accent)' }} /> : <Icon name="play" size={16} style={{ color: 'var(--text-3)' }} />}
-              </Link>
-            );
-          })}
-        </div>
-      ))}
     </div>
   );
 }

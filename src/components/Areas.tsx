@@ -2,8 +2,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { AREA_TITLE, areaCover, type AreaId } from '../data/bodyCats';
 import type { Body2D } from '../data/bodymap2d';
-import { EXERCISES } from '../data/exercises';
-import { isHomeExercise } from '../data/routines';
 import type { Place } from '../engine/bodyGroups';
 import { hasGym } from '../lib/sets';
 import { useStore } from '../store/useStore';
@@ -14,13 +12,6 @@ const PLACES: { value: Place; label: string; icon: IconName }[] = [
   { value: 'gym', label: 'Zalda', icon: 'dumbbell' },
   { value: 'home', label: 'Uyda', icon: 'home' },
 ];
-
-let totals: Record<Place, number> | null = null;
-/** zalda — hamma mashq, uyda — uy jihozlari bilan bajariladiganlari */
-export function placeTotals(): Record<Place, number> {
-  totals ??= { gym: EXERCISES.length, home: EXERCISES.filter(isHomeExercise).length };
-  return totals;
-}
 
 /** joy URL'da (?at=): mashqqa kirib «orqaga» qaytilganda saqlanadi; berilmasa — profil jihozlariga qarab (zal jihozi yo'q — uyda) */
 export function usePlace(): [Place, (p: Place) => void] {

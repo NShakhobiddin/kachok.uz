@@ -1,12 +1,14 @@
-// «To‘plamlar» (Mashqlar bo'limining birinchi oynasi): avval boshlash — «Sizga mos» (Zal / Uy, «Boshlash», «Boshqasi»), keyin
-// «Yo‘nalishlar» plitkalari — jinsga xos «Ayollar uchun» yoki «Polvon» (faqat o'z jinsida, birinchi), Kuch, Kardio, Cho'zilish, Sog'liq,
-// Dasturlar — va tez tuzish / o'z to'plamlari. Guruh sahifasi URL'da (?set=strength&at=home&f=lower&q=1): to'plamdan «orqaga» qaytilganda joyida qoladi.
+// Mashqlar bo'limining birinchi oynasi — bitta sahifa: «Sizga mos» (Zal / Uy, «Boshlash», «Boshqasi»), 3 ta asosiy yo'nalish (Kuch, Kardio,
+// Cho'zilish), «Mushakni tanlang» (tana) va «Hammasi» (?tab=all): jinsga xos «Ayollar uchun» yoki «Polvon», Sog'liq, haftalik dasturlar, tez tuzish,
+// o'z to'plamlari, mashqlar ro'yxati. Guruh sahifasi URL'da (?set=strength&at=home&f=lower&q=1): to'plamdan «orqaga» qaytilganda joyida qoladi.
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type { AreaId } from '../data/bodyCats';
+import { groupOfMuscle } from '../data/bodyGroups';
 import type { Body2D } from '../data/bodymap2d';
 import { EQUIPMENT } from '../data/catalog';
 import { EXERCISE_MAP, EXERCISES } from '../data/exercises';
+import type { M3 } from '../data/muscles3d';
 import { PROGRAM_TEMPLATES } from '../data/programTemplates';
 import { repdbMotion } from '../data/repdb';
 import { routineExercises, routineMinutes, type Routine } from '../data/routines';
@@ -65,7 +67,7 @@ import {
 import { useStore } from '../store/useStore';
 import type { MyRoutine } from '../types';
 import { coverSrc, PlacePick, usePlace } from './Areas';
-import { useBody2D } from './BodyMap2D';
+import { BodyMap2D, useBody2D } from './BodyMap2D';
 import { ExerciseThumb } from './ExerciseThumb';
 import { SetMap } from './SetMap';
 import { OfflineBanner } from './States';
@@ -124,10 +126,10 @@ const GROUP_ICON: Record<SetGroup, IconName> = { strength: 'dumbbell', cardio: '
 const sexBody = (g: SetGroup, body: Body2D): Body2D => (g === 'women' ? 'female' : g === 'men' ? 'male' : body);
 
 /** plitka: nomi, soni, o'ngda muqova (yuklanmasa yoki yo'q bo'lsa — ikonka). Toq sonli ro'yxatda oxirgisi — butun qator */
-function Tile({ to, title, n, img, icon, label }: { to: string; title: string; n: string; img?: string; icon: IconName; label?: string }) {
+function Tile({ to, title, n, img, icon, label }: { to: string; title: string; n?: string; img?: string; icon: IconName; label?: string }) {
   const [bad, setBad] = useState<string>();
   return (
-    <Link to={to} className="set-t" aria-label={label ?? `${title}: ${n}`}>
+    <Link to={to} className="set-t" aria-label={label ?? (n ? `${title}: ${n}` : title)}>
       {img && bad !== img ? (
         <img src={img} alt="" crossOrigin="anonymous" decoding="async" onError={() => setBad(img)} />
       ) : (
@@ -136,7 +138,7 @@ function Tile({ to, title, n, img, icon, label }: { to: string; title: string; n
         </span>
       )}
       <b>{title}</b>
-      <span className="num">{n}</span>
+      {n && <span className="num">{n}</span>}
     </Link>
   );
 }
@@ -157,51 +159,123 @@ function Easy({ list, max, where }: { list: Routine[]; max: number; where?: bool
 
 /* ===================== Bosh oyna ===================== */
 
-/** Bosh oyna: avval «Sizga mos» (darhol boshlash), keyin yo'nalishlar plitkalari (jinsga xos guruh — birinchi, faqat o'z jinsida;
- *  oxirida — haftalik dasturlar) va tez tuzish / o'z to'plamlari */
+/** bosh oynadagi 3 ta asosiy yo'nalish; qolgani — «Hammasi» sahifasida */
+const MAIN: SetGroup[] = ['strength', 'cardio', 'stretch'];
+const groupHref = (g: SetGroup, at: Place) => `?set=${g}${PLACE_GROUPS.includes(g) ? `&at=${at}` : ''}`;
+const groupImg = (g: SetGroup, body: Body2D) => tileCover(g, sexBody(g, body)) ?? coverSrc(GROUP_INFO[g].cover, sexBody(g, body));
+/** bo'sh guruh ko'rsatilmaydi (kardio to'plamlari katalog mashqlari bilan — katalogsiz yig'ilishda yo'q) */
+const withCount = (list: SetGroup[], at: Place) => list.map((g) => ({ g, n: groupRoutines(g, at).length })).filter((x) => x.n > 0);
+
+/** Bosh oyna — bitta sahifa: «Sizga mos» (darhol boshlash), 3 ta asosiy yo'nalish, tanadan mushak tanlash va «Hammasi» */
 export function SetsHub() {
   const profile = useStore((s) => s.profile);
-  const myCount = useStore((s) => Object.keys(s.myRoutines).length);
   const body = useBody2D();
   const [at, setAt] = usePlace();
   const sex = profile?.sex;
   const hero = useMemo(() => (profile ? heroRoutines(profile, at) : []), [profile, at]);
-  // bo'sh guruh ko'rsatilmaydi (kardio to'plamlari katalog mashqlari bilan — katalogsiz yig'ilishda yo'q)
-  const order: SetGroup[] = [...(sex ? [SEX_GROUP[sex]] : []), 'strength', 'cardio', 'stretch', 'health'];
-  const groups = order.map((g) => ({ g, n: groupRoutines(g, at).length })).filter((x) => x.n > 0);
   return (
     <div className="stack gap-12">
       {/* profil yo'q (anketadan oldin) — tavsiya yo'q: joy tanlovi alohida */}
       {hero.length > 0 ? <Hero list={hero} at={at} setAt={setAt} /> : <PlacePick value={at} onChange={setAt} counts={{ gym: placeCount('gym', sex), home: placeCount('home', sex) }} compact />}
-      <h2 className="set-lab">Yo‘nalishlar</h2>
-      <nav className="set-tiles" aria-label="Yo‘nalishlar">
-        {groups.map(({ g, n }) => {
-          const info = GROUP_INFO[g];
-          const b = sexBody(g, body);
-          return (
-            <Tile
-              key={g}
-              to={`?set=${g}${PLACE_GROUPS.includes(g) ? `&at=${at}` : ''}`}
-              title={info.title}
-              n={`${n} ta`}
-              label={`${info.title}: ${n} ta to‘plam. ${info.sub}`}
-              img={tileCover(g, b) ?? coverSrc(info.cover, b)}
-              icon={GROUP_ICON[g]}
-            />
-          );
-        })}
-        <Tile to="/routines?tab=programs" title="Dasturlar" n={`${PROGRAM_TEMPLATES.length} ta, haftalik`} label={`Dasturlar: ${PROGRAM_TEMPLATES.length} ta haftalik dastur`} img={tileCover('programs', body)} icon="calendar" />
+      <nav className="set-main" aria-label="Yo‘nalishlar">
+        {withCount(MAIN, at).map(({ g, n }) => (
+          <Tile key={g} to={groupHref(g, at)} title={GROUP_INFO[g].title} label={`${GROUP_INFO[g].title}: ${n} ta to‘plam. ${GROUP_INFO[g].sub}`} img={groupImg(g, body)} icon={GROUP_ICON[g]} />
+        ))}
       </nav>
-      {profile && (
-        <nav className="set-lk" aria-label="Yana">
-          <Link to="/quick">
-            <Icon name="bolt" size={20} /> Tez tuzish
-          </Link>
-          <Link to="?set=mine" aria-label={`Meniki: ${myCount} ta to‘plam`}>
-            <Icon name="user" size={20} /> Meniki <span className="num faint">{myCount}</span>
-          </Link>
+      <MusclePick />
+      <Link to={`?tab=all&at=${at}`} className="set-all" aria-label="Hammasi: qolgan to‘plamlar, dasturlar va mashqlar ro‘yxati">
+        <Icon name="list" size={20} />
+        <b>Hammasi</b>
+        <span className="num">{!profile ? 'dasturlar, sog‘liq, darslar' : sex === 'female' ? 'ayollar uchun, dasturlar' : 'dasturlar, sog‘liq, meniki'}</span>
+        <Icon name="right" size={20} />
+      </Link>
+    </div>
+  );
+}
+
+/** «Mushakni tanlang»: tanada bosilgan mushak — shu guruh mashqlari; matni bosilsa — raqamli katta xarita (?tab=map) */
+function MusclePick() {
+  const nav = useNavigate();
+  const pick = (m: M3) => {
+    const g = groupOfMuscle(m);
+    fx('select');
+    // guruhsiz mayda mushak (masalan, tishsimon) — katta xaritadan tanlanadi
+    nav(g ? `/muscles/${g.id}` : { search: '?tab=map' });
+  };
+  return (
+    <section className="set-mus" aria-label="Mushakni tanlang">
+      <Link to="?tab=map" className="set-mus-t">
+        <b>
+          Mushakni{' '}
+          <span>
+            tanlang <Icon name="right" size={16} />
+          </span>
+        </b>
+        <span>Tanada bosing, mashqlari chiqadi</span>
+      </Link>
+      <div className="set-mus-map" aria-hidden="true">
+        <BodyMap2D fluid quiet onSelectMuscle={pick} />
+      </div>
+    </section>
+  );
+}
+
+/** «Hammasi» sahifasidagi qator: kichik muqova (yuklanmasa yoki yo'q bo'lsa — ikonka), nomi, soni */
+function AllItem({ to, title, sub, img, icon, label }: { to: string; title: string; sub?: string; img?: string; icon: IconName; label?: string }) {
+  const [bad, setBad] = useState<string>();
+  return (
+    <Link to={to} className={`set-li${img ? ' pic' : ''}`} aria-label={label}>
+      {img && bad !== img ? <img src={img} alt="" crossOrigin="anonymous" decoding="async" onError={() => setBad(img)} /> : <Icon name={icon} size={20} />}
+      <b>{title}</b>
+      {sub && <span className="num">{sub}</span>}
+      <Icon name="right" size={16} />
+    </Link>
+  );
+}
+
+/** ?tab=all — «Hammasi»: hamma to'plam guruhlari (jinsga xosi ham), o'zi tuzadiganlari va mashqlar haqidagi sahifalar */
+export function SetsAll() {
+  const profile = useStore((s) => s.profile);
+  const myCount = useStore((s) => Object.keys(s.myRoutines).length);
+  const body = useBody2D();
+  const [at] = usePlace();
+  const back = useInnerBack({ tab: 'sets' });
+  useTopOnPush('all');
+  const sex = profile?.sex;
+  const groups = withCount(['strength', ...(sex ? [SEX_GROUP[sex]] : []), 'cardio', 'stretch', 'health'], at);
+  return (
+    <div className="page">
+      <PageHead title="Hammasi" back={back} />
+      <div className="stack gap-16">
+        <nav aria-label="To‘plamlar">
+          <h2 className="set-li-h">To‘plamlar</h2>
+          <div className="set-ls">
+            {groups.map(({ g, n }) => (
+              <AllItem key={g} to={groupHref(g, at)} title={GROUP_INFO[g].title} sub={`${n} ta`} label={`${GROUP_INFO[g].title}: ${n} ta to‘plam. ${GROUP_INFO[g].sub}`} img={groupImg(g, body)} icon={GROUP_ICON[g]} />
+            ))}
+            <AllItem to="/routines?tab=programs" title="Haftalik dasturlar" sub={`${PROGRAM_TEMPLATES.length} ta`} img={tileCover('programs', body)} icon="calendar" />
+          </div>
         </nav>
-      )}
+        {profile && (
+          <nav aria-label="O‘zim">
+            <h2 className="set-li-h">O‘zim</h2>
+            <div className="set-ls">
+              <AllItem to="/quick" title="Tez tuzish" sub="vaqt va joy" icon="bolt" />
+              <AllItem to="?set=mine" title="Meniki" sub={`${myCount} ta`} label={`Meniki: ${myCount} ta to‘plam`} icon="user" />
+            </div>
+          </nav>
+        )}
+        <nav aria-label="Mashqlar haqida">
+          <h2 className="set-li-h">Mashqlar haqida</h2>
+          <div className="set-ls">
+            <AllItem to="?tab=exercises" title="Barcha mashqlar" sub="ro‘yxat" icon="list" />
+            <AllItem to="/safety" title="Xavfsizlik" icon="shield" />
+            <AllItem to="?tab=atlas" title="Mushaklar atlasi" icon="book" />
+            {/* profil bor bo'lsa darslar «Natija» ichida; anketadan oldin u bo'lim yo'q */}
+            {!profile && <AllItem to="/lessons" title="Darslar" icon="book" />}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }
@@ -341,14 +415,14 @@ export function SetsPage() {
   return <GroupPage key={raw} g={raw} />;
 }
 
-function PageHead({ title, sub, back }: { title: string; sub: string; back: () => void }) {
+function PageHead({ title, sub, back }: { title: string; sub?: string; back: () => void }) {
   return (
     <>
       <header className="mg-head">
         <BackButton onClick={back} />
         <div className="mg-title">
           <h1 className="display">{title}</h1>
-          <span className="small muted num">{sub}</span>
+          {sub && <span className="small muted num">{sub}</span>}
         </div>
       </header>
       <OfflineBanner className="lib-off" text="Mashq videolari va rasmlari uchun internet kerak." />

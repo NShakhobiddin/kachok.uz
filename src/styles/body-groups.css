@@ -370,28 +370,6 @@
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
-.area-links {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-2);
-}
-.area-links a {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: 52px;
-  min-width: 0;
-  padding: 0 var(--s-3);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-base);
-  font-weight: 600;
-  line-height: 1.2;
-}
-.area-links a > svg {
-  color: var(--text-2);
-}
 .area-banner {
   position: relative;
   aspect-ratio: 13 / 5;
