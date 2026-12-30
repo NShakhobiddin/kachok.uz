@@ -79,7 +79,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Shoshilmang: haftasiga 0,5–0,7%',
-        text: "Sekin ozganlar (haftasiga ~0,7%) mushakni saqlab, hatto oshirgan; tez ozganlar (1,4%) mushak yo‘qotgan. 80 kg odam uchun bu haftasiga ~0,5 kg.",
+        text: "Sekin ozganlar (haftasiga ~0,7%) mushakni saqlab, hatto oshirgan; tez ozganlar (1,4%) mushak yo‘qotgan. 80 kg odam uchun bu haftasiga ~0,5 kg. Shuning uchun GYMbos kaloriyani kuniga 500 kkal dan ko‘p kamaytirmaydi.",
         scene: 'fat-cells',
         source: 'garthe2011',
       },
@@ -91,9 +91,9 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: "Mushakni saqlash — og‘irlik va oqsil",
-        text: "Ozish davrida kuch mashqini davom ettiring va oqsilni ~2 g/kg ga oshiring. Aks holda yo‘qotilgan vaznning katta qismi mushak bo‘ladi va metabolizm sekinlashadi.",
+        text: "Ozish davrida kuch mashqini davom ettiring va oqsilni kuniga ~1,6 g/kg atrofida ushlang. 1,3 g/kg dan ko‘pi mushakni saqlaydi, 1 g/kg dan kami uni yo‘qotish xavfini oshiradi.",
         scene: 'fig:back-squat',
-        source: 'helms2014',
+        source: 'kokura2024',
       },
       {
         title: 'Tarozi aldaydi — trendga qarang',
@@ -300,11 +300,11 @@ export const LESSONS: Lesson[] = [
     minutes: 3,
     icon: 'food',
     plate: 'green',
-    summary: "1,6–2,2 g/kg, 4 mahalga bo‘lib, mahalliy mahsulotlardan.",
+    summary: "Kuniga 1,6 g/kg, 4 mahalga bo‘lib, mahalliy mahsulotlardan.",
     slides: [
       {
         title: 'Qancha?',
-        text: "Kuniga ~1,6 g/kg dan keyin mushak o‘sishiga qo‘shimcha foyda deyarli yo‘q; xavfsizlik uchun 2,2 g/kg gacha. 75 kg odam uchun — 120–165 g.",
+        text: "Kuniga ~1,6 g/kg dan keyin mushak o‘sishiga qo‘shimcha foyda deyarli yo‘q. 75 kg odam uchun bu 120 g. Haftasiga 4 va undan ko‘p marta mashq qiladigan, tajribali va yog‘i kam odamga 2 g/kg gacha mumkin.",
         scene: 'plate',
         source: 'morton2018',
       },
@@ -328,7 +328,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     quiz: [
-      { q: '80 kg odam uchun kunlik oqsil?', options: ['40 g', '130–175 g', '400 g'], correct: 1, explain: '1,6–2,2 g/kg × 80 ≈ 130–175 g.' },
+      { q: '80 kg odam uchun kunlik oqsil?', options: ['40 g', '~130 g', '400 g'], correct: 1, explain: '1,6 g/kg × 80 ≈ 130 g.' },
       { q: "Oqsilni qanday taqsimlash yaxshi?", options: ['Bir mahalda', '4 mahalga bo‘lib'], correct: 1, explain: 'Har mahalda ~0,4 g/kg.' },
     ],
   },
@@ -349,7 +349,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Makrolar',
-        text: "Oqsil — mushak uchun, yog‘ — gormonlar uchun (kaloriyaning 20–35%), uglevod — mashq uchun yoqilg‘i. Ozishda ham uglevodni butunlay olib tashlash shart emas.",
+        text: "Oqsil — mushak uchun, yog‘ — gormonlar uchun (kaloriyaning 20–30%), uglevod — mashq uchun yoqilg‘i. Ozishda ham uglevodni butunlay olib tashlash shart emas.",
         scene: 'plate',
         source: 'helms2014',
       },
@@ -366,7 +366,7 @@ export const LESSONS: Lesson[] = [
     ],
     quiz: [
       { q: 'Ozishda oshni butunlay tashlash kerakmi?', options: ['Ha', "Yo‘q, porsiyani nazorat qilish yetarli"], correct: 1, explain: 'Kunlik jami kaloriya hal qiladi.' },
-      { q: "Yog‘lar kaloriyaning qancha qismi bo‘lishi tavsiya etiladi?", options: ['5%', '20–35%', '70%'], correct: 1, explain: 'Gormonlar salomatligi uchun kamida ~20%.' },
+      { q: "Yog‘lar kaloriyaning qancha qismi bo‘lishi tavsiya etiladi?", options: ['5%', '20–30%', '70%'], correct: 1, explain: 'Gormonlar salomatligi uchun kamida ~20%.' },
     ],
   },
   {
