@@ -4,6 +4,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { isPortion, readAiPhoto, type AiPhoto, type AiPortion } from '../engine/foodAi';
 import { foodKeyOf } from '../engine/foodText';
+import { jobResult } from './aiJob';
 import { scall, serverless } from './serverless';
 
 /** bugun qolgan nomlar va rasmlar soni */
@@ -46,24 +47,6 @@ export function useFoodAi(open: boolean): AiLeft | null {
   );
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-/** natija tayyor bo'lguncha so'rab turish; null — xato, vaqt tugadi yoki kerak bo'lmay qoldi */
-async function result(job: number, sec: number, alive: () => boolean): Promise<Record<string, unknown> | null> {
-  const end = Date.now() + sec * 1000;
-  while (alive() && Date.now() < end) {
-    await sleep(800);
-    if (!alive()) return null;
-    try {
-      const r = await scall<{ state: string } & Record<string, unknown>>('foodAi', { op: 'get', job });
-      if (r.state === 'done') return r;
-      if (r.state !== 'wait') return null;
-    } catch {
-      /* aloqa uzildi: ish serverda davom etadi — yana so'raladi */
-    }
-  }
-  return null;
-}
-
 /**
  * Nomlar → o'lchovlar. `got` ikki marta chaqirilishi mumkin: avval umumiy bazadagilar va limitga sig'maganlar, keyin AI javobi.
  * Kalit — foodKeyOf(nom). Tugagach kelmagan nom — hisoblanmadi.
@@ -75,7 +58,7 @@ export async function askNames(names: string[], alive: () => boolean, got: (food
     if (!r.on) return set(null);
     got(read(r.foods), new Set((Array.isArray(r.limit) ? r.limit : []).map((s) => foodKeyOf(String(s)))));
     if (typeof r.job !== 'number') return;
-    const done = await result(r.job, 20, alive);
+    const done = await jobResult('foodAi', r.job, 20, alive);
     if (done) got(read(done.foods), new Set());
     void refresh(true);
   } catch {
@@ -92,7 +75,7 @@ export async function askPhoto(photo: string, alive: () => boolean): Promise<AiP
       void refresh(true);
       return { status: 'limit' };
     } else if (typeof r.job === 'number') {
-      const done = await result(r.job, 40, alive);
+      const done = await jobResult('foodAi', r.job, 40, alive);
       void refresh(true);
       return readAiPhoto(done) ?? { status: 'fail' };
     }

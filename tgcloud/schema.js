@@ -157,7 +157,7 @@ export const aiJobs = table(
     tgId: integer('tg_id').notNull(),
     /** YYYY-MM-DD (Toshkent) */
     day: text('day').notNull(),
-    /** text | photo */
+    /** text | photo — ovqat; wish | voice — «Nima qilib beray?» (lib/wishAi.js) */
     kind: text('kind').notNull(),
     /** limitdan nechta (nomlar soni; rasm — 1; natija bermasa — 0) */
     n: integer('n').notNull(),

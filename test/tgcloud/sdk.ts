@@ -27,9 +27,9 @@ export const api: Record<string, (p?: unknown) => Promise<unknown>> = new Proxy(
 );
 
 /** SDK `fetch` nusxasi: so'rovlar yoziladi, javob — fetchReply (standart: 200 OK) */
-export const fetched: { url: string; init: { method?: string; headers?: Record<string, string>; body?: string } }[] = [];
+export const fetched: { url: string; init: { method?: string; headers?: Record<string, string>; body?: string | FormData } }[] = [];
 export const fetchReply: { fn: (url: string) => { status: number; body?: unknown } | Promise<never> } = { fn: () => ({ status: 200, body: { ok: true } }) };
-export async function fetch(url: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}) {
+export async function fetch(url: string, init: { method?: string; headers?: Record<string, string>; body?: string | FormData } = {}) {
   fetched.push({ url, init });
   const r = await fetchReply.fn(url);
   return {
@@ -47,6 +47,14 @@ export class InputFile {
     public filename: string,
     public options?: { type?: string },
   ) {}
+}
+
+/** SDK `FormData` nusxasi: qo'shilgan maydonlar tartibi bilan */
+export class FormData {
+  items: [string, string | InputFile][] = [];
+  append(name: string, value: string | InputFile) {
+    this.items.push([name, value]);
+  }
 }
 
 /** SDK `tasks` nusxasi: navbatga qo'yilganlar yoziladi; taskCtl.fail — platforma rad etgandagi holat */

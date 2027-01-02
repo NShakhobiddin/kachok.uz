@@ -12,15 +12,16 @@ import { isAdmin } from './admin.js';
 import { localDay } from './analytics.js';
 import { AI_URL, aiHeaders, aiKey, MAX_NAME, MAX_NAMES, photoRequest, readPhoto, readReply, readText, textRequest, uzText } from './foodAiCore.js';
 
-/** text/photo — kuniga bitta odamga; tries — muvaffaqiyatsizlari bilan; day — hammaga birga bir kunlik so'rovlar */
-export const LIMITS = { text: 5, photo: 3, textTries: 20, photoTries: 10, day: 500 };
+/** text/photo — ovqat, wish/voice — «Nima qilib beray?» (lib/wishAi.js): kuniga bitta odamga; tries — muvaffaqiyatsizlari bilan;
+ *  day — hammaga birga bir kunlik so'rovlar */
+export const LIMITS = { text: 5, photo: 3, wish: 15, voice: 15, textTries: 20, photoTries: 10, wishTries: 30, voiceTries: 30, day: 500 };
 /** rasm, base64 belgilar (ilova 768 px JPEG yuboradi — odatda 60–120 ming) */
 export const MAX_PHOTO = 220_000;
-const CHUNK = 60_000;
+export const CHUNK = 60_000;
 /** shu vaqtda tugamagan ish — bajarilmagan hisoblanadi (limitdan chiqadi), soniya */
-const STALE = 90;
+export const STALE = 90;
 
-const sec = () => (Date.now() / 1000) | 0;
+export const sec = () => (Date.now() / 1000) | 0;
 
 /* ---------------- Sozlama ---------------- */
 
@@ -30,17 +31,17 @@ let cfgAt = 0;
 export function resetAiCache() {
   cfg = null;
 }
-async function config() {
+export async function config() {
   if (!cfg || Date.now() - cfgAt > 60_000) {
     let rows = [];
     try {
-      rows = await db.all(sql`SELECT key, value FROM settings WHERE key IN ('ai_key', 'ai_food', 'ai_max')`);
+      rows = await db.all(sql`SELECT key, value FROM settings WHERE key IN ('ai_key', 'ai_food', 'ai_max', 'ai_wish', 'voice_key')`);
     } catch {
       rows = []; // jadval hali yo'q (migratsiyadan oldin)
     }
     const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
     const max = Number(m.ai_max);
-    cfg = { key: m.ai_key || '', mode: m.ai_food || '', max: Number.isSafeInteger(max) && max >= 0 && m.ai_max ? max : LIMITS.day };
+    cfg = { key: m.ai_key || '', mode: m.ai_food || '', wish: m.ai_wish || '', voiceKey: m.voice_key || '', max: Number.isSafeInteger(max) && max >= 0 && m.ai_max ? max : LIMITS.day };
     cfgAt = Date.now();
   }
   return cfg;
@@ -50,7 +51,7 @@ const enabled = async (c, tgId) => !!c.key && (c.mode === 'on' || (c.mode === 't
 /* ---------------- Hisob ---------------- */
 
 /** bugun ishlatilgani: bajarilgan va hozir bajarilayotgan ishlar (xato va xira rasm kirmaydi) */
-async function left(tgId, kind) {
+export async function left(tgId, kind) {
   const r = await db.get(
     sql`SELECT COALESCE(SUM(n), 0) AS n, COUNT(*) AS tries FROM (
           SELECT CASE WHEN state = 'done' OR (state IN ('wait', 'run') AND created_at > ${sec() - STALE}) THEN n ELSE 0 END AS n
@@ -58,7 +59,7 @@ async function left(tgId, kind) {
   );
   return Number(r.tries) >= LIMITS[`${kind}Tries`] ? 0 : Math.max(0, LIMITS[kind] - Number(r.n));
 }
-const dayFull = async (c) => Number((await db.get(sql`SELECT COUNT(*) AS n FROM ai_jobs WHERE day = ${localDay(Date.now())}`)).n) >= c.max;
+export const dayFull = async (c) => Number((await db.get(sql`SELECT COUNT(*) AS n FROM ai_jobs WHERE day = ${localDay(Date.now())}`)).n) >= c.max;
 
 export async function aiState(user) {
   const c = await config();
@@ -68,7 +69,7 @@ export async function aiState(user) {
 }
 
 /** yangi ish; chegara bir so'rovning o'zida tekshiriladi (parallel bosishlar o'tib ketmasin). null — joy yo'q */
-async function newJob(c, tgId, kind, n) {
+export async function newJob(c, tgId, kind, n) {
   const t = sec();
   const day = localDay(Date.now());
   const r = await db.run(
@@ -85,7 +86,7 @@ async function newJob(c, tgId, kind, n) {
   await db.run(sql`DELETE FROM ai_jobs WHERE day < ${localDay(Date.now() - 24 * 3600 * 1000)}`);
   return Number(r.rows[0].id);
 }
-const finish = (id, state, n, result) => db.run(sql`UPDATE ai_jobs SET state = ${state}, n = ${n}, result = ${JSON.stringify(result)} WHERE id = ${id}`);
+export const finish = (id, state, n, result) => db.run(sql`UPDATE ai_jobs SET state = ${state}, n = ${n}, result = ${JSON.stringify(result)} WHERE id = ${id}`);
 
 /* ---------------- Ilovadan ---------------- */
 
@@ -184,16 +185,22 @@ async function runPhoto(key, id, parts) {
   return { n: result.status === 'ok' ? 1 : 0, result };
 }
 
+/** navbatdagi ishni olish: turi yoki null (allaqachon olingan, yo'q) */
+export async function claim(id) {
+  if (!Number.isSafeInteger(id)) return null;
+  const r = await db.run(sql`UPDATE ai_jobs SET state = 'run' WHERE id = ${id} AND state = 'wait' RETURNING kind`);
+  return r.rows && r.rows[0] ? r.rows[0].kind : null;
+}
+
 /** tasks/foodAi.js shu yerga kiradi: { id, names } yoki { id, parts } */
 export async function runJob(input) {
   const id = input && input.id;
-  if (!Number.isSafeInteger(id)) return;
-  const r = await db.run(sql`UPDATE ai_jobs SET state = 'run' WHERE id = ${id} AND state = 'wait' RETURNING kind`);
-  if (!r.rows || !r.rows[0]) return;
+  const kind = await claim(id);
+  if (!kind) return;
   try {
     const { key } = await config();
     if (!key) throw Object.assign(new Error('ai'), { err: 'no_key' });
-    const { n, result } = r.rows[0].kind === 'photo' ? await runPhoto(key, id, input.parts) : await runText(key, input.names);
+    const { n, result } = kind === 'photo' ? await runPhoto(key, id, input.parts) : await runText(key, input.names);
     await finish(id, 'done', n, result);
   } catch (e) {
     await finish(id, 'fail', 0, { err: (e && e.err) || 'error' });

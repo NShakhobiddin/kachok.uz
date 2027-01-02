@@ -111,6 +111,19 @@ Yoqish:
 2. *Actions → AI tekshiruvi → Run workflow* ([`ai-check.yml`](.github/workflows/ai-check.yml)): 50 ta tanish ovqatda aniqlik va botning serveridan ulanish (≈ 0,02 $).
 3. Shu joyning *Variables* bo'limida `AI_FOOD` = `test` (faqat adminlarga) yoki `on` (hammaga); `AI_FOOD_MAX` — umumiy kunlik chegara (bo'sh — 500). Keyin *Telegram Serverless → Run workflow*. O'chirish — `AI_FOOD` ni bo'shatib, yana ishga tushirish.
 
+### «AI bilan tuzish»: gapni tushunish va ovoz (kalit qo'shilmaguncha o'chiq)
+
+«Nima qilib beray?» va mashg'ulotdagi «Nima bo'ldi?» oynalari gapni **qoidalar bilan** tushunadi (`src/engine/wish.ts`, `src/lib/trouble.ts`) — bepul va
+internetsiz. Mashqlar, vaqt va kaloriya doim ilovaning o'z qoidalaridan (`src/lib/wishPlan.ts`). Yoqilsa, botning serverida (`tgcloud/lib/wishAi.js`,
+`wishAiCore.js`, `tasks/wishAi.js`) ikki narsa qo'shiladi; ular bir-biridan mustaqil:
+
+- **Tushunish** (Claude Haiku 5.5): faqat qoidalar yetmagan gaplarda. Og'riq va xavfli belgilarni qoidalar topgan bo'lsa, AI ularni o'chira olmaydi.
+- **Ovoz** (ElevenLabs Scribe, 20 soniyagacha): aytilgani maydonga matn bo'lib tushadi, odam ko'rib yuboradi. Yoqilmasa — mikrofon tugmasi chiqmaydi.
+- **Limitlar** (`LIMITS`): odamiga kuniga 15 ta gap va 15 ta ovoz; hammaga birga — ovqat AI'si bilan umumiy `AI_FOOD_MAX`.
+- **Maxfiylik**: birinchi marta rozilik so'raladi. Ism, raqam, profil yuborilmaydi; ovoz bazaga yozilmaydi, matn natijasi o'qilishi bilan o'chiriladi.
+
+Yoqish: `ANTHROPIC_API_KEY` (yuqoridagi) va ovoz uchun `ELEVENLABS_API_KEY` — *Secrets*; *Variables* → `AI_WISH` = `test` yoki `on`; keyin *Telegram Serverless → Run workflow*.
+
 ### Analitika va mijozlar bilan ishlash (serversiz, /admin)
 
 Bot va Mini App harakatlari Telegram Serverless bazasining o'ziga yoziladi — alohida server kerak emas.

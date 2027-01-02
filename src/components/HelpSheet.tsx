@@ -1,13 +1,16 @@
 // «Nima bo‘ldi?» — mashg'ulot paytida reja buzilsa: joyi band, vaqt kam, og'riq, juda og'ir yoki o'z so'zi bilan.
 // Hech narsa so'ramasdan o'zgarmaydi: odam tanlaydi, vaqt qisqartirilsa — «Qaytarish» bilan avvalgisi qaytadi.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useWishAi } from '../api/wishAi';
 import { EXERCISE_MAP } from '../data/exercises';
 import { GENERAL_WARMUP_MIN } from '../engine/program';
 import { fx } from '../lib/fx';
+import { canRecord } from '../lib/recorder';
 import { busySwaps, fitMinutes, leftMinutes, parseTrouble, toolName, type Fit, type Trouble } from '../lib/trouble';
 import type { ActiveWorkout } from '../store/useStore';
 import type { Exercise, Profile } from '../types';
 import { ExerciseThumb } from './ExerciseThumb';
+import { AiConsent, SayField, useSay } from './SayField';
 import { Icon } from './ui/Icon';
 
 const TILES: { k: Exclude<Trouble, 'alarm'>; icon: 'user' | 'clock' | 'alert' | 'dumbbell'; name: string }[] = [
@@ -36,6 +39,7 @@ export interface HelpActs {
 export function HelpSheet({ ex, active, profile, warmed, acts }: { ex: Exercise; active: ActiveWorkout; profile: Profile; warmed: boolean; acts: HelpActs }) {
   const [step, setStep] = useState<Trouble | 'tell' | null>(null);
   const [minutes, setMinutes] = useState<number>();
+  const voice = useWishAi().voice !== null && canRecord();
   const go = (kind: Trouble, m?: number) => {
     fx('select');
     if (kind === 'pain') return acts.pain();
@@ -59,7 +63,7 @@ export function HelpSheet({ ex, active, profile, warmed, acts }: { ex: Exercise;
         ))}
       </div>
       <button className="hlp-tell" onClick={() => (fx('tap'), setStep('tell'))}>
-        <Icon name="edit" size={20} /> Boshqa narsa, yozib beraman
+        <Icon name={voice ? 'mic' : 'edit'} size={20} /> Boshqa narsa, {voice ? 'aytib' : 'yozib'} beraman
       </button>
     </div>
   );
@@ -197,6 +201,8 @@ function Tell({ onKind }: { onKind: (k: Trouble, minutes?: number) => void }) {
   const [text, setText] = useState('');
   const [miss, setMiss] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
+  const put = (v: string) => (setText(v.replace(/\n/g, ' ').slice(0, 200)), setMiss(false));
+  const say = useSay((x) => put(text.trim() ? `${text.trim()} ${x}` : x));
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   const go = () => {
     if (!text.trim()) return ref.current?.focus();
@@ -205,33 +211,11 @@ function Tell({ onKind }: { onKind: (k: Trouble, minutes?: number) => void }) {
     fx('warn');
     setMiss(true);
   };
+  if (say.asking) return <AiConsent say={say} />;
   return (
     <div className="stack gap-12">
       <h3 className="title ea-title ea-first">Nima bo‘ldi?</h3>
-      <div className="ea-field ask-field">
-        <textarea
-          ref={ref}
-          rows={2}
-          value={text}
-          placeholder="10 daqiqam qoldi, yelkam og‘riyapti"
-          aria-label="Nima bo‘lganini yozing"
-          aria-describedby="hlp-help"
-          enterKeyHint="go"
-          autoCapitalize="sentences"
-          onChange={(e) => (setText(e.target.value.replace(/\n/g, ' ').slice(0, 200)), setMiss(false))}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              go();
-            }
-          }}
-        />
-        <div className="row between gap-8 ask-tools">
-          <span id="hlp-help" className={`small ${miss ? 'ask-miss' : 'muted'}`} role={miss ? 'alert' : undefined}>
-            {miss ? 'Tushunmadim. Pastdagidan birini bosing.' : 'Oddiy gap bilan yozing'}
-          </span>
-        </div>
-      </div>
+      <SayField say={say} field={ref} text={text} onText={put} onGo={go} label="Nima bo‘lganini yozing" placeholder="10 daqiqam qoldi, yelkam og‘riyapti" miss={miss ? 'Tushunmadim. Pastdagidan birini bosing.' : ''} />
       <div className="ea-hints" role="group" aria-label="Tayyor javoblar">
         {TILES.map((t) => (
           <button key={t.k} onClick={() => onKind(t.k)}>
