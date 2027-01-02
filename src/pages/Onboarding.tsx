@@ -5,14 +5,15 @@ import { apiEnabled } from '../api/client';
 import { BodyHero } from '../components/BodyHero';
 import { EquipmentGrid } from '../components/EquipmentGrid';
 import { Logo } from '../components/Logo';
+import { PlanPass, PlanWhy } from '../components/PlanPass';
 import { artImg } from '../data/artImages';
 import { Icon, type IconName } from '../components/ui/Icon';
-import { canAddLoad, METHOD_INFO, whyWithoutMethod } from '../engine/methods';
+import { canAddLoad } from '../engine/methods';
 import { EQUIPMENT, EQUIPMENT_PRESETS, INJURIES } from '../data/catalog';
 import { nutritionPlan } from '../engine/nutrition';
 import { planLoad } from '../engine/bodyLoad';
 import { DEFAULT_DAYS } from '../engine/program';
-import { DAYS, DAYS_SHORT } from '../lib/date';
+import { DAYS } from '../lib/date';
 import { telegramFirstName } from '../lib/telegram';
 import { useStore } from '../store/useStore';
 import type { EquipmentId, Goal, Injury, Level, Profile, Sex } from '../types';
@@ -64,12 +65,12 @@ const sameSet = (a: EquipmentId[], b: EquipmentId[]) => a.length === b.length &&
 const DURATIONS = [30, 45, 60, 75, 90];
 const DURATION_TEXT: Record<number, string> = { 30: 'Qisqa — 3–4 ta mashq', 45: 'Ixcham — 4–5 ta mashq', 60: 'O‘rtacha — 5–6 ta mashq', 75: 'To‘liq — 6–7 ta mashq', 90: 'Uzun — 7–8 ta mashq' };
 /** PAR-Q+ ning 7 ta savoli — 5 ta qisqa bandda (bo'g'im muammosi ham alohida); javob — savollar raqamlari */
-export const HEALTH: { ids: string[]; icon: IconName; title: string }[] = [
-  { ids: ['0'], icon: 'heart', title: 'Yurak kasalligi yoki yuqori qon bosimi' },
-  { ids: ['1', '2'], icon: 'alert', title: 'Ko‘krak og‘rig‘i, bosh aylanishi yoki hushdan ketish' },
-  { ids: ['3', '4'], icon: 'pulse', title: 'Surunkali kasallik (diabet, astma) yoki doimiy dori' },
-  { ids: ['5'], icon: 'bone', title: 'Suyak yoki bo‘g‘im muammosi (so‘nggi 12 oyda)' },
-  { ids: ['6'], icon: 'shield', title: 'Shifokor faqat nazorat ostida shug‘ullanishni aytgan' },
+export const HEALTH: { ids: string[]; icon: IconName; /** tanishuvdagi rasm: art/onb/health-<art>-<jins> */ art: string; title: string }[] = [
+  { ids: ['0'], icon: 'heart', art: 'heart', title: 'Yurak kasalligi yoki yuqori qon bosimi' },
+  { ids: ['1', '2'], icon: 'alert', art: 'dizzy', title: 'Ko‘krak og‘rig‘i, bosh aylanishi yoki hushdan ketish' },
+  { ids: ['3', '4'], icon: 'pulse', art: 'chronic', title: 'Surunkali kasallik (diabet, astma) yoki doimiy dori' },
+  { ids: ['5'], icon: 'bone', art: 'bone', title: 'Suyak yoki bo‘g‘im muammosi (so‘nggi 12 oyda)' },
+  { ids: ['6'], icon: 'shield', art: 'doctor', title: 'Shifokor faqat nazorat ostida shug‘ullanishni aytgan' },
 ];
 
 export default function Onboarding() {
@@ -438,10 +439,10 @@ export default function Onboarding() {
             <>
               <Q title={<>Nimani <em>hisobga olaylik?</em></>} sub="Ixtiyoriy · og‘riydigan joylarni belgilang — xavfli mashqlar almashtiriladi." />
               <div className="onb-col">
-                <Opt icon="shield" title="Cheklov yo‘q" check on={p.injuries.length === 0} onClick={() => up({ injuries: [] })} />
+                <Opt icon="shield" img={artImg('onb', `limit-none-${p.sex}`)} title="Cheklov yo‘q" check on={p.injuries.length === 0} onClick={() => up({ injuries: [] })} />
                 {INJURIES.map((inj) => {
                   const on = p.injuries.includes(inj.id);
-                  return <Opt key={inj.id} icon="joint" title={`${inj.name} og‘riydi`} desc={inj.note} check on={on} onClick={() => up({ injuries: on ? p.injuries.filter((x) => x !== inj.id) : [...p.injuries, inj.id as Injury] })} />;
+                  return <Opt key={inj.id} icon="joint" img={artImg('onb', `limit-${inj.id}-${p.sex}`)} title={`${inj.name} og‘riydi`} desc={inj.note} check on={on} onClick={() => up({ injuries: on ? p.injuries.filter((x) => x !== inj.id) : [...p.injuries, inj.id as Injury] })} />;
                 })}
               </div>
             </>
@@ -457,6 +458,7 @@ export default function Onboarding() {
                     <Opt
                       key={h.title}
                       icon={h.icon}
+                      img={artImg('onb', `health-${h.art}-${p.sex}`)}
                       title={h.title}
                       check
                       on={on}
@@ -508,15 +510,9 @@ export default function Onboarding() {
                 <span className="eyebrow">Dastur tayyor</span>
                 <h1 className="display display-xl" style={{ fontSize: 'clamp(var(--fs-2xl), 9vw, var(--fs-3xl))', overflowWrap: 'anywhere' }}>{(saved?.name ?? p.name) ? `${saved?.name ?? p.name}, boshladik` : 'Boshladik'}</h1>
               </motion.div>
-              <div className="card stack gap-12">
-                <Row k="Uslub" v={METHOD_INFO[program.method ?? 'hypertrophy'].name} />
-                <Row k="Tizim" v={program.split} />
-                {noLoad && <Row k="Jihoz" v={eqNow.length ? eqNow.map((id) => EQUIPMENT.find((e) => e.id === id)?.name ?? id).join(', ') : 'Kerak emas'} />}
-                <Row k="Haftasiga" v={`${program.days.length} kun · ~${Math.round(program.days.reduce((a, d) => a + d.estMin, 0) / program.days.length)} daqiqa`} />
-                <Row k="Kunlar" v={program.days.map((d) => DAYS_SHORT[d.weekday]).join(' · ')} />
-                <Row k="Kunlik kaloriya" v={`${np.kcal} kkal`} />
-                <Row k="Oqsil" v={`${np.protein} g / kun`} />
-              </div>
+              <motion.div initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', damping: 20, delay: 0.08 }}>
+                <PlanPass program={program} kcal={np.kcal} protein={np.protein} equipment={noLoad ? (eqNow.length ? eqNow.map((id) => EQUIPMENT.find((e) => e.id === id)?.name ?? id).join(', ') : 'Kerak emas') : undefined} />
+              </motion.div>
               {noLoad && (
                 // og'irlik qo'shilmaydi — o'sish takror va qiyinroq variant orqali (progression: yuqori chegarada eslatma chiqadi)
                 <div className="card stack gap-12">
@@ -525,12 +521,14 @@ export default function Onboarding() {
                   <GrowStep icon="stairs" title="Keyin — qiyinroq variant" sub="15 martaga yetganda ilova o‘zi eslatadi" />
                 </div>
               )}
-              <p className="muted small">{whyWithoutMethod(program.splitWhy)}</p>
-              <p className="small muted">
-                {noLoad
-                  ? 'Kunlar, vaqt va jihozni istalgan vaqtda Profil’da o‘zgartirasiz — dastur shunga moslanadi.'
-                  : 'Kunlar, mashg‘ulot davomiyligi, kundalik faollik va ustuvor mushaklarni istalgan vaqtda Profil’da aniqlashtirasiz — dastur shunga moslanadi.'}
-              </p>
+              <PlanWhy
+                why={program.splitWhy}
+                note={
+                  noLoad
+                    ? 'Kunlar, vaqt va jihozni istalgan vaqtda Profil’da o‘zgartirasiz — dastur shunga moslanadi.'
+                    : 'Kunlar, mashg‘ulot davomiyligi, kundalik faollik va ustuvor mushaklarni istalgan vaqtda Profil’da aniqlashtirasiz — dastur shunga moslanadi.'
+                }
+              />
               <div style={{ flex: 1 }} />
               {/* boshqa qadamlardagidek pastga yopishgan: kichik ekranda ham yagona tugma ko'rinib turadi */}
               <div className="onb-foot">
@@ -627,15 +625,3 @@ function GrowStep({ icon, title, sub }: { icon: IconName; title: string; sub: st
     </div>
   );
 }
-
-function Row({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="row between gap-12">
-      <span className="muted small">{k}</span>
-      <span className="strong" style={{ textAlign: 'right' }}>
-        {v}
-      </span>
-    </div>
-  );
-}
-

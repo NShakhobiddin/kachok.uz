@@ -12,3 +12,5 @@ Bu rasmlar va `src/data/bodymap2d.ts` dagi chegaralar ham shu litsenziya (**CC B
 Ilovada muallif yozuvi (masalan, «Manbalar» sahifasida) qolishi kerak.
 
 `tana-s.webp` (382×420) va `ayol-s.webp` (311×445) — xuddi shu rasmlarning kichraytirilgan nusxalari, kichik xaritalar uchun (bosh sahifa, kartalar).
+
+`../art/onb/limit-*.webp` va `../art/onb/health-*.webp` — shu rasmlardan kesib olingan (`scripts/images/onb_body.mjs`), ular ham **CC BY-SA 4.0**.

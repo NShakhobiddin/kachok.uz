@@ -11492,3 +11492,155 @@ ol.steps li::before {
   overflow: hidden;
   background: var(--surface-2);
 }
+
+/* «Dastur tayyor»: reja — zal abonementi (components/PlanPass.tsx) */
+.pass {
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  border-radius: var(--r-xl);
+  background: var(--sel-bg);
+  color: var(--sel-ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.pass-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: rgba(17, 21, 10, 0.72);
+}
+.pass-big {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: 22px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: rgba(17, 21, 10, 0.72);
+}
+.pass-big b {
+  display: block;
+  margin-bottom: 4px;
+  font: 800 34px/1 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sel-ink);
+}
+/* yirtish chizig'i: ikki chetida o'yiq */
+.pass-cut {
+  position: relative;
+  height: 0;
+  margin: 16px -18px;
+  border-top: 2px dashed rgba(17, 21, 10, 0.2);
+}
+.pass-cut::before,
+.pass-cut::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.pass-cut::before {
+  left: -11px;
+}
+.pass-cut::after {
+  right: -11px;
+}
+.pass-days {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pass-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 2px solid rgba(17, 21, 10, 0.2);
+  border-radius: 50%;
+  font: 800 15px/1 var(--font-display);
+}
+.pass-days i {
+  margin-bottom: 2px;
+  font: 700 12px/1 var(--font-body);
+  color: rgba(17, 21, 10, 0.72);
+}
+.pass-days .now {
+  border-color: transparent;
+  background: var(--sel-ink);
+  color: var(--sel-bg);
+}
+.pass-days .now i {
+  color: inherit;
+}
+.pass-cap {
+  margin-top: var(--s-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgba(17, 21, 10, 0.72);
+}
+.pass-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3) var(--s-4);
+  margin: 0;
+}
+.pass-facts .wide {
+  grid-column: 1 / -1;
+}
+.pass-facts dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(17, 21, 10, 0.72);
+}
+.pass-facts dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.pass-why {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--text-2);
+}
+.pass-why-box {
+  scroll-margin-bottom: 120px;
+}
+@media (max-width: 359px) {
+  .pass {
+    padding: 16px 14px;
+  }
+  .pass-cut {
+    margin: 14px -14px;
+  }
+  .pass-big {
+    gap: var(--s-2);
+  }
+  .pass-big b {
+    font-size: 28px;
+  }
+  .pass-days {
+    gap: 6px;
+  }
+  .pass-days li {
+    font-size: 13px;
+  }
+}

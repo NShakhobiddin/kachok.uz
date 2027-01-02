@@ -26,6 +26,18 @@ export function addDays(d: Date, n: number): Date {
   return x;
 }
 
+/** shu hafta kunlariga (0 = Dushanba) to'g'ri keladigan eng yaqin n ta sana, bugunning o'zi ham kiradi */
+export function datesOn(weekdays: number[], n: number, from = new Date()): Date[] {
+  const on = new Set(weekdays);
+  const out: Date[] = [];
+  // kunlar bo'sh bo'lsa — cheksiz aylanmasin
+  for (let i = 0; out.length < n && i < n * 7; i++) {
+    const d = addDays(from, i);
+    if (on.has(weekdayIdx(d))) out.push(d);
+  }
+  return out;
+}
+
 export function fmtDate(iso: string | Date, withYear = false): string {
   const d = typeof iso === 'string' ? new Date(iso.length === 10 ? iso + 'T00:00:00' : iso) : iso;
   return `${d.getDate()}-${MONTHS[d.getMonth()]}${withYear ? ` ${d.getFullYear()}` : ''}`;

@@ -44,8 +44,8 @@ describe('rasm hajmi chegarasi', () => {
       const file = resolve(PUB, 'art', `${key}.webp`);
       const [w, h] = webpSize(file);
       const kb = key.startsWith('onb/sex-') ? 60 : 30;
-      // o‘lcham place_art.py dagi bilan bir xil: medal va dars 192 kvadrat, «Siz kimsiz?» 360×480, maqsad 168×224
-      const px = key.startsWith('onb/sex-') ? [360, 480] : key.startsWith('onb/goal-') ? [168, 224] : [192, 192];
+      // o‘lcham place_art.py dagi bilan bir xil: medal va dars 192 kvadrat, «Siz kimsiz?» 360×480, maqsad, og‘riq va sog‘liq 168×224
+      const px = key.startsWith('onb/sex-') ? [360, 480] : /^onb\/(goal|limit|health)-/.test(key) ? [168, 224] : [192, 192];
       expect([w, h], key).toEqual(px);
       expect(statSync(file).size / 1024, `${key} KB`).toBeLessThanOrEqual(kb);
     }
