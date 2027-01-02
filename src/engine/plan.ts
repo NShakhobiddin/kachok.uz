@@ -116,15 +116,17 @@ export function nextSetKg(ex: Exercise, done: { kg: number; reps: number }, rir:
 
 /** Qolgan vaqt (daqiqa): har bajarilmagan set ~40 soniya + o'sha mashqning dami (oxirgi setdan keyin dam yo'q).
  *  meta berilsa — bosh sahifadagi taxmin (estimateMinutes) bilan bir xil hisob: takror × 3,2 s, bir tomonlama ish ×1,7 (dam bir marta),
- *  har boshlanmagan mashqqa 1,5 daq, boshlanmagan mashg'ulotga qizdirish 8 daq (aks holda «45 daqiqa» → «16 daqiqa qoldi») */
+ *  har boshlanmagan mashqqa 1,5 daq, boshlanmagan mashg'ulotga qizdirish 8 daq (aks holda «45 daqiqa» → «16 daqiqa qoldi»);
+ *  warmed — kardio isinish bajarilgan yoki o'tkazib yuborilgan: qizdirish endi qo'shilmaydi */
 export function minutesLeft(
   exercises: { sets: { done: boolean; warmup?: boolean }[] }[],
   restSec: number[],
   meta?: ({ reps: number; timed?: boolean; unilateral?: boolean } | undefined)[],
+  warmed = false,
 ): number {
   let s = 0;
   let open = 0;
-  let started = false;
+  let started = warmed;
   exercises.forEach((e, i) => {
     const rest = restSec[i] ?? 90;
     const m = meta?.[i];

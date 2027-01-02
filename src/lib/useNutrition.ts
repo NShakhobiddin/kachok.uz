@@ -1,11 +1,14 @@
 import { useMemo } from 'react';
 import { adaptiveTdee, formulaTdee, nutritionPlan } from '../engine/nutrition';
 import { useStore } from '../store/useStore';
+import type { Profile } from '../types';
 import { isoDate } from './date';
 
-/** Kunlik ovqatlanish rejasi: moslashuvchan sarf yoqilgan va ma'lumot yetarli bo'lsa — kundalik + vazn asosida */
-export function useNutrition() {
-  const profile = useStore((s) => s.profile)!;
+/** Kunlik ovqatlanish rejasi: moslashuvchan sarf yoqilgan va ma'lumot yetarli bo'lsa — kundalik + vazn asosida.
+ *  `as` — hali qo'llanmagan profil bilan hisoblash («AI bilan tuzish»da yangi reja ko'rsatilganda) */
+export function useNutrition(as?: Profile) {
+  const own = useStore((s) => s.profile)!;
+  const profile = as ?? own;
   const kcalAdjust = useStore((s) => s.kcalAdjust);
   const food = useStore((s) => s.food);
   const body = useStore((s) => s.body);

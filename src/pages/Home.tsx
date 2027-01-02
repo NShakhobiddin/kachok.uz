@@ -2,7 +2,7 @@
 // Hafta — 7 kun: mashq kunlarida halqa (bajarilsa to'la), dam kunlari oddiy raqam. Ostida Ovqat va Suv plitkalari,
 // keyin tanlangan kun kartasi (nom, qisqa ma'lumot, tana xaritasi); mashqlar ro'yxati karta tagidagi tugma bilan ochiladi.
 // Pastda bitta katta tugma va yonida «Boshqacha»: vaqt kam, charchoq, ko'chirish, cho'zilish, boshqa mashq, dars.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BodyMap2DLazy as BodyMap2D } from '../components/BodyMap2DLazy';
 import { CoachBanner } from '../components/CoachBanner';
@@ -35,6 +35,10 @@ import { dotState, useDayPlan, useToday } from '../lib/useToday';
 import { useStore } from '../store/useStore';
 import type { Exercise, MuscleId } from '../types';
 import { fx } from '../lib/fx';
+import { askHelp, takeApplied } from '../lib/wishApply';
+
+/** «AI bilan tuzish» oynasi: birinchi yuklanishda kerak emas */
+const AskSheet = lazy(() => import('../components/AskSheet').then((m) => ({ default: m.AskSheet })));
 
 const REST_IMG = `${import.meta.env.BASE_URL}illustrations/hamstring-stretch.webp`;
 type Mode = 'active' | 'start' | 'done' | 'empty' | 'trained' | 'rest';
@@ -105,7 +109,8 @@ export default function Home() {
   // bo'sh kunga mashq qo'shish va uni bekor qilish
   const addAutoPlanned = useStore((s) => s.addAutoPlanned);
   const setProgram = useStore((s) => s.setProgram);
-  const [undo, setUndo] = useState<{ text: string; revert: () => void } | null>(null);
+  const [undo, setUndo] = useState<{ text: string; revert: () => void } | null>(takeApplied);
+  const [askOpen, setAskOpen] = useState(false);
   useEffect(() => {
     if (!undo) return;
     const id = setTimeout(() => setUndo(null), 5000);
@@ -576,6 +581,14 @@ export default function Home() {
           <span>Boshqacha</span>
         </button>
       </div>
+      {/* o'z so'zi bilan: bir martalik mashg'ulot yoki haftalik reja; mashg'ulot ketayotganda — «Nima bo‘ldi?» oynasi */}
+      <button className="ask-row" onClick={() => (active ? (askHelp(), nav('/workout')) : setAskOpen(true))} aria-haspopup="dialog">
+        <Icon name="spark" size={24} />
+        <span>
+          <b>{active ? 'Nima bo‘ldi?' : 'AI bilan tuzish'}</b>
+          <small>{active ? 'Joyi band, vaqtim kam, og‘riq bor' : <>«Yarim soatim bor, zaldaman<i>, katta vazn</i>»</>}</small>
+        </span>
+      </button>
 
       {undo && (
         <div className="undo-bar" role="status">
@@ -590,6 +603,19 @@ export default function Home() {
             Bekor qilish
           </button>
         </div>
+      )}
+
+      {askOpen && (
+        <Suspense fallback={null}>
+          <AskSheet
+            open
+            onClose={() => setAskOpen(false)}
+            onWish={(wish) => {
+              setAskOpen(false);
+              afterSheetClosed(() => nav('/ask', { state: { wish } }));
+            }}
+          />
+        </Suspense>
       )}
 
       <Sheet open={allOpen} onClose={() => setAllOpen(false)} label="Bugun boshqacha?">

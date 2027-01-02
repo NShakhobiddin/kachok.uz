@@ -34,6 +34,9 @@ export const DUMBBELL_ONLY: EquipmentId[] = ['dumbbells'];
 /** har guruhda ko'rib chiqiladigan eng yaxshi mashqlar soni («Boshqasi» shular orasida aylanadi) */
 const POOL = 5;
 
+/** aniq mushaklar («ko'krak va triseps»): «AI bilan tuzish»da fokus o'rniga beriladi */
+export type QuickPart = 'legs' | 'glutes' | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'core';
+
 type Slot = 'legs' | 'chest' | 'back' | 'glutes' | 'shoulders' | 'arms' | 'core' | 'thrust' | 'hinge' | 'hamIso' | 'biceps' | 'triceps' | 'abs' | 'obliques' | 'lowerBack';
 export const SLOT_NAME: Record<Slot, string> = {
   legs: 'Oyoq',
@@ -96,6 +99,11 @@ function slotOf(ex: Exercise, focus: Focus): Slot | null {
   if (focus === 'core') return m === 'abs' ? 'abs' : m === 'obliques' ? 'obliques' : m === 'lowerBack' ? 'lowerBack' : null;
   return SLOT_OF[m];
 }
+/** «parts» berilganda: qo'l — bitseps va triseps alohida, qolgani odatdagi guruhlar (bilak kirmaydi) */
+const partSlot = (ex: Exercise): Slot | null => {
+  const m = ex.primary[0];
+  return m === 'biceps' || m === 'triceps' ? m : m === 'forearms' ? null : SLOT_OF[m];
+};
 
 export interface QuickItem {
   ex: Exercise;
@@ -129,6 +137,8 @@ const heavy = (ex: Exercise) => (riskOf(ex) ?? 1) >= 3;
 
 export interface QuickOpts {
   focus: Focus;
+  /** faqat shu mushaklar (berilsa — fokus hisobga olinmaydi) */
+  parts?: QuickPart[];
   minutes: number;
   equipment: EquipmentId[];
   injuries?: Injury[];
@@ -145,7 +155,8 @@ export function quickPick(o: QuickOpts): QuickPick {
   const perEx = sets * MIN_PER_SET;
   const want = Math.max(1, Math.round(o.minutes / perEx));
   const shift = Math.max(0, o.shift ?? 0);
-  const order = o.focus === 'full' && o.sex === 'female' ? FULL_FEMALE : ORDER[o.focus];
+  const parts = o.parts?.length ? o.parts : undefined;
+  const order: Slot[] = parts ?? (o.focus === 'full' && o.sex === 'female' ? FULL_FEMALE : ORDER[o.focus]);
   const who = { injuries: o.injuries ?? [], healthFlags: o.healthFlags ?? [] };
   const level = o.level ?? 'intermediate';
   const base = (o.list ?? EXERCISES).filter(
@@ -161,14 +172,14 @@ export function quickPick(o: QuickOpts): QuickPick {
   const best = (list: Exercise[]) => [...list].sort((a, b) => fit(b) - fit(a) || a.level - b.level);
   const pools = new Map<Slot, Exercise[]>(
     [...new Set(order)].map((slot) => {
-      const all = base.filter((ex) => slotOf(ex, o.focus) === slot);
+      const all = base.filter((ex) => (parts ? partSlot(ex) : slotOf(ex, o.focus)) === slot);
       const own = all.filter((ex) => !extra(ex) && isMain(ex, slot));
       // ko'p bo'g'imlisi faqat qiyin o'z vazni mashqi bo'lsa ham (gantel bor, lekin yelkaga — pike otjimaniya) katalogdan qidiriladi
       const solid = own.some((ex) => ex.mechanics === 'compound' && !(ex.loadType === 'bodyweight' && ex.level > 1));
       const more = own.length < FILL_BELOW || (!!MAIN[slot] && !solid) ? all.filter((ex) => extra(ex) && isMain(ex, slot) && !heavy(ex) && ex.score > 2) : [];
       const main = [...own, ...more];
       // «Qo'l» jihozsiz yoki turnikda: yakkalovchi mashq kam — bitseps yoki triseps asosiy ishlaydigan otjimaniya va tortilish ham kiradi
-      if (o.focus === 'arms' && main.length < FILL_BELOW)
+      if ((o.focus === 'arms' || parts) && (slot === 'biceps' || slot === 'triceps') && main.length < FILL_BELOW)
         main.push(...base.filter((ex) => !main.includes(ex) && (ex.primary as string[]).includes(slot) && (ex.pattern === 'hPush' || ex.pattern === 'vPull') && !heavy(ex)));
       return [slot, best(main.length ? main : all.filter((ex) => !extra(ex))).slice(0, POOL)];
     }),

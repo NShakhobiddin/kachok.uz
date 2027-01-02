@@ -19,7 +19,7 @@ import { mesoCtx, nextPlanned, useMeso, useToday } from '../lib/useToday';
 import { e1rm, exerciseHistory, fmtDose, fmtKg, inMinutes, loadExercise, platesPerSide, roundLoad, suggest, type Suggestion } from '../engine/progression';
 import { e1rmFromSet, loadFor, RIR_LABEL, rirText } from '../engine/rpe';
 import { detectPRs, PR_MARGIN } from '../engine/stats';
-import { effortOf, effortRir, effortTarget, minutesLeft, nextSetKg, type Effort } from '../engine/plan';
+import { effortOf, effortRir, effortTarget, nextSetKg, type Effort } from '../engine/plan';
 import { DAYS, fmtClock } from '../lib/date';
 import { useNow } from '../lib/hooks';
 import { setFilled, useStore, workoutEdits, type FinishFeedback } from '../store/useStore';
@@ -30,6 +30,7 @@ import { Choice, parseNum, Toggle } from '../components/ui/controls';
 import { HistorySheet } from '../components/HistorySheet';
 import { FAILURE_TEXT, PreSetCheck } from '../components/Safety';
 import { PainCheck } from '../components/PainCheck';
+import { HelpSheet } from '../components/HelpSheet';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import { RepThumb, useRepMotion } from '../components/RepMotion';
 import { useCatTexts, useFullExercise, withText } from '../data/katalog/hooks';
@@ -43,6 +44,8 @@ import { CardioStep, StepHead, useCardio } from '../components/CardioStep';
 import { ActiveSetBg } from '../components/ActiveSetBg';
 import { NetNeeded, OfflineBanner } from '../components/States';
 import { bookSub, cardioWarm, holdSec, workoutBookends } from '../lib/bookends';
+import { leftMinutes, nextOpen, type Fit } from '../lib/trouble';
+import { takeHelp } from '../lib/wishApply';
 import { canDropSet, donePct, exFinished, exOpen, placeAfterDrop, placeAfterPut, setTotals, shownSets } from '../lib/woSets';
 import { BookThumb } from '../components/BookThumb';
 
@@ -60,6 +63,8 @@ interface Snack {
   ex: number;
   exId: string;
   items: { j: number; set: SetLog; pre?: { kg: number; reps: number; kgSet?: boolean }; rec: boolean }[];
+  /** set emas, butun mashg'ulot o'zgargan («Vaqtim kam») — avvalgisini qaytarish */
+  revert?: () => void;
 }
 
 /** belgi qo'yishdan oldingi qiymatlar — mashg'ulot bo'yicha, komponentdan tashqarida: mashg'ulot kichraytirilib qayta ochilsa ham
@@ -149,6 +154,8 @@ export default function Workout() {
   const [listOpen, setListOpen] = useState(false);
   const [techOpen, setTechOpen] = useState(false);
   const [painOpen, setPainOpen] = useState(false);
+  /** «Nima bo‘ldi?»: joyi band, vaqt kam, og'riq, juda og'ir («Bugun»dan shu oyna bilan ham ochiladi) */
+  const [helpOpen, setHelpOpen] = useState(takeHelp);
   /** «Yengilroq variant» oynasi («Hozircha qila olmayman», «Hali yo‘q» javobi, ⋯ menyusi) */
   const [easeOpen, setEaseOpen] = useState(false);
   /** «Bitta yondashuv» ko'rinishi: tanlangan set (null — birinchi bajarilmagani), maqsad oynasi, o'z vazni mashqiga qo'shimcha vazn */
@@ -348,7 +355,7 @@ export default function Workout() {
   }, [undo]);
   useEffect(() => {
     if (!snack) return;
-    const t = setTimeout(() => setSnack(null), snack.items.length ? SNACK_MS : 3000);
+    const t = setTimeout(() => setSnack(null), snack.items.length || snack.revert ? SNACK_MS : 3000);
     return () => clearTimeout(t);
   }, [snack]);
   const woTable = !!settings.woTable;
@@ -458,14 +465,8 @@ export default function Workout() {
   const dayEdits = workoutEdits(active, program);
   const canSaveDay = !!dayEdits;
   const isLast = idx === active.log.exercises.length - 1;
-  const left = minutesLeft(
-    active.log.exercises,
-    active.plan.map((p) => p?.restSec ?? 90),
-    active.plan.map((p, i) => {
-      const e = EXERCISE_MAP[active.log.exercises[i]?.exerciseId];
-      return p ? { reps: (p.repMin + p.repMax) / 2, timed: e?.timed, unilateral: e?.unilateral } : undefined;
-    }),
-  );
+  const warmed = !!cardioEx && !cardioOn;
+  const left = leftMinutes(active.log.exercises, active.plan, warmed);
   const safety = ex ? safetyFor(ex.id) : undefined;
   const workingDone = !!exLog?.sets.some((s) => s.done && !s.warmup);
   const showPreSet = !!ex && needsPreSetCheck(ex, profile.injuries) && !workingDone && !safetySeen.includes(ex.id);
@@ -479,17 +480,24 @@ export default function Workout() {
   const failureSet = !!safety?.failure && exLog?.sets.some((s) => s.kind === 'failure');
   // og'riq: qolgan ishchi setlar 20% yengillashadi — haqiqatda ko'tarilgan vazndan (tavsiyadan emas), isinish setlari tegilmaydi;
   // yordamchi trenajyorda esa yordam ko'payadi
-  const reduceRemaining = () => {
-    const lastWork = [...exLog.sets].reverse().find((x) => x.done && !x.warmup && x.kg > 0);
-    exLog.sets.forEach((s, j) => {
-      if (s.done || s.warmup) return;
+  const lighterSets = (factor: number) => {
+    const lastWork = exLog ? [...exLog.sets].reverse().find((x) => x.done && !x.warmup && x.kg > 0) : undefined;
+    return (exLog?.sets ?? []).flatMap((s, j) => {
+      if (s.done || s.warmup) return [];
       const kg = s.kgSet ? s.kg : s.kg || lastWork?.kg || sug?.kg || 0;
-      if (!(kg > 0)) return;
+      if (!(kg > 0)) return [];
       const step = ex.increment > 0 ? ex.increment : 1;
-      st.updateSet(idx, j, { kg: ex.assisted ? Math.max(kg + step, Math.round((kg * 1.25) / step) * step) : reducedLoad(kg, ex.increment), kgSet: true });
+      return [{ j, from: kg, kg: ex.assisted ? Math.max(kg + step, Math.round(kg / factor / step) * step) : reducedLoad(kg, ex.increment, factor) }];
     });
+  };
+  const reduceRemaining = (factor = 0.8) => {
+    lighterSets(factor).forEach((x) => st.updateSet(idx, x.j, { kg: x.kg, kgSet: true }));
     setPainOpen(false);
   };
+
+  // «Nima bo‘ldi?»: juda og'ir — qolgan setlar 10% yengil; joyi band — keyingi bajarilmagan mashq
+  const lighter = helpOpen ? lighterSets(0.9).filter((x) => x.kg !== x.from) : [];
+  const openNext = nextOpen(active.log.exercises, idx);
 
   /** rejadan tashqari (qo'shilgan) set uchun: oldingi bajarilgan ishchi set */
   const extraBase = (j: number) => (exLog.sets.slice(0, j).filter((x) => !x.warmup).length >= (pe?.sets ?? Infinity) ? [...exLog.sets.slice(0, j)].reverse().find((x) => x.done && !x.warmup) : undefined);
@@ -658,6 +666,46 @@ export default function Workout() {
     for (const i of x.items) if (i.pre) preDone.current.set(`${x.ex}-${i.j}`, i.pre);
     setPrSets((p) => [...p, ...x.items.filter((i) => i.rec).map((i) => `${x.ex}-${i.j}`)]);
     if (x.ex !== idx) st.setActiveIndex(x.ex);
+    fx('tap');
+  };
+  /** «Vaqtim kam»: qolgan mashg'ulot qisqaradi; o'rinlar surilsa — belgilar o'z mashqida qoladi, 8 soniya «Qaytarish» */
+  const trimTo = (f: Fit) => {
+    const was = { exercises: active.log.exercises, plan: active.plan, index: active.index };
+    const at = (i: number) => f.keep.indexOf(i);
+    const shift = (to: (i: number) => number) => {
+      moved.current = true;
+      const key = (k: string) => k.replace(/^\d+/, (i) => String(to(Number(i))));
+      const pre = [...preDone.current];
+      preDone.current.clear();
+      pre.forEach(([k, v]) => preDone.current.set(key(k), v));
+      setPrSets((p) => p.map(key));
+      setLastDone((d) => d && { ...d, ex: to(d.ex) });
+      setSel(null);
+      setUndo(null);
+      setExDone(null);
+    };
+    const put = (exercises: ExerciseLog[], plan: PlannedExercise[], index: number) => {
+      const a = useStore.getState().active;
+      if (a) useStore.setState({ active: { ...a, plan, index, log: { ...a.log, exercises } } });
+    };
+    shift(at);
+    // turgan mashqi tushib qolgan yoki tugagan bo'lsa — keyingi bajarilmagani
+    const here = at(idx);
+    put(f.exercises, f.plan, here >= 0 && exOpen(f.exercises[here].sets) ? here : Math.max(0, f.exercises.findIndex((e) => exOpen(e.sets))));
+    setSnack({
+      text: `Qisqardi: ${f.minutes} daqiqa`,
+      ex: -1,
+      exId: '',
+      items: [],
+      revert: () => {
+        setSnack(null);
+        // shu orada biror narsa o'zgargan bo'lsa — eskisi ustiga yozilmaydi
+        if (useStore.getState().active?.log.exercises !== f.exercises) return;
+        shift((i) => f.keep[i] ?? i);
+        put(was.exercises, was.plan, was.index);
+        fx('tap');
+      },
+    });
     fx('tap');
   };
   const workTotal = exLog ? exLog.sets.filter((x) => !x.warmup).length : 0;
@@ -1511,8 +1559,8 @@ export default function Workout() {
             transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <span>{snack.text}</span>
-            {snack.items.length > 0 && (
-              <button type="button" onClick={undoDrop}>
+            {(snack.items.length > 0 || snack.revert) && (
+              <button type="button" onClick={snack.revert ?? undoDrop}>
                 <Icon name="undo" size={18} /> Qaytarish
               </button>
             )}
@@ -1601,6 +1649,7 @@ export default function Workout() {
             <h3 className="title">{ex.name}</h3>
             {(
               [
+                ['spark', 'Nima bo‘ldi?', 'Joyi band, vaqtim kam, og‘riq bor, juda og‘ir', () => setHelpOpen(true)],
                 ['swap', 'Boshqa mashqqa almashtirish', 'Jihoz band yoki noqulay bo‘lsa', () => setSwapOpen(true)],
                 ...(easeOk ? ([['stepDown', 'Yengilroq variant', 'Hozircha qila olmasangiz — osonroq usul', () => setEaseOpen(true)]] as const) : []),
                 ['alert', 'Og‘riq bor', 'Vaznni kamaytirish, almashtirish yoki o‘tkazib yuborish', () => setPainOpen(true)],
@@ -1779,12 +1828,37 @@ export default function Workout() {
         )}
       </Sheet>
 
+      <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} label="Nima bo‘ldi?">
+        {helpOpen && ex && (
+          <HelpSheet
+            ex={ex}
+            active={active}
+            profile={profile}
+            warmed={warmed}
+            acts={{
+              swap: (id) => (st.swapActive(idx, id), setHelpOpen(false)),
+              swapList: () => (setHelpOpen(false), setSwapOpen(true)),
+              next: openNext === null ? undefined : () => (st.setActiveIndex(openNext), setHelpOpen(false)),
+              trim: (f) => (trimTo(f), setHelpOpen(false)),
+              pain: () => (setHelpOpen(false), setPainOpen(true)),
+              lighter: lighter.length
+                ? {
+                    text: `${fmtKg(lighter[0].from)} kg → ${fmtKg(lighter[0].kg)} kg, qolgan ${lighter.length} set`,
+                    run: () => (reduceRemaining(0.9), setHelpOpen(false)),
+                  }
+                : undefined,
+              ease: easeOk ? () => (setHelpOpen(false), setEaseOpen(true)) : undefined,
+            }}
+          />
+        )}
+      </Sheet>
+
       <Sheet open={painOpen} onClose={() => setPainOpen(false)} label="Og‘riq">
         {painOpen && ex && (
           <PainCheck
             ex={ex}
             onMark={() => st.markPain(ex.id)}
-            onReduce={reduceRemaining}
+            onReduce={() => reduceRemaining()}
             onSwap={() => {
               setPainOpen(false);
               setSwapOpen(true);

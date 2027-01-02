@@ -20,7 +20,7 @@ export const flip = (m: Move): Move => ({ kind: m.kind, rev: !m.rev, dir: m.dir 
 
 /** pastki menyudagi asosiy bo'limlar — tartibi bilan */
 export const ROOTS = ['/', '/library', '/nutrition', '/progress'];
-const START = ['/workout', '/quick', '/stretch/'];
+const START = ['/workout', '/quick', '/ask', '/stretch/'];
 const isStart = (p: string) => START.some((s) => p.startsWith(s));
 const first = (p: string) => p.split('/')[1];
 
