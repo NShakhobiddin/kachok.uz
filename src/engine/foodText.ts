@@ -35,6 +35,8 @@ export interface MealItem {
   qty: number;
   /** nomi to'liq emas, faqat asosiy so'zi tanildi («Baliqli sho'rva») */
   near?: boolean;
+  /** topilmagan ovqat uchun yozilgan miqdor («2 kosa bibimbap») — o'lchovi ma'lum bo'lganda ishlatiladi */
+  said?: Amount;
 }
 
 export const itemGrams = (i: MealItem) => i.qty * i.unit.g;
@@ -187,7 +189,7 @@ export function defaultPortion(f: FoodItem): { unit: { name: string; g: number }
   return single(us[0]);
 }
 
-interface Amount {
+export interface Amount {
   qty: number | null;
   unit: string | null;
   gram: [string, number] | null;
@@ -221,6 +223,12 @@ function amount(f: FoodItem, a: Amount): { unit: { name: string; g: number }; qt
   // son aytilmagan: o'lchov ham yo'q bo'lsa — odatiy porsiya («manti» — 5 dona)
   if (qty === null) qty = a.unit ? 1 : unit === def.unit ? def.qty : 1;
   return { unit, qty: Math.max(0.25, qty * a.size) };
+}
+
+/** topilmagan ovqatga o'lchovi aniqlangach: yozilgan miqdor («2 kosa») saqlanadi, yozilmagan bo'lsa — odatiy porsiya */
+export function withFood(i: MealItem, food: FoodItem): MealItem {
+  const { said, ...rest } = i;
+  return { ...rest, food, ...(said ? amount(food, said) : defaultPortion(food)) };
 }
 
 const pretty = (s: string) => {
@@ -340,7 +348,9 @@ function resolve(ix: FoodIndex, s: Seg): MealItem[] {
   const head = s.words.length > 1 && (HEADS.has(last) || SOFT_HEADS.has(last) || s.words.slice(0, -1).some((w) => w.endsWith('li'))) ? exactOf(ix, last) : undefined;
   const like = base ?? head;
   if (like) return [make(like, typed, true)];
-  return [{ name: typed, unit: { name: 'porsiya', g: 100 }, qty: 1 }];
+  const { qty, unit, gram, g, size, dec } = s;
+  const said = qty !== null || unit || gram || size !== 1 ? { said: { qty, unit, gram, g, size, dec } } : {};
+  return [{ name: typed, unit: { name: 'porsiya', g: 100 }, qty: 1, ...said }];
 }
 
 /** Matn → ovqatlar. Bir xil ovqat ikki marta yozilsa — qo'shiladi. */

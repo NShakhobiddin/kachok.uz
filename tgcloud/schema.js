@@ -137,6 +137,41 @@ export const settings = table('settings', {
   value: text('value').notNull(),
 });
 
+// ---- Ovqat AI yordamchisi (lib/foodAi.js) ----
+
+/** AI bir marta hisoblagan ovqatlar — hammaga umumiy (kim so'ragani yozilmaydi): keyingi safar bepul va darrov topiladi */
+export const aiFoods = table('ai_foods', {
+  /** solishtirish kaliti (lib/foodAiCore.js aiKey) */
+  key: text('key').primaryKey(),
+  name: text('name').notNull(),
+  /** JSON: bitta o'lchov — { unit, g, kcal, p, f, c, veg } */
+  data: text('data').notNull(),
+  createdAt: integer('created_at').notNull(),
+});
+
+/** AI so'rovlari: bugungi hisob va natija (kechagidan eskisi o'chiriladi). Rasm bu yerga yozilmaydi */
+export const aiJobs = table(
+  'ai_jobs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tgId: integer('tg_id').notNull(),
+    /** YYYY-MM-DD (Toshkent) */
+    day: text('day').notNull(),
+    /** text | photo */
+    kind: text('kind').notNull(),
+    /** limitdan nechta (nomlar soni; rasm — 1; natija bermasa — 0) */
+    n: integer('n').notNull(),
+    /** wait | run | done | fail */
+    state: text('state').notNull(),
+    createdAt: integer('created_at').notNull(),
+    /** JSON; xatoda — { err } */
+    result: text('result'),
+  },
+  (t) => ({
+    dayIdx: index('idx_ai_jobs_day').on(t.day, t.tgId),
+  }),
+);
+
 // ---- Analitika (lib/analytics.js yozadi, endpoints/admin.js o'qiydi; Mini App'dagi /admin sahifasi) ----
 
 /** Kunlik hisoblagich: kun × event × yorliq (tugma, ekran, manba...). Anonim yig'indi — akkaunt o'chirilsa ham qoladi */

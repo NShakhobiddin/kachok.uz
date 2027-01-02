@@ -48,3 +48,38 @@ export class InputFile {
     public options?: { type?: string },
   ) {}
 }
+
+/** SDK `tasks` nusxasi: navbatga qo'yilganlar yoziladi; taskCtl.fail — platforma rad etgandagi holat */
+export const queued: { name: string; input: Record<string, unknown> }[] = [];
+export const taskCtl = { fail: false };
+export const tasks = {
+  async enqueue(name: string, input: Record<string, unknown> = {}) {
+    if (taskCtl.fail) throw new Error('TASK_NOT_FOUND');
+    queued.push({ name, input: JSON.parse(JSON.stringify(input)) });
+  },
+};
+
+/** SDK `cache` nusxasi: kalit va hajm chegaralari platformadagidek (qiymat — 64 KB gacha) */
+export const cached = new Map<string, unknown>();
+const okKey = (key: string) => {
+  if (!/^[A-Za-z0-9_\-.:/]{1,128}$/.test(key)) throw new Error('INVALID_REQUEST');
+  return key;
+};
+export const cache = {
+  async set(key: string, value: unknown, o: { ttl?: number } = {}) {
+    if (JSON.stringify(value).length > 64 * 1024) throw new Error('LIMIT_EXCEEDED');
+    if (o.ttl !== undefined && (!Number.isInteger(o.ttl) || o.ttl < 1)) throw new TypeError('ttl');
+    cached.set(okKey(key), value);
+    return true;
+  },
+  async get(key: string) {
+    return cached.get(okKey(key)) ?? null;
+  },
+  async getMany(keys: string[]) {
+    if (keys.length > 100) throw new Error('LIMIT_EXCEEDED');
+    return keys.map((k) => cached.get(okKey(k)) ?? null);
+  },
+  async delete(key: string) {
+    return cached.delete(okKey(key));
+  },
+};

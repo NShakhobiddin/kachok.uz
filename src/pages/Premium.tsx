@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/ui/Icon';
 import { api, ApiError, apiEnabled, refreshMe } from '../api/client';
+import { foodAiOn } from '../api/foodAi';
 import { BILLING, PRO_FEATURES, type ProFeature } from '../lib/features';
 import { fmtDate } from '../lib/date';
 import { useBack } from '../lib/useBack';
@@ -105,7 +106,7 @@ export default function Premium() {
       <section className="section">
         <div className="card stack gap-12">
           {(Object.keys(PRO_FEATURES) as ProFeature[])
-            .filter((f) => f !== 'coachPlus' || account?.user.role === 'coach')
+            .filter((f) => (f !== 'coachPlus' || account?.user.role === 'coach') && (f !== 'photoAi' || foodAiOn()))
             .map((f) => (
               <div key={f} className="row gap-12" style={{ color: highlight === f ? 'var(--yellow)' : undefined }}>
                 <Icon name="star" size={18} style={{ color: 'var(--yellow)' }} />

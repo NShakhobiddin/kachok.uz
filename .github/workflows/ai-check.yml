@@ -1,0 +1,42 @@
+# Ovqat AI yordamchisini tekshirish (faqat qo'lda ishga tushiriladi; AI hisobidan ≈ 0,02 $ sarflaydi):
+#  1) aniqlik — 50 ta tanish ovqat bo'yicha AI kaloriyasi ilova bazasi bilan solishtiriladi;
+#  2) ulanish — botning serveridan (Telegram Serverless) AI'ga yetib borish va javob vaqti.
+# Kalit: Settings → Secrets and variables → Actions → ANTHROPIC_API_KEY (avval «Telegram Serverless» bir marta ishlashi kerak)
+name: AI tekshiruvi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aniqlik:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite-node scripts/tgcloud/aiCheck.ts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  ulanish:
+    runs-on: ubuntu-latest
+    env:
+      TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+      TGCLOUD_NO_PAGER: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          cp scripts/tgcloud/aiPing.js tgcloud/tasks/aiPing.js
+          npx tgcloud run tasks/aiPing '{}' 2>&1 | tee ping.out || true
+          rm tgcloud/tasks/aiPing.js
+          { echo '### Botning serveridan AI ga ulanish'; echo '```'; cut -c1-600 ping.out; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

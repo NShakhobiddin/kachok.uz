@@ -136,6 +136,20 @@ jobs:
             [ -n "$GBM_URL" ] && echo "- GBMetrics: ${GBM_URL}"
             true
           } >> "$GITHUB_STEP_SUMMARY"
+      # Ovqat AI yordamchisi: kalit — Secrets → ANTHROPIC_API_KEY; Variables → AI_FOOD: test — faqat adminlarga, on — hammaga, bo'sh — o'chiq;
+      # AI_FOOD_MAX — hammaga birga bir kunlik so'rovlar (bo'sh — 500). Kalit bo'lmasa ilova AI'siz, avvalgidek ishlaydi.
+      - name: Ovqat AI sozlamalari
+        if: steps.token.outputs.ok == 'true'
+        env:
+          AI_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AI_FOOD: ${{ vars.AI_FOOD }}
+          AI_FOOD_MAX: ${{ vars.AI_FOOD_MAX }}
+        run: |
+          cp scripts/tgcloud/setupAi.js tgcloud/endpoints/setupAi.js
+          input=$(node -e 'const e = process.env; process.stdout.write(JSON.stringify({ key: e.AI_KEY || "", mode: e.AI_FOOD || "", max: e.AI_FOOD_MAX || "" }))')
+          npx tgcloud run endpoints/setupAi "$input" > /dev/null
+          rm tgcloud/endpoints/setupAi.js
+          echo "- Ovqat AI: kalit $([ -n "$AI_KEY" ] && echo bor || echo "yo'q"), AI_FOOD=${AI_FOOD:-off}" >> "$GITHUB_STEP_SUMMARY"
       # «Bugungi karta» vidjeti haqiqiy Bot API'da yuboriladimi (birinchi adminga jim xabar, darhol o'chiriladi)
       - name: Vidjet tekshiruvi
         if: steps.token.outputs.ok == 'true'

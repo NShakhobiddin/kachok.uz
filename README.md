@@ -96,6 +96,21 @@ Repo — yagona manba: BotFather'da qo'lda o'zgartirilgan kod keyingi push'da us
 
 Telegram ichidagi ilova boshqa manzilda (`app<id>.tgcloud.ai`) bo'lgani uchun, avval GitHub Pages manzilida ishlatilgan bo'lsa, qurilmadagi ma'lumotlar o'zi ko'chmaydi: *Profil → zaxira nusxa* bilan ko'chiring (keyin ro'yxatdan o'tilsa — bulutga ham yoziladi).
 
+### Ovqat AI yordamchisi (kalit qo'shilmaguncha o'chiq)
+
+«Nima yedingiz?» oynasida ilova bazasida yo'q ovqatni (yozilgan nomi yoki rasmidan) AI taxminan hisoblaydi. Model — Claude Haiku 5.5, so'rov
+botning serveridan ketadi (`tgcloud/lib/foodAi.js`, `foodAiCore.js`, `tasks/foodAi.js`), ilova natijani so'rab turadi (`src/api/foodAi.ts`).
+Faqat Telegram ichida ishlaydi; kalit yo'q, o'chirilgan, internet yo'q yoki limit tugagan bo'lsa — qo'l bilan o'lchash, avvalgidek.
+
+- **Limitlar** (`LIMITS`): odamiga kuniga 5 ta yangi nom va 3 ta rasm (rasm — Pro; to'lov yoqilmaguncha hammaga ochiq), hammaga birga kuniga 500 so'rov.
+  Xato, xira va ovqatsiz rasm hisobga kirmaydi. Bir marta hisoblangan nom umumiy bazaga (`ai_foods`) tushadi — keyin hammaga bepul.
+- **Rasm saqlanmaydi**: telefonda 768 px JPEG'ga kichraytiriladi (joy va vaqt ma'lumotlari ketmaydi), serverda bir necha soniya keshda turadi.
+
+Yoqish:
+1. Anthropic Console'da (console.anthropic.com) kalit oching, oylik xarajat chegarasini qo'ying va kalitni repo *Settings → Secrets and variables → Actions → New repository secret* ga `ANTHROPIC_API_KEY` nomi bilan qo'shing.
+2. *Actions → AI tekshiruvi → Run workflow* ([`ai-check.yml`](.github/workflows/ai-check.yml)): 50 ta tanish ovqatda aniqlik va botning serveridan ulanish (≈ 0,02 $).
+3. Shu joyning *Variables* bo'limida `AI_FOOD` = `test` (faqat adminlarga) yoki `on` (hammaga); `AI_FOOD_MAX` — umumiy kunlik chegara (bo'sh — 500). Keyin *Telegram Serverless → Run workflow*. O'chirish — `AI_FOOD` ni bo'shatib, yana ishga tushirish.
+
 ### Analitika va mijozlar bilan ishlash (serversiz, /admin)
 
 Bot va Mini App harakatlari Telegram Serverless bazasining o'ziga yoziladi — alohida server kerak emas.

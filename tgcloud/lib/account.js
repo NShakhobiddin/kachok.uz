@@ -55,6 +55,8 @@ export async function deleteAccount(user) {
   await db.run(sql`DELETE FROM docs WHERE user_id = ${user.id}`);
   await db.run(sql`DELETE FROM notified WHERE user_id = ${user.id}`);
   await db.run(sql`DELETE FROM quiz_answers WHERE user_id = ${user.id}`);
+  // AI so'rovlarining natijasi o'chadi; bugungi sanog'i qoladi (o'chirib-qayta kirib limitni chetlab o'tib bo'lmasin), ertaga u ham yo'qoladi
+  await db.run(sql`UPDATE ai_jobs SET result = '{}', state = CASE WHEN state = 'done' THEN 'done' ELSE 'fail' END WHERE tg_id = ${user.tg_id}`);
   await deleteSocial(user);
   await db.run(sql`DELETE FROM users WHERE id = ${user.id}`);
 }

@@ -60,8 +60,8 @@ export interface UsualFood {
 
 /** bazada yo'q, odamning o'zi o'lchagan ovqat (1 porsiya = 100 birlik, retseptlardagidek) */
 export const OWN = 'own-';
-export function ownFood(name: string, h: Hands, v = handsMacro(h)): FoodItem {
-  return { id: OWN + fold(name), name, cat: 'dish', kcal: v.kcal, p: v.p, f: v.f, c: v.c, units: [{ name: 'porsiya', g: 100 }], noGram: true, h, icon: 'pot' };
+export function ownFood(name: string, h: Hands, v = handsMacro(h), unit = 'porsiya'): FoodItem {
+  return { id: OWN + fold(name), name, cat: 'dish', kcal: v.kcal, p: v.p, f: v.f, c: v.c, units: [{ name: unit, g: 100 }], noGram: true, h, icon: 'pot' };
 }
 
 /** Ilgari o'zi yozgan ovqatlar: keyingi safar nomini yozsa — oldingi o'lchovi bilan topiladi */
@@ -72,8 +72,12 @@ export function ownFoods(food: FoodEntry[]): FoodItem[] {
     if (e.foodId || e.name === NO_NAME || e.kcal < 5) continue;
     const key = fold(e.name);
     if (!key || out.has(key)) continue;
-    const k = 1 / (readNumber((e.label ?? '').split(' ')[0]) || 1);
-    out.set(key, ownFood(e.name, mulHands(entryHands(e), k), { kcal: e.kcal * k, p: e.p * k, f: e.f * k, c: e.c * k }));
+    // «2 kosa» — bittasi 1 kosa; grammda yozilgani («300 g») — butuni bitta porsiya
+    const [, num, unit] = /^(\S+) (.+)$/.exec(e.label ?? '') ?? [];
+    const gram = unit === 'g' || unit === 'ml';
+    const n = num && !gram ? readNumber(num) : null;
+    const k = 1 / (n || 1);
+    out.set(key, ownFood(e.name, mulHands(entryHands(e), k), { kcal: e.kcal * k, p: e.p * k, f: e.f * k, c: e.c * k }, n ? unit : undefined));
   }
   return [...out.values()];
 }

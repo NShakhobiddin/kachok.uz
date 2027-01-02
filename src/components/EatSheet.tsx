@@ -1,7 +1,10 @@
 // «Nima yedingiz?» — ovqat yozish oynasi: oddiy gap bilan yoziladi («2 ta somsa, yarim non»), istalgan vaqtda.
 // Tanish ovqat lug'atdan topiladi (internetsiz), notanishi — rasmga qarab yoki qo'l bilan o'lchanadi, keyingi safar bir bosishda.
 // Ro'yxat, qidiruv, gramm va kaloriyani qo'lda yozish ham shu yerda.
+// AI yoqilgan bo'lsa (api/foodAi.ts): notanish ovqatni o'zi hisoblaydi va ovqatni rasmdan taniydi; o'chiq bo'lsa — oyna AI'siz ishlaydi.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { askNames, askPhoto, useFoodAi, type AiLeft } from '../api/foodAi';
 import { ANY_FOODS, ANY_MAP, FOOD_NAMES } from '../data/lexicon';
 import { FOOD_CATS, portion, type FoodCat, type FoodItem } from '../data/foods';
 import { foodHands } from '../data/foodHands';
@@ -10,15 +13,19 @@ import { giShort } from '../data/glycemic';
 import { DEFAULT_QUICK, foodIcon, qtyLabel, shortName } from '../data/quickFoods';
 import { fmtQty } from '../data/recipes';
 import { mealAt, NO_NAME, OWN, ownFood, ownFoods, usualFoods, type UsualFood } from '../engine/foodDay';
-import { buildFoodIndex, defaultPortion, findFoods, foodUnits, itemGrams, itemMacro, parseMeal, suggestFoods, type MealItem } from '../engine/foodText';
+import { aiItem, photoItem, type AiFood, type AiPhoto, type AiPortion } from '../engine/foodAi';
+import { buildFoodIndex, defaultPortion, findFoods, foodKeyOf, foodUnits, itemGrams, itemMacro, parseMeal, suggestFoods, type MealItem } from '../engine/foodText';
 import { HAND_NAMES, handsMacro, macroHands, mulHands, type Hands } from '../engine/hands';
 import { fmtG, fmtKcal } from '../engine/plate';
 import { fx } from '../lib/fx';
 import { clock, isClock } from '../lib/date';
+import { useIsPro } from '../lib/features';
+import { shrinkPhoto } from '../lib/photo';
 import { useStore } from '../store/useStore';
 import type { FoodEntry } from '../types';
 import { MACRO_COLORS } from './charts';
 import { FoodImg } from './FoodImg';
+import { useOnline } from './States';
 import { FoodIcon } from './ui/FoodIcon';
 import { HandIcon } from './ui/HandIcon';
 import { Icon } from './ui/Icon';
@@ -48,7 +55,7 @@ const SIZES = [
 ];
 const HAND_OPTS = [0, 0.5, 1, 2, 3];
 /** eng yaqin tugma; o'rtada bo'lsa go'sht va sabzavot yuqoriga, non va yog' pastga — jami kaloriya deyarli o'zgarmaydi */
-const nearest = (n: number, i: number) => HAND_OPTS.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) || (i % 2 === 0 && Math.abs(b - n) === Math.abs(a - n)) ? b : a), 0);
+const nearest = (n: number, i: number, opts = HAND_OPTS) => opts.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) || (i % 2 === 0 && Math.abs(b - n) === Math.abs(a - n)) ? b : a), 0);
 
 const imgOf = (f: Pick<FoodItem, 'id' | 'img'>) => foodImg(f.img ?? f.id);
 /** «½ dona», «1½ kosa», «150 g», «7,5 dona» */
@@ -70,10 +77,27 @@ function toEntry(i: MealItem): NewEntry {
   };
 }
 
+/** ro'yxatdagi ovqat va uning AI holati */
+interface Row extends MealItem {
+  /** AI hozir hisoblayapti (so'rov raqami) */
+  wait?: number;
+  /** bugungi AI limiti tugagan */
+  over?: boolean;
+  /** soni AI'niki: yozilgan nomdan yoki rasmdan */
+  ai?: 'text' | 'photo';
+  /** rasmdagi ovqat: hozirgi taxmin, o'xshash boshqa ovqatlar va AI ko'rgan soni */
+  seen?: { now: AiFood; other: AiFood[]; qty: number; id: number };
+}
+/** rasm oynasi: AI qarayapti yoki nega bo'lmagani */
+type PhotoState = 'wait' | 'blurry' | 'no_food' | 'fail' | 'bad' | 'limit' | 'pro';
+
 type Step =
-  | { t: 'home' | 'list' | 'all' | 'manual' }
-  /** i — ro'yxatdagi o'rni; null — bitta ovqat, o'lchangach darrov yoziladi */
-  | { t: 'like' | 'hands'; i: number | null; name: string; back: 'home' | 'list' | 'all' }
+  | { t: 'home' | 'list' | 'manual' }
+  | { t: 'photo'; s: PhotoState }
+  /** i — almashtirilayotgan ovqatning ro'yxatdagi o'rni */
+  | { t: 'all'; i?: number }
+  /** i — ro'yxatdagi o'rni; null — bitta ovqat, o'lchangach darrov yoziladi. ai — AI taxminini qo'l o'lchovida to'g'rilash */
+  | { t: 'like' | 'hands'; i: number | null; name: string; back: 'home' | 'list' | 'all'; ai?: boolean }
   | { t: 'food'; i: number | null; food: FoodItem; back: 'list' | 'all' };
 
 export function EatSheet({
@@ -94,21 +118,37 @@ export function EatSheet({
   onClose: () => void;
   onAdded: (ids: string[], names: string) => void;
 }) {
+  // oyna ochilishidan oldin so'raladi: «Rasm» tugmasi keyin paydo bo'lib, joyni surib yubormasin
+  const ai = useFoodAi(open);
+  const online = useOnline();
   return (
     <Sheet open={open} onClose={onClose} label="Nima yedingiz?">
-      {open && <EatSteps date={date} start={startAt ?? (isToday ? clock() : '13:00')} given={items} onClose={onClose} onDone={onAdded} />}
+      {open && <EatSteps ai={online ? ai : null} date={date} start={startAt ?? (isToday ? clock() : '13:00')} given={items} onClose={onClose} onDone={onAdded} />}
     </Sheet>
   );
 }
 
-function EatSteps({ date, start, given, onClose, onDone }: { date: string; start: string; given?: MealItem[]; onClose: () => void; onDone: (ids: string[], names: string) => void }) {
+function EatSteps({ ai, date, start, given, onClose, onDone }: { ai: AiLeft | null; date: string; start: string; given?: MealItem[]; onClose: () => void; onDone: (ids: string[], names: string) => void }) {
   const food = useStore((s) => s.food);
   const addFood = useStore((s) => s.addFood);
   const [at, setAt] = useState(start);
   const [text, setText] = useState('');
-  const [items, setItems] = useState<MealItem[]>(given ?? []);
+  const [items, setItems] = useState<Row[]>(given ?? []);
   const [step, setStep] = useState<Step>({ t: given?.length ? 'list' : 'home' });
   const [h, setH] = useState<Hands>([0, 0, 0, 0]);
+  const pro = useIsPro();
+  /** rasm (data-URL) — faqat shu oyna ochiq turganda */
+  const [pic, setPic] = useState('');
+  const [ask, setAsk] = useState<{ id: number; q: string; options: NonNullable<AiPhoto['ask']>['options']; on: number } | null>(null);
+  const seq = useRef(0);
+  const shot = useRef(0);
+  const rows = useRef(items);
+  rows.current = items;
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => void (live.current = false);
+  }, []);
   // oldin o'zi yozgan ovqatlar lug'atdan ustun: o'z «shavla»si o'z o'lchovi bilan topiladi
   const index = useMemo(() => buildFoodIndex([...ownFoods(food).map((f): [string, FoodItem] => [f.name, f]), ...FOOD_NAMES]), [food]);
 
@@ -128,13 +168,104 @@ function EatSteps({ date, start, given, onClose, onDone }: { date: string; start
   const count = (value: string) => {
     const found = parseMeal(value, index);
     if (!found.length) return;
+    const miss = ai ? found.filter((x) => !x.food && x.name.length <= 60) : [];
     // bitta notanish ovqat — darrov o'lchashga
-    if (!items.length && found.length === 1 && !found[0].food) return toLike(null, found[0].name, 'home');
+    if (!items.length && found.length === 1 && !found[0].food && !miss.length) return toLike(null, found[0].name, 'home');
     fx('tap');
-    setItems((l) => [...l, ...found]);
+    const wait = ++seq.current;
+    setItems((l) => [...l, ...found.map((x) => (miss.includes(x) ? { ...x, wait } : x))]);
+    setStep({ t: 'list' });
+    if (miss.length) void estimate(wait, miss.map((x) => x.name));
+  };
+  /** notanish ovqatlarni AI hisoblaydi; bo'lmasa — «O'lchash» qoladi */
+  const estimate = async (wait: number, names: string[]) => {
+    const fill = (foods: Map<string, AiPortion>, limit: Set<string>, last = false) =>
+      setItems((l) =>
+        l.map((x) => {
+          if (x.wait !== wait) return x;
+          const { wait: _w, ...rest } = x;
+          const a = foods.get(foodKeyOf(x.name));
+          if (a) return { ...aiItem(rest, a), ai: 'text' };
+          return limit.has(foodKeyOf(x.name)) ? { ...rest, over: true } : last ? rest : x;
+        }),
+      );
+    await askNames(names, () => live.current && rows.current.some((x) => x.wait === wait), (foods, limit) => live.current && fill(foods, limit));
+    if (live.current) fill(new Map(), new Set(), true);
+  };
+  const seenRow = (now: AiFood, other: AiFood[], qty: number, id: number): Row => ({ ...photoItem(index, now, qty), ai: 'photo', seen: { now, other, qty, id } });
+  const look = async (photo: string, n: number) => {
+    const mine = () => live.current && shot.current === n;
+    const r = await askPhoto(photo, mine);
+    if (!mine()) return;
+    if (r.status !== 'ok') return setStep({ t: 'photo', s: r.status });
+    fx('tap');
+    const list = r.foods.map((f) => seenRow(f, f.other, f.qty, ++seq.current));
+    setItems(list);
+    setAsk(r.ask ? { id: list[r.ask.food].seen!.id, q: r.ask.q, options: r.ask.options, on: 0 } : null);
     setStep({ t: 'list' });
   };
-  const put = (i: number | null, it: MealItem) => {
+  /** yangi rasm yoki (rasmsiz) o'shaning o'zi qaytadan */
+  const shoot = async (file?: File) => {
+    const n = ++shot.current;
+    setStep({ t: 'photo', s: 'wait' });
+    let photo = pic;
+    if (file) {
+      setPic('');
+      try {
+        photo = await shrinkPhoto(file);
+      } catch {
+        if (live.current && shot.current === n) setStep({ t: 'photo', s: 'bad' });
+        return;
+      }
+      if (!live.current || shot.current !== n) return;
+      setPic(photo);
+    }
+    void look(photo, n);
+  };
+  const home = () => {
+    shot.current += 1;
+    setItems([]);
+    setPic('');
+    setAsk(null);
+    setStep({ t: 'home' });
+  };
+  /** ro'yxatdagi ovqatni aniqroq o'lchash: AI o'zi hisoblagani — qo'l o'lchovida, bazadagisi — o'z o'lchovida */
+  const openRow = (i: number, it: Row) => {
+    if (it.ai && it.food!.id.startsWith(OWN)) {
+      setH(foodHands(it.food!, itemGrams(it)));
+      setStep({ t: 'hands', i, name: it.name, back: 'list', ai: true });
+    } else setStep({ t: 'food', i, food: it.food!, back: 'list' });
+  };
+  /** «Manti emasmi?» — rasmdagi ovqatni o'xshashiga almashtirish; avvalgisi ham tanlovda qoladi */
+  const other = (i: number | null) => {
+    const it = i === null ? undefined : items[i];
+    if (!it?.seen) return null;
+    const { now, other: list, qty, id } = it.seen;
+    return (
+      <div className="ea-q" role="group" aria-label={`${shortName(it.name)} emasmi?`}>
+        <b>{shortName(it.name)} emasmi?</b>
+        <div>
+          {list.map((o) => (
+            <button
+              key={o.name}
+              onClick={() => {
+                fx('tap');
+                const next = seenRow(o, [now, ...list.filter((x) => x !== o)], qty, id);
+                setItems((l) => l.map((x, k) => (k === i ? next : x)));
+                // «Manti ichida nima bor?» endi bu ovqatga tegishli emas
+                if (ask?.id === id) setAsk(null);
+                openRow(i!, next);
+              }}
+            >
+              {shortName(o.name)}
+            </button>
+          ))}
+          <button onClick={() => setStep({ t: 'all', i: i! })}>Boshqa</button>
+        </div>
+      </div>
+    );
+  };
+  const put = (i: number | null, it: Row) => {
     if (i !== null) setItems((l) => l.map((x, k) => (k === i ? it : x)));
     else if (items.length) setItems((l) => [...l, it]);
     else return save([toEntry(it)]);
@@ -145,18 +276,39 @@ function EatSteps({ date, start, given, onClose, onDone }: { date: string; start
     put(step.i, { name: step.name, food: ownFood(step.name, hands), unit: { name: 'porsiya', g: 100 }, qty: 1 });
   };
 
-  if (step.t === 'like') return <LikeStep name={step.name} onBack={() => setStep({ t: step.back } as Step)} onAdd={measured} cta={step.i === null && !items.length ? 'Qo‘shish' : 'Tayyor'} onHands={(x) => (setH(x), setStep({ ...step, t: 'hands' }))} />;
-  if (step.t === 'hands') return <HandsStep name={step.name} start={h} onBack={() => setStep({ ...step, t: 'like' })} onAdd={measured} cta={step.i === null && !items.length ? 'Qo‘shish' : 'Tayyor'} />;
-  if (step.t === 'food')
+  const backFrom = (s: { back: 'home' | 'list' | 'all'; i: number | null }) => setStep(s.back === 'all' && s.i !== null ? { t: 'all', i: s.i } : { t: s.back });
+
+  if (step.t === 'photo') return <PhotoStep s={step.s} pic={pic} onShoot={shoot} onRetry={() => void shoot()} onText={home} />;
+  if (step.t === 'like') return <LikeStep name={step.name} onBack={() => backFrom(step)} onAdd={measured} cta={step.i === null && !items.length ? 'Qo‘shish' : 'Tayyor'} onHands={(x) => (setH(x), setStep({ ...step, t: 'hands' }))} />;
+  if (step.t === 'hands')
     return (
-      <PortionStep
-        food={step.food}
-        init={step.i !== null ? items[step.i] : undefined}
+      <HandsStep
+        key={step.name}
+        name={step.name}
+        start={h}
+        top={step.ai ? other(step.i) : null}
+        ai={step.ai && step.i !== null ? itemMacro(items[step.i]).kcal : undefined}
+        onBack={() => (step.ai ? setStep({ t: 'list' }) : setStep({ ...step, t: 'like' }))}
+        onAdd={measured}
+        onKeep={() => setStep({ t: 'list' })}
         cta={step.i === null && !items.length ? 'Qo‘shish' : 'Tayyor'}
-        onBack={() => setStep({ t: step.back })}
-        onAdd={(unit, qty) => put(step.i, { name: step.i !== null ? items[step.i].name : step.food.name, food: step.food, unit, qty })}
       />
     );
+  if (step.t === 'food') {
+    // «Boshqa» orqali tanlangan ovqat ro'yxatdagisining o'rniga tushadi — eski miqdori unga tegishli emas
+    const old = step.i !== null && items[step.i].food === step.food ? items[step.i] : undefined;
+    return (
+      <PortionStep
+        key={step.food.id}
+        food={step.food}
+        init={old}
+        top={old ? other(step.i) : null}
+        cta={step.i === null && !items.length ? 'Qo‘shish' : 'Tayyor'}
+        onBack={() => backFrom(step)}
+        onAdd={(unit, qty) => put(step.i, { ...(old?.seen ? { ai: old.ai, seen: old.seen } : {}), name: old ? old.name : step.food.name, food: step.food, unit, qty })}
+      />
+    );
+  }
   if (step.t === 'manual') return <ManualStep onBack={() => setStep({ t: 'all' })} onAdd={(e) => (items.length ? put(null, { name: e.name, food: ownFood(e.name, macroHands(e), e), unit: { name: 'porsiya', g: 100 }, qty: 1 }) : save([e]))} />;
   if (step.t === 'all')
     return (
@@ -164,9 +316,9 @@ function EatSteps({ date, start, given, onClose, onDone }: { date: string; start
         food={food}
         find={(q) => findFoods(index, q)}
         onBack={() => setStep({ t: items.length ? 'list' : 'home' })}
-        onPick={(f) => setStep({ t: 'food', i: null, food: f, back: 'all' })}
-        onManual={() => setStep({ t: 'manual' })}
-        onUnknown={(name) => toLike(null, name, 'all')}
+        onPick={(f) => setStep({ t: 'food', i: step.i ?? null, food: f, back: 'all' })}
+        onManual={step.i === undefined ? () => setStep({ t: 'manual' }) : undefined}
+        onUnknown={(name) => toLike(step.i ?? null, name, 'all')}
       />
     );
   if (step.t === 'list')
@@ -176,11 +328,18 @@ function EatSteps({ date, start, given, onClose, onDone }: { date: string; start
         setItems={(l) => {
           // tanlab bo'lingan ro'yxatdan hammasi olib tashlansa — oyna yopiladi, tanlov joyida qoladi
           if (!l.length && given) return onClose();
-          setItems(l);
-          if (!l.length) setStep({ t: 'home' });
+          if (l.length) setItems(l);
+          else home();
+        }}
+        pic={pic}
+        ask={ask && items.some((x) => x.seen?.id === ask.id) ? ask : null}
+        onAnswer={(on) => {
+          const o = ask!.options[on];
+          setAsk({ ...ask!, on });
+          setItems((l) => l.map((x) => (x.seen?.id === ask!.id ? { ...seenRow(o, x.seen.other, x.seen.qty, ask!.id), ...(x.unit.name === o.unit ? { qty: x.qty } : {}) } : x)));
         }}
         time={<TimeChip at={at} setAt={setAt} />}
-        onBack={() => (given ? onClose() : (setItems([]), setStep({ t: 'home' })))}
+        onBack={() => (given ? onClose() : home())}
         onMore={(v) => {
           // «Orqaga» bosilsa ham yo'qolmasin: bosh sahifadagi matnga qo'shiladi
           setText((t) => [t.replace(/[,\s]+$/, ''), v.trim()].filter(Boolean).join(', '));
@@ -188,7 +347,7 @@ function EatSteps({ date, start, given, onClose, onDone }: { date: string; start
         }}
         onAll={() => setStep({ t: 'all' })}
         onLike={(i) => toLike(i, items[i].name, 'list')}
-        onFood={(i) => setStep({ t: 'food', i, food: items[i].food!, back: 'list' })}
+        onFood={(i) => openRow(i, items[i])}
         onSave={() => save(items.map(toEntry))}
       />
     );
@@ -199,6 +358,7 @@ function EatSteps({ date, start, given, onClose, onDone }: { date: string; start
       suggest={(v) => suggestFoods(v, index)}
       time={<TimeChip at={at} setAt={setAt} />}
       food={food}
+      photo={ai && <PhotoButton ready={pro && ai.photo > 0} onShoot={shoot} onStop={() => setStep({ t: 'photo', s: pro ? 'limit' : 'pro' })} />}
       onCount={() => count(text)}
       onUsual={(u) => save(u.items.map(({ id: _i, date: _d, at: _a, meal: _m, ...e }) => e))}
       onFood={(f) => {
@@ -257,11 +417,133 @@ function Thumb({ f, className, size = 26 }: { f?: FoodItem; className: string; s
   );
 }
 
+/** «Rasm»: telefonning o'z kamerasi yoki galereyasi ochiladi. Limit tugagan yoki Pro emas — sababi ko'rsatiladi */
+function PhotoButton({ ready, onShoot, onStop }: { ready: boolean; onShoot: (f: File) => void; onStop: () => void }) {
+  const inner = (
+    <>
+      <Icon name="camera" size={22} />
+      <span className="ea-cam-t">Rasm</span>
+    </>
+  );
+  if (!ready)
+    return (
+      <button className="ea-cam" onClick={onStop} aria-label="Ovqatni rasmga olish">
+        {inner}
+      </button>
+    );
+  return (
+    <label className="ea-cam">
+      {inner}
+      <PhotoInput onShoot={onShoot} />
+    </label>
+  );
+}
+
+function PhotoInput({ onShoot }: { onShoot: (f: File) => void }) {
+  return (
+    <input
+      type="file"
+      accept="image/*"
+      aria-label="Ovqatni rasmga olish"
+      onChange={(e) => {
+        const f = e.target.files?.[0];
+        // xuddi shu rasm qayta tanlansa ham ishlasin
+        e.target.value = '';
+        if (f) onShoot(f);
+      }}
+    />
+  );
+}
+
+const PHOTO_TEXT: Record<Exclude<PhotoState, 'wait' | 'pro'>, { title: string; text: string; cta?: string }> = {
+  blurry: { title: 'Rasm xira chiqdi', text: 'Yorug‘roq joyda, tepadan qayta oling. Bu rasm hisobga kirmadi.', cta: 'Qayta olish' },
+  no_food: { title: 'Ovqat ko‘rinmadi', text: 'Ovqatni yaqinroqdan, tepadan oling. Bu rasm hisobga kirmadi.', cta: 'Qayta olish' },
+  bad: { title: 'Rasm ochilmadi', text: 'Boshqa rasm tanlang yoki yozib kiriting.', cta: 'Boshqa rasm' },
+  fail: { title: 'AI javob bermadi', text: 'Birozdan keyin qayta urining yoki yozib kiriting. Bu rasm hisobga kirmadi.' },
+  limit: { title: 'Bugungi rasmlar tugadi', text: 'Ertaga yana olasiz. Hozir yozib kiriting: u bepul.' },
+};
+
+/** Rasmdan hisoblash: kutish va bo'lmagan holatlar (natija — «Shularni yedingiz» ro'yxati) */
+function PhotoStep({ s, pic, onShoot, onRetry, onText }: { s: PhotoState; pic: string; onShoot: (f: File) => void; onRetry: () => void; onText: () => void }) {
+  if (s === 'wait')
+    return (
+      <div className="stack gap-12">
+        <h3 className="title ea-title ea-first" role="status">
+          AI qarayapti
+        </h3>
+        <div className="ea-photo big">
+          {pic && <img src={pic} alt="Siz olgan rasm" />}
+          <span className="ea-scan" aria-hidden="true" />
+        </div>
+        <p className="muted">Rasm AI xizmatiga yuboriladi, ilovada saqlanmaydi.</p>
+        <button className="btn btn-secondary btn-block ea-cta" onClick={onText}>
+          Bekor qilish
+        </button>
+      </div>
+    );
+  if (s === 'pro')
+    return (
+      <div className="stack gap-12">
+        <h3 className="title ea-title ea-first">Rasmdan hisoblash</h3>
+        <div className="ea-photo big" aria-hidden="true">
+          <img src={foodImg('manti') ?? ''} alt="" style={{ objectPosition: '50% 26%' }} crossOrigin="anonymous" />
+          <span className="ea-pt" style={{ left: '33%', top: '48%' }}>
+            1
+          </span>
+          <span className="ea-pt" style={{ left: '75%', top: '10%' }}>
+            2
+          </span>
+        </div>
+        <div className="row gap-8">
+          <span className="ea-pro">Pro</span>
+          <span className="muted">Kuniga 3 ta rasm</span>
+        </div>
+        <p className="muted">Ovqatni rasmga olasiz, AI nima va qancha ekanini taxmin qiladi. Yozib kiritish bepul.</p>
+        <Link className="btn btn-primary btn-block ea-cta" to="/premium?f=photoAi">
+          Pro’ni ko‘rish
+        </Link>
+        <button className="ea-link" onClick={onText}>
+          Yozib kiritaman
+        </button>
+      </div>
+    );
+  const x = PHOTO_TEXT[s];
+  return (
+    <div className="stack gap-12">
+      <h3 className="title ea-title ea-first" role="status">
+        {x.title}
+      </h3>
+      {pic && s !== 'bad' && s !== 'limit' && (
+        <div className="ea-photo big dim">
+          <img src={pic} alt="Siz olgan rasm" />
+        </div>
+      )}
+      <p className="muted">{x.text}</p>
+      {x.cta ? (
+        <label className="btn btn-primary btn-block ea-cta ea-again">
+          <Icon name="camera" size={22} /> {x.cta}
+          <PhotoInput onShoot={onShoot} />
+        </label>
+      ) : (
+        <button className="btn btn-primary btn-block ea-cta" onClick={s === 'fail' ? onRetry : onText}>
+          {s === 'fail' ? 'Qayta urinish' : 'Yozib kiritaman'}
+        </button>
+      )}
+      {s !== 'limit' && (
+        <button className="ea-link" onClick={onText}>
+          Yozib kiritaman
+        </button>
+      )}
+    </div>
+  );
+}
+
 function HomeStep({
   text,
   setText,
   suggest,
   time,
+  photo,
   food,
   onCount,
   onUsual,
@@ -272,6 +554,7 @@ function HomeStep({
   setText: (v: string) => void;
   suggest: (v: string) => { name: string; text: string }[];
   time: ReactNode;
+  photo: ReactNode;
   food: FoodEntry[];
   onCount: () => void;
   onUsual: (u: UsualFood) => void;
@@ -315,6 +598,7 @@ function HomeStep({
         />
         <div className="row between gap-8">
           {time}
+          {photo}
           <button className={`btn ea-go ${text.trim() ? 'btn-primary' : 'btn-secondary'}`} onClick={go}>
             Hisoblash
           </button>
@@ -380,6 +664,9 @@ function HomeStep({
 function ListStep({
   items,
   setItems,
+  pic,
+  ask,
+  onAnswer,
   time,
   onBack,
   onMore,
@@ -388,8 +675,11 @@ function ListStep({
   onFood,
   onSave,
 }: {
-  items: MealItem[];
-  setItems: (l: MealItem[]) => void;
+  items: Row[];
+  setItems: (l: Row[]) => void;
+  pic: string;
+  ask: { q: string; options: { label: string }[]; on: number } | null;
+  onAnswer: (i: number) => void;
   time: ReactNode;
   onBack: () => void;
   onMore: (v: string) => void;
@@ -400,7 +690,8 @@ function ListStep({
 }) {
   const [more, setMore] = useState('');
   const kcal = items.reduce((a, i) => a + itemMacro(i).kcal, 0);
-  const unknown = items.findIndex((i) => !i.food);
+  const waiting = items.some((i) => i.wait);
+  const unknown = items.findIndex((i) => !i.food && !i.wait);
   const addMore = () => {
     onMore(more);
     setMore('');
@@ -416,22 +707,51 @@ function ListStep({
         <h3 className="title ea-title">Shularni yedingiz</h3>
         {time}
       </div>
+      {pic && (
+        <div className="ea-photo">
+          <img src={pic} alt="Siz olgan rasm" />
+        </div>
+      )}
+      {pic && !ask && items.some((i) => i.seen) && (
+        <p className="ea-note">
+          <Icon name="spark" size={22} /> AI taxmini. Xato bo‘lsa, to‘g‘rilang.
+        </p>
+      )}
+      {ask && (
+        <div className="ea-q" role="radiogroup" aria-label={ask.q}>
+          <b>{ask.q}</b>
+          <div>
+            {ask.options.map((o, i) => (
+              <button key={o.label} role="radio" aria-checked={ask.on === i} className={ask.on === i ? 'on' : ''} onClick={() => (fx('tap'), onAnswer(i))}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="ea-list">
         {items.map((it, i) => {
           const s = stepOf(it);
           const label = amountLabel(it.qty, it.unit);
+          const about = it.ai && it.food?.id.startsWith(OWN) ? '≈ ' : '';
+          const why = it.wait ? 'AI hisoblayapti' : it.over ? 'Bugungi AI tugadi' : 'Ro‘yxatda yo‘q';
           return (
             <div key={`${i}-${it.name}`} className="ea-item">
-              <button className="ea-item-main" onClick={() => (it.food ? onFood(i) : onLike(i))} aria-label={it.food ? `${it.name}, ${label}, ${itemMacro(it).kcal} kkal: aniqroq o‘lchash` : `${it.name}: ro‘yxatda yo‘q, o‘lchash`}>
+              <button className="ea-item-main" onClick={() => (it.food ? onFood(i) : onLike(i))} aria-label={it.food ? `${it.name}, ${label}, ${about}${itemMacro(it).kcal} kkal: aniqroq o‘lchash` : `${it.name}: ${why.toLowerCase()}, o‘lchash`}>
                 <Thumb f={it.food} className="ea-thumb" />
                 <span className="stack" style={{ gap: 2, minWidth: 0 }}>
                   <b>{shortName(it.name)}</b>
                   {it.food ? (
                     <span className="num">
-                      {label} · {itemMacro(it).kcal} kkal
+                      {label} · {about ? about + fmtKcal(itemMacro(it).kcal) : itemMacro(it).kcal} kkal
                     </span>
                   ) : (
-                    <span className="ea-ask">Ro‘yxatda yo‘q</span>
+                    !it.wait && <span className="ea-ask">{why}</span>
+                  )}
+                  {(it.wait || it.ai === 'text') && (
+                    <span className="ea-ai" role={it.wait ? 'status' : undefined}>
+                      <Icon name="spark" size={18} /> {it.wait ? why : 'AI taxmini'}
+                    </span>
                   )}
                 </span>
               </button>
@@ -445,6 +765,8 @@ function ListStep({
                     <Icon name="plus" size={18} />
                   </button>
                 </div>
+              ) : it.wait ? (
+                <span className="ea-load" aria-hidden="true" />
               ) : (
                 <span className="row gap-4">
                   <button className="btn btn-secondary ea-measure" onClick={() => onLike(i)}>
@@ -472,8 +794,12 @@ function ListStep({
         </button>
       </form>
       {/* yozilib, qo'shilmay qolgan ovqat yo'qolmasin; notanish ovqat — avval o'lchanadi */}
-      <button className="btn btn-primary btn-block ea-cta" onClick={() => (more.trim() ? addMore() : unknown >= 0 ? onLike(unknown) : onSave())}>
-        {more.trim() || unknown >= 0 ? (
+      <button className="btn btn-primary btn-block ea-cta" disabled={waiting && !more.trim()} onClick={() => (more.trim() ? addMore() : unknown >= 0 ? onLike(unknown) : onSave())}>
+        {waiting && !more.trim() ? (
+          <>
+            <Icon name="plus" size={20} /> Qo‘shish
+          </>
+        ) : more.trim() || unknown >= 0 ? (
           <span className="ellipsis">{more.trim() ? 'Hisoblash' : `${items[unknown].name}: o‘lchash`}</span>
         ) : (
           <>
@@ -521,17 +847,28 @@ function LikeStep({ name, cta, onBack, onAdd, onHands }: { name: string; cta: st
   );
 }
 
-function HandsStep({ name, start, cta, onBack, onAdd }: { name: string; start: Hands; cta: string; onBack: () => void; onAdd: (h: Hands) => void }) {
+/** ai — AI hisoblagan kaloriya: odam hech narsani o'zgartirmasa, shu qoladi (onKeep); bittasini o'zgartirsa, qolganlari AI aytganicha turadi */
+function HandsStep({ name, start, cta, ai, top, onBack, onAdd, onKeep }: { name: string; start: Hands; cta: string; ai?: number; top?: ReactNode; onBack: () => void; onAdd: (h: Hands) => void; onKeep: () => void }) {
   const veg = useStore((s) => !!s.profile?.dietPrefs.vegetarian);
-  const [h, setH] = useState<Hands>(() => start.map(nearest) as Hands);
-  const kcal = handsMacro(h).kcal;
+  const [h, setH] = useState<Hands>(() => (ai === undefined ? (start.map((n, i) => nearest(n, i)) as Hands) : start));
+  // «2 kosa» 3 mushtdan ko'p bo'lishi mumkin: oxirgi tugma — AI aytgani
+  const [opts] = useState(() => start.map((n) => (ai !== undefined && n > 3.5 ? [...HAND_OPTS.slice(0, -1), Math.round(n)] : HAND_OPTS)));
+  const [same, setSame] = useState(ai !== undefined);
+  const kcal = same ? ai! : handsMacro(h).kcal;
   return (
     <div className="stack gap-12">
       <Back onClick={onBack} />
       <div className="stack gap-4">
         <h3 className="title ea-title">{name}</h3>
-        <p className="muted">Qo‘lingiz bilan o‘lchang, taxminan yetadi.</p>
+        {ai === undefined ? (
+          <p className="muted">Qo‘lingiz bilan o‘lchang, taxminan yetadi.</p>
+        ) : (
+          <p className="ea-note">
+            <Icon name="spark" size={22} /> AI shunday taxmin qildi. Xatosini to‘g‘rilang.
+          </p>
+        )}
       </div>
+      {top}
       <div className="ea-hands">
         {(veg ? HAND_FOODS_VEG : HAND_FOODS).map((label, i) => (
           <div key={label} className="ea-hand">
@@ -544,18 +881,21 @@ function HandsStep({ name, start, cta, onBack, onAdd }: { name: string; start: H
                 </span>
               </div>
               <div className="ea-opts" role="radiogroup" aria-label={`${label}, ${HAND_NAMES[i]}`}>
-                {HAND_OPTS.map((n) => (
-                  <button key={n} role="radio" aria-checked={h[i] === n} className={h[i] === n ? 'on' : ''} onClick={() => (fx('tap'), setH(h.map((x, k) => (k === i ? n : x)) as Hands))}>
-                    {n ? fmtQty(n) : 'yo‘q'}
-                  </button>
-                ))}
+                {opts[i].map((n) => {
+                  const on = nearest(h[i], i, opts[i]) === n;
+                  return (
+                    <button key={n} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => (fx('tap'), !on && (setSame(false), setH(h.map((x, k) => (k === i ? n : x)) as Hands)))}>
+                      {n ? fmtQty(n) : 'yo‘q'}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
         ))}
       </div>
-      <button className="btn btn-primary btn-block ea-cta" disabled={!kcal} onClick={() => onAdd(h)}>
-        {kcal ? `${cta} · ≈ ${fmtKcal(Math.round(kcal / 10) * 10)} kkal` : 'Qancha yeganingizni tanlang'}
+      <button className="btn btn-primary btn-block ea-cta" disabled={!kcal && !same} onClick={() => (same ? onKeep() : onAdd(h))}>
+        {kcal || same ? `${cta} · ≈ ${fmtKcal(Math.round(kcal / 10) * 10)} kkal` : 'Qancha yeganingizni tanlang'}
       </button>
     </div>
   );
@@ -575,7 +915,8 @@ function AllStep({
   find: (q: string) => FoodItem[];
   onBack: () => void;
   onPick: (f: FoodItem) => void;
-  onManual: () => void;
+  /** yo'q — ovqat almashtirilmoqda: kaloriyani qo'lda yozish taklif qilinmaydi */
+  onManual?: () => void;
   onUnknown: (name: string) => void;
 }) {
   const [q, setQ] = useState('');
@@ -607,11 +948,13 @@ function AllStep({
         </>
       ) : (
         <>
-          <button className="ea-row" onClick={onManual}>
-            <Icon name="edit" size={22} />
-            <span className="grow">Kaloriyani o‘zim yozaman</span>
-            <Icon name="right" size={18} />
-          </button>
+          {onManual && (
+            <button className="ea-row" onClick={onManual}>
+              <Icon name="edit" size={22} />
+              <span className="grow">Kaloriyani o‘zim yozaman</span>
+              <Icon name="right" size={18} />
+            </button>
+          )}
           {recent.length > 0 && (
             <div className="stack gap-6">
               <span className="eyebrow">So‘nggi</span>
@@ -660,7 +1003,7 @@ function FoodList({ items, onPick }: { items: FoodItem[]; onPick: (f: FoodItem) 
   );
 }
 
-function PortionStep({ food, init, cta, onBack, onAdd }: { food: FoodItem; init?: MealItem; cta: string; onBack: () => void; onAdd: (unit: { name: string; g: number }, qty: number) => void }) {
+function PortionStep({ food, init, top, cta, onBack, onAdd }: { food: FoodItem; init?: MealItem; top?: ReactNode; cta: string; onBack: () => void; onAdd: (unit: { name: string; g: number }, qty: number) => void }) {
   const first = init ?? { ...defaultPortion(food) };
   const units = foodUnits(food);
   // yozuvdagi o'lchov bazada bo'lmasa («2 kosa osh») — u ham tanlovda turadi
@@ -674,6 +1017,7 @@ function PortionStep({ food, init, cta, onBack, onAdd }: { food: FoodItem; init?
       <Back onClick={onBack} />
       <div>
         <h3 className="title ea-title">{food.name}</h3>
+        {top && <div className="mt-12">{top}</div>}
         <p className="tiny faint num mt-4">
           {food.noGram ? '1 porsiya' : '100 g'}: {Math.round(food.kcal)} kkal · oqsil {fmtG(food.p)} g · uglevod {fmtG(food.c)} g · yog‘ {fmtG(food.f)} g
           {giShort(food)}

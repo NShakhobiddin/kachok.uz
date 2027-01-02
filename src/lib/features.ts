@@ -8,6 +8,7 @@ export const BILLING = apiEnabled && import.meta.env.VITE_BILLING === '1';
 export const PRO_FEATURES = {
   pdf: 'Haftalik dasturni PDF qilib yuklash',
   meals: 'Shaxsiy kunlik ovqat rejasi',
+  photoAi: 'Ovqatni rasmdan hisoblash: kuniga 3 ta rasm',
   coachPlus: 'Murabbiy: 50 tagacha mijoz',
 } as const;
 export type ProFeature = keyof typeof PRO_FEATURES;
