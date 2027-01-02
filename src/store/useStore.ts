@@ -9,11 +9,11 @@ import { clampKcalAdjust } from '../engine/nutrition';
 import { detectPRs } from '../engine/stats';
 import { isoDate, startOfWeek, weekdayIdx } from '../lib/date';
 import { OWN_DAY } from '../lib/plainTitle';
-import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
+import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, PlannedExercise, Profile, Program, SetLog, Shopping, WorkoutDay, WorkoutLog, UserGoal } from '../types';
 import { applyWeekMoves, type WeekMoves } from '../engine/today';
 import { MUSCLES, addPlates, mrvAt, upgradeFullGym } from '../data/catalog';
 import type { PR } from '../engine/stats';
-import { DEFAULT_SETTINGS, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, retireInState, sanitizeData } from './sanitize';
+import { DEFAULT_SETTINGS, MAX_MY_EXERCISES, MAX_MY_ROUTINES, MY_TITLE_MAX, NO_SHOPPING, retireInState, sanitizeData } from './sanitize';
 import { memoryOnly, memoryStorage, STATE_KEY } from '../lib/tgStorage';
 import { pack, readStored } from '../lib/packStorage';
 import { emit } from '../lib/metricsBus';
@@ -176,6 +176,8 @@ interface State {
   /** ovqat kundaligi */
   food: FoodEntry[];
   water: Record<string, number>;
+  /** bozorlik ro'yxati (ochilmagan bo'lsa — yo'q) */
+  shopping?: Shopping;
   /** cho'zilish: kun (YYYY-MM-DD) → daqiqa */
   stretchLog: Record<string, number>;
   readiness: Record<string, number>;
@@ -261,6 +263,7 @@ interface State {
   addFood: (e: FoodEntry) => void;
   removeFood: (id: string) => void;
   addWater: (ml: number) => void;
+  setShopping: (patch: Partial<Shopping>) => void;
   /** cho'zilish mashg'uloti tugadi — bugungi daqiqalarga qo'shiladi */
   addStretch: (min: number) => void;
   /** bugungi tayyorlik; undefined — bugungi javob o'chiriladi (bekor qilish uchun) */
@@ -300,6 +303,7 @@ const initial = {
   body: [] as BodyEntry[],
   food: [] as FoodEntry[],
   water: {} as Record<string, number>,
+  shopping: undefined as Shopping | undefined,
   stretchLog: {} as Record<string, number>,
   readiness: {} as Record<string, number>,
   lessonsDone: [] as string[],
@@ -821,6 +825,7 @@ export const useStore = create<State>()(
         const d = isoDate();
         set({ water: { ...get().water, [d]: Math.max(0, (get().water[d] ?? 0) + ml) } });
       },
+      setShopping: (patch) => set({ shopping: { ...(get().shopping ?? NO_SHOPPING), ...patch } }),
       addStretch: (min) => {
         emit('stretch_completed', { min: Math.round(Math.max(0, min)) });
         const d = isoDate();
@@ -1016,6 +1021,7 @@ export function exportData(): string {
     body: s.body,
     food: s.food,
     water: s.water,
+    shopping: s.shopping,
     stretchLog: s.stretchLog,
     readiness: s.readiness,
     lessonsDone: s.lessonsDone,

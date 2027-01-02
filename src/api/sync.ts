@@ -4,7 +4,7 @@
 // ovqat kundaligi va meta hujjatini (bir nechta qurilma bir vaqtda yozadigan) birlashtiramiz, keyin yuboramiz.
 import { clampKcalAdjust } from '../engine/nutrition';
 import { fromOtherTab, useStore } from '../store/useStore';
-import { sanitizeActive, sanitizeBody, sanitizeFood, sanitizeLog, sanitizeMyRoutines, sanitizeProfile, sanitizeProgram, sanitizeTargets, sanitizeWeekMoves } from '../store/sanitize';
+import { sanitizeActive, sanitizeBody, sanitizeFood, sanitizeLog, sanitizeMyRoutines, sanitizeProfile, sanitizeProgram, sanitizeShopping, sanitizeTargets, sanitizeWeekMoves } from '../store/sanitize';
 import type { ActiveWorkout } from '../store/useStore';
 import type { BodyEntry, FoodEntry, Profile, Program, WorkoutLog } from '../types';
 import { ApiError, api, apiEnabled, refreshMe } from './client';
@@ -31,7 +31,7 @@ const key = (kind: string, id: string) => `${kind}:${id}`;
 const SINGLETONS: Kind[] = ['profile', 'program', 'meta'];
 
 /** meta:state hujjatidagi kalitlar */
-export const META_KEYS = ['water', 'stretchLog', 'readiness', 'lessonsDone', 'kcalAdjust', 'kcalAdjustAt', 'setDelta', 'setDeltaMeso', 'seenAchievements', 'settings', 'exNotes', 'goals', 'weekMoves', 'targets', 'myRoutines'] as const;
+export const META_KEYS = ['water', 'stretchLog', 'readiness', 'lessonsDone', 'kcalAdjust', 'kcalAdjustAt', 'setDelta', 'setDeltaMeso', 'seenAchievements', 'settings', 'exNotes', 'goals', 'weekMoves', 'targets', 'myRoutines', 'shopping'] as const;
 type MetaKey = (typeof META_KEYS)[number];
 
 /** Tez xesh (FNV-1a) — hujjat o'zgarganini aniqlash uchun */
@@ -109,6 +109,8 @@ function merge3(k: string, r: unknown, l: unknown, b: unknown, localWins: boolea
       else if (same(lv, rv) || same(rv, bv)) v = lv;
       else if (same(lv, bv)) v = rv;
       else if ((k === 'water' || k === 'stretchLog') && typeof rv === 'number' && typeof lv === 'number') v = Math.max(rv, lv); // asos noma'lum
+      // bozorlik: uydagilar bir ro'yxatni ikki qurilmadan belgilaydi — belgilar va yozuvlar ham alohida birlashadi
+      else if (k === 'shopping' && typeof lv === 'object' && typeof rv === 'object') v = merge3(s, rv, lv, bv, localWins);
       else v = localWins ? lv : rv;
       if (v !== undefined) out[s] = v;
     }
@@ -320,6 +322,7 @@ function applyRemote(docs: RemoteDoc[], c: Ctx, preferServer: boolean) {
   if (meta && 'targets' in meta) meta.targets = sanitizeTargets(meta.targets);
   // o'z to'plamlari: boshqa qurilmadan kelgan buzuq yozuv «To‘plamlar» sahifasini yiqitmasin
   if (meta && 'myRoutines' in meta) meta.myRoutines = sanitizeMyRoutines(meta.myRoutines);
+  if (meta && 'shopping' in meta) meta.shopping = sanitizeShopping(meta.shopping);
   applying = true;
   try {
     useStore.setState({ profile, program, logs, body, food, active, ...(meta ?? {}) });

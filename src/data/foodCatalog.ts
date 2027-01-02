@@ -61,7 +61,7 @@ export function lighterTips(d: DishView): LighterTip[] {
 export type Category = 'dish' | 'quick' | 'protein' | 'light';
 export const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'dish', name: 'Milliy taomlar' },
-  { id: 'quick', name: 'Tez — 15 daq' },
+  { id: 'quick', name: '15 daqiqada' },
   { id: 'protein', name: 'Oqsilga boy' },
   { id: 'light', name: 'Yengil kechki' },
 ];

@@ -5892,50 +5892,6 @@ ol.steps li::before {
   place-items: center;
   color: var(--text-2);
 }
-.fc-cats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--s-2);
-}
-.fc-cat {
-  min-height: 84px;
-  padding: var(--s-2) var(--s-1);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  border: 1px solid transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-1);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  line-height: 1.15;
-  text-align: center;
-  color: var(--text-2);
-}
-.fc-cat svg {
-  color: var(--text);
-}
-.fc-cat.on {
-  border-color: var(--sel-bg);
-  background: var(--surface-2);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--sel-bg);
-}
-.fc-cat.on svg {
-  color: var(--text);
-}
-.fc-h {
-  font-family: var(--font-display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-.fc-all {
-  min-height: 36px;
-  color: var(--accent);
-}
 .fc-seg {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -5954,9 +5910,6 @@ ol.steps li::before {
   font-size: var(--fs-base);
   color: var(--text-2);
   transition: background 0.15s, color 0.15s;
-}
-.fc-seg.fc-meal button {
-  font-size: var(--fs-sm);
 }
 .fc-seg button.on {
   background: var(--sel-bg);
@@ -6053,29 +6006,6 @@ ol.steps li::before {
   place-items: center;
   box-shadow: var(--shadow-2);
 }
-.fc-link {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  width: 100%;
-  min-height: 54px;
-  padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
-  border: 1px solid transparent;
-  font-size: var(--fs-base);
-  font-weight: 700;
-  color: var(--text-2);
-  text-align: left;
-}
-.fc-link svg {
-  color: var(--text-3);
-}
-.fc-back {
-  align-self: flex-start;
-  min-height: 36px;
-  color: var(--text-2);
-}
 /* «Yengil / O‘rtacha / Og‘ir» */
 .weight-tag {
   display: inline-flex;
@@ -6139,76 +6069,6 @@ ol.steps li::before {
   white-space: nowrap;
 }
 /* «Nima pishiramiz?» kartasi */
-.cook-card {
-  border-radius: var(--r-xl);
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid transparent;
-}
-.cook-ph {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: linear-gradient(135deg, var(--tint-accent), var(--surface));
-}
-.cook-ph img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.cook-tx {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding: var(--s-3) var(--s-4) var(--s-4);
-}
-.cook-tx h3 {
-  font-family: var(--font-display);
-  font-size: var(--fs-lg);
-  font-weight: 800;
-  line-height: 1.12;
-}
-.cook-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-.cook-facts span {
-  height: 30px;
-  padding: 0 var(--s-3);
-  border-radius: var(--r-pill);
-  background: var(--surface-2);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-.cook-facts span.a {
-  background: var(--tint-accent);
-  color: var(--accent);
-}
-.cook-why {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--good);
-}
-.cook-acts {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: var(--s-2);
-  margin-top: 2px;
-}
-.cook-acts .btn {
-  height: 50px;
-  padding: 0 var(--s-3);
-  font-size: var(--fs-base);
-}
 /* taom/retsept oynasi: doim ko‘rinadigan «Yedim» paneli */
 .eat-bar {
   position: sticky;
@@ -6281,9 +6141,6 @@ ol.steps li::before {
   color: var(--text-2);
 }
 @media (max-width: 360px) {
-  .fc-cat {
-    font-size: var(--fs-xs);
-  }
   .eat-qty span {
     min-width: 64px;
     font-size: var(--fs-xs);
@@ -11330,28 +11187,16 @@ ol.steps li::before {
   gap: var(--s-2);
   min-width: 0;
 }
-/* ovqat rasmi (Namunaviy kun, Taomlar bo'limlari): belgi o'rniga haqiqiy taom surati */
-.lesson-ico.food-photo,
-.fc-cat-img {
+/* ovqat rasmi (Namunaviy kun): belgi o'rniga haqiqiy taom surati */
+.lesson-ico.food-photo {
   overflow: hidden;
   background: var(--surface-2);
 }
-.lesson-ico.food-photo img,
-.fc-cat-img img {
+.lesson-ico.food-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-}
-.fc-cat-img {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  flex: none;
-  box-shadow: 0 0 0 2px var(--line);
-}
-.fc-cat.on .fc-cat-img {
-  box-shadow: 0 0 0 2px var(--sel-bg);
 }
 /* Flow bezak rasmlari (public/art, src/data/artImages.ts): rasm bo'lmasa — oldingi belgi */
 .lesson-cover {

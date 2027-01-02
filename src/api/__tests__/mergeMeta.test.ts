@@ -55,3 +55,21 @@ describe('mergeMeta: o‘z to‘plamlari', () => {
     expect(mergeMeta({ water: {} }, { myRoutines: { a: set('a') } }, { water: {} }, false).myRoutines).toEqual({ a: set('a') });
   });
 });
+
+// Bozorlik: er-xotin yoki ikki qurilma bir ro'yxatdan belgilaydi — belgilar qo'shiladi
+describe('mergeMeta: bozorlik', () => {
+  const shop = (o: object) => ({ shopping: { days: 7, people: 1, pick: {}, got: [], own: {}, ...o } });
+  type Out = { people: number; got: string[]; own: Record<string, string> };
+  it('ikki qurilmadagi belgilar va o‘z yozuvlari yo‘qolmaydi', () => {
+    const s = mergeMeta(shop({ got: ['egg'], people: 2, own: { x2: 'Tuz' } }), shop({ got: ['non'], own: { x1: 'Choy' } }), shop({}), false).shopping as Out;
+    expect([...s.got].sort()).toEqual(['egg', 'non']);
+    expect(s.people).toBe(2);
+    expect(s.own).toEqual({ x1: 'Choy', x2: 'Tuz' });
+  });
+  it('bir tomonda olib tashlangan belgi va yozuv qaytib kelmaydi', () => {
+    const base = shop({ got: ['egg', 'rice'], own: { x1: 'Choy', x2: 'Tuz' } });
+    const s = mergeMeta(shop({ got: ['egg', 'rice', 'non'], own: { x1: 'Choy', x2: 'Tuz', x3: 'Un' } }), shop({ got: ['rice'], own: { x2: 'Tuz' } }), base, true).shopping as Out;
+    expect([...s.got].sort()).toEqual(['non', 'rice']);
+    expect(s.own).toEqual({ x2: 'Tuz', x3: 'Un' });
+  });
+});

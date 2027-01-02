@@ -1,0 +1,481 @@
+/* Ovqatning ichki sahifalari: «Yana nima yesam?» (nx), «Bozorlik» (bz) va «Taomlar»dagi rasmli bo'limlar (ft) */
+
+.page.fp {
+  padding-bottom: calc(var(--safe-b) + 132px);
+}
+.fp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-bottom: var(--s-1);
+}
+.fp-head h1 {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 6.4vw, 25px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.fp-sub {
+  margin: 0 var(--s-1) 14px;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* qatorlar ro'yxati: belgi · nom · o'ng tomonda qisqa ma'lumot */
+.fp-rows {
+  border-radius: 22px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.fp-rows > * + * {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.fp-rows > :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 58px;
+  padding: 0 14px 0 var(--s-4);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--text);
+}
+.fp-rows > :is(a, button) > svg {
+  flex: none;
+  color: var(--text-2);
+}
+.fp-rows > :is(a, button) > svg:last-child {
+  color: var(--text-3);
+}
+.fp-rows small {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.fp-thumbs {
+  display: flex;
+  flex: none;
+}
+.fp-thumbs img {
+  width: 38px;
+  height: 38px;
+  margin-left: -8px;
+  border-radius: 11px;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--surface);
+  background: var(--media);
+}
+
+/* pastga yopishgan asosiy tugma; ustida — «Bekor qilish» xabari */
+.fp-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 560px;
+  padding: 40px var(--pad) calc(var(--safe-b) + 20px);
+  background: linear-gradient(rgba(11, 11, 12, 0), var(--bg) 62%);
+  pointer-events: none;
+}
+.fp-dock > * {
+  pointer-events: auto;
+}
+.fp-dock > .btn {
+  height: 56px;
+  padding: 0 10px;
+  font-size: clamp(15px, 4.5vw, 17px);
+}
+.fp-dock > .undo-bar {
+  position: static;
+  width: 100%;
+  transform: none;
+}
+
+/* ---------- «Yana nima yesam?» ---------- */
+.nx-group {
+  padding: 12px 0 14px 14px;
+  border-radius: 22px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.nx-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 28px;
+  padding-right: 14px;
+}
+.nx-top > svg {
+  flex: none;
+  color: var(--text-2);
+}
+.nx-top b {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.nx-top span {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.nx-top .ok {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.nx-top .ok svg {
+  color: var(--text);
+}
+/* chap va tepadagi 4 px: tanlangan plitkaning oq hoshiyasi kesilmasin */
+.nx-tiles {
+  display: flex;
+  gap: var(--s-2);
+  margin: 7px 0 0 -4px;
+  padding: 4px 14px 0 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.nx-tiles::-webkit-scrollbar {
+  display: none;
+}
+.nx-tiles button {
+  position: relative;
+  flex: none;
+  width: 86px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text-2);
+}
+.nx-tiles img,
+.nx-ph {
+  display: block;
+  width: 86px;
+  height: 74px;
+  margin-bottom: 6px;
+  border-radius: 15px;
+  object-fit: cover;
+  background: var(--media);
+  transition: box-shadow 0.15s;
+}
+.nx-ph {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.nx-tiles b {
+  display: block;
+  font-size: 14px;
+  color: var(--text);
+}
+.nx-tiles [aria-pressed='true'] :is(img, .nx-ph) {
+  box-shadow: 0 0 0 3px var(--sel-bg);
+}
+/* tanlangan belgisi — oq doirada qora ✓ */
+.nx-tiles [aria-pressed='true']::after,
+.bz-pick [aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--sel-bg)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0b0c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4l8-8'/%3E%3C/svg%3E")
+    center / 18px no-repeat;
+}
+
+/* ---------- Bozorlik ---------- */
+.bz-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 2px;
+}
+.bz-top .segmented {
+  flex: 1 1 180px;
+}
+.bz-people {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 1 auto;
+  min-height: 52px;
+  padding: 0 var(--s-1);
+  border-radius: 28px;
+  background: var(--surface);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bz-people span {
+  min-width: 54px;
+  text-align: center;
+}
+.bz-people button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text-2);
+}
+.bz-people button:disabled {
+  opacity: 0.35;
+}
+.bz-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin: 14px 0 2px var(--s-1);
+}
+.bz-head svg {
+  flex: none;
+  color: var(--text-2);
+}
+.bz-head h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+.bz-head button {
+  flex: none;
+  height: 44px;
+  padding: 0 var(--s-1) 0 var(--s-3);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.bz-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px var(--s-4) 6px 14px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+.bz-item i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 2px solid var(--line-2);
+}
+.bz-item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bz-item em {
+  flex: none;
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 700;
+}
+.bz-item[aria-checked='true'] {
+  color: var(--text-3);
+}
+.bz-item[aria-checked='true'] i {
+  background: var(--sel-bg);
+  border-color: var(--sel-bg);
+  color: var(--sel-ink);
+}
+.bz-item[aria-checked='true'] span {
+  text-decoration: line-through;
+}
+.bz-own {
+  display: flex;
+  align-items: center;
+  padding-right: var(--s-1);
+}
+.bz-clear {
+  display: block;
+  min-height: 44px;
+  margin: var(--s-2) auto 0;
+  padding: 0 var(--s-4);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--text-2);
+}
+.bz-note {
+  margin: var(--s-4) var(--s-1) 0;
+  font-size: 14px;
+  color: var(--text-3);
+}
+.bz-pick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: 14px 0 var(--s-4);
+}
+.bz-pick button {
+  position: relative;
+  min-width: 0;
+  padding: 7px 7px 10px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.2;
+  transition: box-shadow 0.15s;
+}
+.bz-pick :is(img, .nx-ph) {
+  width: 100%;
+  height: 72px;
+  margin-bottom: 7px;
+  border-radius: 12px;
+  opacity: 0.55;
+  object-fit: cover;
+  transition: opacity 0.15s;
+}
+.bz-pick .nx-ph {
+  background: var(--surface-3);
+}
+.bz-pick b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.bz-pick small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.bz-pick [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--sel-bg);
+}
+.bz-pick [aria-pressed='true'] :is(img, .nx-ph) {
+  opacity: 1;
+}
+.bz-pick [aria-pressed='true']::after {
+  right: 11px;
+  top: 11px;
+}
+
+/* ---------- «Taomlar»: to'rt bo'lim ---------- */
+.ft-cats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ft-cats button {
+  position: relative;
+  height: 176px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--media);
+  color: #fff;
+  text-align: left;
+  transition: transform 0.12s;
+}
+.ft-cats button:active {
+  transform: scale(0.98);
+}
+.ft-cats img,
+.ft-ph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ft-ph {
+  display: grid;
+  place-items: center;
+  padding-bottom: 40px;
+  color: var(--text-2);
+}
+.ft-cats button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0.86) 82%);
+}
+.ft-name {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  right: 12px;
+  bottom: 13px;
+  font-family: var(--font-display);
+  font-size: clamp(15px, 4.4vw, 18px);
+  font-weight: 800;
+  line-height: 1.12;
+}
+.ft-name small {
+  display: block;
+  margin-top: var(--s-1);
+  font-family: var(--font-body, inherit);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.82);
+}
+.ft-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ft-head h2 {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.ft-head span {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+@media (max-width: 350px) {
+  .bz-people {
+    flex: 1 1 100%;
+  }
+  .bz-pick {
+    grid-template-columns: 1fr 1fr;
+  }
+  .nx-tiles button,
+  .nx-tiles :is(img, .nx-ph) {
+    width: 80px;
+  }
+  .ft-cats button {
+    height: 150px;
+  }
+  /* «Hammasi» tor ustunda kesilmasin */
+  .fc-seg button {
+    padding: 0 2px;
+    font-size: var(--fs-sm);
+  }
+}

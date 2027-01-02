@@ -508,6 +508,20 @@ describe('o‘z to‘plamlari', () => {
     expect(S().myRoutines.b).toMatchObject({ id: 'b', title: 'Qo‘l', exercises: [pe] });
   });
 
+  it('bozorlik: tanlov saqlanadi, nusxadan tiklanadi, buzuq qiymat tozalanadi', () => {
+    S().setShopping({ people: 3, pick: { beef: false } });
+    S().setShopping({ got: ['egg'], own: { x1: 'Choy' } });
+    expect(S().shopping).toEqual({ days: 7, people: 3, pick: { beef: false }, got: ['egg'], own: { x1: 'Choy' } });
+    const json = exportData();
+    useStore.setState({ shopping: undefined });
+    expect(S().importData(json)).toBe(true);
+    expect(S().shopping).toMatchObject({ people: 3, got: ['egg'] });
+    const bad = JSON.stringify({ ...JSON.parse(json), shopping: { days: 'x', people: 999, pick: { a: 1, b: true }, got: [1, 'egg', 'egg'], own: { a: 1, x1: ' ', x2: 'Tuz' } } });
+    expect(S().importData(bad)).toBe(true);
+    expect(S().shopping).toEqual({ days: 7, people: 12, pick: { b: true }, got: ['egg'], own: { x2: 'Tuz' } });
+    useStore.setState({ shopping: undefined });
+  });
+
   it('buzuq nusxa (bulut yoki zaxira) tozalanadi: noto‘g‘ri yozuv, buzuq mashq, ortiqcha maydon', () => {
     const out = sanitizeMyRoutines({
       ok: { id: 'boshqa', title: ' Yelka ', exercises: [pe, { exerciseId: 5 }, { ...pe, sets: 0 }, { ...pe, repMin: 12, repMax: 8 }, 'x'], createdAt: '2026-12-01', evil: 1 },

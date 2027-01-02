@@ -1,6 +1,7 @@
 // Ovqat → Kundalik: kun qo'l o'lchovida (4 hisoblagich: kaft, musht, hovuch, qoshiq), pastida suv va yeyilganlar — vaqti bilan,
 // istalgan tartibda. Kaloriya, oqsil, uglevod va yog' grammlari kartani ochganda. «Nima yedim?» doim barmoq ostida.
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { NutritionPlan } from '../engine/nutrition';
 import { entryHands } from '../data/foodHands';
 import { shortName } from '../data/quickFoods';
@@ -13,10 +14,8 @@ import type { FoodEntry } from '../types';
 import { MACRO_COLORS } from './charts';
 import { EatSheet, HAND_FOODS, HAND_FOODS_VEG } from './EatSheet';
 import { entryMeta, MacroLine, MEALS, sumEntries } from './FoodDiary';
-import { MealIdeasCard, useMealIdeas } from './Recipes';
 import { HandIcon } from './ui/HandIcon';
 import { Icon, type IconName } from './ui/Icon';
-import { afterSheetClosed, Sheet } from './ui/Sheet';
 import { Unfold } from './ui/Unfold';
 import { fx } from '../lib/fx';
 
@@ -88,7 +87,8 @@ function DayCard({ list, np, isToday }: { list: FoodEntry[]; np: NutritionPlan; 
   );
 }
 
-export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np: NutritionPlan; date: string; isToday: boolean; waterGoalMl: number; onAllRecipes: () => void }) {
+export function FoodPlate({ np, date, isToday, waterGoalMl }: { np: NutritionPlan; date: string; isToday: boolean; waterGoalMl: number }) {
+  const nav = useNavigate();
   const food = useStore((s) => s.food);
   const removeFood = useStore((s) => s.removeFood);
   const addFood = useStore((s) => s.addFood);
@@ -103,11 +103,9 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
   }, [undo]);
   const [adding, setAdding] = useState<{ at?: string } | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
-  const [ideasOpen, setIdeasOpen] = useState(false);
 
   const list = useMemo(() => food.filter((e) => e.date === date), [food, date]);
   const groups = useMemo(() => dayGroups(list), [list]);
-  const ideas = useMealIdeas(np);
   const glasses = Math.round(waterMl / 250);
   const goalGlasses = Math.max(1, Math.round(waterGoalMl / 250));
   const glassCount = Math.min(14, Math.max(goalGlasses, glasses));
@@ -163,8 +161,8 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
           ))}
         </div>
       )}
-      {isToday && ideas.picks.length > 0 && (
-        <button className="ea-row" onClick={() => setIdeasOpen(true)}>
+      {isToday && (
+        <button className="ea-row" onClick={() => nav('/nutrition/next')}>
           <Icon name="bulb" size={22} />
           <span className="grow">Yana nima yesam?</span>
           <Icon name="right" size={18} />
@@ -203,18 +201,6 @@ export function FoodPlate({ np, date, isToday, waterGoalMl, onAllRecipes }: { np
           setUndo({ text: `Qo‘shildi: ${names}`, label: 'Bekor qilish', run: () => (fx('remove'), ids.forEach(removeFood)) });
         }}
       />
-      <Sheet open={ideasOpen} onClose={() => setIdeasOpen(false)} label="Takliflar">
-        {ideasOpen && (
-          <MealIdeasCard
-            np={np}
-            onAll={() => {
-              setIdeasOpen(false);
-              // oyna yopilishi (history.back) yangi yorliqni bekor qilmasin
-              afterSheetClosed(onAllRecipes);
-            }}
-          />
-        )}
-      </Sheet>
     </div>
   );
 }

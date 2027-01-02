@@ -52,9 +52,9 @@ const nearest = (n: number, i: number) => HAND_OPTS.reduce((a, b) => (Math.abs(b
 
 const imgOf = (f: Pick<FoodItem, 'id' | 'img'>) => foodImg(f.img ?? f.id);
 /** «½ dona», «1½ kosa», «150 g», «7,5 dona» */
-const amountLabel = (qty: number, u: { name: string; g: number }) => (u.g === 1 ? `${Math.round(qty)} ${u.name}` : /^\d/.test(u.name) || (qty * 4) % 1 ? qtyLabel(qty, u.name) : `${fmtQty(qty)} ${u.name}`);
-/** −/+ qadami: gramm — 50 tadan, mayda donali (manti, chuchvara) — bittadan, qolgani — yarimtadan */
-const stepOf = (i: MealItem) => (i.unit.g === 1 ? 50 : i.unit.name === 'dona' && i.food && (i.unit.g * i.food.kcal) / 100 < 130 ? 1 : 0.5);
+export const amountLabel = (qty: number, u: { name: string; g: number }) => (u.g === 1 ? `${Math.round(qty)} ${u.name}` : /^\d/.test(u.name) || (qty * 4) % 1 ? qtyLabel(qty, u.name) : `${fmtQty(qty)} ${u.name}`);
+/** −/+ qadami: gramm — 50 tadan (yong'oq va yog' — 10 tadan), mayda donali (manti, chuchvara) — bittadan, qolgani — yarimtadan */
+const stepOf = (i: MealItem) => (i.unit.g === 1 ? (i.food?.cat === 'nut' || i.food?.cat === 'fat' ? 10 : 50) : i.unit.name === 'dona' && i.food && (i.unit.g * i.food.kcal) / 100 < 130 ? 1 : 0.5);
 
 type NewEntry = Omit<FoodEntry, 'id' | 'date' | 'at' | 'meal'>;
 function toEntry(i: MealItem): NewEntry {
@@ -76,21 +76,38 @@ type Step =
   | { t: 'like' | 'hands'; i: number | null; name: string; back: 'home' | 'list' | 'all' }
   | { t: 'food'; i: number | null; food: FoodItem; back: 'list' | 'all' };
 
-export function EatSheet({ open, date, isToday, at: startAt, onClose, onAdded }: { open: boolean; date: string; isToday: boolean; at?: string; onClose: () => void; onAdded: (ids: string[], names: string) => void }) {
+export function EatSheet({
+  open,
+  date,
+  isToday,
+  at: startAt,
+  items,
+  onClose,
+  onAdded,
+}: {
+  open: boolean;
+  date: string;
+  isToday: boolean;
+  at?: string;
+  /** tanlab bo'lingan ovqatlar («Yana nima yesam?»): oyna darrov «Shularni yedingiz» ro'yxatidan ochiladi */
+  items?: MealItem[];
+  onClose: () => void;
+  onAdded: (ids: string[], names: string) => void;
+}) {
   return (
     <Sheet open={open} onClose={onClose} label="Nima yedingiz?">
-      {open && <EatSteps date={date} start={startAt ?? (isToday ? clock() : '13:00')} onDone={onAdded} />}
+      {open && <EatSteps date={date} start={startAt ?? (isToday ? clock() : '13:00')} given={items} onClose={onClose} onDone={onAdded} />}
     </Sheet>
   );
 }
 
-function EatSteps({ date, start, onDone }: { date: string; start: string; onDone: (ids: string[], names: string) => void }) {
+function EatSteps({ date, start, given, onClose, onDone }: { date: string; start: string; given?: MealItem[]; onClose: () => void; onDone: (ids: string[], names: string) => void }) {
   const food = useStore((s) => s.food);
   const addFood = useStore((s) => s.addFood);
   const [at, setAt] = useState(start);
   const [text, setText] = useState('');
-  const [items, setItems] = useState<MealItem[]>([]);
-  const [step, setStep] = useState<Step>({ t: 'home' });
+  const [items, setItems] = useState<MealItem[]>(given ?? []);
+  const [step, setStep] = useState<Step>({ t: given?.length ? 'list' : 'home' });
   const [h, setH] = useState<Hands>([0, 0, 0, 0]);
   // oldin o'zi yozgan ovqatlar lug'atdan ustun: o'z «shavla»si o'z o'lchovi bilan topiladi
   const index = useMemo(() => buildFoodIndex([...ownFoods(food).map((f): [string, FoodItem] => [f.name, f]), ...FOOD_NAMES]), [food]);
@@ -156,9 +173,14 @@ function EatSteps({ date, start, onDone }: { date: string; start: string; onDone
     return (
       <ListStep
         items={items}
-        setItems={(l) => (setItems(l), l.length || setStep({ t: 'home' }))}
+        setItems={(l) => {
+          // tanlab bo'lingan ro'yxatdan hammasi olib tashlansa — oyna yopiladi, tanlov joyida qoladi
+          if (!l.length && given) return onClose();
+          setItems(l);
+          if (!l.length) setStep({ t: 'home' });
+        }}
         time={<TimeChip at={at} setAt={setAt} />}
-        onBack={() => (setItems([]), setStep({ t: 'home' }))}
+        onBack={() => (given ? onClose() : (setItems([]), setStep({ t: 'home' })))}
         onMore={(v) => {
           // «Orqaga» bosilsa ham yo'qolmasin: bosh sahifadagi matnga qo'shiladi
           setText((t) => [t.replace(/[,\s]+$/, ''), v.trim()].filter(Boolean).join(', '));

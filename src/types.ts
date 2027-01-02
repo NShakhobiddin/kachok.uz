@@ -492,6 +492,18 @@ export interface BodyEntry {
 }
 
 /** Ovqat kundaligidagi bitta yozuv */
+/** Ovqat → Bozorlik: tanlovlar va belgilar (miqdorlar har safar me'yordan hisoblanadi, saqlanmaydi) */
+export interface Shopping {
+  days: 3 | 7;
+  people: number;
+  /** odatdagi ro'yxatdan farqi: mahsulot → olinadimi */
+  pick: Record<string, boolean>;
+  /** olinganlari (mahsulot yoki o'z yozuvining id si) */
+  got: string[];
+  /** o'zi yozganlari: id → nomi (ikki qurilmada qo'shilgani birlashsin deb — obyekt) */
+  own: Record<string, string>;
+}
+
 export interface FoodEntry {
   id: string;
   /** YYYY-MM-DD */

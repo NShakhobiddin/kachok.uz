@@ -7,7 +7,7 @@ import { retiredTo } from '../data/retired';
 import { isClock } from '../lib/date';
 import type { WeekMoves } from '../engine/today';
 import type { ActiveWorkout, DayTargets } from './useStore';
-import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, PlannedExercise, Profile, Program, SetLog, WorkoutDay, WorkoutLog, UserGoal } from '../types';
+import type { BodyEntry, ExerciseLog, FoodEntry, MuscleGroup, MyRoutine, PlannedExercise, Profile, Program, SetLog, Shopping, WorkoutDay, WorkoutLog, UserGoal } from '../types';
 
 type Obj = Record<string, unknown>;
 export const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -27,6 +27,7 @@ export const BACKUP_KEYS = [
   'body',
   'food',
   'water',
+  'shopping',
   'stretchLog',
   'readiness',
   'lessonsDone',
@@ -298,6 +299,7 @@ export interface BackupData {
   body: BodyEntry[];
   food: FoodEntry[];
   water: Record<string, number>;
+  shopping: Shopping | undefined;
   stretchLog: Record<string, number>;
   readiness: Record<string, number>;
   lessonsDone: string[];
@@ -361,6 +363,7 @@ export function sanitizeData(d: unknown, strict = true): { data: BackupData; dro
       body: uniq(list('body', sanitizeBody), (b) => b.date).sort((a, b) => a.date.localeCompare(b.date)),
       food: uniq(list('food', sanitizeFood), (f) => f.id),
       water: rec('water', numRecord, {}),
+      shopping: sanitizeShopping(d.shopping),
       stretchLog: rec('stretchLog', numRecord, {}),
       readiness: rec('readiness', numRecord, {}),
       lessonsDone: list('lessonsDone', (x) => (isStr(x) ? x : null)),
@@ -415,6 +418,25 @@ export function sanitizeTargets(v: unknown): DayTargets | undefined {
   const ok = (n: unknown, max: number) => isNum(n) && n >= 0 && n <= max;
   if (!ok(v.kcal, 10000) || !ok(v.waterMl, 10000) || !ok(v.waterTrainMl, 5000)) return undefined;
   return { kcal: Math.round(v.kcal as number), waterMl: Math.round(v.waterMl as number), waterTrainMl: Math.round(v.waterTrainMl as number) };
+}
+
+/** bo'sh bozorlik: bir haftaga, bir kishiga, odatdagi mahsulotlar */
+export const NO_SHOPPING: Shopping = { days: 7, people: 1, pick: {}, got: [], own: {} };
+export const MAX_PEOPLE = 12;
+export const MAX_OWN = 40;
+/** Bozorlik: noma'lum qiymat ro'yxat sahifasini yiqitmasin */
+export function sanitizeShopping(v: unknown): Shopping | undefined {
+  if (!isObj(v)) return undefined;
+  const pick: Record<string, boolean> = {};
+  if (isObj(v.pick)) for (const [k, on] of Object.entries(v.pick).slice(0, 200)) if (k.length <= 40 && typeof on === 'boolean') pick[k] = on;
+  const own = isObj(v.own) ? Object.entries(v.own).flatMap(([id, n]) => (id.length <= 40 && isStr(n) && n.trim() ? [[id, n.slice(0, 60)] as const] : [])) : [];
+  return {
+    days: v.days === 3 ? 3 : 7,
+    people: isNum(v.people) ? Math.min(MAX_PEOPLE, Math.max(1, Math.round(v.people))) : 1,
+    pick,
+    got: [...new Set(strs(v.got))].slice(0, 200),
+    own: Object.fromEntries(own.slice(0, MAX_OWN)),
+  };
 }
 
 /** Shu haftaga ko'chirilgan kunlar: { week: YYYY-MM-DD, moves: { kun id: 0..6 } } */

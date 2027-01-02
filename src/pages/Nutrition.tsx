@@ -9,6 +9,7 @@ import { HandIcon } from '../components/ui/HandIcon';
 import { ProGate } from '../components/ProGate';
 import { FoodCatalog } from '../components/FoodCatalog';
 import { ProductList } from '../components/FoodGuide';
+import { BackButton } from '../components/ui/BackButton';
 import { Icon } from '../components/ui/Icon';
 import { Note } from '../components/ui/Fold';
 import { Sheet } from '../components/ui/Sheet';
@@ -71,7 +72,7 @@ export default function Nutrition() {
   /** «Taomlar» bo'limi (?c=dish …): manzilda — «orqaga» bo'limdan katalogga qaytaradi */
   const catParam = params.get('c');
   const category: Category | null = CATEGORIES.some((c) => c.id === catParam) ? (catParam as Category) : null;
-  const setCategory = (c: Category | null) =>
+  const setCategory = (c: Category | null, o?: { replace?: boolean; state?: unknown }) =>
     setParams((p) => {
       const n = new URLSearchParams(p);
       n.set('tab', 'foods');
@@ -79,7 +80,17 @@ export default function Nutrition() {
       if (c) n.set('c', c);
       else n.delete('c');
       return n;
-    });
+    }, o);
+  const openCategory = (c: Category) => {
+    window.scrollTo({ top: 0 });
+    setCategory(c, { state: { inApp: true } });
+  };
+  /** bo'limdan chiqish: ilova ichidan ochilgan bo'lsa — orqaga, havola bilan ochilgan bo'lsa — to'rtta plitkaga */
+  const closeCategory = () => {
+    window.scrollTo({ top: 0 });
+    if ((loc.state as { inApp?: boolean } | null)?.inApp) nav(-1);
+    else setCategory(null, { replace: true });
+  };
   // yorliq manzilda (?tab=) — telefon/brauzer "orqaga"si oldingi yorliqqa qaytaradi
   const isTab = (t: string | null): t is Tab => t === 'diary' || t === 'plan' || t === 'recipes' || t === 'foods' || t === 'products';
   const fromUrl = params.get('tab');
@@ -226,7 +237,7 @@ export default function Nutrition() {
         <button role="tab" aria-selected={top === 'diary'} className={top === 'diary' ? 'on' : ''} onClick={() => goTop('diary')}>
           Kundalik
         </button>
-        <button role="tab" aria-selected={top === 'foods'} className={top === 'foods' ? 'on' : ''} onClick={() => (tab !== 'foods' || category) && goTop('foods')}>
+        <button role="tab" aria-selected={top === 'foods'} className={top === 'foods' ? 'on' : ''} onClick={() => (category ? (window.scrollTo({ top: 0 }), setCategory(null)) : tab !== 'foods' && goTop('foods'))}>
           Taomlar
         </button>
         <button role="tab" aria-selected={top === 'plan'} className={top === 'plan' ? 'on' : ''} onClick={() => goTop('plan')}>
@@ -234,23 +245,30 @@ export default function Nutrition() {
         </button>
       </div>
 
-      {top === 'diary' && <FoodPlate np={np} date={date} isToday={date === today} waterGoalMl={waterGoalMl} onAllRecipes={() => setTab('recipes')} />}
+      {top === 'diary' && <FoodPlate np={np} date={date} isToday={date === today} waterGoalMl={waterGoalMl} />}
 
       {top === 'foods' &&
         (tab === 'products' ? (
           <div className="stack gap-12">
             {/* «Taomlar»dan ochilgan bo'lsa — orqaga; eslab qolingan yorliq sifatida ochilgan bo'lsa (pastki menyudan) — sahifadan chiqib ketmasin */}
-            <button className="row gap-6 small strong fc-back" onClick={() => ((loc.state as { fromFoods?: boolean } | null)?.fromFoods ? nav(-1) : setTab('foods', { replace: true }))}>
-              <Icon name="left" size={16} /> Taomlar
-            </button>
-            <h2 className="fc-h">Mahsulotlar tarkibi</h2>
+            <div className="ft-head">
+              <BackButton onClick={() => ((loc.state as { fromFoods?: boolean } | null)?.fromFoods ? nav(-1) : setTab('foods', { replace: true }))} />
+              <h2>Mahsulotlar tarkibi</h2>
+            </div>
             <ProductList />
           </div>
         ) : (
-          <FoodCatalog np={np} deepRecipe={deepRecipe} category={category} setCategory={setCategory} onProducts={() => {
+          <FoodCatalog
+            np={np}
+            deepRecipe={deepRecipe}
+            category={category}
+            onCategory={openCategory}
+            onBack={closeCategory}
+            onProducts={() => {
               window.scrollTo({ top: 0 });
               setTab('products', { state: { fromFoods: true } });
-            }} />
+            }}
+          />
         ))}
 
       {tab === 'plan' && (
@@ -391,7 +409,7 @@ export default function Nutrition() {
             </Note>
           </section>
 
-          <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => setCategory('dish')}>
+          <button className="card row gap-12 mt-16" style={{ textAlign: 'left', width: '100%' }} onClick={() => setTab('foods')}>
             <FoodImg
               wrap="lesson-ico food-photo"
               src={foodImg('osh')}
