@@ -1,5 +1,6 @@
 // Bot uchun katalog ma'lumotlari (ilovadan yaratiladi; qo'lda o'zgartirmang):
 //  • tgcloud/lib/exnames.js — mashq id → nomi
+//  • tgcloud/lib/exmuscles.js — mashq id → mushaklari (kun kartasidagi tana rasmi uchun)
 //  • tgcloud/lib/stretches.js — dam kuni kartasidagi cho'zilish to'plamlari (qadamlar: nomi, soniya)
 //  • tgcloud/lib/quiz.js — dam kuni kartasidagi «Kunlik savol» (ilovadagi darslar testlaridan)
 //  • tgcloud/lib/widget.js — «Bugungi karta» vidjeti, siqilgan (manba: scripts/tgcloud/widget/card.html)
@@ -7,6 +8,7 @@
 import fs from 'node:fs';
 import { EXERCISE_MAP } from '../../src/data/exercises';
 import { ROUTINE_MAP, routineMinutes, stretchSteps } from '../../src/data/routines';
+import { exMuscles } from './exMuscles';
 import { quizItems } from './quizItems';
 import { buildWidget } from './widget';
 
@@ -18,6 +20,12 @@ const names = Object.fromEntries(
 fs.writeFileSync(
   new URL('../../tgcloud/lib/exnames.js', import.meta.url),
   `// AVTOMATIK yaratilgan: scripts/tgcloud/genExNames.ts (qo'lda o'zgartirmang). Mashq id → nomi.\nexport const EX_NAMES = ${JSON.stringify(names, null, 1)};\n`,
+);
+
+const muscles = exMuscles();
+fs.writeFileSync(
+  new URL('../../tgcloud/lib/exmuscles.js', import.meta.url),
+  `// AVTOMATIK yaratilgan: scripts/tgcloud/genExNames.ts (qo'lda o'zgartirmang). Mashq id → mushaklari: «asosiylari|yordamchilari», harf — MUSCLE_KEYS dagi o'rni (a — birinchisi).\nexport const MUSCLE_KEYS = ${JSON.stringify(muscles.keys)};\nexport const EX_MUSCLES = ${JSON.stringify(muscles.map, null, 1)};\n`,
 );
 
 export const STRETCH_IDS = ['stretch-morning', 'stretch-evening'];

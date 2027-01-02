@@ -1,15 +1,14 @@
-// «Bugungi karta»: bot xabari ichidagi jonli HTML vidjet (Bot API 10.4: sendWidget, widget_query).
-// Ertalabki eslatma (lib/remind.js) shu kartani yuboradi: bugungi mashg'ulot, suv · ovqat · hafta halqalari va «+1 suv».
-// Vidjet ko'ringanda botdan yangi holatni so'raydi (r:KUN), «+1 suv» — w:KUN. Holat bulutdagi hujjatlardan (docs) hisoblanadi.
+// Bugungi kun holati (cardState) — bulutdagi hujjatlardan (docs) hisoblanadi; chatdagi kun kartasini lib/dayCard.js shu holatdan chizadi.
+// Shu yerda vidjet varianti ham bor (Bot API 10.4: sendWidget, widget_query): Telegram uni botga hali ochmagan (INPUT_MEDIA_WIDGET_NOT_ALLOWED),
+// shuning uchun yuborilmaydi; ochilgan-ochilmaganini CI «Karta tekshiruvi» ko'rsatadi. Vidjet so'rovlari: r:KUN — holat, w:KUN — +1 suv.
 // Cheklovlar: HTML ≤ 32 KB va siqilganda ≤ 4 KB; chat_data / javob ≤ 1024 bayt; vidjetda tarmoq yo'q — hammasi bot orqali.
 import { api, db } from 'sdk';
 import { sql } from 'sdk/db';
-import { appUrl } from './bot.js';
+import { artOf, REST_ART } from './bodyArt.js';
 import { EX_NAMES } from './exnames.js';
 import { QUIZ } from './quiz.js';
 import { STRETCHES } from './stretches.js';
 import { WIDGET_HTML } from './widget.js';
-import { textCard } from './cardText.js';
 import { bumpStretch, bumpWater } from './sync.js';
 
 const DAY_MS = 24 * 3600 * 1000;
@@ -57,7 +56,9 @@ const work = (e) => (Array.isArray(e?.sets) ? e.sets : []).filter((s) => s && s.
  * Bugungi karta holati (u — users qatori: id, tz_offset). Qisqa kalitlar — chat_data 1024 baytga sig'sin:
  * d kun, wd hafta kuni, t mashg'ulot nomi ('' — dam), n mashqlar soni, m daqiqa, x [[nomi, tafsilot]] (3 tagacha), e qolgan mashqlar,
  * s [suv stakan, maqsad], k [kkal, maqsad], h [shu hafta, rejada], f bajarilgan bo'lsa [daqiqa, set, kg, rekord] aks holda 0.
- * Dam kuni: z [cho'zilish daqiqasi, to'plam daqiqasi], rt [[qadam, soniya]], nx keyingi mashg'ulot, q kunlik savol (quizState).
+ * Dam kuni: z [cho'zilish daqiqasi, to'plam daqiqasi], rt [[qadam, soniya]], nx keyingi mashg'ulot [qachon, nima] yoki 0, q kunlik savol (quizState).
+ * Faqat chatdagi karta uchun: rk — cho'zilish to'plami (m ertalabki | e kechki), sex m | f va art — tana rasmi (lib/bodyArt.js), lid — bugungi mashg'ulot yozuvi, mv — bugungini ko'chirish mumkin
+ * bo'lgan eng yaqin kun [necha kundan keyin, kun nomi, dastur kuni], bk — shu hafta oldinga surilgan mashg'ulot [dastur kuni, nomi].
  */
 export async function cardState(u, nowMs = Date.now()) {
   const tz = num(u.tz_offset ?? 300);
@@ -65,7 +66,7 @@ export async function cardState(u, nowMs = Date.now()) {
   const today = local.toISOString().slice(0, 10);
   const weekday = (local.getUTCDay() + 6) % 7;
   const weekStart = localDate(nowMs - weekday * DAY_MS, tz);
-  const [program, meta, food] = await Promise.all([docOf(u.id, 'program', 'current'), docOf(u.id, 'meta', 'state'), docOf(u.id, 'food', today)]);
+  const [program, meta, food, profile] = await Promise.all([docOf(u.id, 'program', 'current'), docOf(u.id, 'meta', 'state'), docOf(u.id, 'food', today), docOf(u.id, 'profile', 'me')]);
   const days = Array.isArray(program?.days) ? program.days.filter(Boolean) : [];
   // shu haftaga ko'chirilgan kunlar (ilovadagi «Boshqa kunga»)
   const wm = meta?.weekMoves && meta.weekMoves.week === weekStart && meta.weekMoves.moves && typeof meta.weekMoves.moves === 'object' ? meta.weekMoves.moves : null;
@@ -79,6 +80,8 @@ export async function cardState(u, nowMs = Date.now()) {
 
   // bugun bajarilgan bo'lsa — natija va rekordlar (shu mashqdagi avvalgi eng og'ir setdan og'irroq)
   let f = 0;
+  let lid = '';
+  let art = day ? artOf(day.exercises) : REST_ART;
   const todays = logs.filter((l) => dateOf(l) === today);
   if (todays.length) {
     const l = todays[todays.length - 1];
@@ -95,6 +98,8 @@ export async function cardState(u, nowMs = Date.now()) {
       if (prev > 0 && top > prev) prs++;
     }
     f = [Math.round(num(l.durationMin)), sets, Math.round(vol), prs];
+    lid = typeof l.id === 'string' ? l.id.slice(0, 64) : '';
+    art = artOf((Array.isArray(l.exercises) ? l.exercises : []).filter((e) => e && work(e).length).map((e) => ({ exerciseId: e.exerciseId, sets: work(e).length })));
   }
 
   // bugungi mashqlar: nomi, set × takror va oxirgi ishchi vazn (chiziqli A/B dasturida navbatni ilova hisoblaydi — ro'yxat yo'q)
@@ -111,8 +116,9 @@ export async function cardState(u, nowMs = Date.now()) {
   };
   const x = shown.slice(0, 3).map((pe) => {
     const k = lastKg(pe.exerciseId);
-    const sr = pe.sets ? `${pe.sets}×${pe.repMax ?? pe.repMin ?? ''}` : '';
-    return [EX_NAMES[pe.exerciseId], [sr, k ? `${kg1(k)} kg` : ''].filter(Boolean).join(' · ')];
+    const [lo, hi] = [pe.repMin ?? pe.repMax, pe.repMax ?? pe.repMin];
+    const sr = pe.sets ? `${pe.sets} × ${lo !== hi ? `${lo}–${hi}` : (hi ?? '')}` : '';
+    return [EX_NAMES[pe.exerciseId], [sr, k ? `${kg1(k)} kg` : ''].filter(Boolean).join(', ')];
   });
 
   // halqalar: suv (stakan = 250 ml), ovqat (kkal), hafta (bajarilgan / rejadagi kunlar); maqsadlarni ilova yozadi (meta.targets)
@@ -120,26 +126,35 @@ export async function cardState(u, nowMs = Date.now()) {
   const waterMl = num(meta?.water?.[today]);
   const waterGoal = Math.max(1, Math.round(((num(t.waterMl) || 2000) + (day ? num(t.waterTrainMl) : 0)) / 250));
   const kcal = Array.isArray(food) ? Math.round(food.reduce((a, e) => a + num(e?.kcal), 0)) : 0;
-  const weekDone = logs.filter((l) => {
+  const weekLogs = logs.filter((l) => {
     const d = dateOf(l);
     return d >= weekStart && d <= today;
-  }).length;
+  });
   const title = !day ? '' : linear ? 'Kuch mashg‘uloti' : String(day.title || 'Mashg‘ulot').slice(0, 40);
+  // bugungini ko'chirish: shu haftada bugundan keyingi birinchi bo'sh kun (ilovadagi freeDays bilan bir xil qoida)
+  let mv = null;
+  if (day && !f) {
+    const taken = new Set(days.filter((d) => d !== day).map(dayOf));
+    for (let w = weekday + 1; w < 7 && !mv; w++) if (!taken.has(w)) mv = [w - weekday, WEEKDAYS[w], day.id];
+  }
+  // bugun bo'sh, lekin shu hafta keyinroqqa surilgan (hali qilinmagan) mashg'ulot bor — bugunga qaytarsa bo'ladi
+  const later = !day && !f && wm ? days.find((d) => Number.isInteger(wm[d.id]) && wm[d.id] > weekday && d.weekday <= weekday && !weekLogs.some((l) => l.dayId === d.id)) : null;
   // dam kuni: chatdagi cho'zilish (kunduzi — «Ertalabki uyg'onish», 15:00 dan — «Uyqudan oldin»), cho'zilish halqasi, keyingi mashg'ulot
   let rest = null;
   if (!day) {
-    const r = STRETCHES[local.getUTCHours() < 15 ? 'stretch-morning' : 'stretch-evening'];
-    let nx = '';
+    const rk = local.getUTCHours() < 15 ? 'm' : 'e';
+    const r = STRETCHES[rk === 'm' ? 'stretch-morning' : 'stretch-evening'];
+    let nx = 0;
     for (let k = 1; k <= 7 && days.length; k++) {
       const wd = (weekday + k) % 7;
       // shu haftaning ko'chirishlari faqat shu hafta ichida amal qiladi
       const nd = days.find((d) => (weekday + k <= 6 ? dayOf(d) : d.weekday) === wd);
       if (!nd) continue;
       const nt = linear ? 'kuch mashg‘uloti' : String(nd.title || 'mashg‘ulot').slice(0, 30);
-      nx = `${k === 1 ? 'Ertaga' : `Keyingi — ${WEEKDAYS[wd].toLowerCase()}`}: ${nt} · ${(nd.exercises ?? []).length} mashq`;
+      nx = [k === 1 ? 'Ertaga' : WEEKDAYS[wd], `${nt}, ${(nd.exercises ?? []).length} ta mashq`];
       break;
     }
-    rest = { z: [Math.round(num(meta?.stretchLog?.[today])), r.m], rt: r.st, nx, q: await quizState(u.id, today) };
+    rest = { rk, z: [Math.round(num(meta?.stretchLog?.[today])), r.m], rt: r.st, nx, q: await quizState(u.id, today) };
   }
   return {
     d: today,
@@ -151,9 +166,14 @@ export async function cardState(u, nowMs = Date.now()) {
     e: Math.max(0, shown.length - x.length),
     s: [Math.round(waterMl / 250), waterGoal],
     k: [kcal, Math.round(num(t.kcal))],
-    h: [weekDone, days.length],
+    h: [weekLogs.length, days.length],
     f,
     ...(rest ?? {}),
+    sex: profile?.sex === 'female' ? 'f' : 'm',
+    art,
+    lid,
+    mv,
+    bk: later ? [later.id, String(later.title || 'Mashg‘ulot').slice(0, 30)] : null,
   };
 }
 
@@ -166,7 +186,8 @@ export const widgetError = (e) => ({ code: Number(e && e.code) || 0, description
 
 const bytes = (s) => new TextEncoder().encode(s).length;
 /** chat_data / javob: 1024 baytdan oshmasin (uzun nomlar qisqartiriladi, kerak bo'lsa ro'yxat tushiriladi) */
-export function pack(st) {
+export function pack({ sex, art, lid, mv, bk, rk, ...full }) {
+  const st = full.nx === undefined ? full : { ...full, nx: full.nx ? full.nx.join(': ') : '' };
   let s = JSON.stringify(st);
   if (bytes(s) <= 1000) return s;
   const cut = (n, k) => (n.length > k ? n.slice(0, k - 1) + '…' : n);
@@ -180,7 +201,6 @@ export function pack(st) {
   if (bytes(s) <= 1000) return s;
   return JSON.stringify({ ...short, x: [], e: 0, t: cut(st.t, 24), ...(st.rt ? { rt: st.rt.slice(0, 6) } : {}) });
 }
-
 
 /** Vidjet so'rovi (handlers/widget_query): r:KUN — yangi holat; w:KUN — +1 stakan suv; s:KUN:DAQIQA — cho'zilish. O'tgan kun kartasi o'zgarmaydi. */
 export async function onWidgetQuery(q, nowMs = Date.now()) {
@@ -205,24 +225,4 @@ export async function onWidgetQuery(q, nowMs = Date.now()) {
     }
   }
   return answer(st);
-}
-
-/**
- * /bugun buyrug'i: istalgan paytda bugungi karta (dam kunida ham — suv va halqalar). Ro'yxatdan o'tmagan — null.
- * { widget: sendWidget parametrlari, text: vidjet yuborilmasa — sendMessage parametrlari }
- */
-export async function cardMessage(tgId, nowMs = Date.now(), greet = '') {
-  const u = Number.isSafeInteger(Number(tgId)) ? await db.get(sql`SELECT id, tg_id, tz_offset, registered_at FROM users WHERE tg_id = ${Number(tgId)}`) : null;
-  if (!u || u.registered_at == null) return null;
-  const st = await cardState(u, nowMs);
-  const url = await appUrl();
-  const line = st.t ? `💪 Bugun — ${st.t}: ${st.n} ta mashq${st.m ? `, ~${st.m} daqiqa` : ''}.` : `🧘 Bugun dam olish kuni — ${st.z ? st.z[1] : 6} daqiqa cho‘zilish, 1 daqiqa nafas mashqi va kunlik savol shu yerning o‘zida.`;
-  const caption = greet ? `${greet}\n${line}` : line;
-  const rows = url ? [[{ text: st.t && !st.f ? '💪 Boshlash' : '💪 Ilovani ochish', web_app: { url } }]] : [];
-  // vidjet yuborilmasa — matnli karta: tugmalar bilan suv, cho'zilish va kunlik savol shu chatda (lib/cardText.js)
-  const textHead = st.t ? caption : `${greet ? `${greet}\n` : ''}🧘 Bugun dam olish kuni — mushaklar tiklanadi. Shu yerda cho‘ziling yoki kunlik savolga javob bering.`;
-  return {
-    widget: { chat_id: u.tg_id, html: WIDGET_HTML, chat_data: pack(st), allow_queries: true, show_caption_above_media: true, caption, ...(rows.length ? { reply_markup: { inline_keyboard: rows } } : {}) },
-    text: { chat_id: u.tg_id, ...textCard(st, { head: textHead, rows }) },
-  };
 }

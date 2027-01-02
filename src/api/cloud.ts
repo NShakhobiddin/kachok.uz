@@ -34,6 +34,8 @@ function apply(info: CloudInfo) {
   } else if (cloud && cloud.tgId === id) setCloud(null); // boshqa qurilmada o'chirilgan
 }
 
+/** Telegram ilovasi qo'llaydigan Bot API versiyasi: bot kartasi jadval bilan yoki oddiy ko'rinishda chizilishi shunga bog'liq */
+const tgVersion = () => telegram()?.version;
 /** serverga oxirgi yuborilgan vaqt mintaqasi (daqiqa) */
 let sentTz: number | null = null;
 const tzNow = () => -new Date().getTimezoneOffset();
@@ -41,7 +43,7 @@ const tzNow = () => -new Date().getTimezoneOffset();
 export async function fetchCloud(): Promise<CloudInfo> {
   // vaqt mintaqasi ham yuboriladi: bot kartasi «bugun»ni shu qurilma soati bo'yicha hisoblaydi
   const tz = tzNow();
-  const info = await scall<CloudInfo>('account', { tzOffset: tz });
+  const info = await scall<CloudInfo>('account', { tzOffset: tz, tgVersion: tgVersion() });
   sentTz = tz;
   apply(info);
   return info;
@@ -50,7 +52,7 @@ export async function fetchCloud(): Promise<CloudInfo> {
 /** Ro'yxatdan o'tish; keyin darhol bulutga saqlanadi (yangi qurilmada — bulutdagisi tiklanadi) */
 export async function registerCloud(): Promise<CloudInfo> {
   const tz = tzNow();
-  const info = await scall<CloudInfo>('register', { tzOffset: tz });
+  const info = await scall<CloudInfo>('register', { tzOffset: tz, tgVersion: tgVersion() });
   sentTz = tz;
   emit('account_registered', { phone: !!info.phone });
   apply(info);

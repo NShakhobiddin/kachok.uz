@@ -19,6 +19,8 @@ export const users = table('users', {
   tzOffset: integer('tz_offset').notNull().default(300),
   /** eslatma soati (mahalliy) */
   remindHour: integer('remind_hour').notNull().default(8),
+  /** Telegram ilovasi qo'llaydigan Bot API versiyasi: 10.1 → 1001 (0 — noma'lum); kun kartasi shunga qarab chiziladi */
+  tgVer: integer('tg_ver').notNull().default(0),
 });
 
 /** Do'stlik ikki tomonlama: (a, b) va (b, a) */
@@ -127,6 +129,30 @@ export const quizAnswers = table(
     pk: primaryKey({ columns: [t.userId, t.day] }),
   }),
 );
+
+/** Kun kartasi (lib/dayCard.js): har odamda bitta — chatda biriktirilgan va kun davomida tahrirlanadigan xabar */
+export const dayCards = table('day_cards', {
+  userId: integer('user_id').primaryKey(),
+  messageId: integer('message_id').notNull(),
+  /** rich | photo | text */
+  kind: text('kind').notNull(),
+  /** karta qaysi kunni ko'rsatyapti (foydalanuvchi soati bo'yicha) */
+  day: text('day').notNull(),
+  /** ko'rinishning qisqa izi: o'zgarmagan bo'lsa qayta tahrirlanmaydi */
+  hash: text('hash').notNull(),
+  art: text('art'),
+  /** JSON: shu kunga xos gap va hisobot tugmasi */
+  extra: text('extra'),
+  /** o'rniga yangisi kelgan, hali chatdan olinmagan xabar */
+  oldId: integer('old_id'),
+  pinned: integer('pinned').notNull().default(0),
+  /** shu vaqtgacha (ms) o'zi yangilanmaydi: odam cho'zilish yoki savol oynasida */
+  busy: integer('busy').notNull().default(0),
+  /** yangilash navbatga qo'yilgan vaqt (ms), 0 — yo'q */
+  queued: integer('queued').notNull().default(0),
+  /** oxirgi marta ilova yoki karta ishlatilgan vaqt (ms) */
+  seenAt: integer('seen_at').notNull(),
+});
 
 /**
  * Ichki sozlamalar (kalit → qiymat), masalan GBMetrics manzili va kaliti.

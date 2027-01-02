@@ -1,13 +1,11 @@
 // Botdan eslatmalar (scripts/tgcloud/remind.js orqali har soat — GitHub Actions: .github/workflows/reminders.yml):
-//  • mashg'ulot kuni, mahalliy vaqt bilan tanlangan soatda: "Bugun — Kuch A: 6 ta mashq, ~55 daqiqa" (bugun shug'ullangan bo'lsa — yo'q)
-//  • dushanba: o'tgan hafta natijasi (mashg'ulotlar, setlar, kg) + hisobot havolasi
+//  • mashg'ulot yoki dam olish kuni, mahalliy vaqt bilan tanlangan soatda: kun kartasi (lib/dayCard.js); bugun shug'ullangan bo'lsa — yo'q
+//  • dushanba: o'tgan hafta natijasi (mashg'ulotlar, setlar, kg) + hisobot havolasi — kartaning ichida
 // Ma'lumot — bulutga sinxronlangan dastur va mashg'ulotlardan (faqat ro'yxatdan o'tganlar). Har tur kuniga bir marta.
 import { api, db } from 'sdk';
 import { sql } from 'sdk/db';
 import { appUrl } from './bot.js';
-import { cardState, pack, WIDGET_HTML } from './card.js';
-import { textCard } from './cardText.js';
-import { STRETCHES } from './stretches.js';
+import { isBlocked, sendCard, sweepCards } from './dayCard.js';
 import { recordAndSend } from './metrics.js';
 import { pruneAnalytics } from './analytics.js';
 import { autoDigest } from './reports.js';
@@ -16,6 +14,8 @@ import { autoDigest } from './reports.js';
 const WINDOW_H = 3;
 /** bir so'rovda o'qiladigan foydalanuvchilar */
 export const REMIND_PAGE = 1000;
+/** bir vaqtda yuboriladigan eslatmalar (Telegram: soniyasiga ~30 ta xabar) */
+const TOGETHER = 4;
 const DAY_MS = 24 * 3600 * 1000;
 
 const localDate = (ms, tz) => new Date(ms + tz * 60000).toISOString().slice(0, 10);
@@ -34,7 +34,7 @@ async function claim(uid, kind, day) {
   return (r.rows ?? []).length > 0;
 }
 
-/** Bitta foydalanuvchi uchun { kind, day, msg (sendMessage parametrlari) } yoki null */
+/** Bitta foydalanuvchi uchun { kind, day, rest?, card: kun kartasi qo'shimchasi yoki null, msg: kartasiz — oddiy xabar } yoki null */
 export async function reminderFor(u, nowMs, url) {
   const tz = Number(u.tz_offset ?? 300);
   const local = new Date(nowMs + tz * 60000);
@@ -59,17 +59,9 @@ export async function reminderFor(u, nowMs, url) {
   const trainedToday = logs.some((l) => localDate(Date.parse(l.startedAt), tz) === today);
   const name = (u.name || '').split(' ')[0];
   const hi = name ? `Salom, ${name}!` : 'Salom!';
-  // chiziqli A/B dasturida bu hafta qaysi kun ekani ilovada hisoblanadi — nomini aytmaymiz
-  const title = !day ? '' : program?.method === 'linear' ? 'kuch mashg‘uloti' : day.title;
-  const todayLine = day && !trainedToday ? `Bugun — ${title}: ${(day.exercises ?? []).length} ta mashq${day.estMin ? `, ~${day.estMin} daqiqa` : ''}.` : '';
-  const open = (text, path = '') => (url ? { text, web_app: { url: url + path } } : null);
-  // dam olish kuni (dastur bor, bugun mashg'ulot yo'q va qilinmagan) — karta ichida cho'zilish / nafas mashqi
+  const train = !!day && !trainedToday;
+  // dam olish kuni (dastur bor, bugun mashg'ulot yo'q va qilinmagan) — kartada cho'zilish va kunlik savol
   const rest = !day && days.length > 0 && !trainedToday;
-  const rid = hour < 15 ? 'stretch-morning' : 'stretch-evening';
-  const restMin = STRETCHES[rid].m;
-  const restCard = rest ? `🧘 Bugun dam olish kuni — ${restMin} daqiqa cho‘zilish, 1 daqiqa nafas mashqi va kunlik savol shu yerning o‘zida.` : '';
-  const restText = rest ? `🧘 Bugun dam olish kuni — mushaklar tiklanadi. ${restMin} daqiqalik cho‘zilishni shu yerda qiling yoki kunlik savolga javob bering.` : '';
-  const restBtn = rest ? open('📱 Ilovada cho‘zilish', `stretch/${rid}`) : null;
 
   if (weekday === 0 && (await claim(u.id, 'week', today))) {
     const from = localDate(nowMs - 7 * DAY_MS, tz);
@@ -87,46 +79,19 @@ export async function reminderFor(u, nowMs, url) {
             volume += (Number(s.kg) || 0) * (Number(s.reps) || 0);
           }
     const planned = days.length;
-    const verdict = !week.length ? 'Bu hafta qaytamizmi? Kichik qadamdan boshlang — 30 daqiqa ham hisob.' : planned && week.length >= planned ? 'Reja to‘liq bajarildi — zo‘r! 🔥' : 'Bu hafta yana bir qadam oldinga!';
-    const head = [`📊 ${hi} O‘tgan hafta: ${week.length}${planned ? `/${planned}` : ''} mashg‘ulot${sets ? `, ${sets} set, ${fmtNum(volume)} kg` : ''}.`, verdict];
-    const text = [...head, todayLine || restText].filter(Boolean).join('\n\n');
-    const rows = [[open('📈 Hisobotni ochish', `report?w=${from}`)], todayLine ? [open('💪 Mashg‘ulotni boshlash')] : [restBtn]].map((r) => r.filter(Boolean)).filter((r) => r.length);
-    const markup = rows.length ? { reply_markup: { inline_keyboard: rows } } : {};
-    // hafta natijasi «Bugungi karta» izohida (bitta xabar): mashg'ulot yoki dam olish kuni
-    const caption = [...head, todayLine || restCard].filter(Boolean).join('\n\n');
-    return { kind: 'week', day: today, msg: { chat_id: u.tg_id, text, ...markup }, card: todayLine || rest ? { caption, ...markup } : null };
+    const verdict = !week.length ? 'Bu hafta qaytamizmi? Kichik qadamdan boshlang: 30 daqiqa ham hisob.' : planned && week.length >= planned ? 'Reja to‘liq bajarildi, zo‘r!' : 'Bu hafta yana bir qadam oldinga!';
+    const head = `${hi} O‘tgan hafta: ${week.length}${planned ? ` / ${planned}` : ''} mashg‘ulot${sets ? `, ${sets} set, ${fmtNum(volume)} kg` : ''}. ${verdict}`;
+    // hafta natijasi kun kartasining ichida (bitta xabar); bugun karta kerak bo'lmasa (dastur yo'q, allaqachon shug'ullangan) — oddiy xabar
+    const markup = url ? { reply_markup: { inline_keyboard: [[{ text: 'Hisobotni ochish', web_app: { url: `${url}report?w=${from}` } }]] } } : {};
+    return { kind: 'week', day: today, card: train || rest ? { note: head, report: from } : null, msg: { chat_id: u.tg_id, text: head, ...markup } };
   }
-  if (weekday !== 0 && rest && (await claim(u.id, 'day', today))) {
-    const markup = restBtn ? { reply_markup: { inline_keyboard: [[restBtn]] } } : {};
-    return { kind: 'day', day: today, rest: true, msg: { chat_id: u.tg_id, text: restText.replace('🧘 ', `🧘 ${hi} `), ...markup }, card: { caption: restCard.replace('🧘 ', `🧘 ${hi} `), ...markup } };
-  }
-  if (weekday !== 0 && todayLine && (await claim(u.id, 'day', today))) {
-    const btn = open('💪 Boshlash');
-    const markup = btn ? { reply_markup: { inline_keyboard: [[btn]] } } : {};
-    return { kind: 'day', day: today, msg: { chat_id: u.tg_id, text: `💪 ${hi} ${todayLine}\nVazn va takrorlar sizga moslab tayyorlangan. Boshlaymizmi?`, ...markup }, card: { caption: `💪 ${hi} ${todayLine}`, ...markup } };
-  }
+  if (weekday !== 0 && (train || rest) && (await claim(u.id, 'day', today))) return { kind: 'day', day: today, ...(rest ? { rest: true } : {}), card: { note: hi } };
   return null;
 }
 
-const isBlocked = (e) => e && (e.code === 403 || (e.code === 400 && /chat not found/i.test(String(e.description ?? ''))));
-
-/**
- * Eslatmani yuborish: «Bugungi karta» vidjeti (lib/card.js) — mashg'ulot kuni reja, dam olish kuni cho'zilish / nafas; izohda — matn, ostida — tugma.
- * Vidjet yuborilmasa (eski Telegram, Bot API xatosi) — oddiy matn. Bloklangan / juda ko'p so'rov — xato yuqoriga.
- */
+/** Eslatmani yuborish: kun kartasi (eskisining o'rniga; biriktirish — fon vazifasida) yoki oddiy xabar. Bloklangan / juda ko'p so'rov — xato yuqoriga */
 async function deliver(u, r, nowMs, send) {
-  if (r.card) {
-    const st = await cardState(u, nowMs);
-    try {
-      await send({ chat_id: u.tg_id, html: WIDGET_HTML, chat_data: pack(st), allow_queries: true, show_caption_above_media: true, ...r.card }, 'sendWidget');
-      return 'card';
-    } catch (e) {
-      if (isBlocked(e) || (e && e.code === 429)) throw e;
-    }
-    // vidjet yo'q (production'da hali ochilmagan / eski ilova) — matnli karta: suv, cho'zilish, kunlik savol tugmalari
-    await send({ chat_id: u.tg_id, ...textCard(st, { head: r.msg.text, rows: r.msg.reply_markup?.inline_keyboard ?? [] }) }, 'sendMessage');
-    return 'buttons';
-  }
+  if (r.card) return (await sendCard(u, { now: nowMs, extra: r.card, send })).kind;
   await send(r.msg, 'sendMessage');
   return 'text';
 }
@@ -139,16 +104,18 @@ export async function runReminders(nowMs = Date.now(), send = (p, method = 'send
   // analitika uchun: yuborilgan eslatmalar va botni bloklaganlar (oxirida birga yoziladi)
   const events = [];
   const at = new Date(nowMs).toISOString();
+  await sweepCards();
   // faqat hozir eslatma oynasida turganlar (mahalliy soat — eslatma soatidan WINDOW_H soat ichida) — bazaning o'zida tanlanadi;
   // id bo'yicha sahifalab: foydalanuvchilar ko'paysa ham hech kim tushib qolmaydi (avval LIMIT 5000 tartibsiz edi)
   const utcMin = Math.floor(nowMs / 60000) % 1440;
   for (let after = 0; ; ) {
-    const page = await db.all(sql`SELECT id, tg_id, name, tz_offset, remind_hour FROM users
+    const page = await db.all(sql`SELECT id, tg_id, name, tz_offset, remind_hour, tg_ver FROM users
       WHERE remind = 1 AND registered_at IS NOT NULL AND id > ${after}
         AND ((${utcMin} + tz_offset) % 1440 + 1440) % 1440 / 60 BETWEEN remind_hour AND remind_hour + ${WINDOW_H - 1}
       ORDER BY id LIMIT ${REMIND_PAGE}`);
     out.checked += page.length;
-    for (const u of page) await remindOne(u);
+    // bir nechtasi birga: platforma bir chaqiruvga 3 soniya beradi (ulgurmaganlari keyingi soatda)
+    for (let i = 0; i < page.length; i += TOGETHER) await Promise.all(page.slice(i, i + TOGETHER).map(remindOne));
     if (page.length < REMIND_PAGE) break;
     after = Number(page[page.length - 1].id);
   }

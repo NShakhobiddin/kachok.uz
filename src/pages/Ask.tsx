@@ -2,7 +2,7 @@
 // Tushunilgani ostida chiplar bo'lib turadi: xato bo'lsa, bosib o'zgartiriladi — natija darhol qayta tuziladi.
 // Hozirgi reja «Qo‘llash» bosilguncha o'zgarmaydi; qo'llangach «Bugun»da «Bekor qilish» chiqadi.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BodyMap2D, litFromLoad } from '../components/BodyMap2D';
 import { READY } from '../components/DayPlan';
 import { ExerciseThumb } from '../components/ExerciseThumb';
@@ -16,7 +16,7 @@ import { planLoad } from '../engine/bodyLoad';
 import { HAND_NAMES, handNorm } from '../engine/hands';
 import { fmtKcal } from '../engine/plate';
 import { fmtDose } from '../engine/progression';
-import { EMPTY_WISH, SESSION_STEPS, type Wish, type WishPart } from '../engine/wish';
+import { clampNow, EMPTY_WISH, SESSION_STEPS, type Wish, type WishPart } from '../engine/wish';
 import { DAYS, DAYS_SHORT } from '../lib/date';
 import { fx } from '../lib/fx';
 import { leaveWith } from '../lib/pageMotion';
@@ -43,14 +43,18 @@ export default function Ask() {
   const nav = useNavigate();
   const loc = useLocation();
   const back = useBack('/');
-  const given = (loc.state as { wish?: Wish } | null)?.wish;
+  const [params] = useSearchParams();
+  // ?min=30 — bot kartasidagi «30 daqiqam bor»: istak shu daqiqadan iborat
+  const min = Number(params.get('min'));
+  const given = (loc.state as { wish?: Wish } | null)?.wish ?? (min > 0 ? { ...EMPTY_WISH, minutes: clampNow(min) } : undefined);
   const [wish, setAll] = useState<Wish>(() => (kept?.key === loc.key ? kept.wish : (given ?? EMPTY_WISH)));
   const [panel, setPanel] = useState<Panel | null>(null);
   const set: SetWish = (patch) => setAll((w) => ({ ...w, ...patch }));
   // istaksiz ochilgan (havola, qayta yuklash) — so'raladigan joy «Bugun»da
+  const empty = !given;
   useEffect(() => {
-    if (!given) nav('/', { replace: true });
-  }, [given, nav]);
+    if (empty) nav('/', { replace: true });
+  }, [empty, nav]);
   useEffect(() => {
     kept = { key: loc.key, wish };
   }, [loc.key, wish]);

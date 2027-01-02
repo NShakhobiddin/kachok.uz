@@ -51,7 +51,7 @@ let listOpenAt = '';
 
 export default function Home() {
   const nav = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const profile = useStore((s) => s.profile)!;
   const program = useStore((s) => s.program);
   const logs = useStore((s) => s.logs);
@@ -147,6 +147,20 @@ export default function Home() {
   const untilNext = t.nextDay ? (t.nextDay.weekday - t.today + 7) % 7 || 7 : null;
 
   const canStart = !active && !!day && day.exercises.length > 0 && !doneThisWeek && !(isToday && t.doneToday);
+  // ?start=1 — bot kartasidagi «Boshlash»: bugungi mashg'ulot darhol boshlanadi, ochig'i bo'lsa — davom etadi.
+  // Manzil avval tozalanadi (orqaga qaytganda qayta boshlanmasin), keyin boshlanadi
+  const startLink = params.get('start') === '1';
+  const [startNow, setStartNow] = useState(false);
+  useEffect(() => {
+    if (startLink) {
+      setStartNow(true);
+      setParams({}, { replace: true });
+    } else if (startNow) {
+      setStartNow(false);
+      if (active) nav('/workout');
+      else if (canStart && isToday) onStart();
+    }
+  }, [startLink, startNow]); // eslint-disable-line react-hooks/exhaustive-deps
   // og'riq yoki kasallik belgilangan bo'lsa — unga mos cho'zilish (lib/sets.ts → stretchFor)
   const stretchId = stretchFor(profile, t.trainedToday ? 'stretch-evening' : 'stretch-morning')!.id;
   const stretchMin = routineMinutes(ROUTINE_MAP[stretchId]);

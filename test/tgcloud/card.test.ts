@@ -77,9 +77,9 @@ describe('Bugungi karta: holat', () => {
     const st = await cardState(user, NOW);
     expect(st).toMatchObject({ d: '2026-11-25', wd: 'Chorshanba', t: 'Pastki tana', n: 4, m: 55, e: 1, s: [3, 10], k: [820, 2400], h: [1, 2], f: 0 });
     expect(st.x).toEqual([
-      ['Shtanga bilan o‘tirib-turish', '3×8 · 52,5 kg'],
-      ['Rumincha o‘lik tortish', '3×10'],
-      ['O‘lik tortish', '2×5'],
+      ['Shtanga bilan o‘tirib-turish', '3 × 6–8, 52,5 kg'],
+      ['Rumincha o‘lik tortish', '3 × 8–10'],
+      ['O‘lik tortish', '2 × 5'],
     ]);
   });
 
@@ -98,13 +98,13 @@ describe('Bugungi karta: holat', () => {
   it('dam kuni: ertalab / kechqurun cho‘zilish to‘plami, bugungi daqiqalar va keyingi mashg‘ulot', async () => {
     await setup([meta({ stretchLog: { '2026-11-26': 2 } })]);
     const am = await cardState(user, THU);
-    expect(am).toMatchObject({ t: '', f: 0, z: [2, STRETCHES['stretch-morning'].m], nx: 'Keyingi — dushanba: Yuqori tana · 1 mashq' });
+    expect(am).toMatchObject({ t: '', f: 0, z: [2, STRETCHES['stretch-morning'].m], nx: ['Dushanba', 'Yuqori tana, 1 ta mashq'] });
     expect(am.rt).toEqual(STRETCHES['stretch-morning'].st);
     const pm = await cardState(user, Date.parse('2026-11-26T14:00:00Z')); // 19:00
     expect(pm.rt).toEqual(STRETCHES['stretch-evening'].st);
     expect(pm.z[1]).toBe(STRETCHES['stretch-evening'].m);
     // seshanba: ertaga chorshanba — «Pastki tana»
-    expect((await cardState(user, Date.parse('2026-11-24T03:30:00Z'))).nx).toBe('Ertaga: Pastki tana · 4 mashq');
+    expect((await cardState(user, Date.parse('2026-11-24T03:30:00Z'))).nx).toEqual(['Ertaga', 'Pastki tana, 4 ta mashq']);
     // haqiqiy holat qisqartirilmaydi
     expect(JSON.parse(pack(am)).rt).toEqual(am.rt);
     // mashg'ulot kunida dam kuni maydonlari yo'q
@@ -114,7 +114,7 @@ describe('Bugungi karta: holat', () => {
 
   it('chat_data 1024 baytdan oshmaydi (dam kuni ham — uzun qadam nomlari qisqaradi)', () => {
     const long = 'Juda uzun cho‘zilish nomi — o‘zbekcha harflar bilan '.repeat(3);
-    const rest = { d: '2026-11-26', wd: 'Payshanba', t: '', n: 0, m: 0, x: [], e: 0, s: [3, 10], k: [820, 2400], h: [1, 3], f: 0, z: [0, 6], nx: 'Ertaga: kuch mashg‘uloti · 6 mashq', rt: Array.from({ length: 16 }, (_, i) => [long + i, 30]) };
+    const rest = { d: '2026-11-26', wd: 'Payshanba', t: '', n: 0, m: 0, x: [], e: 0, s: [3, 10], k: [820, 2400], h: [1, 3], f: 0, z: [0, 6], nx: ['Ertaga', 'kuch mashg‘uloti, 6 ta mashq'], rt: Array.from({ length: 16 }, (_, i) => [long + i, 30]) };
     const out = pack(rest);
     expect(new TextEncoder().encode(out).length).toBeLessThanOrEqual(1024);
     expect(JSON.parse(out).rt.length).toBeGreaterThanOrEqual(6);
@@ -221,36 +221,25 @@ describe('Bugungi karta: vidjet so‘rovlari', () => {
 
 describe('/bugun buyrug‘i', () => {
   const msg = (from = 4001) => ({ message_id: 5, chat: { id: from, type: 'private' }, from: { id: from, first_name: 'Sardor' }, text: '/bugun', date: 0 });
-  type W = { chat_id: number; caption: string; chat_data: string; allow_queries: boolean; reply_markup: { inline_keyboard: { text: string; web_app: { url: string } }[][] } };
+  const texts = () => calls.filter((c) => c.method === 'sendMessage').map((c) => (c.params as { text: string }).text);
 
-  it('ro‘yxatdan o‘tgan — karta vidjeti, izohi va «Boshlash» tugmasi', async () => {
+  it('karta rasm bilan o‘tmasa — matn; admin sababini alohida xabarda ko‘radi; ro‘yxatdan o‘tmagan — karta yo‘q', async () => {
     await setup();
-    await onMessage(msg());
-    const w = calls.find((c) => c.method === 'sendWidget')!.params as W;
-    expect(w.chat_id).toBe(4001);
-    expect(w.allow_queries).toBe(true);
-    expect(JSON.parse(w.chat_data)).toHaveProperty('s');
-    expect(w.reply_markup.inline_keyboard[0][0].web_app.url).toBe('https://app1.tgcloud.ai/');
-  });
-
-  it('vidjet yuborilmasa — oddiy matn; ro‘yxatdan o‘tmagan — /start javobi', async () => {
-    await setup();
-    replies.sendWidget = () => {
-      throw Object.assign(new Error('x'), { code: 400, description: 'Bad Request: method not found' });
+    replies.sendPhoto = () => {
+      throw Object.assign(new Error('x'), { code: 400, description: 'Bad Request: failed to get HTTP URL content' });
     };
+    replies.sendMessage = () => ({ message_id: 50 });
     await onMessage(msg());
-    const t = calls.find((c) => c.method === 'sendMessage')!.params as { text: string };
-    expect(t.text).toMatch(/Bugun/);
-    expect(t.text).not.toMatch(/Vidjet yuborilmadi/);
-    // admin — sababni xabar tagida ko'radi
+    expect(texts()).toHaveLength(1);
+    expect(texts()[0]).toMatch(/^<b>Bugun/);
     await db.run(sql`INSERT INTO settings (key, value) VALUES ('admin_ids', '4001')`);
     calls.length = 0;
     await onMessage(msg());
-    expect((calls.find((c) => c.method === 'sendMessage')!.params as { text: string }).text).toMatch(/Vidjet yuborilmadi \(faqat adminga ko‘rinadi\): 400 Bad Request: method not found$/);
+    expect(texts()[1]).toBe('Karta to‘liq ko‘rinishda yuborilmadi (faqat adminga ko‘rinadi):\nphoto: 400 Bad Request: failed to get HTTP URL content');
     calls.length = 0;
     await onMessage(msg(5555));
-    expect(calls.some((c) => c.method === 'sendWidget')).toBe(false);
-    expect((calls.find((c) => c.method === 'sendMessage')!.params as { text: string }).text).toMatch(/Ilovani ochish|GYMbos/);
+    expect(calls.some((c) => c.method === 'sendPhoto')).toBe(false);
+    expect(texts()[0]).toMatch(/Ilovani ochish|GYMbos/);
   });
 });
 
@@ -260,11 +249,11 @@ describe('/start — ro‘yxatdan o‘tgan foydalanuvchiga karta', () => {
   it('/start — salom va bugungi karta; /start f_KOD — do‘st taklifi salomi', async () => {
     await setup();
     await onMessage(msg('/start'));
-    const w = calls.find((c) => c.method === 'sendWidget')!.params as { caption: string };
-    expect(w.caption.startsWith('Salom, Sardor! 👋\n')).toBe(true);
+    const w = calls.find((c) => c.method === 'sendPhoto')!.params as { caption: string };
+    expect(w.caption).toContain('Salom, Sardor!');
     calls.length = 0;
     await onMessage(msg('/start f_ab12cd34'));
-    expect(calls.some((c) => c.method === 'sendWidget')).toBe(false);
+    expect(calls.some((c) => c.method === 'sendPhoto')).toBe(false);
     expect((calls.find((c) => c.method === 'sendMessage')!.params as { text: string }).text).toContain('taklif qildi');
   });
 
@@ -275,7 +264,7 @@ describe('/start — ro‘yxatdan o‘tgan foydalanuvchiga karta', () => {
     expect(a.text).toContain('Salom, Sardor!');
     expect(b.text).toContain('ro‘yxatdan o‘tgandan keyin');
     expect(b.reply_markup.inline_keyboard[0][0].web_app?.url).toBe('https://app1.tgcloud.ai/');
-    expect(calls.some((c) => c.method === 'sendWidget')).toBe(false);
+    expect(calls.some((c) => c.method === 'sendPhoto')).toBe(false);
   });
 });
 

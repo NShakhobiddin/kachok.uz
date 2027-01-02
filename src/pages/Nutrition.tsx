@@ -94,18 +94,23 @@ export default function Nutrition() {
   // yorliq manzilda (?tab=) — telefon/brauzer "orqaga"si oldingi yorliqqa qaytaradi
   const isTab = (t: string | null): t is Tab => t === 'diary' || t === 'plan' || t === 'recipes' || t === 'foods' || t === 'products';
   const fromUrl = params.get('tab');
-  const tab: Tab = isTab(fromUrl)
-    ? fromUrl
-    : deepRecipe
-      ? 'recipes'
-      : (() => {
-          try {
-            const t = localStorage.getItem('kachok-ntab');
-            return isTab(t) ? t : 'diary';
-          } catch {
-            return 'diary';
-          }
-        })();
+  // ?eat=1 — bot kartasidagi «Nima yedim»: kundalik va «Nima yedingiz?» oynasi darhol ochiladi
+  const eatLink = params.get('eat') === '1';
+  const [eatNow, setEatNow] = useState(false);
+  const tab: Tab = eatLink
+    ? 'diary'
+    : isTab(fromUrl)
+      ? fromUrl
+      : deepRecipe
+        ? 'recipes'
+        : (() => {
+            try {
+              const t = localStorage.getItem('kachok-ntab');
+              return isTab(t) ? t : 'diary';
+            } catch {
+              return 'diary';
+            }
+          })();
   /** yuqoridagi 3 ta yorliqdan qaysi biri: retseptlar ham «Taomlar» ichida */
   const top: 'diary' | 'foods' | 'plan' = tab === 'recipes' || tab === 'products' ? 'foods' : tab;
   // boshqa yorliq — tepadan (kundalik pastidagi «Barcha retseptlar» ro'yxat o'rtasiga olib bormasin).
@@ -113,16 +118,18 @@ export default function Nutrition() {
   // ?tab siz kirilganda (pastki menyu) tanlangan yorliq manzilga yoziladi: «orqaga» qaytilganda shu yorliq ochiladi,
   // eslab qolingan boshqa yorliq emas
   useEffect(() => {
-    if (fromUrl) return;
+    if (fromUrl && !eatLink) return;
+    if (eatLink) setEatNow(true);
     setParams(
       (p) => {
         const n = new URLSearchParams(p);
         n.set('tab', tab);
+        n.delete('eat');
         return n;
       },
       { replace: true },
     );
-  }, [fromUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fromUrl, eatLink]); // eslint-disable-line react-hooks/exhaustive-deps
   const prevTop = useRef(top);
   useEffect(() => {
     if (prevTop.current === top) return;
@@ -245,7 +252,7 @@ export default function Nutrition() {
         </button>
       </div>
 
-      {top === 'diary' && <FoodPlate np={np} date={date} isToday={date === today} waterGoalMl={waterGoalMl} />}
+      {top === 'diary' && <FoodPlate np={np} date={date} isToday={date === today} waterGoalMl={waterGoalMl} eat={eatNow && !eatLink} onEat={() => setEatNow(false)} />}
 
       {top === 'foods' &&
         (tab === 'products' ? (

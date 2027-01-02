@@ -58,12 +58,12 @@ export class FormData {
 }
 
 /** SDK `tasks` nusxasi: navbatga qo'yilganlar yoziladi; taskCtl.fail — platforma rad etgandagi holat */
-export const queued: { name: string; input: Record<string, unknown> }[] = [];
+export const queued: { name: string; input: Record<string, unknown>; delay?: number }[] = [];
 export const taskCtl = { fail: false };
 export const tasks = {
-  async enqueue(name: string, input: Record<string, unknown> = {}) {
+  async enqueue(name: string, input: Record<string, unknown> = {}, o: { delay?: number } = {}) {
     if (taskCtl.fail) throw new Error('TASK_NOT_FOUND');
-    queued.push({ name, input: JSON.parse(JSON.stringify(input)) });
+    queued.push({ name, input: JSON.parse(JSON.stringify(input)), ...(o.delay ? { delay: o.delay } : {}) });
   },
 };
 

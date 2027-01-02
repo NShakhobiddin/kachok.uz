@@ -3,6 +3,7 @@
 // handlers/message.js uni shu yerda saqlaydi (boshqa odamning kontakti qabul qilinmaydi).
 import { db, EndpointError } from 'sdk';
 import { sql } from 'sdk/db';
+import { dropCard } from './dayCard.js';
 import { deleteSocial } from './social.js';
 
 const iso = (ms) => (ms == null ? null : new Date(Number(ms)).toISOString());
@@ -29,15 +30,23 @@ export async function setReminders(user, input) {
   return accountInfo(user);
 }
 
+/** «10.1» → 1001; noto'g'ri bo'lsa — 0 */
+const verOf = (v) => {
+  const m = /^(\d{1,2})\.(\d{1,2})$/.exec(typeof v === 'string' ? v : '');
+  return m ? Number(m[1]) * 100 + Number(m[2]) : 0;
+};
+
 /**
- * Qurilma vaqt mintaqasi (daqiqa, UTC dan farq): bot kartasi «bugun»ni foydalanuvchi soati bo'yicha hisoblasin.
- * Avval faqat eslatma yoqilganda yozilardi — qolganlar uchun UTC+5 qabul qilinib, chet eldagilarning suvi boshqa kunga tushardi.
+ * Qurilma ma'lumoti: vaqt mintaqasi (daqiqa, UTC dan farq) — bot kartasi «bugun»ni foydalanuvchi soati bo'yicha hisoblasin; tgVersion — Telegram
+ * ilovasi qo'llaydigan Bot API versiyasi — karta jadval bilan yoki oddiy ko'rinishda chizilsin. Mintaqa avval faqat eslatma yoqilganda yozilardi —
+ * qolganlar uchun UTC+5 qabul qilinib, chet eldagilarning suvi boshqa kunga tushardi.
  */
-export async function saveTz(user, input) {
-  const tz = input && input.tzOffset;
-  if (!Number.isInteger(tz) || tz < -720 || tz > 840 || tz === user.tz_offset) return;
-  await db.run(sql`UPDATE users SET tz_offset = ${tz} WHERE id = ${user.id}`);
-  user.tz_offset = tz;
+export async function saveDevice(user, input) {
+  const tz = input && Number.isInteger(input.tzOffset) && input.tzOffset >= -720 && input.tzOffset <= 840 ? input.tzOffset : user.tz_offset;
+  const ver = (input && verOf(input.tgVersion)) || Number(user.tg_ver ?? 0);
+  if (tz === user.tz_offset && ver === Number(user.tg_ver ?? 0)) return;
+  await db.run(sql`UPDATE users SET tz_offset = ${tz}, tg_ver = ${ver} WHERE id = ${user.id}`);
+  Object.assign(user, { tz_offset: tz, tg_ver: ver });
 }
 
 export async function register(user) {
@@ -52,6 +61,7 @@ export async function register(user) {
 
 /** Akkauntni butunlay o'chirish: bulutdagi ma'lumotlar, lenta, do'stliklar */
 export async function deleteAccount(user) {
+  await dropCard(user);
   await db.run(sql`DELETE FROM docs WHERE user_id = ${user.id}`);
   await db.run(sql`DELETE FROM notified WHERE user_id = ${user.id}`);
   await db.run(sql`DELETE FROM quiz_answers WHERE user_id = ${user.id}`);

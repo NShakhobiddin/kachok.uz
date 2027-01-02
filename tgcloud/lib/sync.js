@@ -138,12 +138,11 @@ export async function sync(user, input) {
 }
 
 /**
- * Bot «Bugungi karta»dan hisoblagich qo'shadi (suv — ml, cho'zilish — daqiqa): meta:state hujjatidagi key[kun] ga qiymat qo'shiladi
- * va yangi seq bilan yoziladi. Vaqt belgisi hujjatdagidan katta qilinadi — ilova uni "yangi" deb oladi va hisoblagich sifatida
- * birlashtiradi (ilovada o'sha paytda qo'shilganlari ham saqlanadi). Natija — kunning yangi qiymati.
+ * Bot kartasidan meta:state hujjatini o'zgartirish: change(meta) — hujjatni joyida o'zgartiradi va natijani qaytaradi. Yangi seq bilan yoziladi;
+ * vaqt belgisi hujjatdagidan katta qilinadi — ilova uni "yangi" deb oladi va kalitma-kalit birlashtiradi (ilovada o'sha paytda o'zgarganlari ham saqlanadi).
  */
-export async function bumpMeta(uid, key, day, delta, max) {
-  // o'qish → qo'shish → yozish: oraliqda boshqa yozuv (ilova sinxroni, ikkinchi tugma bosilishi) bo'lsa, uni bosib ketmaslik uchun
+async function editMeta(uid, change) {
+  // o'qish → o'zgartirish → yozish: oraliqda boshqa yozuv (ilova sinxroni, ikkinchi tugma bosilishi) bo'lsa, uni bosib ketmaslik uchun
   // faqat o'qilgan nusxa (seq) o'zgarmagan bo'lsa yoziladi; aks holda yangisini o'qib qayta urinadi
   for (let attempt = 0; attempt < 5; attempt++) {
     const row = await db.get(sql`SELECT data, updated_at, deleted, seq FROM docs WHERE user_id = ${uid} AND kind = 'meta' AND doc_id = 'state'`);
@@ -156,9 +155,7 @@ export async function bumpMeta(uid, key, day, delta, max) {
         /* buzuq hujjat — yangisi yoziladi */
       }
     }
-    const counter = isObj(meta[key]) ? { ...meta[key] } : {};
-    counter[day] = Math.min(max, Math.max(0, Math.round(((Number(counter[day]) || 0) + delta) * 10) / 10));
-    meta[key] = counter;
+    const result = change(meta);
     const json = JSON.stringify(meta);
     const at = Math.max(Date.now(), (row ? Number(row.updated_at) : 0) + 1);
     const r = row
@@ -174,11 +171,25 @@ export async function bumpMeta(uid, key, day, delta, max) {
               ON CONFLICT(user_id, kind, doc_id) DO NOTHING
               RETURNING seq`,
         );
-    if (r.rows && r.rows.length) return counter[day];
+    if (r.rows && r.rows.length) return result;
   }
   throw new EndpointError('Band — qayta urinib ko‘ring', { code: 'BUSY' });
 }
 
+/** Hisoblagichga qo'shish (suv — ml, cho'zilish — daqiqa): meta[key][kun]. Natija — kunning yangi qiymati */
+export const bumpMeta = (uid, key, day, delta, max) =>
+  editMeta(uid, (meta) => {
+    const counter = isObj(meta[key]) ? { ...meta[key] } : {};
+    counter[day] = Math.min(max, Math.max(0, Math.round(((Number(counter[day]) || 0) + delta) * 10) / 10));
+    meta[key] = counter;
+    return counter[day];
+  });
+/** Kunni faqat shu haftaga boshqa kunga ko'chirish (ilovadagi «Boshqa kunga» bilan bir xil: meta.weekMoves) */
+export const moveWeekDay = (uid, week, dayId, weekday) =>
+  editMeta(uid, (meta) => {
+    const wm = isObj(meta.weekMoves) && meta.weekMoves.week === week && isObj(meta.weekMoves.moves) ? meta.weekMoves.moves : {};
+    meta.weekMoves = { week, moves: { ...wm, [dayId]: weekday } };
+  });
 /** +ml suv (kunlik 20 L gacha) */
 export const bumpWater = (uid, day, ml) => bumpMeta(uid, 'water', day, ml, 20000);
 /** +daqiqa cho'zilish (ilovadagi addStretch bilan bir xil: stretchLog) */

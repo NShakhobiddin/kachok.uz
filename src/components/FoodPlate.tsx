@@ -87,7 +87,8 @@ function DayCard({ list, np, isToday }: { list: FoodEntry[]; np: NutritionPlan; 
   );
 }
 
-export function FoodPlate({ np, date, isToday, waterGoalMl }: { np: NutritionPlan; date: string; isToday: boolean; waterGoalMl: number }) {
+/** eat — «Nima yedingiz?» oynasi darhol ochilsin (bot kartasidagi havola); onEat — ochildi, qayta so'ralmasin */
+export function FoodPlate({ np, date, isToday, waterGoalMl, eat, onEat }: { np: NutritionPlan; date: string; isToday: boolean; waterGoalMl: number; eat?: boolean; onEat?: () => void }) {
   const nav = useNavigate();
   const food = useStore((s) => s.food);
   const removeFood = useStore((s) => s.removeFood);
@@ -102,6 +103,11 @@ export function FoodPlate({ np, date, isToday, waterGoalMl }: { np: NutritionPla
     return () => clearTimeout(t);
   }, [undo]);
   const [adding, setAdding] = useState<{ at?: string } | null>(null);
+  useEffect(() => {
+    if (!eat) return;
+    setAdding({});
+    onEat?.();
+  }, [eat]); // eslint-disable-line react-hooks/exhaustive-deps
   const [openKey, setOpenKey] = useState<string | null>(null);
 
   const list = useMemo(() => food.filter((e) => e.date === date), [food, date]);

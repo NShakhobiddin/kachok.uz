@@ -1,5 +1,5 @@
-// Xabar ostidagi tugmalar: «Bugungi karta»ning matnli varianti (vidjet yuborilmaganda) — suv, cho'zilish, kunlik savol (lib/cardText.js).
-import { onCardCallback } from "../lib/cardText.js";
+// Xabar ostidagi tugmalar: kun kartasi — suv, kunni ko'chirish, cho'zilish, kunlik savol (lib/dayCard.js).
+import { onCardCallback } from '../lib/dayCard.js';
 
 export default async function (query) {
   await onCardCallback(query);
